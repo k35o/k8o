@@ -197,6 +197,21 @@ export const Mobile = meta.story({
   },
 });
 
+// エッジケース: 狭い幅で横に送るカードは、画面の外にある 2 枚目の中身でもページを横にはみ出させない
+export const KeepsPageWidthOnMobile = meta.story({
+  globals: { viewport: { value: 'mobile1' } },
+  parameters: { vrt: { skip: true } },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole('link', {
+        name: 'Scroll-driven animationsの記事',
+      }),
+    ).toBeInTheDocument();
+    const page = document.documentElement;
+    await expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth);
+  },
+});
+
 export const ShowsNewestEightActivities = meta.story({
   parameters: { vrt: { skip: true } },
   play: async ({ canvas }) => {
