@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { cwd } from 'node:process';
 
@@ -131,6 +132,33 @@ const linkCardMetadataHrefs = new Set(
   ),
 );
 
+const tokenNames = new Set(
+  Array.from(
+    readFileSync(
+      createRequire(import.meta.url).resolve('@k8ordo/ui/tokens.css'),
+      'utf8',
+    ).matchAll(/^\s*(?<name>--[\w-]+)\s*:/gmu),
+    (match) => match.groups?.['name'],
+  ),
+);
+
+const namesIn = (code: string, pattern: RegExp): Set<string | undefined> =>
+  new Set(
+    Array.from(code.matchAll(pattern), (match) => match.groups?.['name']),
+  );
+
+const undeclaredTokens = (slug: string): string[] =>
+  readDemos(readFileSync(blogPath(slug), 'utf8')).flatMap((demo) => {
+    const code = [demo.html, demo.css, demo.js, demo.tsx].join('\n');
+    const declared = namesIn(
+      code,
+      /(?<!var\(\s*)(?<![\w-])(?<name>--[\w-]+)/gu,
+    );
+    return Array.from(namesIn(code, /var\(\s*(?<name>--[\w-]+)/gu))
+      .filter((name) => tokenNames.has(name) && !declared.has(name))
+      .map((name) => `demo="${demo.name}": ${String(name)}`);
+  });
+
 describe('src/content/blog の記事', () => {
   describe('正常系', () => {
     it('記事がある', () => {
@@ -173,6 +201,13 @@ describe('src/content/blog の記事', () => {
         expect(() =>
           readDemos(readFileSync(blogPath(slug), 'utf8')),
         ).not.toThrow();
+      },
+    );
+
+    it.each(slugs)(
+      '%s の動く例は、自分で宣言していない @k8ordo/ui のトークンを読まない（例の文書にはトークンが入っているので記事では解け、コードを写した先では解けない）',
+      (slug) => {
+        expect(undeclaredTokens(slug)).toStrictEqual([]);
       },
     );
   });

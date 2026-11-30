@@ -1,6 +1,23 @@
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+
 import { describe, expect, it } from 'vitest';
 
 import { buildDemoDocument } from './demo-document';
+
+const stylesOf = (document: string): string[] =>
+  Array.from(
+    document.matchAll(/<style>\n(?<css>[\s\S]*?)\n<\/style>/gu),
+    (match) => match.groups?.['css'] ?? '',
+  );
+
+const baseStyleOf = (document: string): string => {
+  const [, base] = stylesOf(document);
+  if (base === undefined) {
+    throw new Error('下地の style が無い');
+  }
+  return base;
+};
 
 describe('buildDemoDocument', () => {
   const demo = {
@@ -33,14 +50,24 @@ describe('buildDemoDocument', () => {
       expect(document.indexOf(meta)).toBeLessThan(document.indexOf('<style'));
     });
 
+    it('下地の前に @k8ordo/ui のトークンを、配られたファイルの文字のまま置く', () => {
+      const tokens = readFileSync(
+        createRequire(import.meta.url).resolve('@k8ordo/ui/tokens.css'),
+        'utf8',
+      );
+
+      expect(stylesOf(buildDemoDocument(demo))).toStrictEqual([
+        tokens,
+        expect.stringContaining('color-scheme: light dark'),
+        demo.css,
+      ]);
+    });
+
     it('下地の部品の規則は詳細度を 0 にし、例の CSS が書いた規則が勝つ', () => {
-      const document = buildDemoDocument(demo);
-      const base = document
-        .slice(
-          document.indexOf('<style>') + '<style>'.length,
-          document.indexOf('</style>'),
-        )
-        .replaceAll(/\/\*[\s\S]*?\*\//gu, '');
+      const base = baseStyleOf(buildDemoDocument(demo)).replaceAll(
+        /\/\*[\s\S]*?\*\//gu,
+        '',
+      );
       const selectors = Array.from(
         base.matchAll(/^\s*[^\s@{}][^{}]*(?=\{)/gmu),
         ([selector]) => selector.trim(),

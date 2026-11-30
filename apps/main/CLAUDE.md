@@ -62,6 +62,7 @@ k8o.me のアプリ。ブログ(MDX)、トークとそのスライド、Lab の�
 - srcdoc は Trusted Types の受け口なので、記事は文書を `shared/demo/demo-trusted-html.ts` の `k8o-demo` の policy で TrustedHTML にして渡す
 - tsx の例は、`vite.config.ts` の `blogDemoScripts`（`site/blog-demo-scripts.ts`）が、export default の部品を描く入口と本番版の React ごと 1 本の JS に束ね、`virtual:blog-demo-scripts` にする。例の iframe は origin を持たず、サイトの共有のファイルを module で読めないので、React も例ごとに文書の中に入れる。束ねた結果は `demoBundler` が tsx の中身ごとに覚え、ハッシュと route.ts の JS に同じ結果を使い、dev では記事を保存すると束ね直す。import は `react` と `react-dom` だけを許す。route は tsx の例を描くときにだけ `features/blog/application/demo-scripts.ts` を読む（テストと Storybook はこのプラグインを持たない）
 - 例の文書は、記事と postMessage で配色と高さをやりとりする（形は `shared/demo/demo-message.ts`、例の側の script は `demo-document.ts`）。Safari は iframe の `prefers-color-scheme` を記事の `color-scheme` に合わせないので、記事が手で選んだ配色を送る
+- 例の文書は、頭に `@k8ordo/ui/tokens.css` を配られた文字のまま持つ（`demo-document.ts` が `?raw` で読む。`?inline` は Lightning CSS を通り、対象のブラウザ次第で `light-dark()` が書き換わる）。下地（`BASE_STYLE`）はその変数で、`button` に Button（solid・base・md）、文字を打つ `input`・`select`・`textarea` に TextField の見た目を書く。`tokens.css` は `@layer base` で `:root` を `color-scheme: light` にするので、下地の `color-scheme: light dark` はレイヤーの外に書いて勝たせる。本物の部品と同じ値になることは `demo-base-style.stories.tsx` が、ふだんの設定と `prefers-contrast: more` の両方で比べる。トークンは下地のためのもので、例のコードが自分で宣言せずに読むと `article-files.test.ts` が落ちる（記事では解け、コードを写した先では解けない）
 
 ## 一覧（`/blog`）
 
@@ -122,7 +123,8 @@ k8o.me のアプリ。ブログ(MDX)、トークとそのスライド、Lab の�
 
 ## テストと Storybook
 
-- Vitest の project は site・features・shared・components（部品の単体テスト）と storybook
+- Vitest の project は site・features・shared・components（部品の単体テスト）と storybook・storybook-contrast-more。storybook-contrast-more は、`contrast-more` のタグを付けた story だけを、ブラウザの `prefers-contrast: more` を入れて回す（設定が効いていることは `.storybook/contrast-more.setup.ts` が確かめる）。VRT（`test:vrt`）は storybook の project だけで撮る
+- vitest は CSS の import を、`?raw` で読むものまで空の文字にする。中身を確かめる CSS は、その project の `css.include` に書く（features の `tokens.css`）
 - Storybook は `@storybook/react-vite`（`pnpm -F main storybook`、port 6006）。Storybook MCP は `main-storybook-mcp`（props の確かめ方はルートの CLAUDE.md の「UI共通」）。Storybook と vitest の storybook の project は `.storybook/vite.config.ts` を読み、アプリの `vite.config.ts`（framework()・vercel()）は読まない
 - features を読むサーバーの部品（`BlogLayout`・`BrowserSupportStatus`）は、描く部分（`BlogLayoutContent`・`BrowserSupportStatusLive`）を別の部品にし、story は描く部分を描く。features は `node:fs` などを読むので、Storybook のブラウザでは読めない
 - テーマは toolbar か `parameters.theme` で決め、`ColorSchemeProvider` の `defaultPreference` に渡す。Story ごとに localStorage のテーマと `@k8ordo/state` の状態を消す

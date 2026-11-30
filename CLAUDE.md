@@ -15,7 +15,7 @@ pnpm run type-check
 pnpm run ls-lint              # ファイル名規約チェック
 pnpm run test                                             # 全テスト
 pnpm run test --filter=main -- --project="features test"  # main の feature系のみ
-pnpm run test --filter=main -- --project=storybook        # main の Storybookテストのみ
+pnpm run test --filter=main -- --project='storybook*'     # main の Storybookテストのみ
 pnpm run -F main storybook    # Storybook起動 (port 6006)
 pnpm run -F @repo/database migrate
 
