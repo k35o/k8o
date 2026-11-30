@@ -35,12 +35,14 @@ features は次のとおり。
 
 ## 生成 UI（json-render）
 
-エージェントの `generate_ui` は、json-render の spec を作る。コード表示の TSX は `spec-to-tsx.ts` で spec から変換する。catalog・registry・検証は
-`@k8ordo/ui/json-render`（公式アダプタ）を使い、独自の catalog は作らない。
+エージェントの `generate_ui` は、json-render の spec を作る。コード表示の TSX は `spec-to-tsx.ts` で spec から変換する。部品の説明・props のスキーマ・描画は、@k8ordo/ui の形式に依らない catalog（`@k8ordo/ui/catalog`・`@k8ordo/ui/catalog/render`）を使い、独自の部品の表は作らない。json-render とのつなぎは ai が持つ。
 
+- catalog を json-render の catalog に写すのと、spec の検証（`validateGeneratedSpec`）は `features/generation/application/json-render-catalog.ts`。つなぎは catalog を回して作るので、@k8ordo/ui が部品を足し引きしても書き換えない
+- json-render の操作（actions）は足していない。部品の events（`press`）に結べるのは json-render の組み込みの操作（`setState` など）だけで、押したことをエージェントに伝える口は無い
+- 保存した spec は、作ったときの catalog の形のまま残る。@k8ordo/ui を上げて catalog が変わると、スキーマを通らなくなった要素は描かれない
 - system prompt は `catalog.prompt({ mode: 'inline', ... })`（`build-spec-system-prompt.ts`）。
   inline モードなので assistant の出力は「会話文 → JSONL パッチ」の混在ストリーム
-- 描画は `JsonRenderUI`（`app/_components/spec-preview`）。アプリと同じドキュメントに描画するので、テーマ・フォントはアプリのものを継承し、proxy の CSP も効く
+- 描画は `JsonRenderUI`（`app/_components/spec-preview/json-render-ui.tsx`）。catalog のスキーマを通らない props の要素は描かない。アプリと同じドキュメントに描画するので、テーマ・フォントはアプリのものを継承し、proxy の CSP も効く
   - CSP の img-src は自分のオリジンと data:・blob: だけなので、Avatar の src が外の URL なら読み込めない。ブラウザで描き始めたとき（ペインを開く・画面を移る）は頭文字になる。サーバーで描いた最初の画面（`/chat/<threadId>`・`/artifacts/<artifactId>`・`/s/<slug>` を直接開くか再読み込みしたとき）は、ハイドレーションより前に読み込みが失敗して onError が届かず、壊れた画像の印が残った丸になる
   - 生成 UI のリンクとフォームでは、公開ページを含むどの面でも移動しない。`SpecPreview` がリンクのクリック（左・中・修飾キーつき・Enter）とフォームの送信の既定の動きを止め、サーバーで描いた画面ではハイドレーションが終わるまで根を inert にする（理由は `SpecPreview` の注釈）。右クリックや長押しのメニューとドラッグでは開ける
 - 同じ文書の画面より狭い枠に描くので、ビューポートのメディアクエリでは並べ方が変わらない。そのため system prompt の規則で、描く枠の幅（280〜960px ほど）を伝え、横に並べるときは Grid の `cols: 'auto-fit'` と `minItemSize` を使うよう求める。依頼に列の数があっても固定の cols にしない
