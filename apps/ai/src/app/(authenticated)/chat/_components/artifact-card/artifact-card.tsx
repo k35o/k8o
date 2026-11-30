@@ -57,8 +57,7 @@ export const ArtifactCard: FC<ArtifactCardProps> = ({
       {artifact.open === null ? null : (
         <div className={styles.actions}>
           <Button
-            color="base"
-            isActive={isActive}
+            color={isActive ? 'primary' : 'base'}
             onClick={onOpen}
             ref={buttonRef}
             size="sm"

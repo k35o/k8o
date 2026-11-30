@@ -2,11 +2,11 @@ import { isDeepStrictEqual } from 'node:util';
 
 import { buildUserPrompt } from '@json-render/core';
 import type { Spec } from '@json-render/core';
-import { validateGeneratedSpec } from '@k8ordo/ui/json-render';
-import type { GeneratedSpecIssue } from '@k8ordo/ui/json-render';
 
 import { truncateChars } from '@/shared/truncate-chars';
 
+import { validateGeneratedSpec } from './json-render-catalog';
+import type { GeneratedSpecIssue } from './json-render-catalog';
 import { parseSpecProse, toSpec } from './spec-message';
 
 export type UiSpecDraft = {

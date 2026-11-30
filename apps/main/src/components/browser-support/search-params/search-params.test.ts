@@ -17,7 +17,8 @@ const read = (search: string) => {
 };
 
 const rewrite = (search: string): string =>
-  browserSupportListState.search(
+  browserSupportListState.href(
+    '',
     browserSupportListState.parseUrl(new URLSearchParams(search)),
   );
 
@@ -402,20 +403,20 @@ describe('browserSupportListState の URL の読み', () => {
 describe('browserSupportListState の URL の書き', () => {
   describe('正常系', () => {
     it.each([
-      [{ widely: 'false' }, 'widely=false'],
-      [{ recent: 'true' }, 'recent=true'],
-      [{ year: '2024' }, 'year=2024'],
+      [{ widely: 'false' }, '?widely=false'],
+      [{ recent: 'true' }, '?recent=true'],
+      [{ year: '2024' }, '?year=2024'],
       [
         { year: '2024', newly: 'false', q: 'view' },
-        'q=view&newly=false&year=2024',
+        '?q=view&newly=false&year=2024',
       ],
     ] as const)('%j を %j と書く', (values, expected) => {
-      expect(browserSupportListState.search(values)).toBe(expected);
+      expect(browserSupportListState.href('', values)).toBe(expected);
     });
 
     it('既定の値は書かない', () => {
       expect(
-        browserSupportListState.search({
+        browserSupportListState.href('', {
           q: '',
           widely: 'true',
           newly: 'true',
@@ -430,13 +431,13 @@ describe('browserSupportListState の URL の書き', () => {
   describe('エッジケース', () => {
     it('既定と違う綴りと一覧に無い年は文字列のまま書き、既定と同じ文字列は書かない', () => {
       expect(rewrite('?widely=TRUE&recent=false&year=1999')).toBe(
-        'widely=TRUE&year=1999',
+        '?widely=TRUE&year=1999',
       );
     });
 
     it('同じキーが複数あれば最初の値だけを書く', () => {
       expect(rewrite('?year=2024&year=2025&widely=false&widely=true')).toBe(
-        'widely=false&year=2024',
+        '?widely=false&year=2024',
       );
     });
   });

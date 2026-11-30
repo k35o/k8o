@@ -14,11 +14,15 @@ const isOklch = (
 
 const root: TokenSet = tokens.resolutionOrder[0].sources[0];
 
+const DARK_MODIFIER = ':root color-scheme: dark';
+
 const darkModifier = tokens.resolutionOrder.find(
-  (entry) => entry.name === '.dark',
+  (entry) => entry.name === DARK_MODIFIER,
 );
 if (darkModifier?.type !== 'modifier') {
-  throw new Error('@k8ordo/ui の tokens に .dark の modifier が無い');
+  throw new Error(
+    `@k8ordo/ui の tokens に ${DARK_MODIFIER} の modifier が無い`,
+  );
 }
 const dark: TokenSet = darkModifier.contexts.on[0];
 

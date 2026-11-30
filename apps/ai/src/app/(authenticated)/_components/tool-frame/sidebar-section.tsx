@@ -2,8 +2,9 @@
 
 import { Button } from '@k8ordo/ui';
 import { PlusIcon } from '@k8ordo/ui/icons';
-import Link from 'next/link';
 import type { FC, ReactNode } from 'react';
+
+import { AnchorLink } from '@/app/_components/anchor-link';
 
 import { useSidebarMenu } from './sidebar-menu';
 
@@ -27,11 +28,8 @@ export const SidebarSection: FC<SidebarSectionProps> = ({
       <div className={styles.actions}>
         <Button
           color="primary"
-          renderItem={({ className, children: label }) => (
-            <Link className={className} href="/chat" onNavigate={close}>
-              {label}
-            </Link>
-          )}
+          href="/chat"
+          renderAnchor={(props) => <AnchorLink {...props} onNavigate={close} />}
           size="sm"
           startIcon={<PlusIcon size="sm" />}
           variant="solid"

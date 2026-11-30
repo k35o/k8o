@@ -1,5 +1,6 @@
 import type { Spec } from '@json-render/core';
-import type { UISpec } from '@k8ordo/ui/json-render';
+
+import type { UISpec } from './json-render-catalog';
 
 export type SpecProse = {
   title: string | null;

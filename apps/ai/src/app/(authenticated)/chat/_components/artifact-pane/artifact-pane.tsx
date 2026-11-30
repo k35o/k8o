@@ -2,9 +2,9 @@
 
 import { Alert, Badge, IconButton, ListBox } from '@k8ordo/ui';
 import { MaximizeIcon, PackageIcon, XIcon } from '@k8ordo/ui/icons';
-import Link from 'next/link';
 import type { FC, Ref } from 'react';
 
+import { AnchorLink } from '@/app/_components/anchor-link';
 import type { HighlightFn } from '@/app/_components/highlighted-code';
 import type {
   PaneArtifact,
@@ -75,7 +75,8 @@ export const ArtifactPane: FC<ArtifactPaneProps> = ({
         </h2>
         {versions.length >= 2 ? (
           <div className={styles.versions}>
-            <ListBox.Root
+            <ListBox
+              label="表示する版"
               // ListBox は今の値を選び直しても onChange を呼ぶ。追従中に今の版を選び直したとき、見た目の変わらない記録を history に積まないよう、版が変わるときだけ伝える
               onChange={(toolCallId) => {
                 if (toolCallId !== artifact.toolCallId) {
@@ -86,11 +87,9 @@ export const ArtifactPane: FC<ArtifactPaneProps> = ({
                 value: version.toolCallId,
                 label: `版 ${version.version.toString()}`,
               }))}
+              size="sm"
               value={artifact.toolCallId}
-            >
-              <ListBox.Trigger label="表示する版" size="sm" />
-              <ListBox.Content />
-            </ListBox.Root>
+            />
           </div>
         ) : artifact.state === 'done' ? (
           <Badge label={`版 ${artifact.version.toString()}`} size="sm" />
@@ -101,22 +100,9 @@ export const ArtifactPane: FC<ArtifactPaneProps> = ({
         <div className={styles.actions}>
           {artifact.state === 'done' ? (
             <IconButton
+              href={`/artifacts/${artifact.artifactId}?v=${artifact.version.toString()}`}
               label="作ったもののページを開く"
-              renderItem={({
-                className,
-                children,
-                'aria-label': ariaLabel,
-                triggerProps,
-              }) => (
-                <Link
-                  aria-label={ariaLabel}
-                  className={className}
-                  href={`/artifacts/${artifact.artifactId}?v=${artifact.version.toString()}`}
-                  {...triggerProps}
-                >
-                  {children}
-                </Link>
-              )}
+              renderAnchor={(props) => <AnchorLink {...props} />}
               size="sm"
             >
               <PackageIcon size="sm" />
@@ -133,12 +119,13 @@ export const ArtifactPane: FC<ArtifactPaneProps> = ({
           <div className={styles.expand}>
             <IconButton
               aria-pressed={expanded}
-              color={expanded ? 'primary' : 'transparent'}
+              color="primary"
               label="全画面で見る"
               onClick={() => {
                 onExpandedChange(!expanded);
               }}
               size="sm"
+              variant={expanded ? 'solid' : 'skeleton'}
             >
               <MaximizeIcon size="sm" />
             </IconButton>

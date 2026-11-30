@@ -50,10 +50,11 @@ export const DeckViewer: FC<{
   });
   useBroadcastViewerHeartbeat({ slug, sessionId });
   const current = slides[index] ?? slides[0];
-  const presenterHref = `${slideDeckState.href(`/talks/${slug}`, {
+  const presenterHref = slideDeckState.href(href('/talks/:slug', { slug }), {
     mode: 'presenter',
     session: sessionId,
-  })}#${slideHashOf(index)}`;
+    hash: slideHashOf(index),
+  });
 
   useEffect(() => {
     if (!isPresenting) return undefined;
@@ -79,21 +80,7 @@ export const DeckViewer: FC<{
       {!isMaximized && (
         <header className={styles.header}>
           <div className={styles.titleRow}>
-            <IconButton
-              color="transparent"
-              label="Talks一覧へ戻る"
-              renderItem={({
-                children: itemChildren,
-                disabled: _disabled,
-                triggerProps,
-                type: _type,
-                ...props
-              }) => (
-                <a href={href('/talks')} {...props} {...triggerProps}>
-                  {itemChildren}
-                </a>
-              )}
-            >
+            <IconButton href={href('/talks')} label="Talks一覧へ戻る">
               <XIcon />
             </IconButton>
             <p className={styles.title}>{title}</p>
@@ -144,6 +131,7 @@ export const DeckViewer: FC<{
               onClick={() => {
                 setIsPresenting(false);
               }}
+              variant="solid"
             >
               <XIcon />
             </IconButton>

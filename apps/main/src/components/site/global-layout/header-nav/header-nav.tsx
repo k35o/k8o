@@ -35,7 +35,6 @@ export const HeaderNav: FC = () => {
             isOpen={isLabOpen}
             onChange={setIsLabOpen}
             placement="bottom-start"
-            role="dialog"
           >
             <Popover.Trigger
               renderItem={(props) => (
@@ -50,18 +49,16 @@ export const HeaderNav: FC = () => {
                 </button>
               )}
             />
-            <Popover.Content
-              renderItem={(props) => (
-                <div {...props} aria-label="Lab" className={styles.panel}>
-                  <LabLinks
-                    onNavigate={() => {
-                      setIsLabOpen(false);
-                    }}
-                    pathname={pathname}
-                  />
-                </div>
-              )}
-            />
+            <Popover.Content label="Lab">
+              <div className={styles.panel}>
+                <LabLinks
+                  onNavigate={() => {
+                    setIsLabOpen(false);
+                  }}
+                  pathname={pathname}
+                />
+              </div>
+            </Popover.Content>
           </Popover.Root>
         </li>
       </ul>

@@ -4,7 +4,7 @@ import '@/i18n';
 import mPlus2LatinUrl from '@fontsource-variable/m-plus-2/files/m-plus-2-latin-wght-normal.woff2?url';
 import { ColorSchemeProvider, ColorSchemeScript } from '@k8ordo/color-scheme';
 import type { LayoutProps } from '@k8ordo/framework';
-import { UIProvider } from '@k8ordo/ui';
+import { ToastProvider } from '@k8ordo/ui';
 import { preload } from 'react-dom';
 
 import { WritingModeProvider } from '@/components/blog/blog-layout/writing-mode/writing-mode-context';
@@ -69,13 +69,13 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body className={styles.body}>
         <RootErrorBoundary>
           <ColorSchemeProvider>
-            <UIProvider>
+            <ToastProvider>
               <GlobalLayout minVersions={getBrowserMinVersions()}>
                 {/* ページを移っても縦書きの切り替えを保つため、/blog の layout ではなくルートに置く */}
                 <WritingModeProvider>{children}</WritingModeProvider>
               </GlobalLayout>
               <OfflineNotice />
-            </UIProvider>
+            </ToastProvider>
           </ColorSchemeProvider>
           <ServiceWorkerRegister />
         </RootErrorBoundary>

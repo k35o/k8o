@@ -3,8 +3,8 @@
 import { useAppState } from '@k8ordo/state';
 import { Alert } from '@k8ordo/ui';
 import type { BrowserMinVersions } from '@repo/helpers/browser/core-browsers';
-import { useCallback, useState } from 'react';
-import type { FC, ReactNode } from 'react';
+import { useState } from 'react';
+import type { FC } from 'react';
 
 import { BrowserSupportNoticeModal } from './browser-support-notice-modal';
 import { BROWSER_SUPPORT_MESSAGE } from './messages';
@@ -20,23 +20,6 @@ export const BrowserSupportNotice: FC<{
   const [{ dismissed }, updateNotice] = useAppState(noticeState);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Alert.action.renderItem はレンダー毎に新規定義すると lint(nested components)に
-  // 触れるため、安定参照にする。
-  const renderDetailLink = useCallback(
-    ({ children }: { children: ReactNode }): ReactNode => (
-      <button
-        className={styles.detailLink}
-        onClick={() => {
-          setIsModalOpen(true);
-        }}
-        type="button"
-      >
-        {children}
-      </button>
-    ),
-    [],
-  );
-
   if (isSupported) {
     return null;
   }
@@ -50,7 +33,17 @@ export const BrowserSupportNotice: FC<{
   return (
     <div className={styles.root}>
       <Alert
-        action={{ label: '詳しくはこちら', renderItem: renderDetailLink }}
+        action={
+          <button
+            className={styles.detailLink}
+            onClick={() => {
+              setIsModalOpen(true);
+            }}
+            type="button"
+          >
+            詳しくはこちら
+          </button>
+        }
         closeLabel="この通知を閉じる"
         message={BROWSER_SUPPORT_MESSAGE}
         onClose={() => {

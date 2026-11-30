@@ -2,10 +2,10 @@
 
 import { Badge, Button } from '@k8ordo/ui';
 import { BotMessageIcon } from '@k8ordo/ui/icons';
-import Link from 'next/link';
 import { useState } from 'react';
 import type { FC } from 'react';
 
+import { AnchorLink } from '@/app/_components/anchor-link';
 import type { HighlightFn } from '@/app/_components/highlighted-code';
 import { PrintButton } from '@/app/_components/print-button';
 import { ARTIFACT_KIND_LABELS } from '@/features/artifacts/interface/artifact-kind';
@@ -75,17 +75,8 @@ export const ArtifactDetail: FC<ArtifactDetailProps> = ({
           {selected.kind === 'slides' ? <PrintButton /> : null}
           <Button
             color="base"
-            renderItem={({ className, children }) => (
-              <Link
-                className={className}
-                href={{
-                  pathname: '/chat',
-                  query: { draft: editDraftOf(artifact.id, selected) },
-                }}
-              >
-                {children}
-              </Link>
-            )}
+            href={`/chat?${new URLSearchParams({ draft: editDraftOf(artifact.id, selected) }).toString()}`}
+            renderAnchor={(props) => <AnchorLink {...props} />}
             size="sm"
             startIcon={<BotMessageIcon size="sm" />}
             variant="outline"

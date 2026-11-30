@@ -18,6 +18,7 @@ import type * as demoDocument from './src/features/blog/application/demo-documen
 import type * as demos from './src/features/blog/application/demos.ts';
 import floor from './src/features/browser-support/infrastructure/browser-min-versions.json' with { type: 'json' };
 import { COLOR_SCHEME_SCRIPT_OPTIONS } from './src/shared/site/color-scheme-script.ts';
+import { SITE_URL } from './src/shared/site/site-url.ts';
 import { blogDemoScripts, demoBundler } from './src/site/blog-demo-scripts.ts';
 import type { TsxDemo } from './src/site/blog-demo-scripts.ts';
 import { browserTargets } from './src/site/browser-targets.ts';
@@ -204,6 +205,7 @@ const config: UserConfigFnPromise = async ({ command, isPreview }) => ({
     },
     framework({
       mode: 'static',
+      site: SITE_URL,
       reactCompiler: true,
       // vite dev だけ dev の値にする。vite preview はビルドと同じ値を送る
       headers: securityHeaders(

@@ -12,47 +12,21 @@ export const ExternalBlog: FC = () => (
   <div className={styles.root}>
     <IconButton
       color="base"
+      href="https://qiita.com/k8o"
       label="Qiitaのアカウント"
-      renderItem={({
-        children,
-        disabled: _disabled,
-        triggerProps,
-        type: _type,
-        ...props
-      }) => (
-        <a
-          href="https://qiita.com/k8o"
-          rel="noopener noreferrer"
-          target="_blank"
-          {...props}
-          {...triggerProps}
-        >
-          {children}
-        </a>
-      )}
+      rel="noopener noreferrer"
+      target="_blank"
+      variant="solid"
     >
       <QiitaIcon />
     </IconButton>
     <IconButton
       color="base"
+      href="/blog/feed"
       label="RSSフィード"
-      renderItem={({
-        children,
-        disabled: _disabled,
-        triggerProps,
-        type: _type,
-        ...props
-      }) => (
-        <a
-          href="/blog/feed"
-          rel="noopener noreferrer"
-          target="_blank"
-          {...props}
-          {...triggerProps}
-        >
-          {children}
-        </a>
-      )}
+      rel="noopener noreferrer"
+      target="_blank"
+      variant="solid"
     >
       <RssIcon />
     </IconButton>

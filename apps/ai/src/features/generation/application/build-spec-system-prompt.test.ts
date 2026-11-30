@@ -1,8 +1,8 @@
 import type { Spec } from '@json-render/core';
-import { validateGeneratedSpec } from '@k8ordo/ui/json-render';
 import { describe, expect, it } from 'vitest';
 
 import { buildSpecSystemPrompt } from './build-spec-system-prompt';
+import { validateGeneratedSpec } from './json-render-catalog';
 
 const badge = (label: string): Spec['elements'][string] => ({
   type: 'Badge',

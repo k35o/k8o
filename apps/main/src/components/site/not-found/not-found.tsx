@@ -20,19 +20,7 @@ export const NotFound: FC = () => (
       srcSet={`${notFound640} 640w, ${notFound960} 960w, ${notFoundImage} 1280w`}
       width={1280}
     />
-    <Button
-      renderItem={({
-        children,
-        disabled: _disabled,
-        type: _type,
-        ...props
-      }) => (
-        <a href={href('/')} {...props}>
-          {children}
-        </a>
-      )}
-      size="lg"
-    >
+    <Button href={href('/')} size="lg">
       トップへ戻る
     </Button>
     {/* sitemap.xml と llms.txt はファイルで、先読みするとペイロードの 404 を取りにいく */}

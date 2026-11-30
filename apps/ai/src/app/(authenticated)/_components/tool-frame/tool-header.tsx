@@ -17,12 +17,7 @@ export const ToolHeader: FC<ToolHeaderProps> = ({ children }) => {
   return (
     <header className={styles.root}>
       <div className={styles.menu}>
-        <IconButton
-          color="transparent"
-          label="メニューを開く"
-          onClick={open}
-          size="sm"
-        >
+        <IconButton label="メニューを開く" onClick={open} size="sm">
           <MenuIcon size="sm" />
         </IconButton>
       </div>

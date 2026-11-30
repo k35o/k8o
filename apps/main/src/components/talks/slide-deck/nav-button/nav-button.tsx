@@ -12,10 +12,9 @@ type Props = {
 
 export const NavButton: FC<Props> = ({ direction, disabled, onAction }) => (
   <IconButton
-    color="transparent"
+    action={onAction}
     disabled={disabled}
     label={direction === 'prev' ? '前のスライド' : '次のスライド'}
-    onAction={onAction}
   >
     <ChevronIcon direction={direction === 'prev' ? 'left' : 'right'} />
   </IconButton>

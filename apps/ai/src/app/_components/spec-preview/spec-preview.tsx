@@ -1,10 +1,10 @@
 'use client';
 
 import type { Spec } from '@json-render/core';
-import { JsonRenderUI } from '@k8ordo/ui/json-render/registry';
 import type { FC, MouseEvent } from 'react';
 
 import { useHydrated } from '../hydrated';
+import { JsonRenderUI } from './json-render-ui';
 
 import styles from './spec-preview.module.css';
 
@@ -32,7 +32,7 @@ const preventMiddleClickNavigation = (event: MouseEvent): void => {
   }
 };
 
-// 生成された spec を @k8ordo/ui の registry でアプリと同じ文書に描画するので、
+// 生成された spec を @k8ordo/ui の部品でアプリと同じ文書に描画するので、
 // テーマ・フォントはアプリのものをそのまま継承する。空状態の分岐は呼び出し側が持つ。
 export const SpecPreview: FC<SpecPreviewProps> = ({
   spec,

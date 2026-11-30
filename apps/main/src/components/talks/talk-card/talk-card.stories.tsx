@@ -110,7 +110,9 @@ export const HasSlideLink = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const slideLink = canvas.getByRole('link', { name: 'テスト発表' });
+    const slideLink = canvas.getByRole('link', {
+      name: 'テスト発表 新しいタブで開きます',
+    });
     await expect(slideLink).toHaveAttribute(
       'href',
       'https://slides.example.com/my-slides',

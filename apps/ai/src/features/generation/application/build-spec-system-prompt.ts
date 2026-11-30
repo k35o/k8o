@@ -1,4 +1,6 @@
-import { catalog, uiRules } from '@k8ordo/ui/json-render';
+import { catalogRules } from '@k8ordo/ui/catalog';
+
+import { catalog } from './json-render-catalog';
 
 const K8O_SYSTEM =
   'あなたは k8o のデザインシステム「@k8ordo/ui」に精通した UI デザイナーです。ユーザーの要望から、@k8ordo/ui コンポーネントで構成された UI を生成します。';
@@ -31,5 +33,5 @@ export const buildSpecSystemPrompt = (): string =>
     // oxlint-disable-next-line typescript/no-deprecated -- 非推奨なのは旧別名の'generate'/'chat'だが、@deprecatedがmodeプロパティ自体に付いているため現行値の'inline'でも警告が出る
     mode: 'inline',
     system: K8O_SYSTEM,
-    customRules: [...uiRules, ...RESPONSE_RULES, ...LAYOUT_RULES],
+    customRules: [...catalogRules, ...RESPONSE_RULES, ...LAYOUT_RULES],
   });

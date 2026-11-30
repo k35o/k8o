@@ -1,7 +1,7 @@
 import { ColorSchemeProvider, colorSchemeState } from '@k8ordo/color-scheme';
 import type { ColorScheme } from '@k8ordo/color-scheme';
-import { resetStateRegistry } from '@k8ordo/state';
-import { UIProvider } from '@k8ordo/ui';
+import { resetStateRegistry } from '@k8ordo/state/testing';
+import { ToastProvider } from '@k8ordo/ui';
 import addonA11y from '@storybook/addon-a11y';
 // root entry ('@storybook/addon-docs') は 'mdx/types' への module augmentation で
 // @types/mdx の JSX 参照を React の JSX.Element に差し替える。augmentation を持たない
@@ -84,7 +84,7 @@ export default definePreview({
   },
 
   decorators: [
-    function WithUIProvider(Story, { globals, parameters }) {
+    function WithProviders(Story, { globals, parameters }) {
       const theme = (parameters['theme'] ??
         globals['theme'] ??
         'light') as ColorScheme;
@@ -92,12 +92,12 @@ export default definePreview({
       return (
         // 何も保存していないときは defaultPreference のテーマで描く
         <ColorSchemeProvider defaultPreference={theme}>
-          <UIProvider>
+          <ToastProvider>
             <div className="story-canvas">
               <Background />
               <Story />
             </div>
-          </UIProvider>
+          </ToastProvider>
         </ColorSchemeProvider>
       );
     },

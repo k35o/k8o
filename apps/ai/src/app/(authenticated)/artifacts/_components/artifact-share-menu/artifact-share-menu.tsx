@@ -1,17 +1,8 @@
 'use client';
 
-import {
-  Button,
-  Dialog,
-  DropdownMenu,
-  IconButton,
-  Modal,
-  Popover,
-  Spinner,
-  useToast,
-} from '@k8ordo/ui';
+import { Button, Dialog, DropdownMenu, Spinner, useToast } from '@k8ordo/ui';
 import { LockIcon, LockOpenIcon } from '@k8ordo/ui/icons';
-import { useId, useState, useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import type { FC } from 'react';
 
 import type { ArtifactShare } from '@/features/artifacts/interface/queries';
@@ -70,7 +61,6 @@ export const ArtifactShareMenu: FC<ArtifactShareMenuProps> = ({
   const [busy, startTransition] = useTransition();
   const [confirming, setConfirming] = useState(false);
   const { open } = useToast();
-  const descriptionId = useId();
   const versionLabel = `版 ${selectedVersion.toString()}`;
 
   const publish = (): void => {
@@ -164,30 +154,22 @@ export const ArtifactShareMenu: FC<ArtifactShareMenuProps> = ({
   return (
     <>
       <DropdownMenu.Root placement="bottom-end">
-        {/* IconTrigger は大きさが md に決まっていて見出しのほかの操作とそろわないので、Popover.Trigger に sm の IconButton を描く。
-            IconButton の Tooltip はメニューと同じ要素に anchor-name を書き、メニューの位置がずれるので切る */}
-        <Popover.Trigger
-          renderItem={(props) => (
-            <IconButton
-              color="base"
-              label={
-                share === null
-                  ? '共有（非公開）'
-                  : `共有（版 ${share.version.toString()} を公開中）`
-              }
-              size="sm"
-              tooltipDisabled
-              {...props}
-            >
-              {busy ? (
-                <Spinner label="処理中" size="sm" />
-              ) : share === null ? (
-                <LockIcon size="sm" />
-              ) : (
-                <LockOpenIcon size="sm" />
-              )}
-            </IconButton>
-          )}
+        <DropdownMenu.IconTrigger
+          icon={
+            busy ? (
+              <Spinner label="処理中" size="sm" />
+            ) : share === null ? (
+              <LockIcon size="sm" />
+            ) : (
+              <LockOpenIcon size="sm" />
+            )
+          }
+          label={
+            share === null
+              ? '共有（非公開）'
+              : `共有（版 ${share.version.toString()} を公開中）`
+          }
+          size="sm"
         />
         <DropdownMenu.Content>
           {items.map((item) => (
@@ -199,35 +181,30 @@ export const ArtifactShareMenu: FC<ArtifactShareMenuProps> = ({
           ))}
         </DropdownMenu.Content>
       </DropdownMenu.Root>
-      <Modal
-        aria-describedby={descriptionId}
+      <Dialog
+        description={
+          <p className={styles.description}>
+            今のリンクは使えなくなります。公開し直すと別のリンクになります。
+          </p>
+        }
         isOpen={confirming}
         onClose={closeConfirm}
+        title="非公開にしますか"
       >
-        <Dialog.Root>
-          <Dialog.Header onClose={closeConfirm} title="非公開にしますか" />
-          <Dialog.Content>
-            <div className={styles.confirm}>
-              <p className={styles.description} id={descriptionId}>
-                今のリンクは使えなくなります。公開し直すと別のリンクになります。
-              </p>
-              <div className={styles.confirmActions}>
-                <Button
-                  color="base"
-                  onClick={closeConfirm}
-                  size="sm"
-                  variant="outline"
-                >
-                  キャンセル
-                </Button>
-                <Button onAction={unpublish} size="sm">
-                  非公開にする
-                </Button>
-              </div>
-            </div>
-          </Dialog.Content>
-        </Dialog.Root>
-      </Modal>
+        <div className={styles.confirmActions}>
+          <Button
+            color="base"
+            onClick={closeConfirm}
+            size="sm"
+            variant="outline"
+          >
+            キャンセル
+          </Button>
+          <Button action={unpublish} size="sm">
+            非公開にする
+          </Button>
+        </div>
+      </Dialog>
     </>
   );
 };

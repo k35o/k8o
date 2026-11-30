@@ -3,9 +3,10 @@ import { join, resolve } from 'node:path';
 
 import type { Spec } from '@json-render/core';
 import * as ui from '@k8ordo/ui';
+import { catalog, isCatalogName } from '@k8ordo/ui/catalog';
+import type { AnyCatalogEntry } from '@k8ordo/ui/catalog';
+import { rendererOf } from '@k8ordo/ui/catalog/render';
 import * as icons from '@k8ordo/ui/icons';
-import { catalog } from '@k8ordo/ui/json-render';
-import { registry } from '@k8ordo/ui/json-render/registry';
 import type { ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
 
@@ -13,28 +14,34 @@ import {
   CARD_PADDING,
   CONVERTED_PROPS,
   EXCLUDED_PROPS,
-  FIELD_TYPE_INPUTS,
+  FORM_CONTROL_FIELDS,
   iconComponentOf,
   specToTsx,
 } from './spec-to-tsx';
 
-// registry の描画関数をそのまま呼び、実際に描かれる要素を取り出す。手書きの
-// 対応表を registry のソースの写しではなく描画結果と突き合わせるため。
-// registry の値は ComponentType なので TS からは直接呼べず、実体が関数である
-// ことに寄せてキャストしている。Icon / Card は element しか見ない。
+type Rendered = ReactElement<Record<string, unknown>>;
+
+// renderers の描画関数をそのまま呼び、実際に描かれる要素を取り出す。手書きの
+// 対応表を renderers のソースの写しではなく描画結果と突き合わせるため。
 const renderWidget = (
   type: string,
   props: Record<string, unknown>,
-): ReactElement => {
-  const render = registry[type] as unknown as
-    | ((args: {
-        element: { type: string; props: Record<string, unknown> };
-      }) => ReactElement)
-    | undefined;
-  if (render === undefined) {
-    throw new Error(`registry に ${type} が無い`);
+): Rendered => {
+  if (!isCatalogName(type)) {
+    throw new Error(`catalog に ${type} が無い`);
   }
-  return render({ element: { type, props } });
+  const entry: AnyCatalogEntry = catalog[type];
+  const rendered = rendererOf(type)({
+    props,
+    children: [],
+    value: entry.value?.initial(props),
+    setValue: () => undefined,
+  });
+  if (typeof rendered !== 'object' || rendered === null) {
+    throw new Error(`${type} が要素を描かなかった`);
+  }
+  // 描画の戻り値は ReactNode で、ここまでで要素に絞った
+  return rendered as Rendered;
 };
 
 const exportedComponents: Record<string, unknown> = ui;
@@ -43,15 +50,15 @@ const exportedIcons: Record<string, unknown> = icons;
 const renderedIconComponent = (iconName: string): unknown =>
   renderWidget('Icon', { name: iconName }).type;
 
-// registry の Card は children を padding つきの div で包む。その className は
+// renderers の Card は children を padding つきの div で包む。その className は
 // CSS Modules のハッシュなので、同梱の CSS から padding の --spacing 倍率を読み、
 // CARD_PADDING の倍率と突き合わせる。dist の CSS は exports に無いため、
 // ファイルとして読む
 const renderedCardClassName = (size: string): string => {
   const inner = renderWidget('Card', { size }).props as {
-    children: ReactElement;
+    children: ReactElement<{ className: string }>;
   };
-  return (inner.children.props as { className: string }).className;
+  return inner.children.props.className;
 };
 
 const uiDistDir = realpathSync(
@@ -71,14 +78,15 @@ const paddingSpacingOf = (className: string): number | null => {
 
 // catalog のコンポーネント名 → prop 名。手書きの対応表と突き合わせる正の側。
 const CATALOG_PROP_KEYS: Record<string, readonly string[]> = Object.fromEntries(
-  Object.entries(catalog.data.components).map(([name, component]) => [
+  Object.entries(catalog).map(([name, entry]) => [
     name,
-    Object.keys(component.props.shape),
+    Object.keys(entry.props.shape),
   ]),
 );
 
 const convertedProps: Record<string, readonly string[]> = CONVERTED_PROPS;
 const excludedProps: Record<string, readonly string[]> = EXCLUDED_PROPS;
+const formControlFields: Record<string, boolean> = FORM_CONTROL_FIELDS;
 
 const convertedCases = Object.keys(convertedProps).map((name) => ({
   name,
@@ -105,9 +113,84 @@ const orphanExcludedComponents = Object.keys(excludedProps).filter(
   (name) => !(name in convertedProps),
 );
 
+// 入力欄に書ける prop の値。defaultValue は描画が value に替えるので入れない
+const FIELD_PROP_SAMPLES: Record<string, unknown> = {
+  name: 'field',
+  label: 'ラベル',
+  helpText: '補足',
+  disabled: true,
+  placeholder: '例',
+  invalid: true,
+  readOnly: true,
+  type: 'email',
+  rows: 3,
+  autoResize: true,
+  min: 1,
+  max: 9,
+  step: 2,
+  options: [{ value: 'a', label: 'A' }],
+};
+
+const fieldPropsOf = (name: string): Record<string, unknown> =>
+  Object.fromEntries(
+    (CATALOG_PROP_KEYS[name] ?? []).flatMap((key) =>
+      key in FIELD_PROP_SAMPLES ? [[key, FIELD_PROP_SAMPLES[key]]] : [],
+    ),
+  );
+
+const FIELD_WIRING = {
+  id: 'field-id',
+  'aria-describedby': undefined,
+  'aria-labelledby': 'field-label',
+  disabled: true,
+  invalid: false,
+  required: false,
+};
+
+const renderedInputOf = (control: Rendered): Rendered => {
+  const { renderInput } = control.props as {
+    renderInput: (wiring: typeof FIELD_WIRING) => Rendered;
+  };
+  return renderInput(FIELD_WIRING);
+};
+
+const isField = (name: string): boolean => {
+  if (!isCatalogName(name)) {
+    return false;
+  }
+  const entry: AnyCatalogEntry = catalog[name];
+  return entry.value !== undefined;
+};
+
+const fieldCases = Object.keys(convertedProps)
+  .filter(isField)
+  .map((name) => ({ name, wrapped: name in formControlFields }));
+
+const CONTROL_PROPS = new Set(['label', 'helpText', 'disabled']);
+
+// disabled は FormControl が受け、renderInput に渡す束で入力欄にも届く
+const CONTROL_ONLY_PROPS = new Set(['label', 'helpText']);
+
+const formControlCases = Object.entries(formControlFields).map(
+  ([name, group]) => {
+    const props = fieldPropsOf(name);
+    const written = Object.keys(props);
+    return {
+      name,
+      labelAs: group ? 'group' : 'label',
+      props,
+      written,
+      controlKeys: written.filter((key) => CONTROL_PROPS.has(key)),
+      inputKeys: written
+        .filter((key) => !CONTROL_ONLY_PROPS.has(key))
+        .toSorted(),
+    };
+  },
+);
+
 describe('specToTsx', () => {
   describe('正常系', () => {
-    it('Stack / Card / Heading / FormControl / Button を実 API の TSX へ変換する', () => {
+    it('Stack / Card / Heading / TextField / Button を実 API の TSX へ変換する', () => {
       const spec: Spec = {
         root: 'page',
         elements: {
@@ -126,8 +209,8 @@ describe('specToTsx', () => {
             children: ['name', 'submit'],
           },
           name: {
-            type: 'FormControl',
-            props: { label: 'お名前', name: 'name', required: true },
+            type: 'TextField',
+            props: { name: 'name', label: 'お名前', helpText: '本名で' },
           },
           submit: {
             type: 'Button',
@@ -145,7 +228,7 @@ export default function Preview() {
       <Heading level="h2">お問い合わせ</Heading>
       <Card variant="shadow">
         <div style={{ padding: 'calc(var(--spacing) * 8)' }}>
-          <FormControl label="お名前" required
+          <FormControl label="お名前" helpText="本名で"
             renderInput={(props) => (
               <TextField {...props} name="name" />
             )}
@@ -159,7 +242,7 @@ export default function Preview() {
 `);
     });
 
-    it('href 付き Button は renderItem のリンクとして展開する', () => {
+    it('href 付き Button は href でリンクにする', () => {
       const spec: Spec = {
         root: 'b',
         elements: {
@@ -169,14 +252,12 @@ export default function Preview() {
           },
         },
       };
-      const tsx = specToTsx(spec);
-      expect(tsx).toContain(
-        'renderItem={({ children, disabled: _disabled, type: _type, ...props }) => (',
+      expect(specToTsx(spec)).toContain(
+        '<Button href="https://k8o.me">詳細を見る</Button>',
       );
-      expect(tsx).toContain('<a {...props} href="https://k8o.me">');
     });
 
-    it('グループ入力はラベルの span と aria-labelledby を伴って展開する', () => {
+    it('グループ入力は FormControl の labelAs="group" で見出しを付ける', () => {
       const spec: Spec = {
         root: 'g',
         elements: {
@@ -194,12 +275,11 @@ export default function Preview() {
         },
       };
       const tsx = specToTsx(spec);
-      expect(tsx).toContain('id="interests-label">興味のある分野</span>');
       expect(tsx).toContain(
-        '<CheckboxGroup.Root aria-labelledby="interests-label" name="interests">',
+        '<FormControl label="興味のある分野" labelAs="group"',
       );
       expect(tsx).toContain(
-        '<CheckboxGroup.Item itemValue="css" label="CSS" />',
+        '<CheckboxGroup {...props} name="interests" options={[{"value":"css","label":"CSS"},{"value":"a11y","label":"アクセシビリティ"}]} />',
       );
     });
 
@@ -217,16 +297,21 @@ export default function Preview() {
       );
     });
 
-    it('StatusIcon は AlertIcon にして import する', () => {
+    it('IconButton のアイコンは、ボタンと同じ大きさで描く', () => {
       const spec: Spec = {
-        root: 'i',
+        root: 'b',
         elements: {
-          i: { type: 'StatusIcon', props: { status: 'warning', size: 'sm' } },
+          b: {
+            type: 'IconButton',
+            props: { icon: 'x', label: '閉じる', size: 'sm', variant: 'solid' },
+          },
         },
       };
       const tsx = specToTsx(spec);
-      expect(tsx).toContain('<AlertIcon status="warning" size="sm" />');
-      expect(tsx).toContain("import { AlertIcon } from '@k8ordo/ui/icons';");
+      expect(tsx).toContain(
+        '<IconButton label="閉じる" size="sm" variant="solid">',
+      );
+      expect(tsx).toContain('<XIcon size="sm" />');
     });
 
     it('Textarea は rows / autoResize も属性へ変換する', () => {
@@ -235,12 +320,12 @@ export default function Preview() {
         elements: {
           t: {
             type: 'Textarea',
-            props: { name: 'body', rows: 6, autoResize: true },
+            props: { name: 'body', label: '本文', rows: 6, autoResize: true },
           },
         },
       };
       expect(specToTsx(spec)).toContain(
-        '<Textarea name="body" rows={6} autoResize />',
+        '<Textarea {...props} name="body" rows={6} autoResize />',
       );
     });
 
@@ -259,7 +344,7 @@ export default function Preview() {
       );
     });
 
-    it('ListBox は Root / Trigger / Content の組み立てへ展開する', () => {
+    it('ListBox は label と options を持つ 1 つのタグにする', () => {
       const spec: Spec = {
         root: 'l',
         elements: {
@@ -274,23 +359,22 @@ export default function Preview() {
           },
         },
       };
-      const tsx = specToTsx(spec);
-      expect(tsx).toContain(
-        '<ListBox.Root options={[{"value":"apple","label":"りんご"}]} defaultValue="apple">',
+      expect(specToTsx(spec)).toContain(
+        '<ListBox label="果物" options={[{"value":"apple","label":"りんご"}]} defaultValue="apple" />',
       );
-      expect(tsx).toContain('<ListBox.Trigger label="果物" />');
-      expect(tsx).toContain('<ListBox.Content />');
     });
 
-    it('Form は action を属性へ変換する', () => {
+    it('Form は子を包む', () => {
       const spec: Spec = {
         root: 'f',
         elements: {
-          f: { type: 'Form', props: { action: '/subscribe' }, children: ['b'] },
+          f: { type: 'Form', props: {}, children: ['b'] },
           b: { type: 'Button', props: { label: '送信' } },
         },
       };
-      expect(specToTsx(spec)).toContain('<Form action="/subscribe">');
+      expect(specToTsx(spec)).toContain(`    <Form>
+      <Button>送信</Button>
+    </Form>`);
     });
   });
 
@@ -326,18 +410,39 @@ export default function Preview() {
       expect(tsx).not.toContain('$state: ');
     });
 
+    it('on で結んだ操作は TSX にせず NOTE を残す', () => {
+      const spec: Spec = {
+        root: 'b',
+        elements: {
+          b: {
+            type: 'Button',
+            props: { label: '保存' },
+            on: {
+              press: {
+                action: 'setState',
+                params: { statePath: '/saved', value: true },
+              },
+            },
+          },
+        },
+      };
+      const tsx = specToTsx(spec);
+      expect(tsx).toContain('// NOTE: on を持つ要素があった');
+      expect(tsx).toContain('<Button>保存</Button>');
+    });
+
     it('catalog に無い PasswordInput の readOnly は属性へ出さない', () => {
       const spec: Spec = {
         root: 'p',
         elements: {
           p: {
             type: 'PasswordInput',
-            props: { name: 'password', readOnly: true },
+            props: { name: 'password', label: 'パスワード', readOnly: true },
           },
         },
       };
       const tsx = specToTsx(spec);
-      expect(tsx).toContain('<PasswordInput name="password" />');
+      expect(tsx).toContain('<PasswordInput {...props} name="password" />');
       expect(tsx).not.toContain('readOnly');
     });
 
@@ -368,8 +473,8 @@ export default function Preview() {
   // 手書きの対応表は @k8ordo/ui のバージョンアップで黙って古びるため、
   // インストール済み catalog と機械的に照合して転記漏れを検知する。
   describe('catalogとのドリフト検知', () => {
-    it.each(catalog.data.components.Icon.props.shape.name.options)(
-      'アイコン %s の対応先が registry の描画するコンポーネントと一致する',
+    it.each(catalog.Icon.props.shape.name.options)(
+      'アイコン %s の対応先が renderers の描画するコンポーネントと一致する',
       (iconName) => {
         expect(exportedIcons[String(iconComponentOf(iconName))]).toBe(
           renderedIconComponent(iconName),
@@ -383,32 +488,55 @@ export default function Preview() {
 
     it('CARD_PADDING のキーが catalog の Card.size と1対1で一致する', () => {
       const sizeOptions: readonly string[] =
-        catalog.data.components.Card.props.shape.size.unwrap().options;
+        catalog.Card.props.shape.size.unwrap().options;
       expect(Object.keys(CARD_PADDING).toSorted()).toStrictEqual(
         [...sizeOptions].toSorted(),
       );
     });
 
     it.each(Object.entries(CARD_PADDING))(
-      'Card の size %s のパディング（--spacing の %d 倍）が registry の描画と一致する',
+      'Card の size %s のパディング（--spacing の %d 倍）が renderers の描画と一致する',
       (size, spacing) => {
         expect(paddingSpacingOf(renderedCardClassName(size))).toBe(spacing);
       },
     );
 
-    it('FIELD_TYPE_INPUTS のキーが catalog の FormControl.fieldType と1対1で一致する', () => {
-      const fieldTypeOptions: readonly string[] =
-        catalog.data.components.FormControl.props.shape.fieldType.unwrap()
-          .options;
-      expect(Object.keys(FIELD_TYPE_INPUTS).toSorted()).toStrictEqual(
-        [...fieldTypeOptions].toSorted(),
-      );
-    });
+    it.each(fieldCases)(
+      '$name を FormControl で包むかどうかが renderers の描画と一致する',
+      ({ name, wrapped }) => {
+        expect(
+          renderWidget(name, fieldPropsOf(name)).type === ui.FormControl,
+        ).toBe(wrapped);
+      },
+    );
 
-    it.each(Object.values(FIELD_TYPE_INPUTS))(
-      'FIELD_TYPE_INPUTS の対応先 %s が @k8ordo/ui の export として実在する',
-      (componentName) => {
-        expect(exportedComponents[componentName]).toBeDefined();
+    it.each(formControlCases)(
+      '$name の labelAs が renderers の描画と一致する',
+      ({ name, labelAs, props }) => {
+        expect(renderWidget(name, props).props['labelAs']).toBe(labelAs);
+      },
+    );
+
+    it.each(formControlCases)(
+      '$name の renderInput の中身が、同じ名前の @k8ordo/ui の部品である',
+      ({ name, props }) => {
+        expect(renderedInputOf(renderWidget(name, props)).type).toBe(
+          exportedComponents[name],
+        );
+      },
+    );
+
+    it.each(formControlCases)(
+      '$name の label・helpText・disabled だけを renderers も FormControl に渡す',
+      ({ name, props, written, controlKeys, inputKeys }) => {
+        const control = renderWidget(name, props);
+        const input = renderedInputOf(control);
+        expect(
+          written.filter((key) => control.props[key] === props[key]),
+        ).toStrictEqual(controlKeys);
+        expect(
+          written.filter((key) => input.props[key] === props[key]).toSorted(),
+        ).toStrictEqual(inputKeys);
       },
     );
 

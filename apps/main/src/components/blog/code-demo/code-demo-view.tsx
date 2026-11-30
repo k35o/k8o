@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, IconButton, Modal } from '@k8ordo/ui';
+import { Button, Dialog, IconButton } from '@k8ordo/ui';
 import { cn } from '@repo/helpers/cn';
 import { useState } from 'react';
 import type { FC, ReactNode } from 'react';
@@ -100,41 +100,39 @@ export const CodeDemoView: FC<Props> = ({
             ref={observeResult}
             replayIcon={replayIcon}
           />
-          <Modal
-            aria-label="動く例を広げて表示"
+          <Dialog
             isOpen={isDetailOpen}
+            label="動く例を広げて表示"
             onClose={closeDetail}
             side="bottom"
           >
-            <div className={styles.detailFrame}>
-              <div className={styles.detailBar}>
-                <IconButton label="閉じる" onClick={closeDetail} size="sm">
-                  {closeIcon}
-                </IconButton>
-              </div>
-              {isDetailOpen && (
-                <div className={styles.detail}>
-                  <div
-                    className={cn(
-                      'code-annotate-demo-code code-annotate-detail',
-                      styles.detailCode,
-                    )}
-                  >
-                    {children}
-                  </div>
-                  <div className={styles.detailResult}>
-                    <DemoResult
-                      allow={allow}
-                      demoDocument={demoDocument}
-                      name={name}
-                      onReplay={reloadIfMissing}
-                      replayIcon={replayIcon}
-                    />
-                  </div>
-                </div>
-              )}
+            <div className={styles.detailBar}>
+              <IconButton label="閉じる" onClick={closeDetail} size="sm">
+                {closeIcon}
+              </IconButton>
             </div>
-          </Modal>
+            {isDetailOpen && (
+              <div className={styles.detail}>
+                <div
+                  className={cn(
+                    'code-annotate-demo-code code-annotate-detail',
+                    styles.detailCode,
+                  )}
+                >
+                  {children}
+                </div>
+                <div className={styles.detailResult}>
+                  <DemoResult
+                    allow={allow}
+                    demoDocument={demoDocument}
+                    name={name}
+                    onReplay={reloadIfMissing}
+                    replayIcon={replayIcon}
+                  />
+                </div>
+              </div>
+            )}
+          </Dialog>
         </div>
       </div>
     </CodeGroupTransitionContext>

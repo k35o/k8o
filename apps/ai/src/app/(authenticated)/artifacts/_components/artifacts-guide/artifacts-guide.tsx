@@ -2,8 +2,9 @@
 
 import { Button, EmptyState } from '@k8ordo/ui';
 import { BotMessageIcon, PackageIcon } from '@k8ordo/ui/icons';
-import Link from 'next/link';
 import type { FC } from 'react';
+
+import { AnchorLink } from '@/app/_components/anchor-link';
 
 import { ToolHeader } from '../../../_components/tool-frame';
 
@@ -20,11 +21,8 @@ export const ArtifactsGuide: FC = () => (
         action={
           <Button
             color="primary"
-            renderItem={({ className, children }) => (
-              <Link className={className} href="/chat">
-                {children}
-              </Link>
-            )}
+            href="/chat"
+            renderAnchor={(props) => <AnchorLink {...props} />}
             size="sm"
             startIcon={<BotMessageIcon size="sm" />}
             variant="solid"

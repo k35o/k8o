@@ -190,9 +190,6 @@
   width: calc(var(--spacing) * 80);
   max-width: calc(100vw - var(--spacing) * 8);
   padding: calc(var(--spacing) * 2);
-  border-radius: var(--radius-xl);
-  background-color: var(--color-bg-raised);
-  box-shadow: var(--shadow-lg);
 }
 
 .label {
