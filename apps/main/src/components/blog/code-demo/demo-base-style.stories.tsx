@@ -62,6 +62,7 @@ const styleOf = (
 
 const meta = preview.meta({
   title: 'app/blog/code-demo/base-style',
+  tags: ['contrast-more'],
   render: () => (
     <div>
       <Button color="base" size="md" variant="solid">
@@ -105,6 +106,9 @@ const compareWithUi =
       ).toBe('TEXTAREA');
     });
     const demo = frame.contentDocument ?? document;
+    await expect(getComputedStyle(demo.documentElement).colorScheme).toBe(
+      'light dark',
+    );
     demo.documentElement.style.colorScheme = theme;
     await Promise.all(
       demo.getAnimations().map(async ({ finished }) => finished),

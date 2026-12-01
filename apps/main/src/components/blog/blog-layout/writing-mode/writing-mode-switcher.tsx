@@ -14,11 +14,12 @@ export const WritingModeSwitcher: FC = () => {
 
   return (
     <IconButton
+      action={toggle}
       aria-pressed={isVertical}
       color="base"
       label={label}
-      onAction={toggle}
       size="md"
+      variant="solid"
     >
       {isVertical ? (
         <TextHorizontalIcon size="md" />

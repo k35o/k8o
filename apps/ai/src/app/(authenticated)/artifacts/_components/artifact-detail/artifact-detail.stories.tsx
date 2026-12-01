@@ -35,10 +35,10 @@ const PRICING: Spec = {
     },
     title: { type: 'Heading', props: { level: 'h2', label: '料金プラン' } },
     more: { type: 'Anchor', props: { label: '詳しく見る', href: '/chat' } },
-    form: { type: 'Form', props: { action: '/chat' }, children: ['keyword'] },
+    form: { type: 'Form', props: {}, children: ['keyword'] },
     keyword: {
-      type: 'FormControl',
-      props: { label: 'キーワード', name: 'keyword' },
+      type: 'TextField',
+      props: { name: 'keyword', label: 'キーワード' },
     },
   },
 };

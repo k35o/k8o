@@ -8,7 +8,6 @@ import {
   Dialog,
   FormControl,
   IconButton,
-  Modal,
   Textarea,
   useToast,
 } from '@k8ordo/ui';
@@ -85,34 +84,28 @@ const ContactToMeModal: FC<{
   const message = form.field('message');
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose}>
-      <Dialog.Root>
-        <Dialog.Header onClose={onClose} title="お問い合わせ" />
-        <Dialog.Content>
-          <form {...form.props} action={formAction} className={styles.form}>
-            <FormControl
-              errorText={message.error}
-              helpText="255文字以内で入力してください"
-              invalid={message.invalid}
-              label="不具合やご要望をご記入ください"
-              renderInput={(props) => (
-                <Textarea {...props} {...message.input} rows={5} />
-              )}
-            />
-            <p className={styles.issueNote}>
-              <Anchor href="https://github.com/k35o/k8o/issues/new">
-                GitHub&nbsp;Issue
-              </Anchor>
-              からのお問い合わせもお待ちしております。
-            </p>
-            <div className={styles.submit}>
-              <Button disabled={pending} fullWidth type="submit">
-                送信
-              </Button>
-            </div>
-          </form>
-        </Dialog.Content>
-      </Dialog.Root>
-    </Modal>
+    <Dialog isOpen={isOpen} onClose={onClose} title="お問い合わせ">
+      <form {...form.props} action={formAction} className={styles.form}>
+        <FormControl
+          errorText={message.error}
+          helpText="255文字以内で入力してください"
+          label="不具合やご要望をご記入ください"
+          renderInput={(props) => (
+            <Textarea {...props} {...message.input} rows={5} />
+          )}
+        />
+        <p className={styles.issueNote}>
+          <Anchor href="https://github.com/k35o/k8o/issues/new">
+            GitHub&nbsp;Issue
+          </Anchor>
+          からのお問い合わせもお待ちしております。
+        </p>
+        <div className={styles.submit}>
+          <Button disabled={pending} fullWidth type="submit">
+            送信
+          </Button>
+        </div>
+      </form>
+    </Dialog>
   );
 };

@@ -25,23 +25,20 @@ export const ReadingListLoader: FC = () => {
   if (failed) {
     return (
       <Alert
-        action={{
-          label: 'もう一度読み込む',
-          renderItem: ({ children }) => (
-            <Button
-              onAction={async () => {
-                forgetFailedReadingList(request);
-                const next = loadReadingList();
-                setRequest(next);
-                await next;
-              }}
-              size="sm"
-              variant="outline"
-            >
-              {children}
-            </Button>
-          ),
-        }}
+        action={
+          <Button
+            action={async () => {
+              forgetFailedReadingList(request);
+              const next = loadReadingList();
+              setRequest(next);
+              await next;
+            }}
+            size="sm"
+            variant="outline"
+          >
+            もう一度読み込む
+          </Button>
+        }
         message="記事を読み込めませんでした。時間をおいて、もう一度お試しください"
         tone="error"
       />

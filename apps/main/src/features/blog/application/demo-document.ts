@@ -1,6 +1,9 @@
 import { DEMO_MESSAGE } from '@/shared/demo/demo-message';
 import { DEMO_META_CONTENT_SECURITY_POLICY } from '@/site/security-headers';
 
+// ?inline だと Lightning CSS を通り、対象のブラウザ次第で light-dark() が書き換わる。配られたままの文字を入れる
+import TOKENS_STYLE from '@k8ordo/ui/tokens.css?raw';
+
 // script は例の JS か、tsx を React ごと束ねた JS
 export type DemoDocument = {
   name: string;
@@ -16,67 +19,68 @@ const FOCUS_RING = ['button', TEXT_INPUT, 'select', 'textarea']
   .map((element) => `${element}:focus-visible`)
   .join(', ');
 
-// どの例にも入れる下地。例の固有の見た目は記事のコードに書く
+// どの例にも入れる下地。例の固有の見た目は記事のコードに書く。:root の color-scheme は、TOKENS_STYLE が
+// @layer base で light に決めるので、レイヤーの外に書いて勝たせる
 const BASE_STYLE = `:root {
   color-scheme: light dark;
-  accent-color: light-dark(oklch(57.5% 0.145 180), oklch(75% 0.175 180));
+  accent-color: light-dark(var(--teal-600), var(--teal-400));
 }
 
 body {
   margin: 0;
-  padding: 1rem;
+  padding: calc(var(--spacing) * 4);
   font-family: system-ui, sans-serif;
-  line-height: 1.5;
+  line-height: var(--line-height-md);
 }
 
-/* 例にはサイトの CSS が届かないので、@k8ordo/ui の Button（solid・base・md）と TextField・
-   Textarea の値を写し、story が本物の部品と比べる。Select の矢印は別の要素で写せないので、select は
-   箱だけを写して矢印はブラウザのままにする。:where() で詳細度を 0 にし、記事のコードに書いた
-   部品の CSS がどれも勝つようにする */
+/* 例にはサイトの CSS が届かないので、@k8ordo/ui のトークンを文書に入れ、Button（solid・base・md）と
+   TextField・Textarea と同じ変数で見た目を書く。story が本物の部品と比べる。Select の矢印は別の
+   要素で写せないので、select は箱だけを写して矢印はブラウザのままにする。:where() で詳細度を 0 にし、
+   記事のコードに書いた部品の CSS がどれも勝つようにする */
 :where(${TEXT_INPUT}, select, textarea) {
   box-sizing: border-box;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid light-dark(oklch(75% 0.005 235), oklch(52% 0.006 235));
-  border-radius: 1rem;
-  background-color: light-dark(oklch(100% 0 0), oklch(30% 0.002 235));
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border: 1px solid var(--color-border-base);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-bg-base);
   color: inherit;
   font: inherit;
 }
 
 :where(${TEXT_INPUT}:read-only, textarea:read-only) {
-  background-color: light-dark(oklch(95.5% 0.0015 235), oklch(25% 0.0015 235));
+  background-color: var(--color-bg-subtle);
   cursor: not-allowed;
 }
 
 :where(${TEXT_INPUT}:disabled, select:disabled, textarea:disabled) {
-  border-color: light-dark(oklch(92.5% 0.003 235), oklch(52% 0.006 235));
-  background-color: light-dark(oklch(92.5% 0.003 235), oklch(42% 0.003 235));
+  border-color: var(--color-border-mute);
+  background-color: var(--color-bg-mute);
   cursor: not-allowed;
 }
 
 :where(button) {
   box-sizing: border-box;
-  padding: 0.5rem 1rem;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
   border: 2px solid transparent;
-  border-radius: calc(infinity * 1px);
-  background-color: light-dark(oklch(95.5% 0.0015 235), oklch(25% 0.0015 235));
-  color: light-dark(oklch(25% 0.0015 235), oklch(97.5% 0.001 235));
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-subtle);
+  color: var(--color-fg-base);
   font: inherit;
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.5;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-md);
   cursor: pointer;
-  transition: background-color 0.15s cubic-bezier(0, 0, 0.2, 1);
+  transition: background-color var(--duration-fast) var(--easing-out);
 }
 
 @media (hover: hover) {
   :where(button:not(:disabled):hover) {
-    background-color: light-dark(oklch(92.5% 0.003 235), oklch(42% 0.003 235));
+    background-color: var(--color-bg-mute);
   }
 }
 
 :where(button:not(:disabled):active) {
-  background-color: light-dark(oklch(84% 0.004 235), oklch(52% 0.006 235));
+  background-color: var(--color-bg-emphasize);
 }
 
 :where(button:disabled) {
@@ -86,7 +90,7 @@ body {
 
 :where(${FOCUS_RING}) {
   outline-style: none;
-  box-shadow: 0 0 0 2px light-dark(oklch(66% 0.255 260), oklch(75% 0.21 260));
+  box-shadow: var(--shadow-ring-info);
 }
 
 :where(${FOCUS_RING}):where(:not([aria-invalid='true'])) {
@@ -144,6 +148,7 @@ export const buildDemoDocument = (demo: DemoDocument): string => {
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     '<meta name="robots" content="noindex">',
     `<title>${demo.name}</title>`,
+    `<style>\n${TOKENS_STYLE}\n</style>`,
     `<style>\n${BASE_STYLE}\n</style>`,
     ...(demo.css === '' ? [] : [`<style>\n${demo.css}\n</style>`]),
     `<script type="module">\n${BRIDGE_SCRIPT}\n</script>`,

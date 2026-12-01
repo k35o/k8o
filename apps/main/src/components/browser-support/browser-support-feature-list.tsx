@@ -11,7 +11,7 @@ import {
   TextField,
 } from '@k8ordo/ui';
 import { formatDate } from '@repo/helpers/date/format';
-import { memo, useDeferredValue, useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import type { FC } from 'react';
 
 import { toBrowserFamilies } from '@/components/site/browser-support-status/browser-families';
@@ -164,9 +164,6 @@ export const BrowserSupportFeatureList: FC<{
     defaultYear === undefined
       ? undefined
       : readYear(params.year, availableYears, defaultYear);
-  // 年の一覧を作り直すのは重く、click の中で描くと INP が延びる。タブの印はすぐに動かし、
-  // 一覧だけを後の描画に回す（useAppState の更新は transition にならない）
-  const listYear = useDeferredValue(selectedYear);
 
   return (
     <section className={styles.root}>
@@ -222,7 +219,6 @@ export const BrowserSupportFeatureList: FC<{
 
       {selectedYear !== undefined && (
         <Tabs.Root
-          ids={availableYears as [string, ...string[]]}
           onChange={(id) => {
             update({ year: id === defaultYear ? '' : id });
           }}
@@ -239,18 +235,18 @@ export const BrowserSupportFeatureList: FC<{
               );
             })}
           </Tabs.List>
-          {/* パネルを年ごとに分けると、選んだ年のパネルを新しく作るときに一覧も一緒に作るので、
-              1 つのパネルの id だけを替える */}
-          <Tabs.Panel id={selectedYear}>
-            <FeatureList
-              blogMap={blogMap}
-              features={dataByYear.get(listYear ?? selectedYear) ?? []}
-              query={query}
-              recentOnly={recentOnly}
-              recentThresholdMs={recentThresholdMs}
-              visibility={visibility}
-            />
-          </Tabs.Panel>
+          {availableYears.map((year) => (
+            <Tabs.Panel id={year} key={year}>
+              <FeatureList
+                blogMap={blogMap}
+                features={dataByYear.get(year) ?? []}
+                query={query}
+                recentOnly={recentOnly}
+                recentThresholdMs={recentThresholdMs}
+                visibility={visibility}
+              />
+            </Tabs.Panel>
+          ))}
         </Tabs.Root>
       )}
     </section>

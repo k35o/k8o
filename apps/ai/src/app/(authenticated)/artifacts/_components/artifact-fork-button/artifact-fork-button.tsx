@@ -40,10 +40,11 @@ export const ArtifactForkButton: FC<ArtifactForkButtonProps> = ({
 
   return (
     <IconButton
+      action={fork}
       color="base"
       label={`版 ${version.toString()} をフォーク`}
-      onAction={fork}
       size="sm"
+      variant="solid"
     >
       <GitForkIcon size="sm" />
     </IconButton>

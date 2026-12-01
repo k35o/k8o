@@ -10,68 +10,26 @@ import { TwitterIcon } from '@/components/site/brand-icons/twitter-icon';
 export const SocialIcons: FC = () => (
   <>
     <IconButton
+      href="https://x.com/k8ome"
       label="Xのアカウント"
-      renderItem={({
-        children,
-        disabled: _disabled,
-        triggerProps,
-        type: _type,
-        ...props
-      }) => (
-        <a
-          href="https://x.com/k8ome"
-          rel="noopener noreferrer"
-          target="_blank"
-          {...props}
-          {...triggerProps}
-        >
-          {children}
-        </a>
-      )}
+      rel="noopener noreferrer"
+      target="_blank"
     >
       <TwitterIcon />
     </IconButton>
     <IconButton
+      href="https://github.com/k35o"
       label="GitHubのアカウント"
-      renderItem={({
-        children,
-        disabled: _disabled,
-        triggerProps,
-        type: _type,
-        ...props
-      }) => (
-        <a
-          href="https://github.com/k35o"
-          rel="noopener noreferrer"
-          target="_blank"
-          {...props}
-          {...triggerProps}
-        >
-          {children}
-        </a>
-      )}
+      rel="noopener noreferrer"
+      target="_blank"
     >
       <GitHubIcon />
     </IconButton>
     <IconButton
+      href="https://qiita.com/k8o"
       label="Qiitaのアカウント"
-      renderItem={({
-        children,
-        disabled: _disabled,
-        triggerProps,
-        type: _type,
-        ...props
-      }) => (
-        <a
-          href="https://qiita.com/k8o"
-          rel="noopener noreferrer"
-          target="_blank"
-          {...props}
-          {...triggerProps}
-        >
-          {children}
-        </a>
-      )}
+      rel="noopener noreferrer"
+      target="_blank"
     >
       <QiitaIcon />
     </IconButton>

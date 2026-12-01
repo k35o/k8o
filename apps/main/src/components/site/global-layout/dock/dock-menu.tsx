@@ -26,7 +26,6 @@ export const DockMenu: FC<{
 }) => (
   <Popover.Root
     placement="top-end"
-    role="dialog"
     {...(isOpen === undefined ? {} : { isOpen })}
     {...(onChange === undefined ? {} : { onChange })}
   >
@@ -44,12 +43,8 @@ export const DockMenu: FC<{
         </button>
       )}
     />
-    <Popover.Content
-      renderItem={(props) => (
-        <div {...props} aria-label={label} className={styles.panel}>
-          {children}
-        </div>
-      )}
-    />
+    <Popover.Content label={label}>
+      <div className={styles.panel}>{children}</div>
+    </Popover.Content>
   </Popover.Root>
 );

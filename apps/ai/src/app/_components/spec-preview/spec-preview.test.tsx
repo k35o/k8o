@@ -1,6 +1,7 @@
-import type { UISpec } from '@k8ordo/ui/json-render';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+
+import type { UISpec } from '@/features/generation/interface/json-render-catalog';
 
 import { SpecPreview } from './spec-preview';
 

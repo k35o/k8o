@@ -453,7 +453,9 @@ export const Answer = meta.story({
     );
     // 素の URL もリンクにする
     await expect(
-      canvas.getByRole('link', { name: 'https://k8o.me/blog' }),
+      canvas.getByRole('link', {
+        name: 'https://k8o.me/blog 新しいタブで開きます',
+      }),
     ).toHaveAttribute('href', 'https://k8o.me/blog');
     await expect(
       canvas.getByRole('cell', { name: 'ライブリージョン' }),

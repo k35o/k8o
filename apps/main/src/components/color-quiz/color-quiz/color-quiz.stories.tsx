@@ -3,13 +3,6 @@ import { expect, waitFor, within } from 'storybook/test';
 import preview from '../../../../.storybook/preview';
 import { ColorQuiz } from './color-quiz';
 
-// 選択は startTransition と ViewTransition を通して非同期にコミットされるため、反映を待つ
-const expectTabSelected = async (tab: HTMLElement): Promise<void> => {
-  await waitFor(async () => {
-    await expect(tab).toHaveAttribute('aria-selected', 'true');
-  });
-};
-
 const meta = preview.meta({
   title: 'app/color-quiz/color-quiz',
   component: ColorQuiz,
@@ -128,8 +121,10 @@ export const HexToColorMode = meta.story({
       name: 'Hexから色を当てる',
     });
     await userEvent.click(tab);
-    await expectTabSelected(tab);
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
 
+    // タブの印はすぐに替わり、パネルは遅れて入れ替わる
+    await canvas.findByRole('radiogroup', { name: '色の選択肢' });
     const submitButton = canvas.getByRole('button', {
       name: '回答する',
     });
@@ -145,10 +140,10 @@ export const HexToColorSubmit = meta.story({
       name: 'Hexから色を当てる',
     });
     await userEvent.click(tab);
-    await expectTabSelected(tab);
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
 
-    const panel = canvas.getByRole('tabpanel');
-    const group = within(panel).getByRole('radiogroup', {
+    // タブの印はすぐに替わり、パネルは遅れて入れ替わる
+    const group = await canvas.findByRole('radiogroup', {
       name: '色の選択肢',
     });
     const optionButtons = within(group).getAllByRole('radio');

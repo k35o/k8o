@@ -7,24 +7,11 @@ import type { FC } from 'react';
 export const RssLink: FC = () => (
   <IconButton
     color="base"
+    href="/reading-list/feed"
     label="RSSフィード"
-    renderItem={({
-      children,
-      disabled: _disabled,
-      triggerProps,
-      type: _type,
-      ...props
-    }) => (
-      <a
-        href="/reading-list/feed"
-        rel="noopener noreferrer"
-        target="_blank"
-        {...props}
-        {...triggerProps}
-      >
-        {children}
-      </a>
-    )}
+    rel="noopener noreferrer"
+    target="_blank"
+    variant="solid"
   >
     <RssIcon />
   </IconButton>

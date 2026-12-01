@@ -22,7 +22,7 @@ export const SignOutButton: FC = () => {
   };
 
   return (
-    <Button color="base" onAction={handleSignOut} size="sm" variant="skeleton">
+    <Button action={handleSignOut} color="base" size="sm" variant="skeleton">
       ログアウト
     </Button>
   );

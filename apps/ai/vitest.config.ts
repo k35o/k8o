@@ -50,9 +50,9 @@ export default defineConfig({
           include: [
             'next/link',
             'better-auth/react',
-            // 二重 React を防ぐため、registry（@json-render/react を内包）は
+            // 二重 React を防ぐため、生成 UI の描画が読む @json-render/react は
             // アプリ本体と同じ最適化パイプラインで事前バンドルする。
-            '@k8ordo/ui/json-render/registry',
+            '@json-render/react',
           ],
         },
         test: {

@@ -1,4 +1,4 @@
-import { UIProvider } from '@k8ordo/ui';
+import { ToastProvider } from '@k8ordo/ui';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import type { BlogSummary } from '@/features/blog/interface/queries';
@@ -169,9 +169,9 @@ export const ReplayTypedBeforeHydration = meta.story({
   play: async ({ canvasElement }) => {
     const { host, dispose } = hydrateAfterTyping(
       canvasElement,
-      <UIProvider>
+      <ToastProvider>
         <BlogListContent blogs={blogs} />
-      </UIProvider>,
+      </ToastProvider>,
       'css',
     );
     try {

@@ -28,21 +28,7 @@ export const ErrorFallback: FC<ErrorProps> = ({ error, reset }) => {
         <Button onClick={reset} size="lg">
           再試行
         </Button>
-        <Button
-          color="base"
-          renderItem={({
-            children,
-            disabled: _disabled,
-            type: _type,
-            ...props
-          }) => (
-            <a href={href('/')} {...props}>
-              {children}
-            </a>
-          )}
-          size="lg"
-          variant="outline"
-        >
+        <Button color="base" href={href('/')} size="lg" variant="outline">
           トップへ戻る
         </Button>
       </div>

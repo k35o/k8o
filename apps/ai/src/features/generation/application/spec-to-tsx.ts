@@ -1,13 +1,13 @@
 import type { Spec, UIElement } from '@json-render/core';
-import { catalog } from '@k8ordo/ui/json-render';
+import { catalog } from '@k8ordo/ui/catalog';
 
 // spec を @k8ordo/ui の実 API に沿った TSX へ機械変換する。壁打ちの成果物を
 // 実プロジェクトへ持ち出すためのスキャフォールドで、対応表は
-// @k8ordo/ui/json-render/registry の描画実装（renderers）を正とする。
-// フォーム値の state 配線・動的値（$state 等）は移植先で行う前提。
+// @k8ordo/ui/catalog/render の描画（renderers）を正とする。
+// フォーム値の state 配線・動的値（$state 等）・操作（on）は移植先で行う前提。
 
 const ICON_NAMES: ReadonlySet<string> = new Set(
-  catalog.data.components.Icon.props.shape.name.options,
+  catalog.Icon.props.shape.name.options,
 );
 
 // catalog の Icon.name → @k8ordo/ui/icons のコンポーネント名。名前は kebab-case から
@@ -20,74 +20,78 @@ export const iconComponentOf = (name: string): string | undefined =>
         .join('')}Icon`
     : undefined;
 
-// Card の size → 内側パディングの --spacing 倍率（registry の CARD_PADDING_CLASS と同じ対応）。
+// Card の size → 内側パディングの --spacing 倍率（renderers の CARD_PADDING_CLASS と同じ対応）。
 export const CARD_PADDING: Record<string, number> = {
   sm: 4,
   md: 6,
   lg: 8,
 };
 
-// 移植先に Tailwind を仮定せず、registry が CSS Modules で当てているのと同じ
+// 移植先に Tailwind を仮定せず、renderers が CSS Modules で当てているのと同じ
 // 見た目を @k8ordo/ui のトークンで書いた inline style にする。
-const FIELD_STYLE =
-  "{{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing)' }}";
-const FIELD_LABEL_STYLE =
-  "{{ color: 'var(--color-fg-base)', fontSize: 'var(--font-size-sm)', fontWeight: 'var(--font-weight-medium)', lineHeight: 'var(--line-height-sm)' }}";
 const cardPaddingStyle = (spacing: number): string =>
   `{{ padding: 'calc(var(--spacing) * ${spacing.toString()})' }}`;
 
-// catalog の FormControl.fieldType → renderInput に置く入力コンポーネント
-// （registry の FormControlWidget と同じ対応）。
-export const FIELD_TYPE_INPUTS: Record<string, string> = {
-  text: 'TextField',
-  textarea: 'Textarea',
-  password: 'PasswordInput',
-};
+// renderers が FormControl に渡す prop（drawField と同じ対応）。残りは renderInput の中の入力欄に渡す
+export const FORM_CONTROL_PROPS: ReadonlySet<string> = new Set([
+  'label',
+  'helpText',
+  'disabled',
+]);
+
+// renderers が FormControl の renderInput で描く入力欄。値はその入力欄が自分でグループになるか
+// （labelAs="group" で見出しを描くか）
+export const FORM_CONTROL_FIELDS = {
+  TextField: false,
+  Textarea: false,
+  PasswordInput: false,
+  NumberField: false,
+  Slider: false,
+  Select: false,
+  Autocomplete: false,
+  Radio: true,
+  RadioCard: true,
+  CheckboxCard: true,
+  CheckboxGroup: true,
+} as const;
 
 const TEXT_INPUT_PROPS = [
+  'label',
+  'helpText',
+  'disabled',
   'name',
   'placeholder',
   'defaultValue',
   'invalid',
-  'disabled',
 ] as const;
-const CHOICE_CARD_PROPS = [
-  'name',
-  'options',
-  'defaultValue',
-  'invalid',
+const NUMBER_INPUT_PROPS = [
+  'label',
+  'helpText',
   'disabled',
+  'name',
+  'defaultValue',
+  'min',
+  'max',
+  'step',
+  'invalid',
 ] as const;
 const OPTION_INPUT_PROPS = [
+  'label',
+  'helpText',
+  'disabled',
   'name',
   'options',
   'defaultValue',
   'invalid',
-  'disabled',
 ] as const;
-// 1要素を複数タグへ展開するものは部位ごとに持ち、CONVERTED_PROPS ではその和を宣言する。
-const FORM_CONTROL_FIELD_PROPS = [
-  'label',
-  'required',
-  'helpText',
-  'errorText',
-  'invalid',
-] as const;
-const FORM_CONTROL_INPUT_PROPS = [
-  'name',
-  'placeholder',
-  'defaultValue',
-] as const;
-const LIST_BOX_ROOT_PROPS = ['options', 'defaultValue'] as const;
-const LIST_BOX_TRIGGER_PROPS = ['label'] as const;
 
 // emitElement が attrs() でそのまま JSX 属性へ変換する prop。
 // catalog に無い prop の混入は spec-to-tsx.test.ts のドリフト検知テストが照合する。
 export const CONVERTED_PROPS = {
   Stack: ['direction', 'gap', 'padding', 'align', 'justify'],
   Grid: ['cols', 'minItemSize', 'gap'],
-  Card: ['variant', 'interactive', 'width'],
-  Button: ['color', 'variant', 'size', 'fullWidth'],
+  Card: ['variant', 'width', 'href'],
+  Button: ['color', 'variant', 'size', 'fullWidth', 'href'],
   Heading: ['level', 'lineClamp'],
   Badge: ['label', 'tone', 'variant', 'size'],
   Alert: ['tone', 'message'],
@@ -99,24 +103,13 @@ export const CONVERTED_PROPS = {
   Anchor: ['href', 'openInNewTab'],
   Code: [],
   Icon: ['size'],
-  ChevronIcon: ['direction', 'size'],
-  StatusIcon: ['status', 'size'],
-  IconButton: ['label', 'color', 'size'],
-  FormControl: [...FORM_CONTROL_FIELD_PROPS, ...FORM_CONTROL_INPUT_PROPS],
-  TextField: [...TEXT_INPUT_PROPS, 'readOnly'],
+  IconButton: ['label', 'color', 'size', 'variant'],
+  TextField: [...TEXT_INPUT_PROPS, 'readOnly', 'type'],
   Textarea: [...TEXT_INPUT_PROPS, 'readOnly', 'rows', 'autoResize'],
   PasswordInput: TEXT_INPUT_PROPS,
-  NumberField: [
-    'name',
-    'defaultValue',
-    'min',
-    'max',
-    'step',
-    'invalid',
-    'disabled',
-  ],
-  Slider: ['name', 'defaultValue', 'min', 'max', 'step', 'invalid', 'disabled'],
-  Checkbox: ['label', 'name', 'defaultChecked', 'disabled'],
+  NumberField: NUMBER_INPUT_PROPS,
+  Slider: NUMBER_INPUT_PROPS,
+  Checkbox: ['label', 'name', 'defaultChecked', 'disabled', 'helpText'],
   Switch: [
     'label',
     'name',
@@ -124,15 +117,16 @@ export const CONVERTED_PROPS = {
     'disabled',
     'invalid',
     'required',
+    'helpText',
   ],
-  Radio: ['name', 'options', 'defaultValue', 'disabled'],
-  RadioCard: CHOICE_CARD_PROPS,
-  CheckboxCard: CHOICE_CARD_PROPS,
-  CheckboxGroup: ['name', 'defaultValue'],
+  Radio: ['label', 'helpText', 'disabled', 'name', 'options', 'defaultValue'],
+  RadioCard: OPTION_INPUT_PROPS,
+  CheckboxCard: OPTION_INPUT_PROPS,
+  CheckboxGroup: ['label', 'helpText', 'name', 'options', 'defaultValue'],
   Select: OPTION_INPUT_PROPS,
   Autocomplete: OPTION_INPUT_PROPS,
-  ListBox: [...LIST_BOX_ROOT_PROPS, ...LIST_BOX_TRIGGER_PROPS],
-  Form: ['action'],
+  ListBox: ['label', 'options', 'defaultValue'],
+  Form: [],
 } as const satisfies Record<string, readonly string[]>;
 
 // catalog にはあるが attrs() では出さない prop。JSX 属性以外の形へ変換するもの。
@@ -141,8 +135,8 @@ export const CONVERTED_PROPS = {
 export const EXCLUDED_PROPS = {
   // 内側 div の padding へ
   Card: ['size'],
-  // label は子テキストへ、href は renderItem のリンクへ
-  Button: ['label', 'href'],
+  // 子テキストへ
+  Button: ['label'],
   // 子テキストへ
   Heading: ['label'],
   Anchor: ['label'],
@@ -150,15 +144,7 @@ export const EXCLUDED_PROPS = {
   // アイコンコンポーネント名へ（iconComponentOf）
   Icon: ['name'],
   IconButton: ['icon'],
-  // renderInput に置く入力コンポーネントの選択へ
-  FormControl: ['fieldType'],
-  // グループ入力の label は見出し span へ（emitLabeledGroup）
-  Radio: ['label'],
-  RadioCard: ['label'],
-  CheckboxCard: ['label'],
-  // options は CheckboxGroup.Item 群へ
-  CheckboxGroup: ['label', 'options'],
-  // 実 ListBox.Root に name が無く registry も渡していない
+  // 実 ListBox に name が無く renderers も渡していない
   ListBox: ['name'],
 } as const satisfies Partial<
   Record<keyof typeof CONVERTED_PROPS, readonly string[]>
@@ -253,44 +239,55 @@ const wrap = (open: string, children: string[], close: string): string[] =>
     ? [open.replace(/>$/u, ' />')]
     : [open, ...indentLines(children, 1), close];
 
-// registry の LabeledField と同じ「見出し span + aria-labelledby」へ展開する。
-// v12 でグループ入力は aria-labelledby が必須になり、素で置くと名前が付かない。
-const emitLabeledGroup = (
-  el: UIElement,
-  ctx: Ctx,
-  renderField: (labelId: string) => string[],
-): string[] => {
-  const name = textProp(el, 'name', ctx);
-  const labelId = `${name === '' ? el.type.toLowerCase() : name}-label`;
-  return wrap(
-    `<div style=${FIELD_STYLE}>`,
-    [
-      `<span style=${FIELD_LABEL_STYLE} id="${labelId}">${escapeText(textProp(el, 'label', ctx))}</span>`,
-      ...renderField(labelId),
-    ],
-    '</div>',
-  );
-};
+type FormControlField = keyof typeof FORM_CONTROL_FIELDS;
 
-const emitCheckboxGroupItems = (el: UIElement, ctx: Ctx): string[] => {
-  const { options } = el.props;
-  if (!Array.isArray(options)) {
-    ctx.notes.add(dynamicValueNote('options'));
-    return [];
-  }
-  return options.map((option: { value?: string; label?: string }) => {
-    const itemValue = attr('itemValue', option.value, ctx);
-    const label = attr('label', option.label, ctx);
-    return `<CheckboxGroup.Item ${[itemValue, label].filter((part) => part !== null).join(' ')} />`;
-  });
+const isFormControlField = (type: string): type is FormControlField =>
+  type in FORM_CONTROL_FIELDS;
+
+// renderers の drawField と同じく、label・helpText・disabled を FormControl に、残りを renderInput の中の
+// 入力欄に渡す。入力欄の名前は、FormControl が renderInput に渡す id や aria-labelledby で付く
+const emitFormControlField = (
+  el: UIElement,
+  component: FormControlField,
+  ctx: Ctx,
+): string[] => {
+  ctx.imports.add('FormControl');
+  ctx.imports.add(component);
+  const names: readonly string[] = CONVERTED_PROPS[component];
+  const controlAttrs = attrs(
+    el,
+    names.filter((name) => FORM_CONTROL_PROPS.has(name)),
+    ctx,
+  );
+  const inputAttrs = attrs(
+    el,
+    names.filter((name) => !FORM_CONTROL_PROPS.has(name)),
+    ctx,
+  );
+  const labelAs = FORM_CONTROL_FIELDS[component] ? ' labelAs="group"' : '';
+  return [
+    `<FormControl${controlAttrs}${labelAs}`,
+    '  renderInput={(props) => (',
+    `    <${component} {...props}${inputAttrs} />`,
+    '  )}',
+    '/>',
+  ];
 };
 
 const emitElement = (el: UIElement, ctx: Ctx): string[] => {
-  // 表示条件・繰り返し・アクションは TSX へ機械変換しない（挙動の移植は手動）。
+  // 表示条件・繰り返し・操作は TSX へ機械変換しない（挙動の移植は手動）。
   if (el.visible !== undefined || el.repeat !== undefined) {
     ctx.notes.add(
       'visible / repeat を持つ要素があった。条件表示・繰り返しは移植先で実装すること。',
     );
+  }
+  if (el.on !== undefined) {
+    ctx.notes.add(
+      'on を持つ要素があった。押したときの動きは移植先で実装すること。',
+    );
+  }
+  if (isFormControlField(el.type)) {
+    return emitFormControlField(el, el.type, ctx);
   }
   switch (el.type) {
     case 'Stack':
@@ -320,31 +317,9 @@ const emitElement = (el: UIElement, ctx: Ctx): string[] => {
     }
     case 'Button': {
       ctx.imports.add('Button');
-      const { href } = el.props;
-      const base = attrs(el, CONVERTED_PROPS.Button, ctx);
-      const label = escapeText(textProp(el, 'label', ctx));
-      if (typeof href === 'string' && href !== '') {
-        // href 付きは renderItem でリンクとして描画する（実 Button の作法）。
-        // registry は className と children だけ取るが、移植先で onClick や disabled を
-        // 足しても捨てられないよう、<button> 専用の disabled / type を外して残りを広げる。
-        return [
-          `<Button${base}`,
-          '  renderItem={({ children, disabled: _disabled, type: _type, ...props }) => (',
-          `    <a {...props} href=${escapeAttrString(href)}>`,
-          '      {children}',
-          '    </a>',
-          '  )}',
-          '>',
-          `  ${label}`,
-          '</Button>',
-        ];
-      }
-      // href は attrs() の共通経路を通らないため、動的値の検知もここで行う
-      // （黙って落とすとリンクの移植漏れに気づけない）。
-      if (isDynamicValue(href)) {
-        ctx.notes.add(dynamicValueNote('href'));
-      }
-      return [`<Button${base}>${label}</Button>`];
+      return [
+        `<Button${attrs(el, CONVERTED_PROPS.Button, ctx)}>${escapeText(textProp(el, 'label', ctx))}</Button>`,
+      ];
     }
     case 'Heading': {
       ctx.imports.add('Heading');
@@ -361,15 +336,9 @@ const emitElement = (el: UIElement, ctx: Ctx): string[] => {
     case 'Skeleton':
     case 'Progress':
     case 'Avatar':
-    case 'TextField':
-    case 'Textarea':
-    case 'PasswordInput':
-    case 'NumberField':
-    case 'Slider':
     case 'Checkbox':
     case 'Switch':
-    case 'Select':
-    case 'Autocomplete': {
+    case 'ListBox': {
       ctx.imports.add(el.type);
       return [`<${el.type}${attrs(el, CONVERTED_PROPS[el.type], ctx)} />`];
     }
@@ -393,22 +362,15 @@ const emitElement = (el: UIElement, ctx: Ctx): string[] => {
       ctx.iconImports.add(component);
       return [`<${component}${attrs(el, CONVERTED_PROPS.Icon, ctx)} />`];
     }
-    case 'ChevronIcon': {
-      ctx.iconImports.add('ChevronIcon');
-      return [`<ChevronIcon${attrs(el, CONVERTED_PROPS.ChevronIcon, ctx)} />`];
-    }
-    case 'StatusIcon': {
-      ctx.iconImports.add('AlertIcon');
-      return [`<AlertIcon${attrs(el, CONVERTED_PROPS.StatusIcon, ctx)} />`];
-    }
     case 'IconButton': {
       const icon = textProp(el, 'icon', ctx);
       const component = iconComponentOf(icon);
       ctx.imports.add('IconButton');
+      const iconSize = attr('size', el.props['size'] ?? 'md', ctx);
       const iconJsx =
         component === undefined
           ? `{/* TODO: Icon(${icon}) */}`
-          : `<${component} size="md" />`;
+          : `<${[component, iconSize].filter((part) => part !== null).join(' ')} />`;
       if (component !== undefined) {
         ctx.iconImports.add(component);
       }
@@ -418,68 +380,15 @@ const emitElement = (el: UIElement, ctx: Ctx): string[] => {
         '</IconButton>',
       );
     }
-    case 'FormControl': {
-      // registry の FormControlWidget と同じく renderInput パターンへ展開する。
-      ctx.imports.add('FormControl');
-      const fieldType =
-        typeof el.props['fieldType'] === 'string'
-          ? el.props['fieldType']
-          : 'text';
-      const inputComponent = FIELD_TYPE_INPUTS[fieldType] ?? 'TextField';
-      ctx.imports.add(inputComponent);
-      const inputAttrs = attrs(el, FORM_CONTROL_INPUT_PROPS, ctx);
-      return [
-        `<FormControl${attrs(el, FORM_CONTROL_FIELD_PROPS, ctx)}`,
-        '  renderInput={(props) => (',
-        `    <${inputComponent} {...props}${inputAttrs} />`,
-        '  )}',
-        '/>',
-      ];
-    }
-    case 'Radio': {
-      // catalog の Radio は invalid を持たない（RadioCard / CheckboxCard との差分）。
-      ctx.imports.add('Radio');
-      return emitLabeledGroup(el, ctx, (labelId) => [
-        `<Radio aria-labelledby="${labelId}"${attrs(el, CONVERTED_PROPS.Radio, ctx)} />`,
-      ]);
-    }
-    case 'RadioCard':
-    case 'CheckboxCard': {
-      ctx.imports.add(el.type);
-      const names = CONVERTED_PROPS[el.type];
-      return emitLabeledGroup(el, ctx, (labelId) => [
-        `<${el.type} aria-labelledby="${labelId}"${attrs(el, names, ctx)} />`,
-      ]);
-    }
-    case 'CheckboxGroup': {
-      ctx.imports.add('CheckboxGroup');
-      return emitLabeledGroup(el, ctx, (labelId) =>
-        wrap(
-          `<CheckboxGroup.Root aria-labelledby="${labelId}"${attrs(el, CONVERTED_PROPS.CheckboxGroup, ctx)}>`,
-          emitCheckboxGroupItems(el, ctx),
-          '</CheckboxGroup.Root>',
-        ),
-      );
-    }
-    case 'ListBox': {
-      // 実 ListBox は Root / Trigger / Content の組み立てで、フラットな1タグではない
-      // （registry の renderListBox と同じ形）。
-      ctx.imports.add('ListBox');
-      return wrap(
-        `<ListBox.Root${attrs(el, LIST_BOX_ROOT_PROPS, ctx)}>`,
-        [
-          `<ListBox.Trigger${attrs(el, LIST_BOX_TRIGGER_PROPS, ctx)} />`,
-          '<ListBox.Content />',
-        ],
-        '</ListBox.Root>',
-      );
-    }
     default: {
-      // 複合コンポーネント（Tabs / Table / Modal 等）は API の組み立てが必要なため
+      // 複合コンポーネント（Tabs / Table / Dialog 等）は API の組み立てが必要なため
       // 機械変換しない。props を残して手動移植の手がかりにする。
       ctx.notes.add(`${el.type} は手動で移植すること。`);
+      // props の文字に */ があると、そこでコメントが閉じて残りがコードになる。JSON は / を \/ と書けるので、
+      // 値を変えずに */ の並びだけを無くす
+      const props = JSON.stringify(el.props).replaceAll('*/', String.raw`*\/`);
       return [
-        `{/* TODO: ${el.type} props=${JSON.stringify(el.props)} */}`,
+        `{/* TODO: ${el.type} props=${props} */}`,
         ...emitChildren(el, ctx),
       ];
     }

@@ -23,7 +23,9 @@ export const Links = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const handbook = canvas.getByRole('link', { name: 'ハンドブック' });
+    const handbook = canvas.getByRole('link', {
+      name: 'ハンドブック 新しいタブで開きます',
+    });
     await expect(handbook).toHaveAttribute(
       'href',
       'https://www.typescriptlang.org/docs/',
@@ -36,7 +38,7 @@ export const Links = meta.story({
 
     // // で始まるリンクも外へのリンクとして、別のタブで開く
     const protocolRelative = canvas.getByRole('link', {
-      name: 'スキームの無いリンク',
+      name: 'スキームの無いリンク 新しいタブで開きます',
     });
     await expect(protocolRelative).toHaveAttribute(
       'href',
@@ -54,13 +56,17 @@ export const Links = meta.story({
 
     // リンクの文字が行き先のオリジンから始まる URL そのものなら、ホストは見えているので添えない
     await expect(
-      canvas.getByRole('link', { name: 'https://k8o.me/blog' }),
+      canvas.getByRole('link', {
+        name: 'https://k8o.me/blog 新しいタブで開きます',
+      }),
     ).toHaveAttribute('target', '_blank');
     await expect(canvas.queryByText('（k8o.me）')).not.toBeInTheDocument();
 
     // 素の URL でも、見た目の似た字（キリル文字の а）の国際化ドメインと、userinfo で別のホストを先に見せる URL には添える
     await expect(
-      canvas.getByRole('link', { name: 'https://\u0430pple.com/login?d=1' }),
+      canvas.getByRole('link', {
+        name: 'https://\u0430pple.com/login?d=1 新しいタブで開きます',
+      }),
     ).toHaveAttribute('href', 'https://xn--pple-43d.com/login?d=1');
     await expect(canvas.getByText('（xn--pple-43d.com）')).toBeInTheDocument();
     await expect(canvas.getByText('（attacker.example）')).toBeInTheDocument();
