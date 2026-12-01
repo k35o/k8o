@@ -28,10 +28,21 @@ const LAYOUT_RULES = [
   'Table と DataTable は、枠が狭くても横にスクロールせず、列を詰めてセルの文を1字ずつでも折り返す。300px ほどの枠でも収まるよう、列は2つまでにし、セルは数字か6字ほどまでの語にする。列が3つ以上要るときや、セルに長い語や文が入るときは、Table にせず、行ごとに Card を作り、Grid の auto-fit（minItemSize 64）で並べる。',
 ];
 
+// state に結んだ prop の値は、検証が spec の state の初期値で確かめる（validateGeneratedSpec）。直させるのは
+// 1回だけなので、初めから通る書き方を伝える
+const STATE_RULES = [
+  'state に結ぶ prop（$state・$item・$bindState など）は、最初に描くときの値が、その prop の型に合っていなければならない。合わない要素は描かれない。数値を文字の prop（label など）に出すときは $template で文字にする。値が後から入る要素は、値が入るまで visible で隠す。入力欄に結ぶ state の初期値は、その欄の値の型（文字・数値・真偽・選択肢の value）で書く。',
+];
+
 export const buildSpecSystemPrompt = (): string =>
   catalog.prompt({
     // oxlint-disable-next-line typescript/no-deprecated -- 非推奨なのは旧別名の'generate'/'chat'だが、@deprecatedがmodeプロパティ自体に付いているため現行値の'inline'でも警告が出る
     mode: 'inline',
     system: K8O_SYSTEM,
-    customRules: [...catalogRules, ...RESPONSE_RULES, ...LAYOUT_RULES],
+    customRules: [
+      ...catalogRules,
+      ...RESPONSE_RULES,
+      ...LAYOUT_RULES,
+      ...STATE_RULES,
+    ],
   });

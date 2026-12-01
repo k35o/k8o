@@ -124,6 +124,54 @@ const RECOMMENDED: Spec = {
   },
 };
 
+// state の規則が勧める書き方を、すべて1つの spec に置く
+const STATE_BOUND: Spec = {
+  root: 'page',
+  state: { form: { name: '', count: 1, plan: 'free' }, sent: false },
+  elements: {
+    page: {
+      type: 'Stack',
+      props: { direction: 'column', gap: 'md' },
+      children: ['name', 'count', 'plan', 'total', 'done'],
+    },
+    name: {
+      type: 'TextField',
+      props: {
+        name: 'name',
+        label: 'お名前',
+        defaultValue: { $bindState: '/form/name' },
+      },
+    },
+    count: {
+      type: 'NumberField',
+      props: {
+        name: 'count',
+        label: '数',
+        defaultValue: { $bindState: '/form/count' },
+      },
+    },
+    plan: {
+      type: 'Select',
+      props: {
+        name: 'plan',
+        label: 'プラン',
+        options: [{ value: 'free', label: '無料' }],
+        defaultValue: { $bindState: '/form/plan' },
+      },
+    },
+    total: {
+      type: 'Badge',
+      // oxlint-disable-next-line eslint/no-template-curly-in-string -- json-render の $template の書き方で、テンプレートリテラルではない
+      props: { label: { $template: '合計 ${/form/count} 件' } },
+    },
+    done: {
+      type: 'Badge',
+      props: { label: { $state: '/result/message' } },
+      visible: { $state: '/sent' },
+    },
+  },
+};
+
 describe('buildSpecSystemPrompt', () => {
   describe('正常系', () => {
     it('描く枠の幅と、横に並べるときは Grid を auto-fit で組む規則を含む', () => {
@@ -135,6 +183,16 @@ describe('buildSpecSystemPrompt', () => {
     // @k8ordo/ui を上げて props の値が変わったとき、規則の文が古くなったことに気づくため
     it('規則が勧める部品の指定は、catalog の検証を通る', () => {
       expect(validateGeneratedSpec(RECOMMENDED)).toMatchObject({ ok: true });
+    });
+
+    it('state に結ぶ値を、最初に描くときから prop の型に合わせる規則を含む', () => {
+      expect(buildSpecSystemPrompt()).toContain(
+        '最初に描くときの値が、その prop の型に合っていなければならない',
+      );
+    });
+
+    it('規則が勧める state の結び方は、検証を通る', () => {
+      expect(validateGeneratedSpec(STATE_BOUND)).toMatchObject({ ok: true });
     });
   });
 });
