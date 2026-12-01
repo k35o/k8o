@@ -15,6 +15,7 @@ import {
   CONVERTED_PROPS,
   EXCLUDED_PROPS,
   FORM_CONTROL_FIELDS,
+  FORM_CONTROL_PROPS,
   iconComponentOf,
   specToTsx,
 } from './spec-to-tsx';
@@ -166,10 +167,9 @@ const fieldCases = Object.keys(convertedProps)
   .filter(isField)
   .map((name) => ({ name, wrapped: name in formControlFields }));
 
-const CONTROL_PROPS = new Set(['label', 'helpText', 'disabled']);
-
-// disabled は FormControl が受け、renderInput に渡す束で入力欄にも届く
-const CONTROL_ONLY_PROPS = new Set(['label', 'helpText']);
+// FormControl が renderInput に渡す束（FIELD_WIRING）にもある prop は、FormControl が受けたうえで入力欄にも届く
+const reachesInput = (key: string): boolean =>
+  !FORM_CONTROL_PROPS.has(key) || key in FIELD_WIRING;
 
 const formControlCases = Object.entries(formControlFields).map(
   ([name, group]) => {
@@ -180,10 +180,8 @@ const formControlCases = Object.entries(formControlFields).map(
       labelAs: group ? 'group' : 'label',
       props,
       written,
-      controlKeys: written.filter((key) => CONTROL_PROPS.has(key)),
-      inputKeys: written
-        .filter((key) => !CONTROL_ONLY_PROPS.has(key))
-        .toSorted(),
+      controlKeys: written.filter((key) => FORM_CONTROL_PROPS.has(key)),
+      inputKeys: written.filter(reachesInput).toSorted(),
     };
   },
 );
@@ -254,6 +252,33 @@ export default function Preview() {
       };
       expect(specToTsx(spec)).toContain(
         '<Button href="https://k8o.me">詳細を見る</Button>',
+      );
+    });
+
+    it('disabled の入力欄は、disabled を FormControl に書き、入力欄には書かない', () => {
+      const spec: Spec = {
+        root: 'f',
+        elements: {
+          f: {
+            type: 'TextField',
+            props: {
+              name: 'email',
+              label: 'メール',
+              placeholder: 'you@example.com',
+              disabled: true,
+            },
+          },
+        },
+      };
+
+      expect(specToTsx(spec)).toContain(
+        [
+          '    <FormControl label="メール" disabled',
+          '      renderInput={(props) => (',
+          '        <TextField {...props} name="email" placeholder="you@example.com" />',
+          '      )}',
+          '    />',
+        ].join('\n'),
       );
     });
 
@@ -546,7 +571,7 @@ export default function Preview() {
     );
 
     it.each(formControlCases)(
-      '$name の label・helpText・disabled だけを renderers も FormControl に渡す',
+      '$name で FormControl に書く prop（FORM_CONTROL_PROPS）は、renderers が FormControl に渡す prop と一致する',
       ({ name, props, written, controlKeys, inputKeys }) => {
         const control = renderWidget(name, props);
         const input = renderedInputOf(control);

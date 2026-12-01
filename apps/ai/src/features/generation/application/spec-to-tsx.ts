@@ -33,7 +33,7 @@ const cardPaddingStyle = (spacing: number): string =>
   `{{ padding: 'calc(var(--spacing) * ${spacing.toString()})' }}`;
 
 // renderers が FormControl に渡す prop（drawField と同じ対応）。残りは renderInput の中の入力欄に渡す
-const FORM_CONTROL_PROPS: ReadonlySet<string> = new Set([
+export const FORM_CONTROL_PROPS: ReadonlySet<string> = new Set([
   'label',
   'helpText',
   'disabled',
