@@ -20,7 +20,8 @@ export const withoutNulls = (value: unknown): unknown => {
 
 /**
  * json-render が解いた props を、catalog の描画が受け取る props にする。catalog のスキーマを通らなければ null。
- * bound は state に結んだ prop の名前。閲覧者が入れた値で、モデルが書いた値ではないので確かめない。
+ * bound は state に結んだ prop の名前。その値は描画に value として別に渡すので、返す props から外し、スキーマでも確かめない。
+ * 値を決めるのは、spec の state の初期値と setState（どちらもモデルが書く）、それに閲覧者の入力。
  */
 export const parseCatalogProps = (
   name: CatalogName,
