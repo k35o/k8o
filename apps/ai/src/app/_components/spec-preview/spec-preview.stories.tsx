@@ -1,6 +1,7 @@
 import type { Spec } from '@json-render/core';
 import { expect, userEvent, within } from 'storybook/test';
 
+import { firstRenderElements } from '@/features/generation/interface/json-render-catalog';
 import type { UISpec } from '@/features/generation/interface/json-render-catalog';
 
 import preview from '../../../../.storybook/preview';
@@ -247,5 +248,86 @@ export const BindsFieldToState = meta.story({
 
     await expect(field).toHaveValue('k8o');
     await expect(await canvas.findByText('k8o')).toBeInTheDocument();
+  },
+});
+
+const REPEAT_SPEC: Spec = {
+  root: 'page',
+  state: {
+    items: [{ price: 'A-1200' }, { price: 'A-時価' }],
+    filtered: [
+      { shown: false, price: 'B-隠す' },
+      { shown: true, price: 'B-出す' },
+    ],
+    done: false,
+    groups: [
+      { name: 'G1', rows: [{ value: 'C-1' }, { value: 'C-2' }] },
+      { name: 'G2', rows: [] },
+    ],
+  },
+  elements: {
+    page: {
+      type: 'Stack',
+      props: { direction: 'column' },
+      children: ['list', 'filteredList', 'hidden', 'groups'],
+    },
+    list: {
+      type: 'Stack',
+      props: {},
+      repeat: { statePath: '/items' },
+      children: ['price'],
+    },
+    price: { type: 'Badge', props: { label: { $item: 'price' } } },
+    filteredList: {
+      type: 'Stack',
+      props: {},
+      repeat: { statePath: '/filtered' },
+      visible: { $item: 'shown' },
+      children: ['filteredPrice'],
+    },
+    filteredPrice: { type: 'Badge', props: { label: { $item: 'price' } } },
+    hidden: {
+      type: 'Stack',
+      props: {},
+      visible: { $state: '/done' },
+      children: ['secret'],
+    },
+    secret: { type: 'Badge', props: { label: 'D-隠れ' } },
+    groups: {
+      type: 'Stack',
+      props: {},
+      repeat: { statePath: '/groups' },
+      children: ['groupName', 'rows'],
+    },
+    groupName: { type: 'Badge', props: { label: { $item: 'name' } } },
+    rows: {
+      type: 'Stack',
+      props: {},
+      repeat: { statePath: { $item: 'rows' } },
+      children: ['row'],
+    },
+    row: { type: 'Badge', props: { label: { $item: 'value' } } },
+  },
+};
+
+const REPEAT_LABELS = ['A-1200', 'A-時価', 'B-出す', 'G1', 'C-1', 'C-2', 'G2'];
+
+// 検証は、最初に描かれる要素を firstRenderElements でたどって値を確かめる。たどり方が json-render の描画と
+// ずれると、検証を通った spec の要素が消えるか、描かれない要素で検証が落ちる
+export const DrawsWhatValidationWalks = meta.story({
+  args: {
+    spec: REPEAT_SPEC,
+    loading: false,
+  },
+  parameters: { vrt: { skip: true } },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getAllByText(/^(?:[A-D]-|G\d)/u).map((badge) => badge.textContent),
+    ).toStrictEqual(REPEAT_LABELS);
+    await expect(
+      firstRenderElements(REPEAT_SPEC)
+        .filter(({ type }) => type === 'Badge')
+        .map(({ props }) => props['label']),
+    ).toStrictEqual(REPEAT_LABELS);
   },
 });

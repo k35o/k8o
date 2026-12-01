@@ -14,6 +14,7 @@ import type {
 } from '@k8ordo/ui/catalog';
 
 import { withoutNulls } from './catalog-props';
+import { firstRenderElements, isExpression } from './first-render-props';
 
 type JsonRenderComponent<N extends CatalogName> = {
   props: (typeof uiCatalog)[N]['props'];
@@ -74,13 +75,38 @@ type ValidateGeneratedSpecResult =
   | { ok: true; spec: UISpec; fixes: string[] }
   | { ok: false; issues: GeneratedSpecIssue[]; repairPrompt: string };
 
-// { "$bindState": "/x" } や { "$state": "/x" } は、描くときに json-render が値に置き換える。
-// この時点では値として確かめられない
-const isExpression = (value: unknown): boolean =>
-  typeof value === 'object' &&
-  value !== null &&
-  !Array.isArray(value) &&
-  Object.keys(value).some((key) => key.startsWith('$'));
+const FIRST_RENDER_HINT =
+  '(The value is read from state and checked as first rendered. Give the state a fitting initial value, build a string with $template, or hide the element with "visible" until the value exists.)';
+
+// 式を書いた prop は、描くときに json-render が値に置き換える。書かれた形のままでは値を確かめられないので、
+// ここでは名前だけを確かめ、値は最初の描画の値（firstRenderIssues）で確かめる
+const writtenIssues = (element: UIElement): string[] =>
+  catalogPropIssues(element.type, withoutNulls(element.props), {
+    unresolved: Object.entries(element.props)
+      .filter(([, value]) => isExpression(value))
+      .map(([key]) => key),
+  });
+
+// 描くときは、式を解いた props が catalog のスキーマを通らない要素を、子ごと描かない（JsonRenderUI）。
+// 保存した spec が最初の描画から欠けないよう、state の初期値で解いた値を先に確かめる
+const firstRenderIssues = (
+  spec: Spec,
+  written: ReadonlyMap<string, readonly string[]>,
+): GeneratedSpecIssue[] => {
+  const issues = new Map<string, GeneratedSpecIssue>();
+  for (const { elementKey, type, props } of firstRenderElements(spec)) {
+    const known = written.get(elementKey) ?? [];
+    for (const message of catalogPropIssues(type, withoutNulls(props))) {
+      if (!known.includes(message)) {
+        issues.set(`${elementKey}\n${message}`, {
+          elementKey,
+          message: `${message} ${FIRST_RENDER_HINT}`,
+        });
+      }
+    }
+  }
+  return [...issues.values()];
+};
 
 // 要素のキーと指摘の文には、モデルが書いた名前が入る。そのまま並べると、改行を含む名前が箇条書きの外に
 // 指示の文を書けるので、指摘ごとに JSON の文字列にする
@@ -99,7 +125,8 @@ const buildRepairPrompt = (issues: GeneratedSpecIssue[]): string =>
 
 /**
  * モデルが書いた spec を確かめる。json-render の機械的な直しと構造の検査のあと、要素ごとに @k8ordo/ui の
- * catalog で props を確かめる。通らない spec には、モデルに送り返す直しの指示を付けて返す。
+ * catalog で props を確かめる。式を書いた prop は、spec の state の初期値で解いた値で確かめる（初めは描かれない
+ * 要素を除く）。通らない spec には、モデルに送り返す直しの指示を付けて返す。
  */
 // catalog.validate() は使わない。今の json-render では通るはずの spec を弾き、知らない prop は通す
 export const validateGeneratedSpec = (
@@ -116,18 +143,21 @@ export const validateGeneratedSpec = (
   }
 
   const { spec, fixes } = autoFixSpec(input);
+  const written = new Map(
+    Object.entries(spec.elements).map(([elementKey, element]) => [
+      elementKey,
+      writtenIssues(element),
+    ]),
+  );
   const issues: GeneratedSpecIssue[] = [
     ...validateSpec(spec).issues.map((issue) => ({
       elementKey: issue.elementKey,
       message: issue.message,
     })),
-    ...Object.entries(spec.elements).flatMap(([elementKey, element]) =>
-      catalogPropIssues(element.type, withoutNulls(element.props), {
-        unresolved: Object.entries(element.props)
-          .filter(([, value]) => isExpression(value))
-          .map(([key]) => key),
-      }).map((message) => ({ elementKey, message })),
+    ...[...written].flatMap(([elementKey, messages]) =>
+      messages.map((message) => ({ elementKey, message })),
     ),
+    ...firstRenderIssues(spec, written),
   ];
 
   if (issues.length === 0) {
