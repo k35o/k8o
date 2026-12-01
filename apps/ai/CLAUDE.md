@@ -48,7 +48,7 @@ features は次のとおり。
 - 同じ文書の画面より狭い枠に描くので、ビューポートのメディアクエリでは並べ方が変わらない。そのため system prompt の規則で、描く枠の幅（280〜960px ほど）を伝え、横に並べるときは Grid の `cols: 'auto-fit'` と `minItemSize` を使うよう求める。依頼に列の数があっても固定の cols にしない
 - tool の中で Claude を1回ずつ呼び、`streamUiSpec`（`stream-ui-spec.ts`）がサーバーで spec を組み立てる。`createMixedStreamParser` で会話文とパッチを分け、土台の複製にパッチを当てる。会話文の行は改行で繋ぎ、タイトル行を除いた説明を要約にする
 - system は毎回同じ `buildSpecSystemPrompt()` にして、末尾に cache のブレークポイントを置く。直すときの土台と修復の指示は user の文（`buildUserPrompt`）に置き、system には連結しない
-- 組み上がった spec は `validateGeneratedSpec` で検証し、落ちたら壊れた spec を土台に、tool の中で1回だけ直させる（`ui-spec.ts`）。それでも通らなければ tool のエラーにする
+- 組み上がった spec は `validateGeneratedSpec` で検証し、落ちたら壊れた spec を土台に、tool の中で1回だけ直させる（`ui-spec.ts`）。それでも通らなければ tool のエラーにする。直しの指示に載せる指摘は、モデルが書いた要素のキーや prop の名前を含むので、指摘ごとに JSON の文字列にする（そのまま並べると、改行を含む名前が指示の文を書ける）
 
 ## スライド（Markdown のデッキ）
 
