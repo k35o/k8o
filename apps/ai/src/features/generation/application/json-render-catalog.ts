@@ -87,6 +87,28 @@ const writtenIssues = (element: UIElement): string[] =>
       .map(([key]) => key),
   });
 
+// json-render の構造の検査（validateSpec）は、子が祖先を指す spec を通すので、ここで落とす
+const cycleIssues = (spec: Spec): GeneratedSpecIssue[] => {
+  const issues: GeneratedSpecIssue[] = [];
+  const finished = new Set<string>();
+  const visit = (elementKey: string, ancestors: ReadonlySet<string>): void => {
+    const path = new Set(ancestors).add(elementKey);
+    for (const child of spec.elements[elementKey]?.children ?? []) {
+      if (path.has(child)) {
+        issues.push({
+          elementKey,
+          message: `Element "${elementKey}" lists "${child}" as a child, which is the element itself or one of its ancestors. Children must not form a cycle.`,
+        });
+      } else if (!finished.has(child)) {
+        visit(child, path);
+      }
+    }
+    finished.add(elementKey);
+  };
+  visit(spec.root, new Set());
+  return issues;
+};
+
 // 描くときは、式を解いた props が catalog のスキーマを通らない要素を、子ごと描かない（JsonRenderUI）。
 // 保存した spec が最初の描画から欠けないよう、state の初期値で解いた値を先に確かめる
 const firstRenderIssues = (
@@ -154,6 +176,7 @@ export const validateGeneratedSpec = (
       elementKey: issue.elementKey,
       message: issue.message,
     })),
+    ...cycleIssues(spec),
     ...[...written].flatMap(([elementKey, messages]) =>
       messages.map((message) => ({ elementKey, message })),
     ),

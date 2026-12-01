@@ -434,7 +434,7 @@ describe('validateGeneratedSpec', () => {
       ).toMatchObject({ ok: true });
     });
 
-    it('子が自分の祖先を指していても、確かめ終える', () => {
+    it('子が自分の祖先を指す要素を報告し、ほかの要素も確かめ終える', () => {
       expect(
         validateGeneratedSpec({
           root: 'a',
@@ -453,11 +453,76 @@ describe('validateGeneratedSpec', () => {
         ok: false,
         issues: [
           {
+            elementKey: 'b',
+            message:
+              'Element "b" lists "a" as a child, which is the element itself or one of its ancestors. Children must not form a cycle.',
+          },
+          {
             elementKey: 'badge',
             message: `Badge.label: Invalid input: expected string, received number ${FIRST_RENDER_HINT}`,
           },
         ],
       });
+    });
+
+    it('自分自身を子に持つ要素を報告する', () => {
+      expect(
+        validateGeneratedSpec({
+          root: 'a',
+          elements: { a: { type: 'Stack', props: {}, children: ['a'] } },
+        }),
+      ).toMatchObject({
+        ok: false,
+        issues: [
+          {
+            elementKey: 'a',
+            message:
+              'Element "a" lists "a" as a child, which is the element itself or one of its ancestors. Children must not form a cycle.',
+          },
+        ],
+      });
+    });
+
+    it('初めは隠れている要素の下の循環も報告する', () => {
+      expect(
+        validateGeneratedSpec({
+          root: 'a',
+          state: { open: false },
+          elements: {
+            a: { type: 'Stack', props: {}, children: ['b'] },
+            b: {
+              type: 'Stack',
+              props: {},
+              visible: { $state: '/open' },
+              children: ['c'],
+            },
+            c: { type: 'Stack', props: {}, children: ['b'] },
+          },
+        }),
+      ).toMatchObject({
+        ok: false,
+        issues: [
+          {
+            elementKey: 'c',
+            message:
+              'Element "c" lists "b" as a child, which is the element itself or one of its ancestors. Children must not form a cycle.',
+          },
+        ],
+      });
+    });
+
+    it('同じ要素を 2 つの親が子に持つだけなら、循環として報告しない', () => {
+      expect(
+        validateGeneratedSpec({
+          root: 'a',
+          elements: {
+            a: { type: 'Stack', props: {}, children: ['b', 'c'] },
+            b: { type: 'Stack', props: {}, children: ['shared'] },
+            c: { type: 'Stack', props: {}, children: ['shared'] },
+            shared: { type: 'Badge', props: { label: '共通' } },
+          },
+        }),
+      ).toMatchObject({ ok: true });
     });
 
     it('要素のキーに改行と指示の文があっても、キーは JSON の文字列の中に収まり、指示の文の並びに出ない', () => {
