@@ -460,6 +460,25 @@ export default function Preview() {
       expect(tsx).toContain('{/* TODO: Table props=');
       expect(tsx).toContain('// NOTE: Table は手動で移植すること。');
     });
+
+    it('未対応の部品の props に */ があっても、TODO のコメントを途中で閉じない', () => {
+      const spec: Spec = {
+        root: 't',
+        elements: {
+          t: {
+            type: 'Table',
+            props: {
+              columns: [{ label: '式' }],
+              rows: [['a */ b', '*/}{alert(1)}{/*']],
+            },
+          },
+        },
+      };
+
+      expect(specToTsx(spec)).toContain(
+        String.raw`{/* TODO: Table props={"columns":[{"label":"式"}],"rows":[["a *\/ b","*\/}{alert(1)}{/*"]]} */}`,
+      );
+    });
   });
 
   describe('エッジケース', () => {

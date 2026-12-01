@@ -384,8 +384,11 @@ const emitElement = (el: UIElement, ctx: Ctx): string[] => {
       // 複合コンポーネント（Tabs / Table / Dialog 等）は API の組み立てが必要なため
       // 機械変換しない。props を残して手動移植の手がかりにする。
       ctx.notes.add(`${el.type} は手動で移植すること。`);
+      // props の文字に */ があると、そこでコメントが閉じて残りがコードになる。JSON は / を \/ と書けるので、
+      // 値を変えずに */ の並びだけを無くす
+      const props = JSON.stringify(el.props).replaceAll('*/', String.raw`*\/`);
       return [
-        `{/* TODO: ${el.type} props=${JSON.stringify(el.props)} */}`,
+        `{/* TODO: ${el.type} props=${props} */}`,
         ...emitChildren(el, ctx),
       ];
     }
