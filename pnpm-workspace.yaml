@@ -83,4 +83,9 @@ overrides:
 
 trustPolicy: no-downgrade
 
+# tsrs は承認つきで公開した 0.0.0-bootstrap.0 より後の版が、すべて trust の格下げと判定される。
+# vite-plus が固定する版だけを除外し、vite-plus を上げたら再検査させる
+trustPolicyExclude:
+  - 'tsrs@7.1.0-beta.tsrs4'
+
 verifyDepsBeforeRun: install
