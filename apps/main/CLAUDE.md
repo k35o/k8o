@@ -123,7 +123,7 @@ k8o.me のアプリ。ブログ(MDX)、トークとそのスライド、Lab の�
 
 ## テストと Storybook
 
-- Vitest の project は site・features・shared・components（部品の単体テスト）と storybook・storybook-contrast-more。storybook-contrast-more は、`contrast-more` のタグを付けた story だけを、ブラウザの `prefers-contrast: more` を入れて回す（設定が効いていることは `.storybook/contrast-more.setup.ts` が確かめる）。VRT（`test:vrt`）は storybook の project だけで撮る
+- Vitest の project は site・features・shared・components（部品の単体テスト）と storybook・storybook-contrast-more。storybook-contrast-more は、`contrast-more` のタグを付けた story だけを、ブラウザの `prefers-contrast: more` を入れて回す（設定が効いていることは `.storybook/contrast-more.setup.ts` が確かめる）。VRT（`test:vrt`）は storybook の project だけで撮る。Storybook から回すテスト（画面のテストと `npx storybook tools test run`）も storybook の project だけなので、contrast-more の story は `pnpm run test --filter=main -- --project=storybook-contrast-more` で確かめる
 - vitest は CSS の import を、`?raw` で読むものまで空の文字にする。中身を確かめる CSS は、その project の `css.include` に書く（features の `tokens.css`）
 - Storybook は `@storybook/react-vite`（`pnpm -F main storybook`、port 6006）。Storybook MCP は `main-storybook-mcp`（props の確かめ方はルートの CLAUDE.md の「UI共通」）。Storybook と vitest の storybook の project は `.storybook/vite.config.ts` を読み、アプリの `vite.config.ts`（framework()・vercel()）は読まない
 - features を読むサーバーの部品（`BlogLayout`・`BrowserSupportStatus`）は、描く部分（`BlogLayoutContent`・`BrowserSupportStatusLive`）を別の部品にし、story は描く部分を描く。features は `node:fs` などを読むので、Storybook のブラウザでは読めない

@@ -90,12 +90,19 @@ export default defineConfig({
         },
       },
       storybookProject({ name: 'storybook', plugins: [vrt()] }),
-      storybookProject({
-        name: 'storybook-contrast-more',
-        tags: { include: ['contrast-more'] },
-        contextOptions: { contrast: 'more' },
-        setupFiles: ['./.storybook/contrast-more.setup.ts'],
-      }),
+      // Storybook が Story のテストを回すとき（VITEST_STORYBOOK）は、config dir から付けた名前で
+      // project を 1 つ選ぶ。同じ config dir の project が 2 つあると名前が重なって Vitest が
+      // 起動しないので、そのときは contrast-more の project を作らない
+      ...(process.env['VITEST_STORYBOOK'] === 'true'
+        ? []
+        : [
+            storybookProject({
+              name: 'storybook-contrast-more',
+              tags: { include: ['contrast-more'] },
+              contextOptions: { contrast: 'more' },
+              setupFiles: ['./.storybook/contrast-more.setup.ts'],
+            }),
+          ]),
     ],
   },
 });
