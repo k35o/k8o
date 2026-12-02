@@ -29,4 +29,7 @@ export default defineMain({
     options: { builder: { viteConfigPath: '.storybook/vite.config.ts' } },
   },
   staticDirs: ['./public', '../public'],
+  // TypeScript 7 は docgen が使う compiler API を持たない。typescript は 7 のままにして、
+  // docgen には別の名前で入れた TypeScript 6 を読ませる
+  typescript: { docgenSpecifier: '@typescript/typescript6' },
 });
