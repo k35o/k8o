@@ -8,6 +8,54 @@ const REPAIR_HEAD =
 const FIRST_RENDER_HINT =
   '(The value is read from state and checked as first rendered. Give the state a fitting initial value, build a string with $template, or hide the element with "visible" until the value exists.)';
 
+const TOO_MANY =
+  'The spec draws more than 2000 elements when first rendered. List each child only once, and repeat over fewer items.';
+
+// どの段も同じ子を 2 回並べる。描く要素は段ごとに倍になる
+const doubledChildren = (depth: number): unknown => ({
+  root: 'c0',
+  elements: {
+    ...Object.fromEntries(
+      Array.from({ length: depth }, (_, level) => [
+        `c${String(level)}`,
+        {
+          type: 'Stack',
+          props: {},
+          children: [`c${String(level + 1)}`, `c${String(level + 1)}`],
+        },
+      ]),
+    ),
+    [`c${String(depth)}`]: { type: 'Badge', props: { label: '新着' } },
+  },
+});
+
+// どの段も同じ配列を繰り返す
+const nestedRepeats = (depth: number, length: number): unknown => ({
+  root: 'r0',
+  state: {
+    items: Array.from({ length }, (_, index) => ({
+      name: `品${String(index)}`,
+    })),
+  },
+  elements: {
+    ...Object.fromEntries(
+      Array.from({ length: depth }, (_, level) => [
+        `r${String(level)}`,
+        {
+          type: 'Stack',
+          props: {},
+          repeat: { statePath: '/items' },
+          children: [`r${String(level + 1)}`],
+        },
+      ]),
+    ),
+    [`r${String(depth)}`]: {
+      type: 'Badge',
+      props: { label: { $item: 'name' } },
+    },
+  },
+});
+
 const specOf = (
   target: Record<string, unknown>,
   state?: Record<string, unknown>,
@@ -161,6 +209,29 @@ describe('validateGeneratedSpec', () => {
               children: ['price'],
             },
             price: { type: 'Badge', props: { label: { $item: 'price' } } },
+          },
+        }),
+      ).toMatchObject({ ok: true });
+    });
+
+    it('上限までの数の要素を描く spec は受け入れる', () => {
+      expect(
+        validateGeneratedSpec({
+          root: 'list',
+          state: {
+            items: Array.from({ length: 900 }, (_, index) => ({
+              name: `品${String(index)}`,
+            })),
+          },
+          elements: {
+            list: {
+              type: 'Stack',
+              props: {},
+              repeat: { statePath: '/items' },
+              children: ['name', 'mark'],
+            },
+            name: { type: 'Badge', props: { label: { $item: 'name' } } },
+            mark: { type: 'Badge', props: { label: '在庫あり' } },
           },
         }),
       ).toMatchObject({ ok: true });
@@ -541,6 +612,25 @@ describe('validateGeneratedSpec', () => {
         ],
       });
     });
+
+    it.each([
+      {
+        shape: '同じ子を 2 回ずつ並べて 12 段重ねた',
+        spec: doubledChildren(12),
+      },
+      {
+        shape: '同じ配列を 3 段入れ子で繰り返した',
+        spec: nestedRepeats(3, 20),
+      },
+    ])(
+      '最初の描画でたどる数が上限を超える spec（$shape）は、たどるのを止めて報告する',
+      ({ spec }) => {
+        expect(validateGeneratedSpec(spec)).toMatchObject({
+          ok: false,
+          issues: [{ message: TOO_MANY }],
+        });
+      },
+    );
 
     it('要素を持たない入力は、spec 全体の問題として返す', () => {
       expect(validateGeneratedSpec({ root: 'a', elements: {} })).toStrictEqual({

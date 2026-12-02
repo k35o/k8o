@@ -65,26 +65,33 @@ const hasInvalidCondition = (element: UIElement): boolean =>
   );
 
 /**
- * spec を最初に描くときに描かれる要素を、prop に書いた式を spec の state の初期値で解いた props で返す。
- * 初めは描かれない要素（visible が偽の要素とその子、初期値の配列が空の繰り返しの子）は返さない。
+ * spec を最初に描くときに描かれる要素を、描く順に、prop に書いた式を spec の state の初期値で解いた props で
+ * 返す。初めは描かれない要素（visible が偽の要素とその子、初期値の配列が空の繰り返しの子）は返さない。
  * 繰り返しの子は、配列の要素ごとに 1 件ずつ返す。
+ *
+ * 描く要素が limit を超えたら、そこでたどるのを止め、limit 個までの要素を返して exceeded を true にする。
  */
 // 描かれるかどうかと式の値は、@json-render/react の ElementRenderer・RepeatChildren と同じ関数を同じ順で呼んで決める
-export const firstRenderElements = (spec: Spec): FirstRenderElement[] => {
+export const firstRenderElements = (
+  spec: Spec,
+  limit: number,
+): { elements: FirstRenderElement[]; exceeded: boolean } => {
   const stateModel = spec.state ?? {};
+  const elements: FirstRenderElement[] = [];
+  let exceeded = false;
 
   const visit = (
     elementKey: string,
     scope: RepeatScope | undefined,
     ancestors: ReadonlySet<string>,
-  ): FirstRenderElement[] => {
+  ): void => {
     const element = ownElement(spec, elementKey);
     if (
       element === undefined ||
       ancestors.has(elementKey) ||
       hasInvalidCondition(element)
     ) {
-      return [];
+      return;
     }
     const ctx: PropResolutionContext =
       scope === undefined
@@ -100,9 +107,13 @@ export const firstRenderElements = (spec: Spec): FirstRenderElement[] => {
         ? splitRepeatVisibility(element.visible)
         : { container: element.visible, itemFilter: undefined };
     if (!evaluateVisibility(container, ctx)) {
-      return [];
+      return;
     }
-    const own: FirstRenderElement = {
+    if (elements.length === limit) {
+      exceeded = true;
+      return;
+    }
+    elements.push({
       elementKey,
       type: element.type,
       props: Object.fromEntries(
@@ -111,46 +122,47 @@ export const firstRenderElements = (spec: Spec): FirstRenderElement[] => {
           isExpression(value) ? resolvePropValue(value, ctx) : value,
         ]),
       ),
-    };
+    });
     const children = element.children ?? [];
     const below = new Set(ancestors).add(elementKey);
     if (element.repeat === undefined) {
-      return [own, ...children.flatMap((child) => visit(child, scope, below))];
+      for (const child of children) {
+        visit(child, scope, below);
+      }
+      return;
     }
     const statePath = resolveRepeatStatePath(
       element.repeat.statePath,
       scope?.basePath,
     );
     if (statePath === undefined) {
-      return [own];
+      return;
     }
     const items = getByPath(stateModel, statePath);
     if (!Array.isArray(items)) {
-      return [own];
+      return;
     }
-    return [
-      own,
-      ...items.flatMap((item: unknown, index) =>
+    const list: unknown[] = items;
+    for (const [index, item] of list.entries()) {
+      if (
         evaluateVisibility(itemFilter, {
           stateModel,
           repeatItem: item,
           repeatIndex: index,
         })
-          ? children.flatMap((child) =>
-              visit(
-                child,
-                {
-                  item,
-                  index,
-                  basePath: resolveRepeatItemStatePath(statePath, index),
-                },
-                below,
-              ),
-            )
-          : [],
-      ),
-    ];
+      ) {
+        const itemScope: RepeatScope = {
+          item,
+          index,
+          basePath: resolveRepeatItemStatePath(statePath, index),
+        };
+        for (const child of children) {
+          visit(child, itemScope, below);
+        }
+      }
+    }
   };
 
-  return visit(spec.root, undefined, new Set());
+  visit(spec.root, undefined, new Set());
+  return { elements, exceeded };
 };

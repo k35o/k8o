@@ -325,8 +325,8 @@ export const DrawsWhatValidationWalks = meta.story({
       canvas.getAllByText(/^(?:[A-D]-|G\d)/u).map((badge) => badge.textContent),
     ).toStrictEqual(REPEAT_LABELS);
     await expect(
-      firstRenderElements(REPEAT_SPEC)
-        .filter(({ type }) => type === 'Badge')
+      firstRenderElements(REPEAT_SPEC, 100)
+        .elements.filter(({ type }) => type === 'Badge')
         .map(({ props }) => props['label']),
     ).toStrictEqual(REPEAT_LABELS);
   },

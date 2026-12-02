@@ -144,14 +144,24 @@ const cycleIssues = (spec: Spec): GeneratedSpecIssue[] => {
   return issues;
 };
 
+// 同じ子を何度も並べた spec は、要素の数に対して、たどる数が指数で増える。検証は同期の処理で、tool の
+// 時間切れでは止まらないので、たどる数で止める
+const FIRST_RENDER_LIMIT = 2000;
+
 // 描くときは、式を解いた props が catalog のスキーマを通らない要素を、子ごと描かない（JsonRenderUI）。
 // 保存した spec が最初の描画から欠けないよう、state の初期値で解いた値を先に確かめる
 const firstRenderIssues = (
   spec: Spec,
   written: ReadonlyMap<string, readonly string[]>,
 ): GeneratedSpecIssue[] => {
+  const { elements, exceeded } = firstRenderElements(spec, FIRST_RENDER_LIMIT);
   const issues = new Map<string, GeneratedSpecIssue>();
-  for (const { elementKey, type, props } of firstRenderElements(spec)) {
+  if (exceeded) {
+    issues.set('', {
+      message: `The spec draws more than ${String(FIRST_RENDER_LIMIT)} elements when first rendered. List each child only once, and repeat over fewer items.`,
+    });
+  }
+  for (const { elementKey, type, props } of elements) {
     const known = written.get(elementKey) ?? [];
     for (const message of catalogPropIssues(type, withoutNulls(props))) {
       if (!known.includes(message)) {
