@@ -6,7 +6,7 @@
   "ignoreBinaries": ["fnox", "mise", "vercel"],
   "workspaces": {
     "apps/main": {
-      "ignoreDependencies": ["chromatic"],
+      "ignoreDependencies": ["chromatic", "@typescript/typescript6"],
       "entry": [
         "better-css-modules.config.ts",
         "src/routes/**/{page,layout,not-found,error}.tsx",
@@ -15,6 +15,7 @@
       ]
     },
     "apps/ai": {
+      "ignoreDependencies": ["@typescript/typescript6"],
       "entry": ["better-css-modules.config.ts"]
     },
     "packages/oxlint-plugin": {

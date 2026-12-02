@@ -529,12 +529,8 @@ export const PresenterListensToSession = meta.story({
     hash: '#2',
     vrt: { skip: true },
   },
-  // 素の spyOn は元の constructor を new なしで呼び、BroadcastChannel が作れないので、本物を包む
   beforeEach: () => {
-    const Native = BroadcastChannel;
-    spyOn(globalThis, 'BroadcastChannel').mockImplementation(
-      (name: string) => new Native(name),
-    );
+    spyOn(globalThis, 'BroadcastChannel');
   },
   play: async ({ canvas }) => {
     await canvas.findByRole('region', { name: '現在のスライド' });
@@ -608,10 +604,7 @@ export const OpenPresenterTabWithoutSessionStorage = meta.story({
   parameters: { vrt: { skip: true } },
   beforeEach: () => {
     denySessionStorage();
-    const Native = BroadcastChannel;
-    spyOn(globalThis, 'BroadcastChannel').mockImplementation(
-      (name: string) => new Native(name),
-    );
+    spyOn(globalThis, 'BroadcastChannel');
   },
   play: async ({ canvas }) => {
     const open = spyOn(window, 'open').mockReturnValue(null);

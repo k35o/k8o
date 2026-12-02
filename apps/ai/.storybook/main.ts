@@ -27,6 +27,9 @@ export default defineMain({
   features: {
     experimentalRSC: true,
   },
+  // TypeScript 7 は docgen が使う compiler API を持たない。typescript は 7 のままにして、
+  // docgen には別の名前で入れた TypeScript 6 を読ませる
+  typescript: { docgenSpecifier: '@typescript/typescript6' },
   // Storybook は Vite で組むので、Turbopack の loader の代わりに Vite プラグインで
   // CSS Modules を layer で包む
   viteFinal: (viteConfig) => ({
