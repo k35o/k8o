@@ -164,6 +164,6 @@ printf '%s' "$PROSE" | rg -c '(です|ます)。'; printf '%s' "$PROSE" | rg -c 
 - [ ] writing-reviewの上書き: 本文に太字（`**`）が無い。独自性とコードの動作はブログ固有1の結果に寄せた
 - [ ] 機械的補助コマンド（太字 / 言語なしフェンス / `[!og]` / テーブル / 文字数と最初のコードとデモの位置 / 英日スペース / 文体）を実行した
 - [ ] ブログ固有1: 機能を紹介する記事で、記事の決まりの3つ（見せ方と冒頭と中身）を見て、本文のコードを動かした
-- [ ] ブログ固有2〜4: `references/mdx-checks.md` を読み、コードハイライト（言語・`[!og]`較正・`[!hl]`/`[!callout:]`）、MDXコンポーネントのprops（importしない。MCP不在時は型定義/docsで確認）、frontmatter整合性（必須キー・`featureIds`⇔`BrowserSupportStatus`）を見た
+- [ ] ブログ固有2〜4: `references/mdx-checks.md` を読み、コードハイライト（言語・`[!og]`較正・`[!hl]`/`[!callout:]`）、MDXコンポーネントのprops（importしない。ルートの CLAUDE.md の「UI共通」の方法で確認）、frontmatter整合性（必須キー・`featureIds`⇔`BrowserSupportStatus`）を見た
 - [ ] ブログ固有5: 見出し階層・リンク到達性・画像alt・テーブル不使用・`article-files.test.ts`と`article-outline.test.ts`が通る
 - [ ] 文章面とブログ固有を統合し、重要度つきレポートを出力した（ファイルは変更していない）

@@ -75,15 +75,18 @@ minimumReleaseAgeExclude:
   - '@next/swc-win32-arm64-msvc@16.4.5'
   - '@next/swc-win32-x64-msvc@16.4.5'
   # Storybook 11 の一式（2026-12-01 公開）は minimumReleaseAge の 7 日に満たない。
+  # @storybook/cli と create-storybook は lockfile に入らず、storybook の CLI が automigrate などのときに dlx で取りに行く。
   # 最後に公開された storybook@11.0.0 が 2026-12-08 15:24（UTC）に成熟したら消す
   - '@storybook/addon-a11y@11.0.0'
   - '@storybook/addon-docs@11.0.0'
   - '@storybook/addon-mcp@11.0.0'
   - '@storybook/addon-vitest@11.0.0'
   - '@storybook/builder-vite@11.0.0'
+  - '@storybook/cli@11.0.0'
   - '@storybook/nextjs-vite@11.0.0'
   - '@storybook/react@11.0.0'
   - '@storybook/react-vite@11.0.0'
+  - 'create-storybook@11.0.0'
   - 'storybook@11.0.0'
   - 'vite-plugin-storybook-nextjs@11.0.0'
 

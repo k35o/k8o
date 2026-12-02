@@ -70,9 +70,8 @@ features の層（`interface`・`application`・`infrastructure`）をまたぐ 
 - スタイルは CSS Modules。コンポーネントの隣に `<name>.module.css`（Story の飾りは `<name>.stories.module.css`）を置き、`styles.root` のドット記法で参照する。型は `__generated__/` に生成される（`next typegen` / `better-css-modules generate`）
 - 値は @k8ordo/ui のトークンだけを使う（`color: var(--color-fg-base)` ○ / `color: #333` ×、`padding: calc(var(--spacing) * 4)` ○ / `padding: 16px` ×）。`better-css-modules check`（`pnpm run check:css`）が生の値・未使用クラス・`:global` などを機械的に弾く。無効化コメントは `/* better-css-modules-disable-next-line <rule> -- 理由 */` の形で理由を必須にする
 - 状態は `data-*` / `aria-*` 属性にして `&[data-active='true']` で書く。ダークは色トークン（必要なら `light-dark()`）で表し、変形など色以外だけ `:root[class~='dark'] &`（`.dark &` は CSS Modules がローカル化するので効かない）。縦書きは `@container style(--writing: vertical)`。ブレークポイントは `@media (width >= 40rem)`（sm）/ `48rem` / `64rem` / `80rem`
-- @k8ordo/ui のドキュメントは各appの `node_modules/@k8ordo/ui/docs/` を参照
-- デザインシステムのコンポーネントのpropsを推測で使わない。`shadow` のような一般的に見える名前でも、各appのStorybook MCPの `docs-show` か実際のStoryで確認できたものだけを使う。ドキュメントに無いpropsは使わずユーザーに確認する
-- Storyの作成・更新前に `get-storybook-story-instructions` で最新ルールを確認し、作業後は `test-run` で検証する
+- UI を変えるときは @AGENTS.md の Storybook の手順に従う。Storybook が入っているのは `apps/main` と `apps/ai` で、ルートには無い
+- @k8ordo/ui の部品は、両アプリの Storybook が composition で読むので `/component-docs` で引ける。そこで分からないことは各アプリの `node_modules/@k8ordo/ui/docs/` を読む。要る props がどちらにも無いときは、推測で使わずにユーザーに確認する
 
 ## PRレビュー対応
 

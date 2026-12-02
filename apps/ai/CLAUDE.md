@@ -216,10 +216,6 @@ Better Auth + GitHub OAuth（`@repo/ai-database/auth`）。**本人のみ**利�
   - 中断したステップと、途中でエラーになったステップの usage。記録されずに欠けることがある。`generate_ui`・`generate_slides` の中の呼び出しは、`anthropic.message_start` が持つ入力と cache のトークンだけを記録し、出力の分が欠ける
 - 最後の歯止めは、キーに紐づいたサブスクの月のクレジット。使い切ると API が止まり、請求はされない。ai 専用のキーや Anthropic Console の支出上限は置いていない
 
-## Storybook MCP
-
-ai の Storybook は Chromatic に公開しておらず、`.mcp.json` にも Storybook MCP を登録していない。@k8ordo/ui の props は `apps/ai/node_modules/@k8ordo/ui/docs/` を参照（propsを推測で使わない方針はルートのCLAUDE.md「UI共通」どおり）。
-
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know

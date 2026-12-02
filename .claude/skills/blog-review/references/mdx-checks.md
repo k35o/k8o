@@ -29,7 +29,7 @@
 - **動く例**: コードブロックのメタに`demo="<名前>"`を書いた HTML・CSS・JS・tsx は、記事の中で動く。説明に要る見た目（大きさ・色・並べ方）がコードに書いてあり、要の行が`[!hl]`で強調されているかを見る。説明に使わない見た目の行が`[!fold]`で畳まれず、見せるコードを長くしていないかも見る。tsx は部品を`export default`で書き、`react`と`react-dom`のほかを import していないかを見る。`_components`で動かしているデモは、動く例に替えられないかを指摘する。
 - 見出し・段落・リンク・インラインコードは`apps/main/src/components/site/mdx-base`が自動で@k8ordo/uiスタイルに変換する。素のmarkdownで書けばよい（独自に`<h2>`等を書かない）。
 - **import検証**: MDXが`@/`・`next`・`next-themes`を import していたら要修正（`features/blog/application/article-files.test.ts`が落ちる）。画像と記事だけの部品は`./_images/...`・`./_components/...`の相対パスで import し、そのファイルと`export`宣言があるかを1つずつ目視確認する。
-- **@k8ordo/uiのpropsは推測しない**。`Alert`等は `apps/main` の CLAUDE.md に従い `main-storybook-mcp` で確認する。**MCPが使えない場合**は `apps/main/node_modules/@k8ordo/ui` の型定義（`dist/**/*.d.mts`）または `docs/` を読む。
+- **@k8ordo/uiのpropsは推測しない**。`Alert`等の props は、ルートの CLAUDE.md の「UI共通」の方法で確認する。
 
 ## ブログ固有4: frontmatter整合性
 
