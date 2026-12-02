@@ -1,9 +1,5 @@
 {
   "mcpServers": {
-    "main-storybook-mcp": {
-      "type": "http",
-      "url": "https://main--647acebb9da23d6c605c4afd.chromatic.com/mcp"
-    },
     "vercel": {
       "type": "http",
       "url": "https://mcp.vercel.com"

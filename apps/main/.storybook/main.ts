@@ -19,7 +19,6 @@ export default defineMain({
     getAbsolutePath('@storybook/addon-a11y'),
     getAbsolutePath('@storybook/addon-vitest'),
     getAbsolutePath('@storybook/addon-docs'),
-    getAbsolutePath('@storybook/addon-mcp'),
     getAbsolutePath('storybook-addon-mock-date'),
     getAbsolutePath('storybook-addon-determinism'),
   ],
