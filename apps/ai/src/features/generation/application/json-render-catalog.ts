@@ -179,9 +179,11 @@ const firstRenderIssues = (
       message: `The spec draws more than ${String(FIRST_RENDER_LIMIT)} elements when first rendered. List each child only once, and repeat over fewer items.`,
     });
   }
-  for (const { elementKey, type, props } of elements) {
+  for (const { elementKey, type, props, unresolved } of elements) {
     const known = written.get(elementKey) ?? [];
-    for (const message of catalogPropIssues(type, withoutNulls(props))) {
+    for (const message of catalogPropIssues(type, withoutNulls(props), {
+      unresolved,
+    })) {
       if (!known.includes(message)) {
         issues.set(`${elementKey}\n${message}`, {
           elementKey,

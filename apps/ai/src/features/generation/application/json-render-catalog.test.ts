@@ -674,6 +674,87 @@ describe('validateGeneratedSpec', () => {
       });
     });
 
+    it.each([
+      { condition: { $and: 'x' } },
+      { condition: { $state: '/open', not: false } },
+    ])(
+      'visible の形が壊れた要素（$condition）の下の値も、同じ検証で報告する',
+      ({ condition }) => {
+        expect(
+          validateGeneratedSpec({
+            root: 'section',
+            state: { open: true, count: 3 },
+            elements: {
+              section: {
+                type: 'Stack',
+                props: {},
+                visible: condition,
+                children: ['title'],
+              },
+              title: {
+                type: 'Heading',
+                props: { level: 'h2', label: { $state: '/count' } },
+              },
+            },
+          }),
+        ).toMatchObject({
+          ok: false,
+          issues: [
+            {
+              elementKey: 'section',
+              message: expect.stringContaining(
+                'has an invalid "visible" condition',
+              ),
+            },
+            {
+              elementKey: 'title',
+              message: `Heading.label: Invalid input: expected string, received number ${FIRST_RENDER_HINT}`,
+            },
+          ],
+        });
+      },
+    );
+
+    it('prop の $cond の条件の形が壊れていても、その要素のほかの prop と子の値を、同じ検証で報告する', () => {
+      expect(
+        validateGeneratedSpec({
+          root: 'section',
+          state: { gap: 5, count: 3 },
+          elements: {
+            section: {
+              type: 'Stack',
+              props: {
+                gap: { $state: '/gap' },
+                align: { $cond: 'yes', $then: 'start', $else: 'end' },
+              },
+              children: ['title'],
+            },
+            title: {
+              type: 'Heading',
+              props: { level: 'h2', label: { $state: '/count' } },
+            },
+          },
+        }),
+      ).toMatchObject({
+        ok: false,
+        issues: [
+          {
+            elementKey: 'section',
+            message:
+              'Element "section" has an invalid "$cond" condition in prop "align": "yes". A "$cond" takes the same forms as "visible".',
+          },
+          {
+            elementKey: 'section',
+            message: `Stack.gap: Invalid option: expected one of "none"|"sm"|"md"|"lg"|"xl" ${FIRST_RENDER_HINT}`,
+          },
+          {
+            elementKey: 'title',
+            message: `Heading.label: Invalid input: expected string, received number ${FIRST_RENDER_HINT}`,
+          },
+        ],
+      });
+    });
+
     it('$index を文字の prop に結んだ要素を報告する', () => {
       expect(
         validateGeneratedSpec({

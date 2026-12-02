@@ -15,7 +15,11 @@ type FirstRenderElement = {
   elementKey: string;
   type: string;
   props: Record<string, unknown>;
+  /** 値の中に形の壊れた `$cond` の条件があるので、式を解かずに書かれたまま残した prop。 */
+  unresolved: string[];
 };
+
+type ElementShape = { visibleIsValid: boolean; unresolved: string[] };
 
 /**
  * prop の値が、json-render が描くときに値へ置き換える式（`{ "$state": "/x" }` や `{ "$bindState": "/x" }`）か。
@@ -81,18 +85,13 @@ export const invalidConditions = (value: unknown): unknown[] => {
   return entries.flatMap(invalidConditions);
 };
 
-// json-render の描画は、形の壊れた条件を評価して投げ、そこで止まる。spec は構造の検査と invalidConditions の
-// 指摘で直させるので、たどりはその要素から下を描かれないものとして扱う
-const hasInvalidCondition = (element: UIElement): boolean =>
-  (element.visible !== undefined && !isCondition(element.visible)) ||
-  Object.values(element.props).some(
-    (value) => invalidConditions(value).length > 0,
-  );
-
 /**
  * spec を最初に描くときに描かれる要素を、描く順に、prop に書いた式を spec の state の初期値で解いた props で
  * 返す。初めは描かれない要素（visible が偽の要素とその子、初期値の配列が空の繰り返しの子）は返さない。
  * 繰り返しの子は、配列の要素ごとに 1 件ずつ返す。
+ *
+ * 形の壊れた visible は評価せず、見えるものとしてたどる。値に形の壊れた `$cond` の条件がある prop は、式を
+ * 解かずに残す。どちらも検証が直させるので、その要素のほかの prop と子の値も、同じ検証で確かめられるようにする。
  *
  * 描く要素が limit を超えたら、そこでたどるのを止め、limit 個までの要素を返して exceeded を true にする。
  */
@@ -105,19 +104,36 @@ export const firstRenderElements = (
   const elements: FirstRenderElement[] = [];
   let exceeded = false;
 
+  const shapes = new Map<string, ElementShape>();
+  const shapeOf = (elementKey: string, element: UIElement): ElementShape => {
+    const known = shapes.get(elementKey);
+    if (known !== undefined) {
+      return known;
+    }
+    const shape: ElementShape = {
+      visibleIsValid:
+        element.visible === undefined || isCondition(element.visible),
+      unresolved: Object.entries(element.props)
+        .filter(
+          ([, value]) =>
+            isExpression(value) && invalidConditions(value).length > 0,
+        )
+        .map(([name]) => name),
+    };
+    shapes.set(elementKey, shape);
+    return shape;
+  };
+
   const visit = (
     elementKey: string,
     scope: RepeatScope | undefined,
     ancestors: ReadonlySet<string>,
   ): void => {
     const element = ownElement(spec, elementKey);
-    if (
-      element === undefined ||
-      ancestors.has(elementKey) ||
-      hasInvalidCondition(element)
-    ) {
+    if (element === undefined || ancestors.has(elementKey)) {
       return;
     }
+    const shape = shapeOf(elementKey, element);
     const ctx: PropResolutionContext =
       scope === undefined
         ? { stateModel }
@@ -127,10 +143,11 @@ export const firstRenderElements = (
             repeatIndex: scope.index,
             repeatBasePath: scope.basePath,
           };
-    const { container, itemFilter } =
-      element.repeat !== undefined && scope === undefined
+    const { container, itemFilter } = shape.visibleIsValid
+      ? element.repeat !== undefined && scope === undefined
         ? splitRepeatVisibility(element.visible)
-        : { container: element.visible, itemFilter: undefined };
+        : { container: element.visible, itemFilter: undefined }
+      : { container: undefined, itemFilter: undefined };
     if (!evaluateVisibility(container, ctx)) {
       return;
     }
@@ -144,9 +161,12 @@ export const firstRenderElements = (
       props: Object.fromEntries(
         Object.entries(element.props).map(([name, value]) => [
           name,
-          isExpression(value) ? resolvePropValue(value, ctx) : value,
+          isExpression(value) && !shape.unresolved.includes(name)
+            ? resolvePropValue(value, ctx)
+            : value,
         ]),
       ),
+      unresolved: shape.unresolved,
     });
     const children = childrenOf(element);
     const below = new Set(ancestors).add(elementKey);
