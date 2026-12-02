@@ -127,12 +127,19 @@ const RECOMMENDED: Spec = {
 // state の規則が勧める書き方を、すべて1つの spec に置く
 const STATE_BOUND: Spec = {
   root: 'page',
-  state: { form: { name: '', count: 1, plan: 'free' }, sent: false },
+  state: {
+    form: { name: '', count: 1, plan: 'free' },
+    sent: false,
+    steps: [
+      { no: 1, title: '入力' },
+      { no: 2, title: '確認' },
+    ],
+  },
   elements: {
     page: {
       type: 'Stack',
       props: { direction: 'column', gap: 'md' },
-      children: ['name', 'count', 'plan', 'total', 'done'],
+      children: ['name', 'count', 'plan', 'total', 'done', 'steps'],
     },
     name: {
       type: 'TextField',
@@ -169,6 +176,17 @@ const STATE_BOUND: Spec = {
       props: { label: { $state: '/result/message' } },
       visible: { $state: '/sent' },
     },
+    steps: {
+      type: 'Stack',
+      props: {},
+      repeat: { statePath: '/steps' },
+      children: ['step'],
+    },
+    step: {
+      type: 'Badge',
+      // oxlint-disable-next-line eslint/no-template-curly-in-string -- json-render の $template の書き方で、テンプレートリテラルではない
+      props: { label: { $template: '${no}. ${title}' } },
+    },
   },
 };
 
@@ -188,6 +206,18 @@ describe('buildSpecSystemPrompt', () => {
     it('state に結ぶ値を、最初に描くときから prop の型に合わせる規則を含む', () => {
       expect(buildSpecSystemPrompt()).toContain(
         '最初に描くときの値が、その prop の型に合っていなければならない',
+      );
+    });
+
+    it('$template が $index を読まないことと、番号を文字で出す書き方を伝える規則を含む', () => {
+      expect(buildSpecSystemPrompt()).toContain(
+        '$index は読まないので、番号を文字で出すときは配列の要素に番号を持たせる',
+      );
+    });
+
+    it('入力欄を、自分に結んだ値が入るまで隠さない規則を含む', () => {
+      expect(buildSpecSystemPrompt()).toContain(
+        '入力欄は、自分に結んだ値が入るまで隠すと出てこなくなるので、そうしない',
       );
     });
 

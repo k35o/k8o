@@ -81,7 +81,7 @@ type ValidateGeneratedSpecResult =
   | { ok: false; issues: GeneratedSpecIssue[]; repairPrompt: string };
 
 const FIRST_RENDER_HINT =
-  '(The value is read from state and checked as first rendered. Give the state a fitting initial value, build a string with $template, or hide the element with "visible" until the value exists.)';
+  '(The value is read from state and checked as first rendered. Give the state a fitting initial value, or build a string with $template, which reads state paths and repeated item fields but not $index. Hide a display element with "visible" until its value exists, but do not hide an input field until its own bound value exists: it would never appear.)';
 
 // 式を書いた prop は、描くときに json-render が値に置き換える。書かれた形のままでは値を確かめられないので、
 // ここでは名前だけを確かめ、値は最初の描画の値（firstRenderIssues）で確かめる
