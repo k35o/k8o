@@ -33,7 +33,7 @@ export const OpensLab = meta.story({
       .getAllByRole('link')
       .map((link) => link.getAttribute('href'));
     await expect(links).toStrictEqual([
-      '/color-quiz',
+      '/hex-sense',
       'https://fluida.k8o.me',
       '/browser-support',
     ]);
@@ -55,7 +55,7 @@ export const ClosesLabOnNavigate = meta.story({
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole('button', { name: 'Lab' });
     await userEvent.click(trigger);
-    const link = await canvas.findByRole('link', { name: /カラーHexクイズ/ });
+    const link = await canvas.findByRole('link', { name: /Hex Sense/ });
     // 試験では移らせない。閉じるのは押したときで、移った先を待たない
     link.addEventListener('click', (event) => {
       event.preventDefault();

@@ -1,11 +1,11 @@
 import { expect, within } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
-import { ColorQuiz } from './color-quiz';
+import { HexSense } from './hex-sense';
 
 const meta = preview.meta({
-  title: 'app/color-quiz/color-quiz',
-  component: ColorQuiz,
+  title: 'app/hex-sense/hex-sense',
+  component: HexSense,
   // コンポーネント自体がMath.random()で出題色を生成するため、VRTの対象外にする
   parameters: { vrt: { skip: true } },
 });

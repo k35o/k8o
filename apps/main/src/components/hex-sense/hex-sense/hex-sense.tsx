@@ -9,14 +9,14 @@ import { BrowserOnly } from '@/components/site/browser-only/browser-only';
 import { QuizRound } from './quiz-round';
 import type { QuizMode, QuizScore } from './quiz-round';
 
-import styles from './color-quiz.module.css';
+import styles from './hex-sense.module.css';
 
 const MODES = [
   { id: 'color-to-hex', label: '色からHex' },
   { id: 'hex-to-color', label: 'Hexから色' },
 ] as const satisfies ReadonlyArray<{ id: QuizMode; label: string }>;
 
-export const ColorQuiz: FC = () => {
+export const HexSense: FC = () => {
   const [mode, setMode] = useState<QuizMode>('color-to-hex');
   const [score, setScore] = useState<QuizScore>({
     streak: 0,
