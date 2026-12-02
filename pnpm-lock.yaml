@@ -259,8 +259,8 @@ catalogs:
       specifier: 1.7.27
       version: 1.7.27
     chromatic:
-      specifier: 18.15.2
-      version: 18.15.2
+      specifier: 18.15.3
+      version: 18.15.3
     drizzle-kit:
       specifier: 0.31.11
       version: 0.31.11
@@ -653,7 +653,7 @@ importers:
         version: 5.1.1(@vitest/ui@5.1.1)(msw@3.0.7(@types/node@26.6.7)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(playwright@1.65.1)(vite@8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.1)
       chromatic:
         specifier: 'catalog:'
-        version: 18.15.2
+        version: 18.15.3
       image-size:
         specifier: 2.1.0
         version: 2.1.0
@@ -4446,8 +4446,8 @@ packages:
     resolution: {integrity: sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==}
     engines: {node: '>= 20.19.0'}
 
-  chromatic@18.15.2:
-    resolution: {integrity: sha512-SF7uJYvfsGS4QqVlv53B9RUVcN608h7TZOsFiD1RNk/rAcJ9ZCu2f2y5azNp76g3VuePw826bU1hB7WWroFKpQ==}
+  chromatic@18.15.3:
+    resolution: {integrity: sha512-y5RaLkJb/4/pa7hX21kIY10498n6FuYkI8f1TlESAomzJsIa8joFIB+23RBtAIYOKxHb/1WmoJSQ89yrSnzn6A==}
     engines: {node: '>=22.0.0'}
     hasBin: true
     peerDependencies:
@@ -9376,7 +9376,7 @@ snapshots:
     dependencies:
       readdirp: 5.1.1
 
-  chromatic@18.15.2:
+  chromatic@18.15.3:
     dependencies:
       semver: 7.8.6
 

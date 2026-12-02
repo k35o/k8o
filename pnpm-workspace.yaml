@@ -34,7 +34,7 @@ catalog:
   '@vitest/browser-playwright': 5.1.1
   ai: 7.0.181
   better-auth: 1.7.27
-  chromatic: 18.15.2
+  chromatic: 18.15.3
   drizzle-kit: 0.31.11
   drizzle-orm: 0.45.4
   hono: 4.13.21
