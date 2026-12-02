@@ -93,16 +93,31 @@ export const invalidConditions = (value: unknown): unknown[] => {
  * 形の壊れた visible は評価せず、見えるものとしてたどる。値に形の壊れた `$cond` の条件がある prop は、式を
  * 解かずに残す。どちらも検証が直させるので、その要素のほかの prop と子の値も、同じ検証で確かめられるようにする。
  *
- * 描く要素が limit を超えたら、そこでたどるのを止め、limit 個までの要素を返して exceeded を true にする。
+ * 要素を 1 つたどるごとと、繰り返しで配列の要素を 1 つ見るごとに 1 と数え、limit を超えたらそこでたどるのを
+ * 止める。そのときは overLimit に、いちばん多く数えた要素とその数を入れる。
  */
 // 描かれるかどうかと式の値は、@json-render/react の ElementRenderer・RepeatChildren と同じ関数を同じ順で呼んで決める
 export const firstRenderElements = (
   spec: Spec,
   limit: number,
-): { elements: FirstRenderElement[]; exceeded: boolean } => {
+): {
+  elements: FirstRenderElement[];
+  overLimit: { elementKey: string; steps: number } | undefined;
+} => {
   const stateModel = spec.state ?? {};
   const elements: FirstRenderElement[] = [];
-  let exceeded = false;
+  const stepsByElement = new Map<string, number>();
+  let steps = 0;
+  let busiest = { elementKey: spec.root, steps: 0 };
+  const take = (elementKey: string): boolean => {
+    steps += 1;
+    const count = (stepsByElement.get(elementKey) ?? 0) + 1;
+    stepsByElement.set(elementKey, count);
+    if (count > busiest.steps) {
+      busiest = { elementKey, steps: count };
+    }
+    return steps <= limit;
+  };
 
   const shapes = new Map<string, ElementShape>();
   const shapeOf = (elementKey: string, element: UIElement): ElementShape => {
@@ -130,7 +145,11 @@ export const firstRenderElements = (
     ancestors: ReadonlySet<string>,
   ): void => {
     const element = ownElement(spec, elementKey);
-    if (element === undefined || ancestors.has(elementKey)) {
+    if (
+      element === undefined ||
+      ancestors.has(elementKey) ||
+      !take(elementKey)
+    ) {
       return;
     }
     const shape = shapeOf(elementKey, element);
@@ -149,10 +168,6 @@ export const firstRenderElements = (
         : { container: element.visible, itemFilter: undefined }
       : { container: undefined, itemFilter: undefined };
     if (!evaluateVisibility(container, ctx)) {
-      return;
-    }
-    if (elements.length === limit) {
-      exceeded = true;
       return;
     }
     elements.push({
@@ -189,6 +204,9 @@ export const firstRenderElements = (
     }
     const list: unknown[] = items;
     for (const [index, item] of list.entries()) {
+      if (!take(elementKey)) {
+        return;
+      }
       if (
         evaluateVisibility(itemFilter, {
           stateModel,
@@ -209,5 +227,5 @@ export const firstRenderElements = (
   };
 
   visit(spec.root, undefined, new Set());
-  return { elements, exceeded };
+  return { elements, overLimit: steps > limit ? busiest : undefined };
 };

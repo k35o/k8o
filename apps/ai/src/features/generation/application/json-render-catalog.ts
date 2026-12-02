@@ -162,8 +162,8 @@ const cycleIssues = (spec: Spec): GeneratedSpecIssue[] => {
   return issues;
 };
 
-// 同じ子を何度も並べた spec は、要素の数に対して、たどる数が指数で増える。検証は同期の処理で、tool の
-// 時間切れでは止まらないので、たどる数で止める
+// 同じ子を何度も並べた spec や、入れ子の繰り返しは、要素の数に対して、たどる数が指数や積で増える。描かない子を
+// たどるのにも時間はかかる。検証は同期の処理で、tool の時間切れでは止まらないので、たどった数で止める
 const FIRST_RENDER_LIMIT = 2000;
 
 // 描くときは、式を解いた props が catalog のスキーマを通らない要素を、子ごと描かない（JsonRenderUI）。
@@ -172,11 +172,12 @@ const firstRenderIssues = (
   spec: Spec,
   written: ReadonlyMap<string, readonly string[]>,
 ): GeneratedSpecIssue[] => {
-  const { elements, exceeded } = firstRenderElements(spec, FIRST_RENDER_LIMIT);
+  const { elements, overLimit } = firstRenderElements(spec, FIRST_RENDER_LIMIT);
   const issues = new Map<string, GeneratedSpecIssue>();
-  if (exceeded) {
+  if (overLimit !== undefined) {
     issues.set('', {
-      message: `The spec draws more than ${String(FIRST_RENDER_LIMIT)} elements when first rendered. List each child only once, and repeat over fewer items.`,
+      elementKey: overLimit.elementKey,
+      message: `The first render goes through more than ${String(FIRST_RENDER_LIMIT)} elements and repeated array items, ${String(overLimit.steps)} of them at "${overLimit.elementKey}". Make the UI smaller: give each element only one parent, list each child once, repeat over fewer items, and avoid repeats nested over long arrays.`,
     });
   }
   for (const { elementKey, type, props, unresolved } of elements) {
