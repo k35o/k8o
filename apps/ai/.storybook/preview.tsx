@@ -32,7 +32,6 @@ export default definePreview({
   globalTypes: {
     theme: {
       description: 'Toggle Color Theme.',
-      defaultValue: 'light',
       toolbar: {
         title: 'Color Scheme',
         items: [
@@ -43,6 +42,8 @@ export default definePreview({
       },
     },
   },
+
+  initialGlobals: { theme: 'light' },
 
   parameters: {
     backgrounds: { disable: true },

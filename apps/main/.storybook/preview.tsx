@@ -28,7 +28,6 @@ export default definePreview({
   globalTypes: {
     theme: {
       description: 'Toggle Color Theme.',
-      defaultValue: 'light',
       toolbar: {
         title: 'Color Scheme',
         items: [
@@ -39,6 +38,8 @@ export default definePreview({
       },
     },
   },
+
+  initialGlobals: { theme: 'light' },
 
   // Story は同じページで続けて実行されるため、前の Story で更新した @k8ordo/state の
   // 状態と、差し替えで読んだ api の値が残らないよう Story ごとに初期化する。テーマは
