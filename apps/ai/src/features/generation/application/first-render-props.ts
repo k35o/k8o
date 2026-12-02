@@ -34,15 +34,33 @@ export const ownElement = (spec: Spec, key: string): UIElement | undefined =>
 const isCondition = (value: unknown): boolean =>
   VisibilityConditionStrictSchema.safeParse(value).success;
 
+// json-render の resolvePropValue は、次の式を $cond より先に（resolvedBeforeCond）、または後に（resolvedAfterCond）
+// 見て値に置き換え、中に書いた $cond は評価しない。$computed は、関数を登録していないので args を解かない。式の判定の
+// 関数は export されていないので、resolvePropValue と同じ判定を同じ順に書く
+const resolvedBeforeCond = (value: object): boolean =>
+  ('$state' in value && typeof value.$state === 'string') ||
+  ('$item' in value && typeof value.$item === 'string') ||
+  ('$index' in value && value.$index === true) ||
+  ('$bindState' in value && typeof value.$bindState === 'string') ||
+  ('$bindItem' in value && typeof value.$bindItem === 'string');
+
+const resolvedAfterCond = (value: object): boolean =>
+  ('$computed' in value && typeof value.$computed === 'string') ||
+  ('$template' in value && typeof value.$template === 'string');
+
 /**
- * prop の値の中の `$cond` のうち、条件の形が壊れているものの条件を返す。json-render は描くときにこの条件を
- * 評価し、形が壊れていると投げる。
+ * prop の値の中で、json-render が描くときに評価する `$cond` のうち、条件の形が壊れているものの条件を返す。
+ * json-render は、この条件を評価すると投げる。
  */
 export const invalidConditions = (value: unknown): unknown[] => {
   if (Array.isArray(value)) {
     return value.flatMap(invalidConditions);
   }
-  if (typeof value !== 'object' || value === null) {
+  if (
+    typeof value !== 'object' ||
+    value === null ||
+    resolvedBeforeCond(value)
+  ) {
     return [];
   }
   if ('$cond' in value && '$then' in value && '$else' in value) {
@@ -51,6 +69,9 @@ export const invalidConditions = (value: unknown): unknown[] => {
       ...invalidConditions(value.$then),
       ...invalidConditions(value.$else),
     ];
+  }
+  if (resolvedAfterCond(value)) {
+    return [];
   }
   const entries: unknown[] = Object.values(value);
   return entries.flatMap(invalidConditions);
