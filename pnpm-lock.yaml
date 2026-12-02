@@ -289,8 +289,8 @@ catalogs:
       specifier: 0.2.1
       version: 0.2.1
     storybook-addon-mock-date:
-      specifier: 3.2.1
-      version: 3.2.1
+      specifier: 3.2.2
+      version: 3.2.2
     storybook-addon-vrt:
       specifier: 0.4.2
       version: 0.4.2
@@ -677,7 +677,7 @@ importers:
         version: 0.2.1(storybook@10.6.8(@types/react@19.3.1)(react@19.3.1)(vite-plus@1.6.0(@types/node@26.6.7)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.65.1)(tsx@4.23.15)(typescript@7.0.2)(vitest@5.1.0)(yaml@2.9.1)))
       storybook-addon-mock-date:
         specifier: 'catalog:'
-        version: 3.2.1(storybook@10.6.8(@types/react@19.3.1)(react@19.3.1)(vite-plus@1.6.0(@types/node@26.6.7)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.65.1)(tsx@4.23.15)(typescript@7.0.2)(vitest@5.1.0)(yaml@2.9.1)))
+        version: 3.2.2(storybook@10.6.8(@types/react@19.3.1)(react@19.3.1)(vite-plus@1.6.0(@types/node@26.6.7)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.65.1)(tsx@4.23.15)(typescript@7.0.2)(vitest@5.1.0)(yaml@2.9.1)))
       storybook-addon-vrt:
         specifier: 'catalog:'
         version: 0.4.2(@vitest/browser-playwright@5.1.1)(@vitest/ui@5.1.1)(msw@3.0.7(@types/node@26.6.7)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.1)
@@ -6080,8 +6080,8 @@ packages:
     peerDependencies:
       storybook: ^10.0.0
 
-  storybook-addon-mock-date@3.2.1:
-    resolution: {integrity: sha512-/bTgEz59TkcYs+jcn5iieyenQRF8BDF6/2gQ0eRr10gmqujWlYh6bDK42crey1a7PeipUrkWCJUyUqyYqMBGHg==}
+  storybook-addon-mock-date@3.2.2:
+    resolution: {integrity: sha512-MyGiMwWk4Zv2Z12mbyBqk4BxfPaL/th8pRHCa79U/loeb+kNwKxX4SseWrE2uz0R6bEIKmJdf6A+qWHiuL0nTQ==}
     engines: {node: '>=22.0.0'}
     peerDependencies:
       storybook: ^10.0.0
@@ -11547,7 +11547,7 @@ snapshots:
     dependencies:
       storybook: 10.6.8(@types/react@19.3.1)(react@19.3.1)(vite-plus@1.6.0(@types/node@26.6.7)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.65.1)(tsx@4.23.15)(typescript@7.0.2)(vitest@5.1.0)(yaml@2.9.1))
 
-  storybook-addon-mock-date@3.2.1(storybook@10.6.8(@types/react@19.3.1)(react@19.3.1)(vite-plus@1.6.0(@types/node@26.6.7)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.65.1)(tsx@4.23.15)(typescript@7.0.2)(vitest@5.1.0)(yaml@2.9.1))):
+  storybook-addon-mock-date@3.2.2(storybook@10.6.8(@types/react@19.3.1)(react@19.3.1)(vite-plus@1.6.0(@types/node@26.6.7)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.65.1)(tsx@4.23.15)(typescript@7.0.2)(vitest@5.1.0)(yaml@2.9.1))):
     dependencies:
       '@sinonjs/fake-timers': 15.4.0
       storybook: 10.6.8(@types/react@19.3.1)(react@19.3.1)(vite-plus@1.6.0(@types/node@26.6.7)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.65.1)(tsx@4.23.15)(typescript@7.0.2)(vitest@5.1.0)(yaml@2.9.1))
