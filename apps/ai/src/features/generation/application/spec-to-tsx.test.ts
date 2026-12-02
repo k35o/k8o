@@ -486,6 +486,51 @@ export default function Preview() {
       expect(tsx).toContain('// NOTE: Table は手動で移植すること。');
     });
 
+    it('部品の種類の名前に */ や改行があっても、TODO と NOTE のコメントを途中で閉じない', () => {
+      const spec: Spec = {
+        root: 't',
+        elements: {
+          t: { type: 'Fancy */ alert(1) /*\nalert(2)', props: {} },
+        },
+      };
+      const tsx = specToTsx(spec);
+
+      expect(tsx).toContain(
+        String.raw`{/* TODO: Fancy *\/ alert(1) /*\nalert(2) props={} */}`,
+      );
+      expect(tsx).toContain(
+        String.raw`// NOTE: Fancy *\/ alert(1) /*\nalert(2) は手動で移植すること。`,
+      );
+      expect(tsx).not.toMatch(/^\s*alert\(2\)/mu);
+    });
+
+    it('Icon と IconButton のアイコンの名前に */ や改行があっても、コメントを途中で閉じない', () => {
+      const spec: Spec = {
+        root: 'page',
+        elements: {
+          page: {
+            type: 'Stack',
+            props: {},
+            children: ['icon', 'button'],
+          },
+          icon: { type: 'Icon', props: { name: 'star */ alert(1)' } },
+          button: {
+            type: 'IconButton',
+            props: { label: '閉じる', icon: 'close\u2028alert(2)' },
+          },
+        },
+      };
+      const tsx = specToTsx(spec);
+
+      expect(tsx).toContain(String.raw`{/* TODO: Icon(star *\/ alert(1)) */}`);
+      expect(tsx).toContain(
+        String.raw`// NOTE: 未知のアイコン名: star *\/ alert(1)`,
+      );
+      expect(tsx).toContain(
+        String.raw`{/* TODO: Icon(close\u2028alert(2)) */}`,
+      );
+    });
+
     it('未対応の部品の props に */ があっても、TODO のコメントを途中で閉じない', () => {
       const spec: Spec = {
         root: 't',
