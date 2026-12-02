@@ -632,6 +632,96 @@ describe('validateGeneratedSpec', () => {
       },
     );
 
+    it('$index を文字の prop に結んだ要素を報告する', () => {
+      expect(
+        validateGeneratedSpec({
+          root: 'list',
+          state: { items: ['りんご'] },
+          elements: {
+            list: {
+              type: 'Stack',
+              props: {},
+              repeat: { statePath: '/items' },
+              children: ['number'],
+            },
+            number: { type: 'Badge', props: { label: { $index: true } } },
+          },
+        }),
+      ).toMatchObject({
+        ok: false,
+        issues: [
+          {
+            elementKey: 'number',
+            message: `Badge.label: Invalid input: expected string, received number ${FIRST_RENDER_HINT}`,
+          },
+        ],
+      });
+    });
+
+    it('配列の中のオブジェクトに書いた $cond の壊れた条件も報告する', () => {
+      expect(
+        validateGeneratedSpec(
+          specOf({
+            type: 'Select',
+            props: {
+              name: 'plan',
+              label: 'プラン',
+              options: [
+                {
+                  value: 'free',
+                  label: { $cond: 'yes', $then: '無料', $else: '有料' },
+                },
+              ],
+            },
+          }),
+        ),
+      ).toMatchObject({
+        ok: false,
+        issues: [
+          {
+            elementKey: 'target',
+            message:
+              'Element "target" has an invalid "$cond" condition in prop "options": "yes". A "$cond" takes the same forms as "visible".',
+          },
+          {
+            elementKey: 'target',
+            message:
+              'Select.options.0.label: Invalid input: expected string, received object',
+          },
+        ],
+      });
+    });
+
+    it('繰り返す path の初期値が配列でなくても、例外にせず、繰り返しの要素自身の値は確かめる', () => {
+      expect(
+        validateGeneratedSpec({
+          root: 'list',
+          state: { gap: 5 },
+          elements: {
+            list: {
+              type: 'Stack',
+              props: { gap: { $state: '/gap' } },
+              repeat: { statePath: '/items' },
+              children: ['name'],
+            },
+            name: { type: 'Badge', props: { label: { $item: 'name' } } },
+          },
+        }),
+      ).toMatchObject({
+        ok: false,
+        issues: [
+          {
+            elementKey: 'list',
+            message: expect.stringContaining('repeats over "/items"'),
+          },
+          {
+            elementKey: 'list',
+            message: `Stack.gap: Invalid option: expected one of "none"|"sm"|"md"|"lg"|"xl" ${FIRST_RENDER_HINT}`,
+          },
+        ],
+      });
+    });
+
     it('要素を持たない入力は、spec 全体の問題として返す', () => {
       expect(validateGeneratedSpec({ root: 'a', elements: {} })).toStrictEqual({
         ok: false,
@@ -734,6 +824,57 @@ describe('validateGeneratedSpec', () => {
             elementKey: 'c',
             message:
               'Element "c" lists "b" as a child, which is the element itself or one of its ancestors. Children must not form a cycle.',
+          },
+        ],
+      });
+    });
+
+    it('2 つの親から届く循環は、1 つの指摘にする', () => {
+      expect(
+        validateGeneratedSpec({
+          root: 'a',
+          elements: {
+            a: { type: 'Stack', props: {}, children: ['b', 'c'] },
+            b: { type: 'Stack', props: {}, children: ['shared'] },
+            c: { type: 'Stack', props: {}, children: ['shared'] },
+            shared: { type: 'Stack', props: {}, children: ['inner'] },
+            inner: { type: 'Stack', props: {}, children: ['shared'] },
+          },
+        }),
+      ).toMatchObject({
+        ok: false,
+        issues: [
+          {
+            elementKey: 'inner',
+            message:
+              'Element "inner" lists "shared" as a child, which is the element itself or one of its ancestors. Children must not form a cycle.',
+          },
+        ],
+      });
+    });
+
+    it('繰り返しの外で相対の statePath を書いた要素の子は、state が配列でもたどらない', () => {
+      expect(
+        validateGeneratedSpec({
+          root: 'list',
+          state: [{ name: 3 }],
+          elements: {
+            list: {
+              type: 'Stack',
+              props: {},
+              repeat: { statePath: { $item: 'rows' } },
+              children: ['name'],
+            },
+            name: { type: 'Badge', props: { label: { $item: 'name' } } },
+          },
+        }),
+      ).toMatchObject({
+        ok: false,
+        issues: [
+          {
+            elementKey: 'list',
+            message:
+              'Element "list" uses relative repeat statePath {"$item":"rows"} outside a repeat scope.',
           },
         ],
       });

@@ -261,22 +261,31 @@ const REPEAT_SPEC: Spec = {
     ],
     done: false,
     groups: [
-      { name: 'G1', rows: [{ value: 'C-1' }, { value: 'C-2' }] },
-      { name: 'G2', rows: [] },
+      {
+        name: 'G1',
+        show: true,
+        rows: [
+          { value: 'C-1', show: false },
+          { value: 'C-2', show: false },
+        ],
+      },
+      { name: 'G2', show: false, rows: [{ value: 'C-3', show: true }] },
     ],
+    indexed: [{ price: 'E-最初' }, { price: 'E-二番目' }],
   },
   elements: {
     page: {
       type: 'Stack',
       props: { direction: 'column' },
-      children: ['list', 'filteredList', 'hidden', 'groups'],
+      children: ['list', 'filteredList', 'hidden', 'groups', 'indexedList'],
     },
     list: {
       type: 'Stack',
       props: {},
       repeat: { statePath: '/items' },
-      children: ['price'],
+      children: ['priceBox'],
     },
+    priceBox: { type: 'Stack', props: {}, children: ['price'] },
     price: { type: 'Badge', props: { label: { $item: 'price' } } },
     filteredList: {
       type: 'Stack',
@@ -304,13 +313,31 @@ const REPEAT_SPEC: Spec = {
       type: 'Stack',
       props: {},
       repeat: { statePath: { $item: 'rows' } },
+      visible: { $item: 'show' },
       children: ['row'],
     },
     row: { type: 'Badge', props: { label: { $item: 'value' } } },
+    indexedList: {
+      type: 'Stack',
+      props: {},
+      repeat: { statePath: '/indexed' },
+      visible: { $index: true, eq: 1 },
+      children: ['indexedPrice'],
+    },
+    indexedPrice: { type: 'Badge', props: { label: { $item: 'price' } } },
   },
 };
 
-const REPEAT_LABELS = ['A-1200', 'A-時価', 'B-出す', 'G1', 'C-1', 'C-2', 'G2'];
+const REPEAT_LABELS = [
+  'A-1200',
+  'A-時価',
+  'B-出す',
+  'G1',
+  'C-1',
+  'C-2',
+  'G2',
+  'E-二番目',
+];
 
 // 検証は、最初に描かれる要素を firstRenderElements でたどって値を確かめる。たどり方が json-render の描画と
 // ずれると、検証を通った spec の要素が消えるか、描かれない要素で検証が落ちる
@@ -322,7 +349,7 @@ export const DrawsWhatValidationWalks = meta.story({
   parameters: { vrt: { skip: true } },
   play: async ({ canvas }) => {
     await expect(
-      canvas.getAllByText(/^(?:[A-D]-|G\d)/u).map((badge) => badge.textContent),
+      canvas.getAllByText(/^(?:[A-E]-|G\d)/u).map((badge) => badge.textContent),
     ).toStrictEqual(REPEAT_LABELS);
     await expect(
       firstRenderElements(REPEAT_SPEC, 100)
