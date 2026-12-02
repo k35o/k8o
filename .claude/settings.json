@@ -2,20 +2,22 @@
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
     "deny": [
-      "Bash(pnpm publish:*)",
-      "Bash(turso db destroy:*)",
-      "Bash(turso db delete:*)",
-      "Bash(turso db rotate:*)",
-      "Bash(turso db shell:*)",
-      "Bash(turso db tokens:*)",
-      "Bash(vercel --prod:*)",
-      "Bash(vercel deploy --prod:*)",
-      "Bash(vercel rm:*)",
-      "Bash(vercel remove:*)",
-      "Bash(vercel project rm:*)",
-      "Bash(drizzle-kit drop:*)",
-      "Bash(chromatic:*)",
-      "Bash(pnpm exec chromatic:*)",
+      "Bash(*turso db destroy*)",
+      "Bash(*turso db shell*)",
+      "Bash(*turso db tokens*)",
+      "Bash(*turso group destroy*)",
+      "Bash(*turso group tokens*)",
+      "Bash(*vercel *--prod*)",
+      "Bash(*vercel *--target*production*)",
+      "Bash(*vercel promote*)",
+      "Bash(*vercel rollback*)",
+      "Bash(*vercel redeploy*)",
+      "Bash(*vercel alias set*)",
+      "Bash(*vercel rm *)",
+      "Bash(*vercel remove *)",
+      "Bash(*vercel * rm *)",
+      "Bash(*vercel * remove *)",
+      "Bash(*drizzle-kit drop*)",
       "Read(**/.next/**)",
       "Read(**/.turbo/**)"
     ]
@@ -26,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "b=$(git symbolic-ref --short HEAD 2>/dev/null); { [ \"$b\" = \"main\" ] || [ -z \"$b\" ]; } && exit 0; echo \"=== Commits on $b (not in main) ===\"; git log main..HEAD --oneline 2>/dev/null | head -20; echo; echo \"=== Files changed vs main ===\"; git diff main...HEAD --stat 2>/dev/null | tail -20"
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session-start.sh"
           }
         ]
       }
@@ -36,7 +38,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ -z \"$(git status --porcelain 2>/dev/null)\" ] && exit 0; pnpm run check && pnpm run type-check && pnpm run test && pnpm run ls-lint"
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/stop-check.sh"
           }
         ]
       }
