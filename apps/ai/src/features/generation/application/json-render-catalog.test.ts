@@ -8,8 +8,74 @@ const REPAIR_HEAD =
 const FIRST_RENDER_HINT =
   '(The value is read from state and checked as first rendered. Give the state a fitting initial value, or build a string with $template, which reads state paths and repeated item fields but not $index. Hide a display element with "visible" until its value exists, but do not hide an input field until its own bound value exists: it would never appear.)';
 
-const TOO_MANY =
-  'The spec draws more than 2000 elements when first rendered. List each child only once, and repeat over fewer items.';
+const tooMany = (steps: number, elementKey: string): string =>
+  `The first render goes through more than 2000 elements and repeated array items, ${String(steps)} of them at "${elementKey}". Make the UI smaller: give each element only one parent, list each child once, repeat over fewer items, and avoid repeats nested over long arrays.`;
+
+// list が length 個の配列を繰り返して Badge を描き、root の下に extra 個の Badge を並べる。
+// たどる数は、root・list・配列の要素・繰り返した Badge・並べた Badge の和で、2 + length × 2 + extra
+const repeatedBadges = (length: number, extra: number): unknown => ({
+  root: 'root',
+  state: {
+    items: Array.from({ length }, (_, index) => ({
+      name: `品${String(index)}`,
+    })),
+  },
+  elements: {
+    root: {
+      type: 'Stack',
+      props: {},
+      children: [
+        'list',
+        ...Array.from({ length: extra }, (_, index) => `extra${String(index)}`),
+      ],
+    },
+    list: {
+      type: 'Stack',
+      props: {},
+      repeat: { statePath: '/items' },
+      children: ['name'],
+    },
+    name: { type: 'Badge', props: { label: { $item: 'name' } } },
+    ...Object.fromEntries(
+      Array.from({ length: extra }, (_, index) => [
+        `extra${String(index)}`,
+        { type: 'Badge', props: { label: '在庫あり' } },
+      ]),
+    ),
+  },
+});
+
+const hiddenUnderNestedRepeats = (
+  outer: number,
+  big: number,
+  width: number,
+): unknown => ({
+  root: 'r',
+  state: {
+    outer: Array.from({ length: outer }, (_, index) => index),
+    big: Array.from({ length: big }, (_, index) => index),
+    open: false,
+  },
+  elements: {
+    r: {
+      type: 'Stack',
+      props: {},
+      repeat: { statePath: '/outer' },
+      children: ['o'],
+    },
+    o: {
+      type: 'Stack',
+      props: {},
+      repeat: { statePath: '/big' },
+      children: Array.from({ length: width }, () => 'x'),
+    },
+    x: {
+      type: 'Badge',
+      props: { label: '詳細' },
+      visible: { $state: '/open' },
+    },
+  },
+});
 
 // どの段も同じ子を 2 回並べる。描く要素は段ごとに倍になる
 const doubledChildren = (depth: number): unknown => ({
@@ -214,26 +280,17 @@ describe('validateGeneratedSpec', () => {
       ).toMatchObject({ ok: true });
     });
 
-    it('上限までの数の要素を描く spec は受け入れる', () => {
+    it('最初の描画でたどる数が、ちょうど上限の spec は受け入れる', () => {
+      expect(validateGeneratedSpec(repeatedBadges(999, 0))).toMatchObject({
+        ok: true,
+      });
+    });
+
+    it('children が null の要素は、子の無い要素として受け入れる', () => {
       expect(
-        validateGeneratedSpec({
-          root: 'list',
-          state: {
-            items: Array.from({ length: 900 }, (_, index) => ({
-              name: `品${String(index)}`,
-            })),
-          },
-          elements: {
-            list: {
-              type: 'Stack',
-              props: {},
-              repeat: { statePath: '/items' },
-              children: ['name', 'mark'],
-            },
-            name: { type: 'Badge', props: { label: { $item: 'name' } } },
-            mark: { type: 'Badge', props: { label: '在庫あり' } },
-          },
-        }),
+        validateGeneratedSpec(
+          specOf({ type: 'Badge', props: { label: '新着' }, children: null }),
+        ),
       ).toMatchObject({ ok: true });
     });
 
@@ -613,24 +670,156 @@ describe('validateGeneratedSpec', () => {
       });
     });
 
+    it('最初の描画でたどる数が上限より 1 つ多い spec は、いちばん多くたどった要素を付けて報告する', () => {
+      expect(validateGeneratedSpec(repeatedBadges(999, 1))).toMatchObject({
+        ok: false,
+        issues: [{ elementKey: 'list', message: tooMany(1000, 'list') }],
+      });
+    });
+
     it.each([
       {
         shape: '同じ子を 2 回ずつ並べて 12 段重ねた',
         spec: doubledChildren(12),
+        elementKey: 'c12',
+        steps: 998,
       },
       {
         shape: '同じ配列を 3 段入れ子で繰り返した',
         spec: nestedRepeats(3, 20),
+        elementKey: 'r2',
+        steps: 998,
+      },
+      {
+        shape: '入れ子の繰り返しの下で、隠れた子ばかりをたどる',
+        spec: hiddenUnderNestedRepeats(30, 10, 10),
+        elementKey: 'x',
+        steps: 1790,
       },
     ])(
       '最初の描画でたどる数が上限を超える spec（$shape）は、たどるのを止めて報告する',
-      ({ spec }) => {
+      ({ spec, elementKey, steps }) => {
         expect(validateGeneratedSpec(spec)).toMatchObject({
           ok: false,
-          issues: [{ message: TOO_MANY }],
+          issues: [{ elementKey, message: tooMany(steps, elementKey) }],
         });
       },
     );
+
+    it('children が空の文字の要素は、例外にせず形の指摘として返す', () => {
+      expect(
+        validateGeneratedSpec(
+          specOf({ type: 'Stack', props: {}, children: '' }),
+        ),
+      ).toMatchObject({
+        ok: false,
+        issues: [
+          {
+            elementKey: 'target',
+            message:
+              'Element "target" has "children" that is not an array: "". List the child keys in an array, or leave "children" out.',
+          },
+        ],
+      });
+    });
+
+    it('初めは隠れている要素の children が配列でなくても、形の指摘として返す', () => {
+      expect(
+        validateGeneratedSpec(
+          specOf({ type: 'Stack', props: {}, visible: false, children: '' }),
+        ),
+      ).toMatchObject({
+        ok: false,
+        issues: [
+          {
+            elementKey: 'target',
+            message:
+              'Element "target" has "children" that is not an array: "". List the child keys in an array, or leave "children" out.',
+          },
+        ],
+      });
+    });
+
+    it.each([
+      { condition: { $and: 'x' } },
+      { condition: { $state: '/open', not: false } },
+    ])(
+      'visible の形が壊れた要素（$condition）の下の値も、同じ検証で報告する',
+      ({ condition }) => {
+        expect(
+          validateGeneratedSpec({
+            root: 'section',
+            state: { open: true, count: 3 },
+            elements: {
+              section: {
+                type: 'Stack',
+                props: {},
+                visible: condition,
+                children: ['title'],
+              },
+              title: {
+                type: 'Heading',
+                props: { level: 'h2', label: { $state: '/count' } },
+              },
+            },
+          }),
+        ).toMatchObject({
+          ok: false,
+          issues: [
+            {
+              elementKey: 'section',
+              message: expect.stringContaining(
+                'has an invalid "visible" condition',
+              ),
+            },
+            {
+              elementKey: 'title',
+              message: `Heading.label: Invalid input: expected string, received number ${FIRST_RENDER_HINT}`,
+            },
+          ],
+        });
+      },
+    );
+
+    it('prop の $cond の条件の形が壊れていても、その要素のほかの prop と子の値を、同じ検証で報告する', () => {
+      expect(
+        validateGeneratedSpec({
+          root: 'section',
+          state: { gap: 5, count: 3 },
+          elements: {
+            section: {
+              type: 'Stack',
+              props: {
+                gap: { $state: '/gap' },
+                align: { $cond: 'yes', $then: 'start', $else: 'end' },
+              },
+              children: ['title'],
+            },
+            title: {
+              type: 'Heading',
+              props: { level: 'h2', label: { $state: '/count' } },
+            },
+          },
+        }),
+      ).toMatchObject({
+        ok: false,
+        issues: [
+          {
+            elementKey: 'section',
+            message:
+              'Element "section" has an invalid "$cond" condition in prop "align": "yes". A "$cond" takes the same forms as "visible".',
+          },
+          {
+            elementKey: 'section',
+            message: `Stack.gap: Invalid option: expected one of "none"|"sm"|"md"|"lg"|"xl" ${FIRST_RENDER_HINT}`,
+          },
+          {
+            elementKey: 'title',
+            message: `Heading.label: Invalid input: expected string, received number ${FIRST_RENDER_HINT}`,
+          },
+        ],
+      });
+    });
 
     it('$index を文字の prop に結んだ要素を報告する', () => {
       expect(

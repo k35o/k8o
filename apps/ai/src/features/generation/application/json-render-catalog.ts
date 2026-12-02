@@ -15,6 +15,7 @@ import type {
 
 import { withoutNulls } from './catalog-props';
 import {
+  childrenOf,
   firstRenderElements,
   invalidConditions,
   isExpression,
@@ -102,7 +103,7 @@ const inheritedReferenceIssues = (spec: Spec): GeneratedSpecIssue[] => [
     ? [{ message: `Root element "${spec.root}" not found in elements map.` }]
     : []),
   ...Object.entries(spec.elements).flatMap(([elementKey, element]) =>
-    (element.children ?? [])
+    childrenOf(element)
       .filter((child) => isInheritedKey(spec, child))
       .map((child) => ({
         elementKey,
@@ -110,6 +111,22 @@ const inheritedReferenceIssues = (spec: Spec): GeneratedSpecIssue[] => [
       })),
   ),
 ];
+
+// 構造の検査と自動の直しは、空の文字のような、配列でない偽の children を通す
+const childrenShapeIssues = (spec: Spec): GeneratedSpecIssue[] =>
+  Object.entries(spec.elements).flatMap(([elementKey, element]) => {
+    const children: unknown = element.children;
+    return children === undefined ||
+      children === null ||
+      Array.isArray(children)
+      ? []
+      : [
+          {
+            elementKey,
+            message: `Element "${elementKey}" has "children" that is not an array: ${JSON.stringify(children)}. List the child keys in an array, or leave "children" out.`,
+          },
+        ];
+  });
 
 // 構造の検査は visible の条件だけを確かめ、prop の $cond の条件は見ない
 const conditionIssues = (spec: Spec): GeneratedSpecIssue[] =>
@@ -128,7 +145,8 @@ const cycleIssues = (spec: Spec): GeneratedSpecIssue[] => {
   const finished = new Set<string>();
   const visit = (elementKey: string, ancestors: ReadonlySet<string>): void => {
     const path = new Set(ancestors).add(elementKey);
-    for (const child of ownElement(spec, elementKey)?.children ?? []) {
+    const element = ownElement(spec, elementKey);
+    for (const child of element === undefined ? [] : childrenOf(element)) {
       if (path.has(child)) {
         issues.push({
           elementKey,
@@ -144,8 +162,8 @@ const cycleIssues = (spec: Spec): GeneratedSpecIssue[] => {
   return issues;
 };
 
-// 同じ子を何度も並べた spec は、要素の数に対して、たどる数が指数で増える。検証は同期の処理で、tool の
-// 時間切れでは止まらないので、たどる数で止める
+// 同じ子を何度も並べた spec や、入れ子の繰り返しは、要素の数に対して、たどる数が指数や積で増える。描かない子を
+// たどるのにも時間はかかる。検証は同期の処理で、tool の時間切れでは止まらないので、たどった数で止める
 const FIRST_RENDER_LIMIT = 2000;
 
 // 描くときは、式を解いた props が catalog のスキーマを通らない要素を、子ごと描かない（JsonRenderUI）。
@@ -154,16 +172,19 @@ const firstRenderIssues = (
   spec: Spec,
   written: ReadonlyMap<string, readonly string[]>,
 ): GeneratedSpecIssue[] => {
-  const { elements, exceeded } = firstRenderElements(spec, FIRST_RENDER_LIMIT);
+  const { elements, overLimit } = firstRenderElements(spec, FIRST_RENDER_LIMIT);
   const issues = new Map<string, GeneratedSpecIssue>();
-  if (exceeded) {
+  if (overLimit !== undefined) {
     issues.set('', {
-      message: `The spec draws more than ${String(FIRST_RENDER_LIMIT)} elements when first rendered. List each child only once, and repeat over fewer items.`,
+      elementKey: overLimit.elementKey,
+      message: `The first render goes through more than ${String(FIRST_RENDER_LIMIT)} elements and repeated array items, ${String(overLimit.steps)} of them at "${overLimit.elementKey}". Make the UI smaller: give each element only one parent, list each child once, repeat over fewer items, and avoid repeats nested over long arrays.`,
     });
   }
-  for (const { elementKey, type, props } of elements) {
+  for (const { elementKey, type, props, unresolved } of elements) {
     const known = written.get(elementKey) ?? [];
-    for (const message of catalogPropIssues(type, withoutNulls(props))) {
+    for (const message of catalogPropIssues(type, withoutNulls(props), {
+      unresolved,
+    })) {
       if (!known.includes(message)) {
         issues.set(`${elementKey}\n${message}`, {
           elementKey,
@@ -221,6 +242,7 @@ export const validateGeneratedSpec = (
       elementKey: issue.elementKey,
       message: issue.message,
     })),
+    ...childrenShapeIssues(spec),
     ...inheritedReferenceIssues(spec),
     ...cycleIssues(spec),
     ...conditionIssues(spec),
