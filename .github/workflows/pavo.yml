@@ -24,7 +24,7 @@ jobs:
         (github.event_name == 'pull_request_review_comment' || startsWith(github.event.comment.body, '/pavo')))
     # main を digest で固定する。pavo の main が進んでから Renovate が digest を上げるまでは、コメントの main とずれる。
     # Renovate はコメントが `# main` だけのときしか追跡しないので、zizmor の抑制は .github/zizmor.yml に書く
-    uses: k35o/pavo/.github/workflows/review.yml@bc62b6b27610806ffa247ac1134ee69740beccb5 # main
+    uses: k35o/pavo/.github/workflows/review.yml@5d4db962c57ec312890d56fcd9012b5ff4675c86 # main
     with:
       instructions: default,nextjs,typescript
       extra_prompt: |
