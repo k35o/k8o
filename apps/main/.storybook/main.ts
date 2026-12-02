@@ -12,7 +12,7 @@ export default defineMain({
   refs: {
     'k8ordo-ui': {
       title: '@k8ordo/ui',
-      url: 'https://main--687a213c85e2e4589d8db1bb.chromatic.com',
+      url: 'https://ordo.k8o.me/storybook',
     },
   },
   addons: [
