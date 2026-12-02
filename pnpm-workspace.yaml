@@ -33,7 +33,7 @@ catalog:
   '@types/react-dom': 19.3.0
   '@vitest/browser-playwright': 5.1.1
   ai: 7.0.181
-  better-auth: 1.7.27
+  better-auth: 1.7.28
   chromatic: 18.15.3
   drizzle-kit: 0.31.11
   drizzle-orm: 0.45.4
