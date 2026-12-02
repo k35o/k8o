@@ -31,6 +31,10 @@ export const isExpression = (value: unknown): boolean =>
 export const ownElement = (spec: Spec, key: string): UIElement | undefined =>
   Object.hasOwn(spec.elements, key) ? spec.elements[key] : undefined;
 
+/** 要素の子のキー。`children` が配列でなければ空。 */
+export const childrenOf = (element: UIElement): readonly string[] =>
+  Array.isArray(element.children) ? element.children : [];
+
 const isCondition = (value: unknown): boolean =>
   VisibilityConditionStrictSchema.safeParse(value).success;
 
@@ -144,7 +148,7 @@ export const firstRenderElements = (
         ]),
       ),
     });
-    const children = element.children ?? [];
+    const children = childrenOf(element);
     const below = new Set(ancestors).add(elementKey);
     if (element.repeat === undefined) {
       for (const child of children) {

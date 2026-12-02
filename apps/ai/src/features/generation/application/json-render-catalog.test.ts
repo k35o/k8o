@@ -237,6 +237,14 @@ describe('validateGeneratedSpec', () => {
       ).toMatchObject({ ok: true });
     });
 
+    it('children が null の要素は、子の無い要素として受け入れる', () => {
+      expect(
+        validateGeneratedSpec(
+          specOf({ type: 'Badge', props: { label: '新着' }, children: null }),
+        ),
+      ).toMatchObject({ ok: true });
+    });
+
     it('props に書かれた visible は要素の側へ移し、直した内容を返す', () => {
       expect(
         validateGeneratedSpec(
@@ -631,6 +639,40 @@ describe('validateGeneratedSpec', () => {
         });
       },
     );
+
+    it('children が空の文字の要素は、例外にせず形の指摘として返す', () => {
+      expect(
+        validateGeneratedSpec(
+          specOf({ type: 'Stack', props: {}, children: '' }),
+        ),
+      ).toMatchObject({
+        ok: false,
+        issues: [
+          {
+            elementKey: 'target',
+            message:
+              'Element "target" has "children" that is not an array: "". List the child keys in an array, or leave "children" out.',
+          },
+        ],
+      });
+    });
+
+    it('初めは隠れている要素の children が配列でなくても、形の指摘として返す', () => {
+      expect(
+        validateGeneratedSpec(
+          specOf({ type: 'Stack', props: {}, visible: false, children: '' }),
+        ),
+      ).toMatchObject({
+        ok: false,
+        issues: [
+          {
+            elementKey: 'target',
+            message:
+              'Element "target" has "children" that is not an array: "". List the child keys in an array, or leave "children" out.',
+          },
+        ],
+      });
+    });
 
     it('$index を文字の prop に結んだ要素を報告する', () => {
       expect(

@@ -15,6 +15,7 @@ import type {
 
 import { withoutNulls } from './catalog-props';
 import {
+  childrenOf,
   firstRenderElements,
   invalidConditions,
   isExpression,
@@ -102,7 +103,7 @@ const inheritedReferenceIssues = (spec: Spec): GeneratedSpecIssue[] => [
     ? [{ message: `Root element "${spec.root}" not found in elements map.` }]
     : []),
   ...Object.entries(spec.elements).flatMap(([elementKey, element]) =>
-    (element.children ?? [])
+    childrenOf(element)
       .filter((child) => isInheritedKey(spec, child))
       .map((child) => ({
         elementKey,
@@ -110,6 +111,22 @@ const inheritedReferenceIssues = (spec: Spec): GeneratedSpecIssue[] => [
       })),
   ),
 ];
+
+// 構造の検査と自動の直しは、空の文字のような、配列でない偽の children を通す
+const childrenShapeIssues = (spec: Spec): GeneratedSpecIssue[] =>
+  Object.entries(spec.elements).flatMap(([elementKey, element]) => {
+    const children: unknown = element.children;
+    return children === undefined ||
+      children === null ||
+      Array.isArray(children)
+      ? []
+      : [
+          {
+            elementKey,
+            message: `Element "${elementKey}" has "children" that is not an array: ${JSON.stringify(children)}. List the child keys in an array, or leave "children" out.`,
+          },
+        ];
+  });
 
 // 構造の検査は visible の条件だけを確かめ、prop の $cond の条件は見ない
 const conditionIssues = (spec: Spec): GeneratedSpecIssue[] =>
@@ -128,7 +145,8 @@ const cycleIssues = (spec: Spec): GeneratedSpecIssue[] => {
   const finished = new Set<string>();
   const visit = (elementKey: string, ancestors: ReadonlySet<string>): void => {
     const path = new Set(ancestors).add(elementKey);
-    for (const child of ownElement(spec, elementKey)?.children ?? []) {
+    const element = ownElement(spec, elementKey);
+    for (const child of element === undefined ? [] : childrenOf(element)) {
       if (path.has(child)) {
         issues.push({
           elementKey,
@@ -221,6 +239,7 @@ export const validateGeneratedSpec = (
       elementKey: issue.elementKey,
       message: issue.message,
     })),
+    ...childrenShapeIssues(spec),
     ...inheritedReferenceIssues(spec),
     ...cycleIssues(spec),
     ...conditionIssues(spec),
