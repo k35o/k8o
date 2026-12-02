@@ -31,7 +31,7 @@ const LAYOUT_RULES = [
 // state に結んだ prop の値は、検証が spec の state の初期値で確かめる（validateGeneratedSpec）。直させるのは
 // 1回だけなので、初めから通る書き方を伝える
 const STATE_RULES = [
-  'state に結ぶ prop（$state・$item・$bindState など）は、最初に描くときの値が、その prop の型に合っていなければならない。合わない要素は描かれない。数値を文字の prop（label など）に出すときは $template で文字にする。値が後から入る要素は、値が入るまで visible で隠す。入力欄に結ぶ state の初期値は、その欄の値の型（文字・数値・真偽・選択肢の value）で書く。',
+  'state に結ぶ prop（$state・$item・$bindState など）は、最初に描くときの値が、その prop の型に合っていなければならない。合わない値を結んだ表示の要素は描かれない。数値を文字の prop（label など）に出すときは $template で文字にする。値が後から入る要素は、値が入るまで visible で隠す。入力欄に結ぶ state の初期値は、その欄の値の型（文字・数値・真偽・選択肢の value）で書く。',
 ];
 
 export const buildSpecSystemPrompt = (): string =>
