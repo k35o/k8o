@@ -12,7 +12,7 @@
     "test": "vitest run",
     "test:vrt": "VRT=1 vitest run --project=storybook",
     "test:watch": "vitest",
-    "storybook": "storybook dev -p 6008 --no-open",
+    "storybook": "storybook dev -p 6008",
     "build-storybook": "storybook build",
     "check:css": "better-css-modules check"
   },
