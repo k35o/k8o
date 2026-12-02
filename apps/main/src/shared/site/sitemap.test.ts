@@ -36,8 +36,8 @@ vi.mock('@/shared/site/site-entries', () => ({
       description: '外部ツールの説明。',
     },
     {
-      title: 'カラーHexクイズ',
-      link: '/color-quiz',
+      title: 'Hex Sense',
+      link: '/hex-sense',
       description: 'クイズの説明。',
     },
   ],
@@ -148,7 +148,7 @@ describe('generateSitemap', () => {
 <loc>https://k8o.me/talks</loc>
 </url>
 <url>
-<loc>https://k8o.me/color-quiz</loc>
+<loc>https://k8o.me/hex-sense</loc>
 </url>
 </urlset>
 `);
@@ -180,7 +180,7 @@ describe('generateSitemap', () => {
 
       expect(locsOf(xml).slice(-2)).toStrictEqual([
         'https://k8o.me/talks',
-        'https://k8o.me/color-quiz',
+        'https://k8o.me/hex-sense',
       ]);
       expect(xml).not.toContain('https://example.com/tool');
       expect(
@@ -199,7 +199,7 @@ describe('generateSitemap', () => {
         'https://k8o.me/blog',
         'https://k8o.me/tags',
         'https://k8o.me/talks',
-        'https://k8o.me/color-quiz',
+        'https://k8o.me/hex-sense',
       ]);
     });
   });

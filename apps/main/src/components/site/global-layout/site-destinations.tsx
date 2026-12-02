@@ -30,8 +30,8 @@ export const LINKS = [
 
 export const LAB = [
   {
-    label: 'カラーHexクイズ',
-    path: href('/color-quiz'),
+    label: 'Hex Sense',
+    path: href('/hex-sense'),
     description: '色を見て Hex コードを当てる。',
     icon: <BlendIcon size="md" />,
     external: false,

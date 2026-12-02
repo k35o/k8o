@@ -1,0 +1,14 @@
+.root {
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+  align-self: flex-start;
+  padding: calc(var(--spacing) * 5);
+  border-radius: var(--radius-2xl);
+  background-color: var(--color-bg-raised);
+  box-shadow: var(--shadow-sm);
+
+  @media (width >= 48rem) {
+    padding: calc(var(--spacing) * 8);
+  }
+}

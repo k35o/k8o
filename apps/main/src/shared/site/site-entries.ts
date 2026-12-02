@@ -31,8 +31,8 @@ export const siteEntries: readonly SiteEntry[] = [
     description: 'Webプラットフォーム機能のブラウザ対応状況を追跡します。',
   },
   {
-    title: 'カラーHexクイズ',
-    link: '/color-quiz',
+    title: 'Hex Sense',
+    link: '/hex-sense',
     description: '色からHexコードを当てたり、Hexコードから色を選ぶクイズです。',
   },
   {
