@@ -5,8 +5,9 @@ import {
   resolveRepeatItemStatePath,
   resolveRepeatStatePath,
   splitRepeatVisibility,
+  VisibilityConditionStrictSchema,
 } from '@json-render/core';
-import type { PropResolutionContext, Spec } from '@json-render/core';
+import type { PropResolutionContext, Spec, UIElement } from '@json-render/core';
 
 type RepeatScope = { item: unknown; index: number; basePath: string };
 
@@ -25,6 +26,44 @@ export const isExpression = (value: unknown): boolean =>
   !Array.isArray(value) &&
   Object.keys(value).some((key) => key.startsWith('$'));
 
+/** spec の要素をキーで引く。elements が自分で持つキーだけを見る。 */
+// spec.elements[key] は、constructor のような Object の継承したメンバーの名前でも値を返す
+export const ownElement = (spec: Spec, key: string): UIElement | undefined =>
+  Object.hasOwn(spec.elements, key) ? spec.elements[key] : undefined;
+
+const isCondition = (value: unknown): boolean =>
+  VisibilityConditionStrictSchema.safeParse(value).success;
+
+/**
+ * prop の値の中の `$cond` のうち、条件の形が壊れているものの条件を返す。json-render は描くときにこの条件を
+ * 評価し、形が壊れていると投げる。
+ */
+export const invalidConditions = (value: unknown): unknown[] => {
+  if (Array.isArray(value)) {
+    return value.flatMap(invalidConditions);
+  }
+  if (typeof value !== 'object' || value === null) {
+    return [];
+  }
+  if ('$cond' in value && '$then' in value && '$else' in value) {
+    return [
+      ...(isCondition(value.$cond) ? [] : [value.$cond]),
+      ...invalidConditions(value.$then),
+      ...invalidConditions(value.$else),
+    ];
+  }
+  const entries: unknown[] = Object.values(value);
+  return entries.flatMap(invalidConditions);
+};
+
+// json-render の描画は、形の壊れた条件を評価して投げ、そこで止まる。spec は構造の検査と invalidConditions の
+// 指摘で直させるので、たどりはその要素から下を描かれないものとして扱う
+const hasInvalidCondition = (element: UIElement): boolean =>
+  (element.visible !== undefined && !isCondition(element.visible)) ||
+  Object.values(element.props).some(
+    (value) => invalidConditions(value).length > 0,
+  );
+
 /**
  * spec を最初に描くときに描かれる要素を、prop に書いた式を spec の state の初期値で解いた props で返す。
  * 初めは描かれない要素（visible が偽の要素とその子、初期値の配列が空の繰り返しの子）は返さない。
@@ -39,8 +78,12 @@ export const firstRenderElements = (spec: Spec): FirstRenderElement[] => {
     scope: RepeatScope | undefined,
     ancestors: ReadonlySet<string>,
   ): FirstRenderElement[] => {
-    const element = spec.elements[elementKey];
-    if (element === undefined || ancestors.has(elementKey)) {
+    const element = ownElement(spec, elementKey);
+    if (
+      element === undefined ||
+      ancestors.has(elementKey) ||
+      hasInvalidCondition(element)
+    ) {
       return [];
     }
     const ctx: PropResolutionContext =

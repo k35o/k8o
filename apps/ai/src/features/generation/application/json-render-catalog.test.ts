@@ -404,6 +404,144 @@ describe('validateGeneratedSpec', () => {
       });
     });
 
+    it.each([
+      { visible: null },
+      { visible: 'yes' },
+      { visible: 5 },
+      { visible: { $state: 5 } },
+      { visible: { $and: 'x' } },
+      { visible: [null] },
+    ])(
+      '形の壊れた visible（$visible）は、例外にせず構造の指摘として返す',
+      ({ visible }) => {
+        expect(
+          validateGeneratedSpec(
+            specOf({ type: 'Badge', props: { label: '新着' }, visible }),
+          ),
+        ).toMatchObject({
+          ok: false,
+          issues: [
+            {
+              elementKey: 'target',
+              message: expect.stringContaining(
+                'has an invalid "visible" condition',
+              ),
+            },
+          ],
+        });
+      },
+    );
+
+    it('繰り返しの要素の visible の形が壊れていても、例外にせず構造の指摘として返す', () => {
+      expect(
+        validateGeneratedSpec({
+          root: 'list',
+          state: { items: [{ name: 'りんご' }] },
+          elements: {
+            list: {
+              type: 'Stack',
+              props: {},
+              repeat: { statePath: '/items' },
+              visible: { $and: 'x' },
+              children: ['name'],
+            },
+            name: { type: 'Badge', props: { label: { $item: 'name' } } },
+          },
+        }),
+      ).toMatchObject({
+        ok: false,
+        issues: [
+          {
+            elementKey: 'list',
+            message: expect.stringContaining(
+              'has an invalid "visible" condition',
+            ),
+          },
+        ],
+      });
+    });
+
+    it('prop の $cond の条件の形が壊れていれば、例外にせず指摘として返す', () => {
+      expect(
+        validateGeneratedSpec(
+          specOf({
+            type: 'Badge',
+            props: { label: { $cond: 'yes', $then: '新着', $else: '既読' } },
+          }),
+        ),
+      ).toMatchObject({
+        ok: false,
+        issues: [
+          {
+            elementKey: 'target',
+            message:
+              'Element "target" has an invalid "$cond" condition in prop "label": "yes". A "$cond" takes the same forms as "visible".',
+          },
+        ],
+      });
+    });
+
+    it('$then の中や、初めは隠れている要素の $cond の壊れた条件も報告する', () => {
+      expect(
+        validateGeneratedSpec(
+          specOf({
+            type: 'Badge',
+            props: {
+              label: {
+                $cond: true,
+                $then: { $cond: 5, $then: '新着', $else: '既読' },
+                $else: '既読',
+              },
+            },
+            visible: false,
+          }),
+        ),
+      ).toMatchObject({
+        ok: false,
+        issues: [
+          {
+            elementKey: 'target',
+            message:
+              'Element "target" has an invalid "$cond" condition in prop "label": 5. A "$cond" takes the same forms as "visible".',
+          },
+        ],
+      });
+    });
+
+    it.each(['constructor', 'hasOwnProperty', 'toString', '__proto__'])(
+      '子のキーが Object の継承したメンバーの名前（%s）でも、無い要素として報告する',
+      (key) => {
+        expect(
+          validateGeneratedSpec({
+            root: 'root',
+            elements: { root: { type: 'Stack', props: {}, children: [key] } },
+          }),
+        ).toMatchObject({
+          ok: false,
+          issues: [
+            {
+              elementKey: 'root',
+              message: `Element "root" references child "${key}" which does not exist in the elements map.`,
+            },
+          ],
+        });
+      },
+    );
+
+    it('root が Object の継承したメンバーの名前でも、無い要素として報告する', () => {
+      expect(
+        validateGeneratedSpec({
+          root: 'constructor',
+          elements: { badge: { type: 'Badge', props: { label: '新着' } } },
+        }),
+      ).toMatchObject({
+        ok: false,
+        issues: [
+          { message: 'Root element "constructor" not found in elements map.' },
+        ],
+      });
+    });
+
     it('要素を持たない入力は、spec 全体の問題として返す', () => {
       expect(validateGeneratedSpec({ root: 'a', elements: {} })).toStrictEqual({
         ok: false,
