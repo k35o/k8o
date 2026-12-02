@@ -14,7 +14,12 @@ import type {
 } from '@k8ordo/ui/catalog';
 
 import { withoutNulls } from './catalog-props';
-import { firstRenderElements, isExpression } from './first-render-props';
+import {
+  firstRenderElements,
+  invalidConditions,
+  isExpression,
+  ownElement,
+} from './first-render-props';
 
 type JsonRenderComponent<N extends CatalogName> = {
   props: (typeof uiCatalog)[N]['props'];
@@ -76,7 +81,7 @@ type ValidateGeneratedSpecResult =
   | { ok: false; issues: GeneratedSpecIssue[]; repairPrompt: string };
 
 const FIRST_RENDER_HINT =
-  '(The value is read from state and checked as first rendered. Give the state a fitting initial value, build a string with $template, or hide the element with "visible" until the value exists.)';
+  '(The value is read from state and checked as first rendered. Give the state a fitting initial value, or build a string with $template, which reads state paths and repeated item fields but not $index. Hide a display element with "visible" until its value exists, but do not hide an input field until its own bound value exists: it would never appear.)';
 
 // 式を書いた prop は、描くときに json-render が値に置き換える。書かれた形のままでは値を確かめられないので、
 // ここでは名前だけを確かめ、値は最初の描画の値（firstRenderIssues）で確かめる
@@ -87,13 +92,43 @@ const writtenIssues = (element: UIElement): string[] =>
       .map(([key]) => key),
   });
 
+const isInheritedKey = (spec: Spec, key: string): boolean =>
+  key in spec.elements && ownElement(spec, key) === undefined;
+
+// validateSpec は spec.elements[key] が値を返すかで要素の有無を見るので、constructor のような Object の
+// 継承したメンバーの名前を指す root と子を通す
+const inheritedReferenceIssues = (spec: Spec): GeneratedSpecIssue[] => [
+  ...(isInheritedKey(spec, spec.root)
+    ? [{ message: `Root element "${spec.root}" not found in elements map.` }]
+    : []),
+  ...Object.entries(spec.elements).flatMap(([elementKey, element]) =>
+    (element.children ?? [])
+      .filter((child) => isInheritedKey(spec, child))
+      .map((child) => ({
+        elementKey,
+        message: `Element "${elementKey}" references child "${child}" which does not exist in the elements map.`,
+      })),
+  ),
+];
+
+// 構造の検査は visible の条件だけを確かめ、prop の $cond の条件は見ない
+const conditionIssues = (spec: Spec): GeneratedSpecIssue[] =>
+  Object.entries(spec.elements).flatMap(([elementKey, element]) =>
+    Object.entries(element.props).flatMap(([prop, value]) =>
+      invalidConditions(value).map((condition) => ({
+        elementKey,
+        message: `Element "${elementKey}" has an invalid "$cond" condition in prop "${prop}": ${JSON.stringify(condition)}. A "$cond" takes the same forms as "visible".`,
+      })),
+    ),
+  );
+
 // json-render の構造の検査（validateSpec）は、子が祖先を指す spec を通すので、ここで落とす
 const cycleIssues = (spec: Spec): GeneratedSpecIssue[] => {
   const issues: GeneratedSpecIssue[] = [];
   const finished = new Set<string>();
   const visit = (elementKey: string, ancestors: ReadonlySet<string>): void => {
     const path = new Set(ancestors).add(elementKey);
-    for (const child of spec.elements[elementKey]?.children ?? []) {
+    for (const child of ownElement(spec, elementKey)?.children ?? []) {
       if (path.has(child)) {
         issues.push({
           elementKey,
@@ -109,14 +144,24 @@ const cycleIssues = (spec: Spec): GeneratedSpecIssue[] => {
   return issues;
 };
 
+// 同じ子を何度も並べた spec は、要素の数に対して、たどる数が指数で増える。検証は同期の処理で、tool の
+// 時間切れでは止まらないので、たどる数で止める
+const FIRST_RENDER_LIMIT = 2000;
+
 // 描くときは、式を解いた props が catalog のスキーマを通らない要素を、子ごと描かない（JsonRenderUI）。
 // 保存した spec が最初の描画から欠けないよう、state の初期値で解いた値を先に確かめる
 const firstRenderIssues = (
   spec: Spec,
   written: ReadonlyMap<string, readonly string[]>,
 ): GeneratedSpecIssue[] => {
+  const { elements, exceeded } = firstRenderElements(spec, FIRST_RENDER_LIMIT);
   const issues = new Map<string, GeneratedSpecIssue>();
-  for (const { elementKey, type, props } of firstRenderElements(spec)) {
+  if (exceeded) {
+    issues.set('', {
+      message: `The spec draws more than ${String(FIRST_RENDER_LIMIT)} elements when first rendered. List each child only once, and repeat over fewer items.`,
+    });
+  }
+  for (const { elementKey, type, props } of elements) {
     const known = written.get(elementKey) ?? [];
     for (const message of catalogPropIssues(type, withoutNulls(props))) {
       if (!known.includes(message)) {
@@ -176,7 +221,9 @@ export const validateGeneratedSpec = (
       elementKey: issue.elementKey,
       message: issue.message,
     })),
+    ...inheritedReferenceIssues(spec),
     ...cycleIssues(spec),
+    ...conditionIssues(spec),
     ...[...written].flatMap(([elementKey, messages]) =>
       messages.map((message) => ({ elementKey, message })),
     ),

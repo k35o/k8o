@@ -167,6 +167,19 @@ const isDynamicValue = (value: unknown): boolean =>
 const dynamicValueNote = (name: string): string =>
   `${name} に動的値（$state 等）が使われていたため省略した。移植先で配線すること。`;
 
+// コメントには、モデルが書いた部品やアイコンの名前と props がそのまま入る。*/ はブロックのコメントを、改行は
+// 行のコメントを閉じて残りをコードにするので、どちらも文字の並びとしては残さない（JSON の値は変わらない）
+const commentText = (text: string): string =>
+  text
+    .replaceAll('*/', String.raw`*\/`)
+    .replaceAll('\n', String.raw`\n`)
+    .replaceAll('\r', String.raw`\r`)
+    .replaceAll('\u2028', String.raw`\u2028`)
+    .replaceAll('\u2029', String.raw`\u2029`);
+
+const todoComment = (text: string): string =>
+  `{/* TODO: ${commentText(text)} */}`;
+
 const escapeText = (text: string): string =>
   /[<>{}]/u.test(text) ? `{${JSON.stringify(text)}}` : text;
 
@@ -357,7 +370,7 @@ const emitElement = (el: UIElement, ctx: Ctx): string[] => {
       const component = iconComponentOf(name);
       if (component === undefined) {
         ctx.notes.add(`未知のアイコン名: ${name}`);
-        return [`{/* TODO: Icon(${name}) */}`];
+        return [todoComment(`Icon(${name})`)];
       }
       ctx.iconImports.add(component);
       return [`<${component}${attrs(el, CONVERTED_PROPS.Icon, ctx)} />`];
@@ -369,7 +382,7 @@ const emitElement = (el: UIElement, ctx: Ctx): string[] => {
       const iconSize = attr('size', el.props['size'] ?? 'md', ctx);
       const iconJsx =
         component === undefined
-          ? `{/* TODO: Icon(${icon}) */}`
+          ? todoComment(`Icon(${icon})`)
           : `<${[component, iconSize].filter((part) => part !== null).join(' ')} />`;
       if (component !== undefined) {
         ctx.iconImports.add(component);
@@ -384,11 +397,8 @@ const emitElement = (el: UIElement, ctx: Ctx): string[] => {
       // 複合コンポーネント（Tabs / Table / Dialog 等）は API の組み立てが必要なため
       // 機械変換しない。props を残して手動移植の手がかりにする。
       ctx.notes.add(`${el.type} は手動で移植すること。`);
-      // props の文字に */ があると、そこでコメントが閉じて残りがコードになる。JSON は / を \/ と書けるので、
-      // 値を変えずに */ の並びだけを無くす
-      const props = JSON.stringify(el.props).replaceAll('*/', String.raw`*\/`);
       return [
-        `{/* TODO: ${el.type} props=${props} */}`,
+        todoComment(`${el.type} props=${JSON.stringify(el.props)}`),
         ...emitChildren(el, ctx),
       ];
     }
@@ -411,7 +421,10 @@ export const specToTsx = (spec: Spec): string => {
 
   const lines: string[] = [];
   if (ctx.notes.size > 0) {
-    lines.push(...[...ctx.notes].map((note) => `// NOTE: ${note}`), '');
+    lines.push(
+      ...[...ctx.notes].map((note) => `// NOTE: ${commentText(note)}`),
+      '',
+    );
   }
   if (importNames.length > 0) {
     lines.push(`import { ${importNames.join(', ')} } from '@k8ordo/ui';`);
