@@ -181,7 +181,7 @@ const decryptBody = async (
   return new TextDecoder().decode(padded.slice(0, -1));
 };
 
-const mockFetch = vi.fn() as ReturnType<typeof vi.fn>;
+const mockFetch = vi.fn();
 
 type CapturedRequest = {
   url: string;
