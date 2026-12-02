@@ -268,8 +268,8 @@ catalogs:
       specifier: 0.45.4
       version: 0.45.4
     hono:
-      specifier: 4.13.21
-      version: 4.13.21
+      specifier: 4.13.22
+      version: 4.13.22
     next:
       specifier: 16.4.6
       version: 16.4.6
@@ -392,7 +392,7 @@ importers:
         version: 1.7.27(@vitest/browser-playwright@5.1.1)(@vitest/ui@5.1.1)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@libsql/client@0.18.0)(kysely@0.29.9))(msw@3.0.7(@types/node@26.6.7)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(next@16.4.6(@babel/core@7.29.13(supports-color@10.2.2))(@types/node@26.6.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.1)
       hono:
         specifier: 'catalog:'
-        version: 4.13.21
+        version: 4.13.22
       next:
         specifier: 'catalog:'
         version: 16.4.6(@babel/core@7.29.13(supports-color@10.2.2))(@types/node@26.6.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -492,7 +492,7 @@ importers:
         version: 7.0.181(zod@4.6.7)
       hono:
         specifier: 'catalog:'
-        version: 4.13.21
+        version: 4.13.22
       linkedom:
         specifier: 0.18.15
         version: 0.18.15
@@ -505,7 +505,7 @@ importers:
     devDependencies:
       '@hono/node-server':
         specifier: 2.1.11
-        version: 2.1.11(hono@4.13.21)
+        version: 2.1.11(hono@4.13.22)
       '@modelcontextprotocol/client':
         specifier: 2.4.0
         version: 2.4.0
@@ -568,7 +568,7 @@ importers:
         version: 0.10.4
       hono:
         specifier: 'catalog:'
-        version: 4.13.21
+        version: 4.13.22
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -5068,8 +5068,8 @@ packages:
     resolution: {integrity: sha512-Ox1pJVrDCyGHMG9CFg1tmrRUMRPRsAWYc/PinY0XzJU4K7y7vjNoLKIQ7BR5UJMCxNN8EM1MNDmHWA/B3aZUuw==}
     engines: {node: '>=6'}
 
-  hono@4.13.21:
-    resolution: {integrity: sha512-h9UsguqfVk4kjUwLvQpHOmOaJpW10jz9lp8bvKUUa04wJG/fabKFBqXZ06D6LFaeKQZtUZRVeg0gfkTTEsX7Mw==}
+  hono@4.13.22:
+    resolution: {integrity: sha512-wncKd5/40Pj8grx0RZ2fgNIicFEmVFwIHT5UFLTnphR8I6AQWFf9c2JoM6ZJ9g8y4pMzg3sNlCVNe0m2Yclg0Q==}
     engines: {node: '>=16.9.0'}
 
   html-escaper@3.0.3:
@@ -7215,9 +7215,9 @@ snapshots:
 
   '@fontsource-variable/m-plus-2@5.3.1': {}
 
-  '@hono/node-server@2.1.11(hono@4.13.21)':
+  '@hono/node-server@2.1.11(hono@4.13.22)':
     dependencies:
-      hono: 4.13.21
+      hono: 4.13.22
 
   '@img/colour@1.1.0': {}
 
@@ -9981,7 +9981,7 @@ snapshots:
 
   hex-rgb@4.3.0: {}
 
-  hono@4.13.21: {}
+  hono@4.13.22: {}
 
   html-escaper@3.0.3: {}
 
