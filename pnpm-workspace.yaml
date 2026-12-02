@@ -9,7 +9,7 @@ allowBuilds:
   workerd: false
 
 catalog:
-  '@ai-sdk/anthropic': 4.0.107
+  '@ai-sdk/anthropic': 4.0.108
   '@better-css-modules/cli': 0.5.0
   '@better-css-modules/core': 0.5.0
   '@better-css-modules/turbopack': 0.5.0
