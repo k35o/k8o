@@ -5,7 +5,6 @@ packages:
 
 allowBuilds:
   esbuild: false
-  sharp: false
   workerd: false
 
 catalog:
@@ -61,17 +60,6 @@ minimumReleaseAgeExclude:
   - storybook-addon-vrt
   - storybook-addon-mock-date
   - storybook-addon-determinism
-  # Next.js 16.4.5 のセキュリティ修正（2026-11-03 公開）。2026-11-10 に成熟したら消す
-  - 'next@16.4.5'
-  - '@next/env@16.4.5'
-  - '@next/swc-darwin-arm64@16.4.5'
-  - '@next/swc-darwin-x64@16.4.5'
-  - '@next/swc-linux-arm64-gnu@16.4.5'
-  - '@next/swc-linux-arm64-musl@16.4.5'
-  - '@next/swc-linux-x64-gnu@16.4.5'
-  - '@next/swc-linux-x64-musl@16.4.5'
-  - '@next/swc-win32-arm64-msvc@16.4.5'
-  - '@next/swc-win32-x64-msvc@16.4.5'
   # Storybook 11 の一式（2026-12-01 公開）は minimumReleaseAge の 7 日に満たない。
   # 最後に公開された storybook@11.0.0 が 2026-12-08 15:24（UTC）に成熟したら消す
   - '@storybook/addon-a11y@11.0.0'
@@ -94,11 +82,5 @@ overrides:
   'micromark-extension-math>katex': 'catalog:'
 
 trustPolicy: no-downgrade
-
-# lockfile導入時点の到達版のうち、過去リリースよりtrust levelが低いもの。バージョン固定で除外し、更新時は再検査させる
-trustPolicyExclude:
-  - '@preact/signals@2.9.1'
-  - 'semver@6.3.1'
-  - 'tinyexec@1.2.2'
 
 verifyDepsBeforeRun: install
