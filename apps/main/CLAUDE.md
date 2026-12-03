@@ -119,7 +119,8 @@ k8o.me のアプリ。ブログ(MDX)、トークとそのスライド、Lab の�
 - 頭の CSP の `script-src` は `'unsafe-inline'` のまま置き、inline の script は、`framework()` の `csp` が各ページの `<head>` に書くハッシュだけの `<meta>` の CSP（`pagePolicy`）で縛る（`security-headers.ts` の注釈）。script は頭と `<meta>` の両方が許すときだけ動く。テーマの script は渡した値を中身に持つので、ルートの layout の `ColorSchemeScript` と `vite.config.ts` の `colorSchemeScriptHash()` には同じ `COLOR_SCHEME_SCRIPT_OPTIONS`（`src/shared/site/color-scheme-script.ts`）を渡す。`<meta>` の CSP の違反はレポートに届かない
 - Vercel の Toolbar のための `https://vercel.live` は、preview のビルドの CSP（頭の `script-src`・`frame-src` と `<meta>` の `script-src`）にだけ入る。preview かどうかは、`.github/workflows/vercel-prebuilt.yml` の deploy の job が付ける `DEPLOY_TARGET`（push は production、ほかは preview）で決まる。`DEPLOY_TARGET` の無いビルドは production の形になる
 - `Cross-Origin-Opener-Policy: same-origin` を付け、ほかのオリジンの窓と閲覧の文脈を分ける。サイトの中で窓を開くのはスライドの発表者モードの `window.open` だけで、開く先は同じオリジンのデッキ
-- Trusted Types は Report-Only で観測している（`security-headers.ts` の注釈）。default ポリシーは作らない。作ると sink に渡した文字列がそこで変換され、違反として上がらなくなる。名前付きの policy は、記事の動く例の文書を srcdoc に入れる `k8o-demo` だけを作り、`trusted-types` にはこの名前だけを書く。違反のレポートは、`effectiveDirective` が `require-trusted-types-for` で、`sample` に sink 名と値の先頭が入る
+- Trusted Types は Report-Only で観測している（`security-headers.ts` の注釈）。default ポリシーは作らない。作ると sink に渡した文字列がそこで変換され、違反として上がらなくなる。名前付きの policy は、記事の動く例の文書を srcdoc に入れる `k8o-demo` と、Service Worker（`/sw.js`）を登録する `k8o-service-worker`（`shared/browser/service-worker-script-url.ts`）だけを作り、`trusted-types` にはこの 2 つの名前だけを書く。違反のレポートは、`effectiveDirective` が `require-trusted-types-for` で、`sample` に sink 名と値の先頭が入る
+- ページの部品は `<script>` を描かない。遷移でブラウザが script を作ると、React は要素を `innerHTML` で作るので sink を通る。JSON-LD は `components/site/json-ld` の `JsonLd` で描き、HTML にある分だけを hydrate して、遷移では作らない
 
 ## テストと Storybook
 

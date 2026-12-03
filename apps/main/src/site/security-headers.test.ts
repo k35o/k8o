@@ -54,14 +54,14 @@ describe('securityHeaders', () => {
       );
     });
 
-    it('Trusted Types は Report-Only でだけ縛り、生の文字列を渡す sink と、例の文書の policy のほかのポリシーを作るものを報告する', () => {
+    it('Trusted Types は Report-Only でだけ縛り、生の文字列を渡す sink と、例の文書と Service Worker の登録の policy のほかのポリシーを作るものを報告する', () => {
       expect(directive(csp, 'require-trusted-types-for')).toBeUndefined();
       expect(directive(csp, 'trusted-types')).toBeUndefined();
       expect(
         directivesOf(production['Content-Security-Policy-Report-Only']),
       ).toStrictEqual([
         "require-trusted-types-for 'script'",
-        'trusted-types k8o-demo',
+        'trusted-types k8o-demo k8o-service-worker',
         'report-to csp-endpoint',
       ]);
     });
