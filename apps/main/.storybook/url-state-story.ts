@@ -4,7 +4,7 @@ import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { expect, waitFor } from 'storybook/test';
 
-export const paramInUrl = (key: string): string | null =>
+const paramInUrl = (key: string): string | null =>
   new URL(location.href).searchParams.get(key);
 
 export const queryInUrl = (): string | null => paramInUrl('q');
