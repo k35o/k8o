@@ -165,7 +165,7 @@ describe('summarizeArticle', () => {
     it.each([
       ['句点で終わらない', SUMMARY.slice(0, -1)],
       ['短すぎる', 'Cloudflareは、AIの使い方を紹介している。'],
-      ['長すぎる', SUMMARY.repeat(5)],
+      ['1000字を超える', `${'あ'.repeat(1000)}。`],
       ['見出しが入った', `## 要約\n${SUMMARY}`],
       ['箇条書きの', `- ${SUMMARY}\n- ${SUMMARY}`],
     ])('%s出力は要約として保存しない', async (_, text) => {
@@ -186,6 +186,20 @@ describe('summarizeArticle', () => {
   });
 
   describe('エッジケース', () => {
+    it('指示の400字を超えた要約も、1000字までは保存する', async () => {
+      const longSummary = `${'あ'.repeat(999)}。`;
+      vi.mocked(generateText).mockResolvedValue(
+        generated({ text: longSummary, finishReason: 'stop' }),
+      );
+
+      const outcome = await summarizeArticle(ARTICLE);
+
+      expect(outcome).toStrictEqual({
+        kind: 'summarized',
+        summary: longSummary,
+      });
+    });
+
     it('長い本文は先頭3万字に切り、切ったことを伝える', async () => {
       vi.mocked(fetchArticleText).mockResolvedValue({
         ok: true,
