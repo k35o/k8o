@@ -2,7 +2,9 @@ import { db } from '@repo/database';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
+  countSummaryProgress,
   findRecentArticles,
+  findSummaryTargets,
   insertArticlesIgnoringDuplicates,
   releaseSummaryAttempt,
   reserveSummaryAttempt,
@@ -13,12 +15,14 @@ vi.mock('@repo/database', () => ({
   db: {
     insert: vi.fn(),
     update: vi.fn(),
+    select: vi.fn(),
     query: { articles: { findMany: vi.fn() } },
     _schema: {
       articles: {
         id: 'articles.id',
         publishedAt: 'articles.published_at',
         url: 'articles.url',
+        body: 'articles.body',
         summary: 'articles.summary',
         summaryAttempts: 'articles.summary_attempts',
       },
@@ -28,9 +32,15 @@ vi.mock('@repo/database', () => ({
 
 vi.mock('@repo/database/orm', () => ({
   and: (...conditions: unknown[]) => ({ and: conditions }),
+  or: (...conditions: unknown[]) => ({ or: conditions }),
   eq: (column: unknown, value: unknown) => ({ eq: [column, value] }),
   gte: (column: unknown, value: unknown) => ({ gte: [column, value] }),
+  lt: (column: unknown, value: unknown) => ({ lt: [column, value] }),
   isNull: (column: unknown) => ({ isNull: column }),
+  sql: (strings: TemplateStringsArray, ...values: unknown[]) => ({
+    sql: String.raw({ raw: strings }, ...values),
+  }),
+  count: () => 'count',
 }));
 
 const mockUpdate = (rowsAffected = 1) => {
@@ -95,6 +105,58 @@ describe('insertArticlesIgnoringDuplicates', () => {
     expect(values).toHaveBeenCalledWith([row]);
     expect(onConflictDoNothing).toHaveBeenCalledWith({
       target: db._schema.articles.url,
+    });
+  });
+});
+
+const SINCE = '2026-09-04T00:00:00.000Z';
+
+const UNSUMMARIZED_TARGET = {
+  and: [
+    { isNull: 'articles.summary' },
+    { gte: ['articles.published_at', SINCE] },
+    {
+      or: [
+        { isNull: 'articles.body' },
+        { gte: [{ sql: 'length(articles.body)' }, 300] },
+      ],
+    },
+  ],
+};
+
+describe('findSummaryTargets', () => {
+  it('直近の未要約の記事のうち、本文の無い記事と本文が300字以上の記事から、試行の残るものを選ぶ', async () => {
+    vi.mocked(db.query.articles.findMany).mockResolvedValue([]);
+
+    await findSummaryTargets(SINCE, 3, 60);
+
+    expect(db.query.articles.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          and: [UNSUMMARIZED_TARGET, { lt: ['articles.summary_attempts', 3] }],
+        },
+        limit: 60,
+      }),
+    );
+  });
+});
+
+describe('countSummaryProgress', () => {
+  it('要約の対象と同じ記事を未要約として数え、そのうち試行の上限に達したものをあきらめた数とする', async () => {
+    const where = vi
+      .fn()
+      .mockResolvedValueOnce([{ value: 6 }])
+      .mockResolvedValueOnce([{ value: 2 }]);
+    vi.mocked(db.select).mockReturnValue({
+      from: () => ({ where }),
+    } as never);
+
+    const progress = await countSummaryProgress(SINCE, 3);
+
+    expect(progress).toStrictEqual({ unsummarized: 6, summaryGaveUp: 2 });
+    expect(where).toHaveBeenNthCalledWith(1, UNSUMMARIZED_TARGET);
+    expect(where).toHaveBeenNthCalledWith(2, {
+      and: [UNSUMMARIZED_TARGET, { gte: ['articles.summary_attempts', 3] }],
     });
   });
 });
