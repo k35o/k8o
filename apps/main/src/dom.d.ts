@@ -18,17 +18,34 @@ interface WebGLRenderingContextBase {
 }
 
 // TypeScript 7.0のDOM型定義にまだTrusted Typesのpolicyが無いため補う。TrustedHTMLは@types/reactが空のinterfaceで置く
+type TrustedScriptURL = {
+  toJSON: () => string;
+};
+
 type TrustedTypePolicy = {
   createHTML: (input: string) => TrustedHTML;
+  createScriptURL: (input: string) => TrustedScriptURL;
 };
 
 type TrustedTypePolicyFactory = {
   createPolicy: (
     policyName: string,
-    policyOptions: { createHTML: (input: string) => string },
+    policyOptions: {
+      createHTML?: (input: string) => string;
+      createScriptURL?: (input: string) => string;
+    },
   ) => TrustedTypePolicy;
 };
 
 interface Window {
   readonly trustedTypes: TrustedTypePolicyFactory;
+}
+
+// TypeScript 7.0のDOM型定義のregisterはTrustedScriptURLを受けないため補う
+interface ServiceWorkerContainer {
+  // oxlint-disable-next-line typescript/method-signature-style -- lib.domのメソッドにオーバーロードを足せるのは、メソッドの宣言をマージするときだけ
+  register(
+    scriptURL: TrustedScriptURL,
+    options?: RegistrationOptions,
+  ): Promise<ServiceWorkerRegistration>;
 }
