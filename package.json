@@ -22,7 +22,7 @@
     "@k8o/oxc-config": "catalog:",
     "@ls-lint/ls-lint": "2.3.2",
     "@repo/oxlint-plugin": "workspace:*",
-    "@types/node": "26.6.10",
+    "@types/node": "26.6.11",
     "knip": "6.48.0",
     "playwright": "1.65.1",
     "portless": "0.18.1",
