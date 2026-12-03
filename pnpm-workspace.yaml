@@ -8,7 +8,7 @@ allowBuilds:
   workerd: false
 
 catalog:
-  '@ai-sdk/anthropic': 4.0.109
+  '@ai-sdk/anthropic': 4.0.110
   '@better-css-modules/cli': 0.5.0
   '@better-css-modules/core': 0.5.0
   '@better-css-modules/turbopack': 0.5.0
@@ -31,7 +31,7 @@ catalog:
   '@types/react-dom': 19.3.0
   '@typescript/typescript6': 6.0.2
   '@vitest/browser-playwright': 5.1.2
-  ai: 7.0.182
+  ai: 7.0.183
   better-auth: 1.7.28
   drizzle-kit: 0.31.11
   drizzle-orm: 0.45.4
