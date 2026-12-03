@@ -3,12 +3,10 @@ import type { AnthropicLanguageModelOptions } from '@ai-sdk/anthropic';
 import { generateText } from 'ai';
 
 import { fetchArticleText } from './article-text';
+import { MIN_SUMMARY_INPUT_CHARS } from './summary-input';
 
 const MODEL_ID = 'claude-sonnet-5-5';
 const MAX_INPUT_CHARS = 30_000;
-// 実ページの記事本文はこれよりずっと長い。短いのは JS で描画するだけのページや
-// 購読の案内だけのページで、要約しても中身が無い
-const MIN_INPUT_CHARS = 300;
 const MIN_SUMMARY_CHARS = 100;
 // 指示は200〜400字。長すぎる出力は、指示から外れた生成か、本文に仕込まれた指示に従った
 // 可能性が高い
@@ -64,7 +62,7 @@ export async function summarizeArticle(article: {
   if (!fetched.ok) {
     return failed(`本文を取得できない（${fetched.reason}）`);
   }
-  if (fetched.text.length < MIN_INPUT_CHARS) {
+  if (fetched.text.length < MIN_SUMMARY_INPUT_CHARS) {
     return failed(`本文が短すぎる（${fetched.text.length}字）`);
   }
 
