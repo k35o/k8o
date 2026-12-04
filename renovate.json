@@ -7,7 +7,6 @@
     "monorepo:nextjs",
     "monorepo:vitest"
   ],
-  "ignorePresets": ["group:allNonMajor"],
   "prHourlyLimit": 0,
   "prConcurrentLimit": 10,
   "rebaseWhen": "conflicted",
@@ -62,11 +61,6 @@
       "description": "ai と @ai-sdk/* は同じ @ai-sdk/provider-utils を使う版で揃えないと、ツールの型が解けない",
       "matchPackageNames": ["/^ai$/", "/^@ai-sdk\\//"],
       "groupName": "ai sdk dependencies"
-    },
-    {
-      "matchManagers": ["github-actions"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "github actions"
     },
     {
       "description": "actions.lock がコミットを固定するので、ワークフローと composite action の uses はタグ表記のままにする。reusable workflow は lockfile が固定しないので digest のまま",
