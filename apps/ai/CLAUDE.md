@@ -35,7 +35,9 @@ features は次のとおり。
 
 ## 見つからない画面
 
+- ログイン後の画面の `notFound()` は `app/(authenticated)/not-found.tsx` が受け、サイドバーとスマホのメニューのボタンを残したまま案内を出す。どのルートにも当たらない URL と公開ページ（/s/[slug]）の `notFound()` は、root の `app/not-found.tsx` が受ける
 - root 以外の not-found は metadata を出せないので、ログイン後に `notFound()` を呼ぶページは、generateMetadata で見つからないときの title（「見つかりません」）を返す。generateMetadata と本文の読み取りは `React.cache` で1回の要求の中の1回にまとめ、generateMetadata でも本文と同じく先に `verifySession()` を待つ（理由は `verifySession` の注釈）
+- root の not-found には、Next の `Link` を描くための Client Component を足さず、リンクは `Button` の `href` で素の `<a>` にする（理由は `app/not-found.tsx` の注釈）
 
 ## 生成 UI（json-render）
 
