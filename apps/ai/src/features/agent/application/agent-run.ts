@@ -5,11 +5,12 @@ import type { AgentUIMessage, RunEnd } from './agent-message';
 export const MAX_STEPS = 20;
 // 1ステップの出力の上限。thinking のトークンも数える
 export const MAX_OUTPUT_TOKENS = 32_000;
-// route の maxDuration（800 秒）で関数ごと止められる前に中断し、途中までの返答を保存する
-export const RUN_TIMEOUT_MS = 750_000;
+// route の maxDuration（300 秒）で関数ごと止められる前に中断し、途中までの返答を保存する
+export const RUN_TIMEOUT_MS = 250_000;
 export const TOOL_TIMEOUT_MS = 30_000;
-export const UI_TOOL_TIMEOUT_MS = 360_000;
-export const SLIDES_TOOL_TIMEOUT_MS = 360_000;
+// 実行の上限より短くし、生成が終わらないときも tool のエラーを Claude が利用者に伝える時間を残す
+export const UI_TOOL_TIMEOUT_MS = 200_000;
+export const SLIDES_TOOL_TIMEOUT_MS = 200_000;
 export const STOP_POLL_MS = 1000;
 const HEARTBEAT_STALE_MS = 30_000;
 // 文脈の上限（100万トークン）に届いて以後の要求がすべて断られる前に、新しいチャットへ移ってもらう
