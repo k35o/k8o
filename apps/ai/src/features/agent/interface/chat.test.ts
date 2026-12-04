@@ -882,9 +882,9 @@ describe('handleChat', () => {
             generate_slides: artifactContext,
           },
           timeout: {
-            totalMs: 750_000,
+            totalMs: 250_000,
             toolMs: 30_000,
-            tools: { generate_uiMs: 360_000, generate_slidesMs: 360_000 },
+            tools: { generate_uiMs: 200_000, generate_slidesMs: 200_000 },
           },
         }),
       );
