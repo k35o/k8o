@@ -62,7 +62,7 @@
     "@typescript/typescript6": "catalog:",
     "@vercel/blob": "2.9.0",
     "@vitest/browser-playwright": "catalog:",
-    "image-size": "2.1.0",
+    "image-size": "2.2.0",
     "msw": "3.0.8",
     "msw-storybook-addon": "3.0.3",
     "oxc-transform-react": "catalog:",
