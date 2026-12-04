@@ -33,6 +33,7 @@ catalog:
   '@vitest/browser-playwright': 5.1.2
   ai: 7.0.183
   better-auth: 1.7.28
+  cf: 1.0.0-rc.6
   drizzle-kit: 0.31.11
   drizzle-orm: 0.45.4
   hono: 4.13.23
@@ -47,7 +48,6 @@ catalog:
   storybook-addon-vrt: 0.5.0
   vite: 8.4.0
   vitest: 5.1.2
-  wrangler: 4.168.0
   zod: 4.6.7
 
 minimumReleaseAge: 10080

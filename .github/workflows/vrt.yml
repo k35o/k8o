@@ -149,6 +149,8 @@ jobs:
       - name: Publish report to Workers Preview
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork != true
         id: preview
+        # cf は実行したディレクトリの cloudflare.config.ts しか読まない
+        working-directory: .github/vrt
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 31074c2d041f3ceb8a5bb3fc51dd3bfa
@@ -159,8 +161,8 @@ jobs:
             echo 'CLOUDFLARE_API_TOKEN が未登録のためWorkersへの公開をスキップ'
             exit 0
           fi
-          output=$(pnpm exec wrangler preview --config .github/vrt/wrangler.jsonc --name "pr-$PR_NUMBER" --json)
-          base=$(printf '%s' "$output" | node -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSync(0, "utf8")).preview.urls[0])')
+          output=$(pnpm exec cf previews deploy ../../vrt-site --preview-name "pr-$PR_NUMBER")
+          base=$(printf '%s' "$output" | node -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSync(0, "utf8")).preview_urls[0])')
           echo "base=$base" | tee -a "$GITHUB_OUTPUT"
 
       # fork PR は GITHUB_TOKEN が read-only でコメント投稿に失敗するため除外する
