@@ -1,6 +1,6 @@
 import type { Spec } from '@json-render/core';
 import { convertArrayToReadableStream, MockLanguageModelV4 } from 'ai/test';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { UsageTokens } from '@/features/usage/application/pricing';
 import { getGenerationModel } from '@/shared/claude/claude-provider';
@@ -176,7 +176,15 @@ const STARTED_TOKENS: UsageTokens = {
 };
 
 beforeEach(() => {
+  vi.useFakeTimers({
+    toFake: ['Date'],
+    now: Date.parse('2026-10-14T16:00:00.000Z'),
+  });
   vi.spyOn(console, 'error').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe('streamUiSpec', () => {
@@ -233,7 +241,7 @@ describe('streamUiSpec', () => {
       expect(base).toStrictEqual(BASE);
     });
 
-    it('cache のブレークポイントを置いた、修復の指示を含まない UI の system と、渡した user の文で Claude を呼ぶ', async () => {
+    it('cache のブレークポイントを置いた、修復の指示を含まない UI の system と、日本時間の今日の日付を頭に足した user の文で Claude を呼ぶ', async () => {
       const model = mockClaude(response([ROOT_PATCH]));
 
       await run({ userPrompt: 'ボタンを置く' });
@@ -248,7 +256,12 @@ describe('streamUiSpec', () => {
         },
         {
           role: 'user',
-          content: [{ type: 'text', text: 'ボタンを置く' }],
+          content: [
+            {
+              type: 'text',
+              text: '今日の日付（日本時間）: 2026-10-15（木）\n\nボタンを置く',
+            },
+          ],
         },
       ]);
       expect(

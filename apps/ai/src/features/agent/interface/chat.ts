@@ -9,7 +9,7 @@ import {
 } from '@/shared/claude/models';
 import type { GenerationModel } from '@/shared/claude/models';
 
-import { threadTitleFrom } from '../application/agent-message';
+import { threadTitleFrom, withSentAt } from '../application/agent-message';
 import { MAX_CONTEXT_INPUT_TOKENS } from '../application/agent-run';
 import { parseChatRequest } from '../application/chat-request';
 import { runAgent } from '../application/run-agent';
@@ -102,17 +102,15 @@ export async function handleChat(req: Request): Promise<Response> {
 
   try {
     const history = await loadHistory(request.threadId);
-    await appendMessage({
-      threadId: request.threadId,
-      message: request.message,
-    });
+    const message = withSentAt(request.message, now);
+    await appendMessage({ threadId: request.threadId, message });
     return await runAgent({
       threadId: request.threadId,
       runId,
       userId: session.userId,
       usageId: reservation.usageId,
       model,
-      messages: [...history, request.message],
+      messages: [...history, message],
     });
   } catch (error) {
     await releaseRun({ threadId: request.threadId, runId });

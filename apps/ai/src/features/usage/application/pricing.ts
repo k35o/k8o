@@ -15,7 +15,7 @@ export const PRICE_PER_MTOK_USD = {
     input: 2,
     output: 10,
     cacheWrite: 2.5,
-    cacheRead: 0.2,
+    cacheRead: 0.1,
   },
   'claude-opus-5-5': { input: 4, output: 20, cacheWrite: 5, cacheRead: 0.2 },
 } as const satisfies Record<GenerationModel, Prices>;

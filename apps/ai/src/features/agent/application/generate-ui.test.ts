@@ -56,7 +56,7 @@ const draftOf = (
 ): UiSpecDraft => ({ spec, appliedPatchCount: 1, prose: PROSE, ...overrides });
 
 // 入力 1000（うちキャッシュの読み出し 800・書き込み 100）、出力 200。
-// Sonnet 5.5 の単価で 100×2 + 100×2.5 + 800×0.2 + 200×10 = 2610 マイクロドル
+// Sonnet 5.5 の単価で 100×2 + 100×2.5 + 800×0.1 + 200×10 = 2530 マイクロドル
 const STEP_TOKENS: UsageTokens = {
   inputTokens: 1000,
   outputTokens: 200,
@@ -211,7 +211,7 @@ describe('generateUi', () => {
       expect(updateUsageCost).toHaveBeenCalledExactlyOnceWith({
         id: 7,
         ...STEP_TOKENS,
-        costMicroUsd: 2610,
+        costMicroUsd: 2530,
       });
     });
 

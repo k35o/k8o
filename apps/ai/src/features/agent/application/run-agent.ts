@@ -120,10 +120,14 @@ export const runAgent = async (input: {
   const result = streamText({
     model: getGenerationModel(model),
     instructions: AGENT_INSTRUCTIONS,
-    messages: await convertToModelMessages(dropThinkingOnlySteps(messages), {
-      tools: agentTools,
-      ignoreIncompleteToolCalls: true,
-    }),
+    messages: await convertToModelMessages<AgentUIMessage>(
+      dropThinkingOnlySteps(messages),
+      {
+        tools: agentTools,
+        ignoreIncompleteToolCalls: true,
+        convertDataPart: (part) => ({ type: 'text', text: part.data }),
+      },
+    ),
     tools: agentTools,
     toolsContext: {
       generate_ui: artifactContext,
