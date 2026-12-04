@@ -4,5 +4,5 @@
   "devDependencies": {
     "vercel": "67.0.0"
   },
-  "packageManager": "pnpm@12.23.0"
+  "packageManager": "pnpm@12.24.0"
 }
