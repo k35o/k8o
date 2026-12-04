@@ -95,7 +95,7 @@ features は次のとおり。
 - スレッドの ID はページが決め、最初の POST が予約を通ったときに、サーバーがスレッドの行を作る
 - `/chat?draft=<文>` は、その文を新しいチャットの入力欄に入れるだけで送らない。だれでも作れる URL なので、送るのはいつも利用者の操作にする。最初の送信で URL が `/chat/<id>` に置き換わり、`draft` は消える
 - メッセージは UIMessage を JSON のまま `ai_thread_messages` に追記する。user は実行の開始時、assistant は終了時に1行ずつ書く。終わり方（完了・停止・予算・エラーなど）は assistant の `metadata.end` に残す
-- Claude は今日の日付を、user のメッセージの本文の前に足す送信日時（日本時間の文の `data-sent-at` パーツ。`withSentAt`）で知る。system に日付を入れると「会話の不変条件」を破るため。画面とスレッドのタイトルは text のパーツだけを読むので、送信日時は出ない
+- Claude は今日の日付を、user のメッセージの本文の前に足す送信日時（日本時間の文の `data-sent-at` パーツ。`withSentAt`）で知る。system に日付を入れると「会話の不変条件」を破るため。画面とスレッドのタイトルは text のパーツだけを読むので、送信日時は出ない。会話を読まない `generate_ui`・`generate_slides` の生成役には、`streamGenerationText` が user の文の頭に日本時間の今日の日付を足して渡す（スライドの表紙の日付に使わせる）
 - ブラウザが切断しても、生成は最後まで続けて返答を保存する。そのため `req.signal` を `abortSignal` に渡さず、`vercel.json` の `functions` に `supportsCancellation` を付けない（付けると、切断で `req.signal` が abort される）
 - 停止は、`POST /api/chat/[threadId]/stop` が `ai_threads.stop_requested_at` を書き、走っている関数が定期的に読んで自分の生成を abort する。同じ読み取りで生存の印（`run_heartbeat_at`）を更新し、`HEARTBEAT_STALE_MS` のあいだ更新の無い実行中の印は、次の要求が取り直す
 - 再読み込みや切断のあとは、クライアントが `GET /api/chat/[threadId]` をポーリングし、生成が終わったら DB のメッセージに置き換える。ストリームの再開（resumable-stream）はしない

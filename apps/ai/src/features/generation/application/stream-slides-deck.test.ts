@@ -1,5 +1,5 @@
 import { convertArrayToReadableStream, MockLanguageModelV4 } from 'ai/test';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { UsageTokens } from '@/features/usage/application/pricing';
 import { getGenerationModel } from '@/shared/claude/claude-provider';
@@ -149,7 +149,15 @@ const STARTED_TOKENS: UsageTokens = {
 };
 
 beforeEach(() => {
+  vi.useFakeTimers({
+    toFake: ['Date'],
+    now: Date.parse('2026-10-14T16:00:00.000Z'),
+  });
   vi.spyOn(console, 'error').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe('streamSlidesDeck', () => {
@@ -167,7 +175,7 @@ describe('streamSlidesDeck', () => {
       expect(result).toBe('````md\n## まとめ\n````\n');
     });
 
-    it('cache のブレークポイントを置いた、土台を含まないスライドの system と、渡した user の文で Claude を呼ぶ', async () => {
+    it('cache のブレークポイントを置いた、土台を含まないスライドの system と、日本時間の今日の日付を頭に足した user の文で Claude を呼ぶ', async () => {
       const model = mockClaude(response(['````md\n## まとめ\n````']));
 
       await run({ userPrompt: '# 現在のデッキ\n\n# 指示\n表紙を直す' });
@@ -183,7 +191,10 @@ describe('streamSlidesDeck', () => {
         {
           role: 'user',
           content: [
-            { type: 'text', text: '# 現在のデッキ\n\n# 指示\n表紙を直す' },
+            {
+              type: 'text',
+              text: '今日の日付（日本時間）: 2026-10-15（木）\n\n# 現在のデッキ\n\n# 指示\n表紙を直す',
+            },
           ],
         },
       ]);

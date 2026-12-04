@@ -1,4 +1,5 @@
 import type { AnthropicLanguageModelOptions } from '@ai-sdk/anthropic';
+import { formatDate } from '@repo/helpers/date/format';
 import { streamText } from 'ai';
 import type { FinishReason, ProviderMetadata } from 'ai';
 import * as z from 'zod/mini';
@@ -83,7 +84,7 @@ export async function* streamGenerationText(input: {
       content: input.system,
       providerOptions: { anthropic: { cacheControl: { type: 'ephemeral' } } },
     },
-    prompt: input.userPrompt,
+    prompt: `今日の日付（日本時間）: ${formatDate(new Date(), 'yyyy-MM-dd（E）')}\n\n${input.userPrompt}`,
     // thinking のトークンも上限に数えるため、生成物の分より大きく取る
     maxOutputTokens: 16_000,
     maxRetries: 2,
