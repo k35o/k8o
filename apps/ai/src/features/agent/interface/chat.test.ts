@@ -140,7 +140,7 @@ const existingThread = (overrides: Partial<ThreadRow> = {}): ThreadRow => ({
 });
 
 // 1ステップあたり、入力 1000（うちキャッシュの読み出し 800・書き込み 100）、出力 200。
-// Sonnet 5.5 の単価で 100×2 + 100×2.5 + 800×0.2 + 200×10 = 2610 マイクロドル
+// Sonnet 5.5 の単価で 100×2 + 100×2.5 + 800×0.1 + 200×10 = 2530 マイクロドル
 const stepUsage = {
   inputTokens: { total: 1000, noCache: 100, cacheRead: 800, cacheWrite: 100 },
   outputTokens: { total: 200, text: 200, reasoning: 0 },
@@ -578,7 +578,7 @@ describe('handleChat', () => {
             outputTokens: 200,
             cacheReadTokens: 800,
             cacheWriteTokens: 100,
-            costMicroUsd: 2610,
+            costMicroUsd: 2530,
           },
         ],
         [
@@ -588,7 +588,7 @@ describe('handleChat', () => {
             outputTokens: 400,
             cacheReadTokens: 1600,
             cacheWriteTokens: 200,
-            costMicroUsd: 5220,
+            costMicroUsd: 5060,
           },
         ],
       ]);
@@ -861,7 +861,7 @@ describe('handleChat', () => {
         vi
           .mocked(updateUsageCost)
           .mock.calls.map(([input]) => input.costMicroUsd),
-      ).toStrictEqual([12_610, 15_220]);
+      ).toStrictEqual([12_530, 15_060]);
     });
 
     it('generate_ui と generate_slides には、会話の文脈と、ほかの tool より長い時間の上限を渡す', async () => {

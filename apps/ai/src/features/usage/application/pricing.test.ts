@@ -32,7 +32,7 @@ describe('costMicroUsd', () => {
         'claude-sonnet-5-5',
         'キャッシュの読み出し',
         tokens({ inputTokens: MTOK, cacheReadTokens: MTOK }),
-        200_000,
+        100_000,
       ],
       ['claude-opus-5-5', '入力', tokens({ inputTokens: MTOK }), 4_000_000],
       ['claude-opus-5-5', '出力', tokens({ outputTokens: MTOK }), 20_000_000],
@@ -67,7 +67,7 @@ describe('costMicroUsd', () => {
           }),
           0,
         ),
-      ).toBe(20_200);
+      ).toBe(19_600);
     });
 
     it('web 検索は、1回ごとに 10,000 マイクロドルを足す', () => {
