@@ -113,6 +113,28 @@ const userMessage = (
   id = 'u1',
 ): AgentUIMessage => ({ id, role: 'user', parts: [{ type: 'text', text }] });
 
+const SENT_AT = '送信日時: 2026-10-14（水）21:00 JST';
+
+const receivedUserMessage = (
+  text = 'arianotify の記事を要約して',
+  id = 'u1',
+): AgentUIMessage => ({
+  id,
+  role: 'user',
+  parts: [
+    { type: 'data-sent-at', data: SENT_AT },
+    { type: 'text', text },
+  ],
+});
+
+const sentUserContent = (
+  text = 'arianotify の記事を要約して',
+  sentAt = SENT_AT,
+): Array<{ type: 'text'; text: string }> => [
+  { type: 'text', text: sentAt },
+  { type: 'text', text },
+];
+
 const chatBody = (overrides: Record<string, unknown> = {}): unknown => ({
   threadId: THREAD_ID,
   trigger: 'submit-message',
@@ -544,7 +566,7 @@ describe('handleChat', () => {
 
       expect(response.status).toBe(200);
       expect(savedMessages()).toHaveLength(2);
-      expect(savedMessages()[0]).toStrictEqual(userMessage());
+      expect(savedMessages()[0]).toStrictEqual(receivedUserMessage());
       const assistant = savedAssistant();
       expect(contentParts(assistant)).toMatchObject([
         {
@@ -665,7 +687,28 @@ describe('handleChat', () => {
         { role: 'assistant', content: [{ type: 'text', text: '最初の答え' }] },
         {
           role: 'user',
-          content: [{ type: 'text', text: 'arianotify の記事を要約して' }],
+          content: sentUserContent(),
+        },
+      ]);
+    });
+
+    it('Claude には、利用者の本文の前に、受け取った日時を日本時間で書いた文を送る', async () => {
+      const model = mockClaude(textStep('答え'));
+
+      const response = await handleChat(chatRequest(chatBody()));
+      await response.text();
+
+      expect(
+        model.doStreamCalls[0]?.prompt.filter(
+          (message) => message.role === 'user',
+        ),
+      ).toMatchObject([
+        {
+          role: 'user',
+          content: [
+            { type: 'text', text: '送信日時: 2026-10-14（水）21:00 JST' },
+            { type: 'text', text: 'arianotify の記事を要約して' },
+          ],
         },
       ]);
     });
@@ -1258,6 +1301,31 @@ describe('handleChat', () => {
       expect(response.status).toBe(200);
     });
 
+    it('次のターンでは、前の発言を、受け取ったときの送信日時の文のまま送る', async () => {
+      mockClaude(textStep('答え'));
+      const firstResponse = await handleChat(chatRequest(chatBody()));
+      await firstResponse.text();
+      await settle();
+      vi.setSystemTime('2026-10-15T03:00:00.000Z');
+
+      const nextTurn = await sendNextTurn('ほかには？', 'u2');
+
+      expect(
+        nextTurn.doStreamCalls[0]?.prompt.filter(
+          (message) => message.role === 'user',
+        ),
+      ).toMatchObject([
+        { role: 'user', content: sentUserContent() },
+        {
+          role: 'user',
+          content: sentUserContent(
+            'ほかには？',
+            '送信日時: 2026-10-15（木）12:00 JST',
+          ),
+        },
+      ]);
+    });
+
     it('途中で止まった返答のあとの次のターンでは、結果の無い tool 呼び出しを落として送る', async () => {
       vi.mocked(selectThread).mockResolvedValue(existingThread());
       vi.mocked(selectThreadMessages).mockResolvedValue([
@@ -1331,7 +1399,7 @@ describe('handleChat', () => {
         { role: 'user', content: [{ type: 'text', text: 'UI を作って' }] },
         {
           role: 'user',
-          content: [{ type: 'text', text: 'arianotify の記事を要約して' }],
+          content: sentUserContent(),
         },
       ]);
     });
@@ -1514,7 +1582,7 @@ describe('handleChat', () => {
       ).toMatchObject([
         {
           role: 'user',
-          content: [{ type: 'text', text: 'arianotify の記事を要約して' }],
+          content: sentUserContent(),
         },
         {
           role: 'assistant',
@@ -1537,7 +1605,7 @@ describe('handleChat', () => {
           ],
         },
         { role: 'assistant', content: [{ type: 'text', text: '要約です' }] },
-        { role: 'user', content: [{ type: 'text', text: 'ほかには？' }] },
+        { role: 'user', content: sentUserContent('ほかには？') },
       ]);
     });
 
@@ -1567,7 +1635,7 @@ describe('handleChat', () => {
           role: 'assistant',
           content: [{ type: 'text', text: 'ほかには？への答え' }],
         },
-        { role: 'user', content: [{ type: 'text', text: 'ありがとう' }] },
+        { role: 'user', content: sentUserContent('ありがとう') },
       ]);
     });
 
@@ -1634,7 +1702,7 @@ describe('handleChat', () => {
       expect(sent).toMatchObject([
         {
           role: 'user',
-          content: [{ type: 'text', text: 'arianotify の記事を要約して' }],
+          content: sentUserContent(),
         },
         {
           role: 'assistant',
@@ -1647,7 +1715,7 @@ describe('handleChat', () => {
             { type: 'text', text: 'React 20 が出ました' },
           ],
         },
-        { role: 'user', content: [{ type: 'text', text: 'ほかには？' }] },
+        { role: 'user', content: sentUserContent('ほかには？') },
       ]);
       expect(JSON.stringify(sent)).not.toContain(CITED_TEXT);
     });
