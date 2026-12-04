@@ -1,0 +1,10 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "k8o-vrt",
+  "compatibility_date": "2026-12-04",
+  "assets": {
+    "directory": "../../vrt-site",
+  },
+  "preview_urls": true,
+  "previews": {},
+}
