@@ -5,6 +5,9 @@
   "tags": ["-lintignore"],
   "ignoreBinaries": ["fnox", "mise", "vercel"],
   "workspaces": {
+    ".": {
+      "entry": [".github/vrt/cloudflare.config.ts"]
+    },
     "apps/main": {
       "ignoreDependencies": ["@typescript/typescript6"],
       "entry": [
