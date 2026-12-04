@@ -7,7 +7,6 @@
     "monorepo:nextjs",
     "monorepo:vitest"
   ],
-  "prHourlyLimit": 0,
   "prConcurrentLimit": 10,
   "rebaseWhen": "conflicted",
   "github-actions": {
