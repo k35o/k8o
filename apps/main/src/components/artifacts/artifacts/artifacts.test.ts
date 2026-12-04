@@ -6,9 +6,16 @@ describe('getArtifacts', () => {
   it('公開している制作物一覧を返す', () => {
     const projects = getArtifacts();
 
-    expect(projects).toHaveLength(13);
+    expect(projects).toHaveLength(14);
     expect(projects).toStrictEqual(
       expect.arrayContaining([
+        expect.objectContaining({
+          name: 'k8owl',
+          group: 'actions',
+          githubUrl: 'https://github.com/k35o/k8owl',
+          websiteUrl: null,
+          npmPackageName: null,
+        }),
         expect.objectContaining({
           name: 'k8ordo',
           githubUrl: 'https://github.com/k35o/k8ordo',

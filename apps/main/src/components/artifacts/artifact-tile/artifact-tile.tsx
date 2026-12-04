@@ -1,5 +1,6 @@
 import {
   CalendarIcon,
+  EyeIcon,
   ImageIcon,
   MonitorIcon,
   PackageIcon,
@@ -41,6 +42,7 @@ const ICON: Record<ArtifactIcon, FC<Partial<BaseIconProps>>> = {
   monitor: MonitorIcon,
   pullRequest: PullRequestIcon,
   clipboardCheck: ClipboardCheckIcon,
+  eye: EyeIcon,
 };
 
 export const ArtifactTile: FC<{
