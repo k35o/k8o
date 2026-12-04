@@ -1,4 +1,6 @@
 import 'server-only';
+import { cache } from 'react';
+
 import { getAllowedSession } from '@/shared/auth/allowed-session';
 
 import { findShareOf } from '../application/artifact-shares';
@@ -34,17 +36,20 @@ export const listArtifactsForRoute = async (): Promise<ArtifactListItem[]> => {
   }
 };
 
-export const loadArtifactForRoute = async (
-  artifactId: string,
-  version: number | null,
-): Promise<ArtifactForRoute | null> => {
-  const session = await getAllowedSession();
-  if (session === null) {
-    return null;
-  }
-  const [artifact, share] = await Promise.all([
-    loadArtifact({ artifactId, version, userId: session.userId }),
-    findShareOf({ artifactId, userId: session.userId }),
-  ]);
-  return artifact === null ? null : { ...artifact, share };
-};
+// generateMetadata と本文の読み取りを、1回の要求の中で1回にまとめる
+export const loadArtifactForRoute = cache(
+  async (
+    artifactId: string,
+    version: number | null,
+  ): Promise<ArtifactForRoute | null> => {
+    const session = await getAllowedSession();
+    if (session === null) {
+      return null;
+    }
+    const [artifact, share] = await Promise.all([
+      loadArtifact({ artifactId, version, userId: session.userId }),
+      findShareOf({ artifactId, userId: session.userId }),
+    ]);
+    return artifact === null ? null : { ...artifact, share };
+  },
+);
