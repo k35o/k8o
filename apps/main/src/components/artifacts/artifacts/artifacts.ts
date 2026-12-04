@@ -18,7 +18,8 @@ export type ArtifactIcon =
   | 'refresh'
   | 'monitor'
   | 'pullRequest'
-  | 'clipboardCheck';
+  | 'clipboardCheck'
+  | 'eye';
 
 export type Artifact = {
   name: string;
@@ -171,6 +172,16 @@ export const getArtifacts = (): Artifact[] => [
     description:
       'スクリプトを定期実行し、結果をGitHub Issueにダッシュボードとして表示するGitHub Action。',
     githubUrl: 'https://github.com/k35o/patrol-board',
+    websiteUrl: null,
+    npmPackageName: null,
+  },
+  {
+    name: 'k8owl',
+    group: 'actions',
+    icon: 'eye',
+    description:
+      'Claude CodeでPRをレビューする、GitHub Actionsの再利用可能なワークフロー。Claudeは指摘を返すだけで、投稿や承認の判断はスクリプトが行う。',
+    githubUrl: 'https://github.com/k35o/k8owl',
     websiteUrl: null,
     npmPackageName: null,
   },
