@@ -33,6 +33,12 @@ features は次のとおり。
 - Next.js は stylesheet を `<head>` の先頭へ上げるので、配色の script は HTML の中で stylesheet より後ろに出る。script が stylesheet より前にあることは color-scheme がちらつかないことを保証する条件で、この構成では満たせない。script を前へ出す細工は足さない
 - `useColorScheme` の `scheme` は、サーバーと hydrate の描画では既定の light を返す。配色で取りに行くもの（デッキのコードのハイライト）は `app/_components/resolved-scheme` の `useResolvedScheme` で読み、決まるまで null を受け取って取りに行かない
 
+## 見つからない画面
+
+- ログイン後の画面の `notFound()` は `app/(authenticated)/not-found.tsx` が受け、サイドバーとスマホのメニューのボタンを残したまま案内を出す。どのルートにも当たらない URL と公開ページ（/s/[slug]）の `notFound()` は、root の `app/not-found.tsx` が受ける
+- root 以外の not-found は metadata を出せないので、ログイン後に `notFound()` を呼ぶページは、generateMetadata で見つからないときの title（「見つかりません」）を返す。generateMetadata と本文の読み取りは `React.cache` で1回の要求の中の1回にまとめ、generateMetadata でも本文と同じく先に `verifySession()` を待つ（理由は `verifySession` の注釈）
+- root の not-found には、Next の `Link` を描くための Client Component を足さず、リンクは `Button` の `href` で素の `<a>` にする（理由は `app/not-found.tsx` の注釈）
+
 ## 生成 UI（json-render）
 
 エージェントの `generate_ui` は、json-render の spec を作る。コード表示の TSX は `spec-to-tsx.ts` で spec から変換する。部品の説明・props のスキーマ・描画は、@k8ordo/ui の形式に依らない catalog（`@k8ordo/ui/catalog`・`@k8ordo/ui/catalog/render`）を使い、独自の部品の表は作らない。json-render とのつなぎは ai が持つ。

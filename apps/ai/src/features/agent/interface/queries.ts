@@ -1,4 +1,6 @@
 import 'server-only';
+import { cache } from 'react';
+
 import { getAllowedSession } from '@/shared/auth/allowed-session';
 
 import type { LoadedThread, ThreadListItem } from '../application/thread';
@@ -20,12 +22,13 @@ export const listThreadsForRoute = async (): Promise<ThreadListItem[]> => {
   }
 };
 
-export const loadThreadForRoute = async (
-  threadId: string,
-): Promise<LoadedThread | null> => {
-  const session = await getAllowedSession();
-  if (session === null) {
-    return null;
-  }
-  return loadThread({ threadId, userId: session.userId, now: Date.now() });
-};
+// generateMetadata と本文の読み取りを、1回の要求の中で1回にまとめる
+export const loadThreadForRoute = cache(
+  async (threadId: string): Promise<LoadedThread | null> => {
+    const session = await getAllowedSession();
+    if (session === null) {
+      return null;
+    }
+    return loadThread({ threadId, userId: session.userId, now: Date.now() });
+  },
+);
