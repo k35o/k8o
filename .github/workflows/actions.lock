@@ -11,11 +11,11 @@ workflows:
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@v5.3.0'
+    '.github/workflows/k8owl.yml': []
     '.github/workflows/knip.yml':
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@v5.3.0'
         - 'k35o/patrol-board@v0.0.3'
-    '.github/workflows/k8owl.yml': []
     '.github/workflows/renovate.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/create-github-app-token@v3.4.0'
