@@ -100,6 +100,32 @@ export default defineConfig({
         },
       },
       {
+        files: ['apps/{main,ai}/src/**/*.tsx'],
+        rules: {
+          'react/forbid-elements': [
+            'error',
+            {
+              forbid: [
+                {
+                  element: 'script',
+                  message:
+                    '遷移でブラウザが作る script は React が innerHTML で組み、Trusted Types の sink を通る。JSON-LD は components/site/json-ld の JsonLd で描く。',
+                },
+              ],
+            },
+          ],
+        },
+      },
+      {
+        files: [
+          'apps/main/src/routes/layout.tsx',
+          'apps/main/src/components/site/json-ld/json-ld-script.tsx',
+        ],
+        rules: {
+          'react/forbid-elements': 'off',
+        },
+      },
+      {
         files: ['apps/main/src/content/**'],
         rules: {
           // override は規則の設定を丸ごと置き換えるので、apps/** の drizzle の制限も並べる
