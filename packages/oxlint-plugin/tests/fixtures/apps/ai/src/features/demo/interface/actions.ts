@@ -1,3 +1,7 @@
 'use server';
 
-export async function publish(): Promise<void> {}
+import { getAllowedSession } from '@/shared/auth/allowed-session';
+
+export async function publish(): Promise<void> {
+  await getAllowedSession();
+}

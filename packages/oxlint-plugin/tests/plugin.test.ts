@@ -66,6 +66,7 @@ const LAYER = 'k8o(feature-layer-boundary)';
 const SERVER_ACTION = 'k8o(server-action-location)';
 const IMG = 'k8o(img-dimensions)';
 const DESCRIBE = 'k8o(describe-groups)';
+const GATE = 'k8o(require-session-gate)';
 
 describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
   describe('正常系', () => {
@@ -99,6 +100,8 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
           `apps/ai/src/app/inline-action.tsx ${SERVER_ACTION}`,
           `apps/main/src/components/demo/missing-size.tsx ${IMG}`,
           `apps/api/src/features/demo/application/groups.test.ts ${DESCRIBE}`,
+          `apps/ai/src/features/demo/interface/ungated-actions.ts ${GATE}`,
+          `apps/ai/src/features/demo/interface/handlers.ts ${GATE}`,
         ].toSorted(),
       );
     });
@@ -184,6 +187,19 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
           DESCRIBE,
         ),
       ).toHaveLength(1);
+    });
+
+    test('getAllowedSession を呼ばない Server Action と handle* を検出する', () => {
+      expect([
+        ...diagnosticsFor(
+          'apps/ai/src/features/demo/interface/ungated-actions.ts',
+          GATE,
+        ),
+        ...diagnosticsFor(
+          'apps/ai/src/features/demo/interface/handlers.ts',
+          GATE,
+        ),
+      ]).toHaveLength(2);
     });
 
     test('width か height の無い img を検出する', () => {

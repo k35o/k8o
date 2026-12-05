@@ -10,7 +10,6 @@ Next.js は学習データと違う版なので、書く前に `node_modules/nex
 
 ## 費用と認証
 
-- 課金のある route と server action は、どれも先頭で `getAllowedSession` を待つ
 - preview は認証が OFF なので、ai のプロジェクトに Vercel Deployment Protection を併用して課金の開き戸にしない
 - 同時に走る実行はどれも予約を通れるので、月の予算は「同時の実行数 × 1ステップ分」と、1ステップで並べた generate_* の分まで超えうる。歯止めは1時間の枠と、キーに紐づくサブスクの月のクレジット（ai 専用のキーや Console の支出上限は置いていない）
 - 予算に入らないもの: preview の DB の利用、api の記事の要約（同じ `ANTHROPIC_API_KEY`）、中断やエラーのステップで欠けた usage

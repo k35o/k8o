@@ -4,6 +4,7 @@ import { databaseImportBoundary } from './database-import-boundary.ts';
 import { describeGroups } from './describe-groups.ts';
 import { featureLayerBoundary } from './feature-layer-boundary.ts';
 import { imgDimensions } from './img-dimensions.ts';
+import { requireSessionGate } from './require-session-gate.ts';
 import { serverActionLocation } from './server-action-location.ts';
 
 const plugin: Plugin = {
@@ -13,6 +14,7 @@ const plugin: Plugin = {
     'describe-groups': describeGroups,
     'feature-layer-boundary': featureLayerBoundary,
     'img-dimensions': imgDimensions,
+    'require-session-gate': requireSessionGate,
     'server-action-location': serverActionLocation,
   },
 };
