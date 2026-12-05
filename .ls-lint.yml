@@ -1,4 +1,6 @@
 ls:
-  src:
-    .dir: kebab-case | regex:^_*[a-z-\[\]\(\)@.]*
+  '{apps,packages,tools}/*/src':
+    .dir: kebab-case | regex:^_*[a-z0-9-\[\]\(\)@.]*$ | regex:^\[[a-zA-Z]+\]$
     .*: kebab-case | regex:^README$
+ignore:
+  - node_modules

@@ -66,6 +66,14 @@ jobs:
             exit 1
           fi
 
+      - name: Check fnox bot secrets are encrypted
+        run: |
+          errors=$(awk '/^\[profiles\.bot\.secrets\]/ { inside = 1; next } /^\[/ { inside = 0 } inside && NF && !/^#/ && (!/provider = "age"/ || /default[[:space:]]*=/) { print "::error file=fnox.toml,line=" NR "::bot の profile の項目は provider = \"age\" で暗号化し、default を持たせない（fnox set -P bot -p age <KEY> をリポジトリ直下で流し直す）" }' fnox.toml)
+          if [ -n "$errors" ]; then
+            echo "$errors"
+            exit 1
+          fi
+
       - name: Check migration journal timestamps are increasing
         run: |
           failed=0

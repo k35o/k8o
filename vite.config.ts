@@ -44,6 +44,7 @@ export default defineConfig({
       'k8o/database-import-boundary': 'error',
       // features の層（interface・application・infrastructure）をまたぐ import の向きを強制する
       'k8o/feature-layer-boundary': 'error',
+      'k8o/server-action-location': 'error',
     },
     overrides: [
       {
@@ -60,6 +61,68 @@ export default defineConfig({
             'error',
             { patterns: [drizzleImportPattern] },
           ],
+        },
+      },
+      {
+        files: ['apps/ai/src/**'],
+        rules: {
+          'no-restricted-imports': [
+            'error',
+            {
+              patterns: [
+                drizzleImportPattern,
+                {
+                  group: [
+                    '@ai-sdk/anthropic',
+                    '@/shared/claude/claude-provider',
+                  ],
+                  message:
+                    'Claude は ai_usages の行を予約してから呼ぶ。予約を通す run-agent.ts・web-tools.ts・generation-stream.ts の外から provider を読まない。',
+                },
+              ],
+            },
+          ],
+        },
+      },
+      {
+        files: [
+          'apps/ai/src/features/agent/application/run-agent.ts',
+          'apps/ai/src/features/agent/application/web-tools.ts',
+          'apps/ai/src/features/generation/application/generation-stream.ts',
+          'apps/ai/src/shared/claude/**',
+          'apps/ai/src/**/*.test.{ts,tsx}',
+        ],
+        rules: {
+          'no-restricted-imports': [
+            'error',
+            { patterns: [drizzleImportPattern] },
+          ],
+        },
+      },
+      {
+        files: ['apps/{main,ai}/src/**/*.tsx'],
+        rules: {
+          'react/forbid-elements': [
+            'error',
+            {
+              forbid: [
+                {
+                  element: 'script',
+                  message:
+                    '遷移でブラウザが作る script は React が innerHTML で組み、Trusted Types の sink を通る。JSON-LD は components/site/json-ld の JsonLd で描く。',
+                },
+              ],
+            },
+          ],
+        },
+      },
+      {
+        files: [
+          'apps/main/src/routes/layout.tsx',
+          'apps/main/src/components/site/json-ld/json-ld-script.tsx',
+        ],
+        rules: {
+          'react/forbid-elements': 'off',
         },
       },
       {
