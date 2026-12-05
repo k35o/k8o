@@ -59,22 +59,22 @@ describe('invalidConditions', () => {
         expect(invalidConditions(value)).toStrictEqual([]);
       },
     );
-  });
 
-  // 式の判定は json-render の resolvePropValue と同じ順に書いている。json-render を上げて判定が変わったら、ここで気づく
-  describe('json-render との突き合わせ', () => {
-    it.each(EVALUATED)(
-      '$position の壊れた条件は、json-render が解くと投げる',
-      ({ value }) => {
-        expect(() => resolvePropValue(value, CONTEXT)).toThrow(TypeError);
-      },
-    );
+    // 式の判定は json-render の resolvePropValue と同じ順に書いている。json-render を上げて判定が変わったら、ここで気づく
+    describe('json-render との突き合わせ', () => {
+      it.each(EVALUATED)(
+        '$position の壊れた条件は、json-render が解くと投げる',
+        ({ value }) => {
+          expect(() => resolvePropValue(value, CONTEXT)).toThrow(TypeError);
+        },
+      );
 
-    it.each(NOT_EVALUATED)(
-      '$position の条件は、json-render が解いても評価されない',
-      ({ value }) => {
-        expect(() => resolvePropValue(value, CONTEXT)).not.toThrow();
-      },
-    );
+      it.each(NOT_EVALUATED)(
+        '$position の条件は、json-render が解いても評価されない',
+        ({ value }) => {
+          expect(() => resolvePropValue(value, CONTEXT)).not.toThrow();
+        },
+      );
+    });
   });
 });

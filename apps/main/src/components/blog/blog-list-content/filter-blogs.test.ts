@@ -66,6 +66,15 @@ describe('filterBlogs', () => {
       const result = filterBlogs(blogs, 'typescript');
       expect(result.map((b) => b.id)).toStrictEqual([1]);
     });
+
+    describe('非破壊・順序保持', () => {
+      it('入力配列を破壊せず、結果は入力順を保持するべき', () => {
+        const input = [...blogs];
+        const result = filterBlogs(input, 'react');
+        expect(input).toStrictEqual(blogs);
+        expect(result.map((b) => b.id)).toStrictEqual([1, 3]);
+      });
+    });
   });
 
   describe('エッジケース', () => {
@@ -92,15 +101,6 @@ describe('filterBlogs', () => {
     it('一致しない条件では 0 件を返すべき', () => {
       const result = filterBlogs(blogs, '存在しない');
       expect(result).toHaveLength(0);
-    });
-  });
-
-  describe('非破壊・順序保持', () => {
-    it('入力配列を破壊せず、結果は入力順を保持するべき', () => {
-      const input = [...blogs];
-      const result = filterBlogs(input, 'react');
-      expect(input).toStrictEqual(blogs);
-      expect(result.map((b) => b.id)).toStrictEqual([1, 3]);
     });
   });
 });
