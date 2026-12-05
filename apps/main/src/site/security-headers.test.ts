@@ -1,3 +1,7 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { cwd } from 'node:process';
+
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -180,6 +184,38 @@ describe('pagePolicy', () => {
   describe('エッジケース', () => {
     it('頭の CSP は、ページごとのハッシュを持てないので inline の script を許したままにする', () => {
       expect(directive(csp, 'script-src')).toContain("'unsafe-inline'");
+    });
+  });
+});
+
+const srcDir = join(cwd(), 'src');
+
+const appSourceFiles = readdirSync(srcDir, {
+  recursive: true,
+  encoding: 'utf8',
+}).filter((file) =>
+  /^(?!content\/)(?!.*\.(?:test|d)\.tsx?$).*\.tsx?$/u.test(file),
+);
+
+const createdPolicyNames = appSourceFiles.flatMap((file) =>
+  Array.from(
+    readFileSync(join(srcDir, file), 'utf8').matchAll(
+      /createPolicy\(\s*([^,)\s]+)/gu,
+    ),
+    (match) => match[1],
+  ),
+);
+
+describe('Trusted Types の policy', () => {
+  describe('正常系', () => {
+    // default の policy は sink に渡した文字列をそこで変換し、違反として上がらなくなる
+    it('作る policy は、例の文書と Service Worker の登録の 2 つだけにし、default は作らない', () => {
+      expect(new Set(createdPolicyNames)).toStrictEqual(
+        new Set([
+          'DEMO_TRUSTED_TYPES_POLICY',
+          'SERVICE_WORKER_TRUSTED_TYPES_POLICY',
+        ]),
+      );
     });
   });
 });
