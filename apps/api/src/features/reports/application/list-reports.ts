@@ -1,9 +1,9 @@
 import { toUntrustedText } from '../../../shared/text/untrusted-text';
+import type { UntrustedText } from '../../../shared/text/untrusted-text';
 import {
   findReports,
   findReportTypeCounts,
 } from '../infrastructure/report-repository';
-import type { ReportTypeCount } from '../infrastructure/report-repository';
 
 // MCP とオーナー API が受ける 1 ページの件数の上限
 export const REPORT_PAGE_SIZE_MAX = 20;
@@ -15,13 +15,13 @@ const SHORT_TEXT_MAX_LENGTH = 500;
 type ReportListItem = {
   id: number;
   receivedAt: string;
-  type: string;
-  url: string;
-  untrustedBody: string;
+  type: UntrustedText;
+  url: UntrustedText;
+  untrustedBody: UntrustedText;
 };
 
 type ReportList = {
-  typeCounts: ReportTypeCount[];
+  typeCounts: Array<{ type: UntrustedText; count: number }>;
   total: number;
   items: ReportListItem[];
 };

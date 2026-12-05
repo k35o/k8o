@@ -1,4 +1,5 @@
 import { toUntrustedText } from '../../../shared/text/untrusted-text';
+import type { UntrustedText } from '../../../shared/text/untrusted-text';
 import { findInquiries } from '../infrastructure/inquiry-repository';
 
 // MCP とオーナー API が受ける 1 ページの件数の上限
@@ -13,7 +14,7 @@ type InquiryListItem = {
   kind: 'contact' | 'blog_feedback';
   blogSlug: string | null;
   feedbackLabel: string | null;
-  untrustedMessage: string | null;
+  untrustedMessage: UntrustedText | null;
 };
 
 type InquiryList = {
