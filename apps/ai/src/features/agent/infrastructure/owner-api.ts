@@ -3,6 +3,8 @@ import type { OwnerApi } from '@repo/api/owner';
 import { hc } from 'hono/client';
 import type { InferRequestType, InferResponseType } from 'hono/client';
 
+export type { UntrustedText } from '@repo/api/owner';
+
 const ownerApiToken = (): string => {
   const token = process.env['OWNER_API_TOKEN'];
   if (!token) {

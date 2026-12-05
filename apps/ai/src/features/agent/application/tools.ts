@@ -8,7 +8,7 @@ import {
   fetchOwnerBlogMarkdown,
   fetchOwnerBlogs,
 } from '../infrastructure/owner-api';
-import type { OwnerBlog } from '../infrastructure/owner-api';
+import type { OwnerBlog, UntrustedText } from '../infrastructure/owner-api';
 import {
   artifactModelOutput,
   artifactToolContextSchema,
@@ -94,8 +94,30 @@ export const agentTools = {
 
 type AgentTools = typeof agentTools;
 
+// spec の条件のように自分を含む型でも止まるよう、たどる深さに上限を置く
+type ContainsUntrustedText<
+  Value,
+  Depth extends unknown[] = [],
+> = Depth['length'] extends 5
+  ? false
+  : Value extends UntrustedText
+    ? true
+    : Value extends ReadonlyArray<infer Item>
+      ? ContainsUntrustedText<Item, [...Depth, unknown]>
+      : Value extends object
+        ? true extends {
+            [Key in keyof Value]-?: ContainsUntrustedText<
+              Value[Key],
+              [...Depth, unknown]
+            >;
+          }[keyof Value]
+          ? true
+          : false
+        : false;
+
 // provider が実行する tool は呼び出しだけを残し、ほかは出力を決まった文に置き換えるので、
-// 出力が文字列の tool と provider が実行する tool にしか true を付けられない
+// 出力が文字列の tool と provider が実行する tool にしか true を付けられない。
+// 保存する tool の出力に第三者の文（UntrustedText）が入ると never になり、WITHHOLDS_OUTPUT が書けない
 export type WithholdsOutput = {
   [Name in keyof AgentTools]: AgentTools[Name] extends {
     isProviderExecuted: true;
@@ -103,7 +125,9 @@ export type WithholdsOutput = {
     ? boolean
     : InferToolOutput<AgentTools[Name]> extends string
       ? boolean
-      : false;
+      : true extends ContainsUntrustedText<InferToolOutput<AgentTools[Name]>>
+        ? never
+        : false;
 };
 
 export const WITHHOLDS_OUTPUT: WithholdsOutput = {
