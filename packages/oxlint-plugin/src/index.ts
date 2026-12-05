@@ -1,6 +1,7 @@
 import type { Plugin } from 'vite-plus/lint/plugins';
 
 import { databaseImportBoundary } from './database-import-boundary.ts';
+import { describeGroups } from './describe-groups.ts';
 import { featureLayerBoundary } from './feature-layer-boundary.ts';
 import { imgDimensions } from './img-dimensions.ts';
 import { serverActionLocation } from './server-action-location.ts';
@@ -9,6 +10,7 @@ const plugin: Plugin = {
   meta: { name: 'k8o' },
   rules: {
     'database-import-boundary': databaseImportBoundary,
+    'describe-groups': describeGroups,
     'feature-layer-boundary': featureLayerBoundary,
     'img-dimensions': imgDimensions,
     'server-action-location': serverActionLocation,

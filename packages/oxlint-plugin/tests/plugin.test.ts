@@ -65,6 +65,7 @@ const BOUNDARY = 'k8o(database-import-boundary)';
 const LAYER = 'k8o(feature-layer-boundary)';
 const SERVER_ACTION = 'k8o(server-action-location)';
 const IMG = 'k8o(img-dimensions)';
+const DESCRIBE = 'k8o(describe-groups)';
 
 describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
   describe('正常系', () => {
@@ -97,6 +98,7 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
           `apps/ai/src/features/demo/application/action.ts ${SERVER_ACTION}`,
           `apps/ai/src/app/inline-action.tsx ${SERVER_ACTION}`,
           `apps/main/src/components/demo/missing-size.tsx ${IMG}`,
+          `apps/api/src/features/demo/application/groups.test.ts ${DESCRIBE}`,
         ].toSorted(),
       );
     });
@@ -172,6 +174,15 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
     test('部品の中の関数に書いた use server も検出する', () => {
       expect(
         diagnosticsFor('apps/ai/src/app/inline-action.tsx', SERVER_ACTION),
+      ).toHaveLength(1);
+    });
+
+    test('いちばん外の describe の直下にある、群でない describe を検出する', () => {
+      expect(
+        diagnosticsFor(
+          'apps/api/src/features/demo/application/groups.test.ts',
+          DESCRIBE,
+        ),
       ).toHaveLength(1);
     });
 

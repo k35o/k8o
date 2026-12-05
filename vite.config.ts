@@ -51,6 +51,7 @@ export default defineConfig({
       // features の層（interface・application・infrastructure）をまたぐ import の向きを強制する
       'k8o/feature-layer-boundary': 'error',
       'k8o/server-action-location': 'error',
+      'k8o/describe-groups': 'error',
     },
     overrides: [
       {
