@@ -19,6 +19,17 @@ const slugs = readdirSync(join(cwd(), 'src/content/blog')).filter(
   (name) => !name.startsWith('.'),
 );
 
+const featureArticleSlugs = (
+  await Promise.all(
+    slugs.map(async (slug) => ({
+      slug,
+      featureIds: (await getFrontmatter(blogPath(slug))).featureIds ?? [],
+    })),
+  )
+)
+  .filter(({ featureIds }) => featureIds.length > 0)
+  .map(({ slug }) => slug);
+
 const parse = (slug: string): Root =>
   mdxParser.parse(readFileSync(blogPath(slug), 'utf8'));
 
@@ -172,6 +183,24 @@ describe('src/content/blog の記事の書式', () => {
         const { createdAt, updatedAt } = await getFrontmatter(blogPath(slug));
         expect(Date.parse(updatedAt)).toBeGreaterThanOrEqual(
           Date.parse(createdAt),
+        );
+      },
+    );
+
+    it.each(featureArticleSlugs)(
+      'Web 機能の記事 %s は description を書く',
+      async (slug) => {
+        const { description } = await getFrontmatter(blogPath(slug));
+        expect(description?.trim() ?? '').not.toBe('');
+      },
+    );
+
+    it.each(featureArticleSlugs)(
+      'Web 機能の記事 %s の title は機能名だけにせず、日本語の句を含む',
+      async (slug) => {
+        const { title } = await getFrontmatter(blogPath(slug));
+        expect(title).toMatch(
+          /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u,
         );
       },
     );
