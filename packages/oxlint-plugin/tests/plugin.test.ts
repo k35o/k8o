@@ -67,6 +67,7 @@ const SERVER_ACTION = 'k8o(server-action-location)';
 const IMG = 'k8o(img-dimensions)';
 const DESCRIBE = 'k8o(describe-groups)';
 const GATE = 'k8o(require-session-gate)';
+const WRITE = 'k8o(application-db-read-only)';
 
 describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
   describe('正常系', () => {
@@ -102,6 +103,7 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
           `apps/api/src/features/demo/application/groups.test.ts ${DESCRIBE}`,
           `apps/ai/src/features/demo/interface/ungated-actions.ts ${GATE}`,
           `apps/ai/src/features/demo/interface/handlers.ts ${GATE}`,
+          `apps/api/src/features/demo/application/write-demo.ts ${WRITE}`,
         ].toSorted(),
       );
     });
@@ -200,6 +202,15 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
           GATE,
         ),
       ]).toHaveLength(2);
+    });
+
+    test('application での DB の書き込みを検出する', () => {
+      expect(
+        diagnosticsFor(
+          'apps/api/src/features/demo/application/write-demo.ts',
+          WRITE,
+        ),
+      ).toHaveLength(1);
     });
 
     test('width か height の無い img を検出する', () => {

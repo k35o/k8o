@@ -52,6 +52,7 @@ export default defineConfig({
       'k8o/feature-layer-boundary': 'error',
       'k8o/server-action-location': 'error',
       'k8o/require-session-gate': 'error',
+      'k8o/application-db-read-only': 'error',
       'k8o/describe-groups': 'error',
     },
     overrides: [

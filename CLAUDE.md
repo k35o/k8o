@@ -6,7 +6,7 @@ k8o の個人サイトの Turborepo モノレポ。app・package に固有の決
 
 - 戻り値型は明示する
 - コメントとテストの題は日本語で書く
-- features の application で DB を読むのは小さな読み取りだけにし、書き込みと外への接続は infrastructure に置く
+- features の application で DB を読むのは小さな読み取りだけにし、外への接続は infrastructure に置く
 
 ## UI（apps/main・apps/ai）
 

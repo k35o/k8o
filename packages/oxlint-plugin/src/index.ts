@@ -1,5 +1,6 @@
 import type { Plugin } from 'vite-plus/lint/plugins';
 
+import { applicationDbReadOnly } from './application-db-read-only.ts';
 import { databaseImportBoundary } from './database-import-boundary.ts';
 import { describeGroups } from './describe-groups.ts';
 import { featureLayerBoundary } from './feature-layer-boundary.ts';
@@ -10,6 +11,7 @@ import { serverActionLocation } from './server-action-location.ts';
 const plugin: Plugin = {
   meta: { name: 'k8o' },
   rules: {
+    'application-db-read-only': applicationDbReadOnly,
     'database-import-boundary': databaseImportBoundary,
     'describe-groups': describeGroups,
     'feature-layer-boundary': featureLayerBoundary,
