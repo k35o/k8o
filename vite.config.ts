@@ -18,6 +18,12 @@ const drizzleImportPattern = {
     'drizzle は DB パッケージ経由で使う（演算子などは @repo/database/orm か @repo/ai-database/orm）。apps が drizzle-orm を直接持つと DB パッケージの db と別の実体になり、型が噛み合わなくなる。',
 };
 
+const claudeProviderImportPattern = {
+  group: ['@ai-sdk/anthropic', '@/shared/claude/claude-provider'],
+  message:
+    'Claude は ai_usages の行を予約してから呼ぶ。予約を通す run-agent.ts・web-tools.ts・generation-stream.ts の外から provider を読まない。',
+};
+
 export default defineConfig({
   fmt: {
     ...fmt,
@@ -69,17 +75,7 @@ export default defineConfig({
           'no-restricted-imports': [
             'error',
             {
-              patterns: [
-                drizzleImportPattern,
-                {
-                  group: [
-                    '@ai-sdk/anthropic',
-                    '@/shared/claude/claude-provider',
-                  ],
-                  message:
-                    'Claude は ai_usages の行を予約してから呼ぶ。予約を通す run-agent.ts・web-tools.ts・generation-stream.ts の外から provider を読まない。',
-                },
-              ],
+              patterns: [drizzleImportPattern, claudeProviderImportPattern],
             },
           ],
         },
@@ -96,6 +92,25 @@ export default defineConfig({
           'no-restricted-imports': [
             'error',
             { patterns: [drizzleImportPattern] },
+          ],
+        },
+      },
+      {
+        files: ['apps/ai/src/app/s/**'],
+        rules: {
+          'no-restricted-imports': [
+            'error',
+            {
+              patterns: [
+                drizzleImportPattern,
+                claudeProviderImportPattern,
+                {
+                  group: ['@/features/*/interface/actions'],
+                  message:
+                    '公開ページは匿名で叩ける URL なので、読み取りだけにして server action を読まない。',
+                },
+              ],
+            },
           ],
         },
       },
