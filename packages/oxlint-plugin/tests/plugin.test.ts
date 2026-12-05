@@ -64,6 +64,7 @@ const diagnosticsFor = (filename: string, code: string): Diagnostic[] =>
 const BOUNDARY = 'k8o(database-import-boundary)';
 const LAYER = 'k8o(feature-layer-boundary)';
 const SERVER_ACTION = 'k8o(server-action-location)';
+const IMG = 'k8o(img-dimensions)';
 
 describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
   describe('正常系', () => {
@@ -94,6 +95,7 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
           `apps/api/src/features/other/application/other.ts ${LAYER}`,
           `apps/ai/src/features/demo/application/action.ts ${SERVER_ACTION}`,
           `apps/ai/src/app/inline-action.tsx ${SERVER_ACTION}`,
+          `apps/main/src/components/demo/missing-size.tsx ${IMG}`,
         ].toSorted(),
       );
     });
@@ -161,6 +163,20 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
       expect(
         diagnosticsFor('apps/ai/src/app/inline-action.tsx', SERVER_ACTION),
       ).toHaveLength(1);
+    });
+
+    test('width か height の無い img を検出する', () => {
+      expect(
+        diagnosticsFor('apps/main/src/components/demo/missing-size.tsx', IMG),
+      ).toHaveLength(1);
+    });
+  });
+
+  describe('エッジケース', () => {
+    test('spread で属性を渡す img は、width と height を書いたかを決められないので検出しない', () => {
+      expect(
+        diagnosticsFor('apps/main/src/components/demo/spread.tsx', IMG),
+      ).toStrictEqual([]);
     });
   });
 });

@@ -168,6 +168,12 @@ export default defineConfig({
         },
       },
       {
+        files: ['apps/main/src/**/*.tsx'],
+        rules: {
+          'k8o/img-dimensions': 'error',
+        },
+      },
+      {
         // 共有パッケージと道具と main の scripts は Node が TS のまま読むので、相対 import に拡張子を書く
         files: ['packages/**', 'tools/**', 'apps/main/scripts/**'],
         rules: {
