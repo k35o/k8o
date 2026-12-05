@@ -71,7 +71,7 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
     test('許可された層には診断が出ない', () => {
       const cleanFiles = [
         'apps/ai/src/features/demo/infrastructure/demo-repository.ts',
-        'apps/main/src/features/demo/application/demo.ts',
+        'apps/api/src/features/demo/application/demo.ts',
         'apps/ai/src/features/demo/interface/actions.ts',
       ];
       for (const file of cleanFiles) {
@@ -87,7 +87,8 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
         .toSorted();
       expect(found).toStrictEqual(
         [
-          `apps/main/src/app/page.tsx ${BOUNDARY}`,
+          `apps/ai/src/app/page.tsx ${BOUNDARY}`,
+          `apps/main/src/features/demo/infrastructure/blogs.ts ${BOUNDARY}`,
           `apps/ai/src/features/demo/interface/bad-import.ts ${BOUNDARY}`,
           `apps/ai/src/shared/auth/session.ts ${BOUNDARY}`,
           `apps/ai/src/app/feature-import.tsx ${LAYER}`,
@@ -103,9 +104,18 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
 
   describe('異常系', () => {
     test('app/ からの import を検出する', () => {
-      expect(
-        diagnosticsFor('apps/main/src/app/page.tsx', BOUNDARY),
-      ).toHaveLength(1);
+      expect(diagnosticsFor('apps/ai/src/app/page.tsx', BOUNDARY)).toHaveLength(
+        1,
+      );
+    });
+
+    test('main の infrastructure からの k8o の DB の import を検出する', () => {
+      const found = diagnosticsFor(
+        'apps/main/src/features/demo/infrastructure/blogs.ts',
+        BOUNDARY,
+      );
+      expect(found).toHaveLength(1);
+      expect(found[0]?.message).toContain('@repo/api/build-data');
     });
 
     test('interface からの型だけの import も検出する', () => {
