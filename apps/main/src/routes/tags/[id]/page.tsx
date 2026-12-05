@@ -1,4 +1,5 @@
 import type { PageProps } from '@k8ordo/framework';
+import type { ReactNode } from 'react';
 import * as z from 'zod/mini';
 
 import { JsonLd } from '@/components/site/json-ld/json-ld';
@@ -12,7 +13,9 @@ export const paramsSchema = z.object({
   id: z.coerce.number().check(z.int(), z.positive()),
 });
 
-export default async function TagPage({ params }: PageProps<'/tags/:id'>) {
+export default async function TagPage({
+  params,
+}: PageProps<'/tags/:id'>): Promise<ReactNode> {
   const tag = await getTagContent(params.id);
 
   return (

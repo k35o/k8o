@@ -44,12 +44,11 @@ Web 機能やライブラリ、道具の機能を紹介する記事に当てる�
 
 - 例に固有の見た目（大きさ・色・並べ方）はすべてコードに書き、要の行は `[!hl]` で強調する。説明に使わない行は `[!fold]`〜`[!fold-end]` で畳む
 - テーマで変える色は `light-dark()` で書く（記事のテーマは `prefers-color-scheme` ではなく `color-scheme` で届く）
-- 例の文書には初めから `base` のレイヤーと `.dark` の規則がある。レイヤーの順を見せる例で `base` の名前を使うなら最初に並べ、`dark` のクラスは使わない
 - dialog や popover のように top layer に出るものは例の高さに数えられないので、例の css に `body { min-height: …; }` を書く
 - SharedWorker のように origin が要るものは例の中で動かないので、コードで説明する
 
 ### マイグレーション
 
 - `pnpm run -F @repo/database generate:custom` で空のマイグレーションを作り、そこに SQL を書く。形は既存の記事のマイグレーションに合わせる
-- 本文を書く前の記事は下書き（`published` を `0`）で入れる。公開するときに別のマイグレーションで `published` を `1` にし、一覧の並びと記事の日付をそろえるため `created_at` も公開の日にする（`0105_publish_media_pseudos.sql`）
+- 本文を書く前の記事は下書き（`published` を `0`）で入れる。公開するときに別のマイグレーションで `published` を `1` にする。記事の日付と一覧の並びは frontmatter の `createdAt` で決まる
 - タグは既存のタグの name をそのまま使い、表記ゆれのタグを作らない。改名されたタグは、以降のマイグレーションでは新しい name で引く

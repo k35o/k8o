@@ -18,7 +18,7 @@ export const useKeyboardNav = ({
   onFirst: () => void;
   onLast: () => void;
   onToggleFullscreen: () => void;
-}) => {
+}): void => {
   const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented) return;
     if (event.metaKey || event.ctrlKey || event.altKey) return;

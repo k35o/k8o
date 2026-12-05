@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import type { ReactNode } from 'react';
 
 import { PrintButton } from '@/app/_components/print-button';
 import { SpecPreview } from '@/app/_components/spec-preview';
@@ -71,7 +72,7 @@ const ShareContent = async ({ params }: SharePageProps) => {
   );
 };
 
-export default function SharePage({ params }: SharePageProps) {
+export default function SharePage({ params }: SharePageProps): ReactNode {
   return (
     <Suspense
       fallback={

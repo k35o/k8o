@@ -32,6 +32,8 @@
   }
 }
 
-.featured {
-  grid-column: 1 / -1;
+.tile {
+  &[data-featured='true'] {
+    grid-column: 1 / -1;
+  }
 }

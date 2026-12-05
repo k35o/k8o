@@ -24,7 +24,11 @@ export const metadata = {
   },
 } satisfies Metadata;
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}): ReactNode {
   return (
     <html lang="ja" suppressHydrationWarning>
       <head>

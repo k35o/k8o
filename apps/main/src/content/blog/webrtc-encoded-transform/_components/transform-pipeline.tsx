@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import styles from './transform-pipeline.module.css';
 
 type Step = {
@@ -34,7 +36,7 @@ const Steps = ({ steps }: { steps: readonly Step[] }) => (
   </ol>
 );
 
-export const TransformPipeline = () => (
+export const TransformPipeline = (): ReactNode => (
   <figure
     aria-label="送信側と受信側で、Transformを挟む位置"
     className={styles.root}

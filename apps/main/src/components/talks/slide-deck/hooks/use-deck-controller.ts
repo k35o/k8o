@@ -13,6 +13,13 @@ import { useBroadcastListener } from './use-broadcast-listener';
 import { toggleFullscreen } from './use-is-fullscreen';
 import { useKeyboardNav } from './use-keyboard-nav';
 
+type DeckController = {
+  index: number;
+  next: () => void;
+  prev: () => void;
+  goTo: (target: number) => void;
+};
+
 // router は移る先の URL を先に書き、着くまで前のページを残す。そのあいだ state は開いたときの URL の値を
 // 返し、update() は何も書かない。ほかのタブへの知らせは state を通らないので、デッキを開いたときの pathname を
 // 離れたら、この画面に出せない番号を送らない
@@ -22,7 +29,7 @@ export const useDeckController = ({
 }: {
   total: number;
   channelName: string;
-}) => {
+}): DeckController => {
   // oxlint-disable-next-line react/hook-use-state -- 初期化時に一度だけ算出する安定値で setter は不要
   const [deckPathname] = useState(() => window.location.pathname);
   const [{ hash }, update] = useAppState(slideDeckState, ['hash']);

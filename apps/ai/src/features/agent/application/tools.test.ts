@@ -120,6 +120,18 @@ describe('agentTools', () => {
   });
 });
 
+const withheldNames = new Set(
+  Object.entries(WITHHOLDS_OUTPUT)
+    .filter(([, withholds]) => withholds)
+    .map(([name]) => name),
+);
+
+const withheldClientToolsWithModelOutput = Object.entries(agentTools)
+  .filter(([name]) => withheldNames.has(name))
+  .filter(([, definition]) => definition.type !== 'provider')
+  .filter(([, definition]) => 'toModelOutput' in definition)
+  .map(([name]) => name);
+
 describe('WITHHOLDS_OUTPUT', () => {
   describe('正常系', () => {
     it('GitHub の tool と、お問い合わせとブラウザからのレポートの一覧と、web の tool の出力だけを保存しない', () => {
@@ -140,6 +152,10 @@ describe('WITHHOLDS_OUTPUT', () => {
         web_search: true,
         web_fetch: true,
       });
+    });
+
+    it('出力を保存しない client の tool には toModelOutput を付けない（次のターンでは置き換えた文で呼ばれる）', () => {
+      expect(withheldClientToolsWithModelOutput).toStrictEqual([]);
     });
   });
 });

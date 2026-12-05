@@ -1,8 +1,10 @@
+import type { ReactNode } from 'react';
+
 import { PageMeta } from '@/components/site/page-meta/page-meta';
 import { TalksIndex } from '@/components/talks/talks-index/talks-index';
 import { getTalks } from '@/features/talks/interface/queries';
 
-export default async function TalksPage() {
+export default async function TalksPage(): Promise<ReactNode> {
   const talks = await getTalks();
 
   return (

@@ -5,6 +5,7 @@ import type { Frontmatter } from '@/shared/mdx/frontmatter';
 
 import { blogPath } from './path';
 import { getTocTree } from './toc-tree';
+import type { HeadingTree } from './toc-tree';
 
 // DBのslugに対応するMDXが無いことがある（共有ローカルDBに他worktreeの
 // 執筆中記事のslugが混ざる、公開のマイグレーションが記事を含むデプロイより先に本番のDBに入る等）。
@@ -21,5 +22,5 @@ export const findBlogMetadata = async (
   return metadata;
 };
 
-export const getBlogToc = async (slug: string) =>
+export const getBlogToc = async (slug: string): Promise<HeadingTree> =>
   getTocTree(await readFile(blogPath(slug), 'utf-8'));

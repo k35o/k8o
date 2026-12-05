@@ -19,6 +19,7 @@ export const blogs = sqliteTable(
     id: integer('id').primaryKey({ autoIncrement: true }),
     slug: text('slug').notNull(),
     published: integer('published', { mode: 'boolean' }).notNull(),
+    // 行を作った日時。記事の日付と一覧の並びは MDX の frontmatter の createdAt で決める
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),

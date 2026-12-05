@@ -1,7 +1,9 @@
+import type { ReactNode } from 'react';
+
 import { PrivacyIndex } from '@/components/privacy/privacy-index/privacy-index';
 import { PageMeta } from '@/components/site/page-meta/page-meta';
 
-export default function PrivacyPage() {
+export default function PrivacyPage(): ReactNode {
   return (
     <>
       <PageMeta

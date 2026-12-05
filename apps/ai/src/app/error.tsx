@@ -1,6 +1,7 @@
 'use client';
 
 import { Button, Heading } from '@k8ordo/ui';
+import type { ReactNode } from 'react';
 
 import styles from './error.module.css';
 
@@ -9,7 +10,7 @@ export default function ErrorPage({
 }: {
   error: Error & { digest?: string };
   reset: () => void;
-}) {
+}): ReactNode {
   return (
     <div className={styles.root}>
       <div className={styles.message}>

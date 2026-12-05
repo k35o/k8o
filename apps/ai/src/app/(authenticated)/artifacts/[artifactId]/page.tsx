@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import type { ReactNode } from 'react';
 
 import {
   loadArtifactForRoute,
@@ -40,7 +41,9 @@ const Artifact = async (props: PageProps<'/artifacts/[artifactId]'>) => {
   return <ArtifactScreen artifact={artifact} />;
 };
 
-export default function Page(props: PageProps<'/artifacts/[artifactId]'>) {
+export default function Page(
+  props: PageProps<'/artifacts/[artifactId]'>,
+): ReactNode {
   return (
     <Suspense fallback={<ArtifactSkeleton />}>
       <Artifact {...props} />

@@ -1,8 +1,10 @@
+import type { ReactNode } from 'react';
+
 import { NotificationsIndex } from '@/components/notifications/notifications-index/notifications-index';
 import { PageMeta } from '@/components/site/page-meta/page-meta';
 import { getPushLogs } from '@/features/push-notification/interface/queries';
 
-export default async function NotificationsPage() {
+export default async function NotificationsPage(): Promise<ReactNode> {
   const pushLogs = await getPushLogs();
 
   return (

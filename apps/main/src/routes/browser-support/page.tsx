@@ -1,9 +1,11 @@
+import type { ReactNode } from 'react';
+
 import { BrowserSupportIndex } from '@/components/browser-support/browser-support-index/browser-support-index';
 import { PageMeta } from '@/components/site/page-meta/page-meta';
 import { getFeatureBlogMap } from '@/features/blog/interface/queries';
 import { getBrowserSupportSnapshot } from '@/features/browser-support/interface/queries';
 
-export default async function BrowserSupportPage() {
+export default async function BrowserSupportPage(): Promise<ReactNode> {
   const [snapshot, blogMap] = await Promise.all([
     getBrowserSupportSnapshot(),
     getFeatureBlogMap(),

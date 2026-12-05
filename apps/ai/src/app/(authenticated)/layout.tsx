@@ -14,7 +14,7 @@ export default function AuthenticatedLayout({
 }: {
   children: ReactNode;
   sidebar: ReactNode;
-}) {
+}): ReactNode {
   return (
     // 全画面ツールなのでカードで囲まずビューポートいっぱいに作業領域を取る。
     <div className={styles.root}>

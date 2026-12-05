@@ -50,7 +50,7 @@ describe('diffBaselineFeatures', () => {
     });
   });
 
-  describe('異常系・エッジケース', () => {
+  describe('エッジケース', () => {
     it('status が同じなら差分なし', () => {
       const diff = diffBaselineFeatures(
         [feature('a', 'newly')],

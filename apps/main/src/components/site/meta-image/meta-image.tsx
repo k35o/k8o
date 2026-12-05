@@ -16,6 +16,7 @@ export const MetaImage: FC<{ src: string }> = ({ src }) => {
   return (
     <div className={styles.root}>
       <div className={styles.frame}>
+        {/* oxlint-disable-next-line k8o/img-dimensions -- 外のサイトの OG 画像で寸法が分からないので、枠は CSS で取る */}
         <img
           alt=""
           className={styles.image}

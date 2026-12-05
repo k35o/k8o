@@ -201,20 +201,6 @@ describe('sendPushNotification', () => {
     });
   });
 
-  describe('dedupe', () => {
-    it('既に claim 済み(dedupeKey 重複)なら送信しない', async () => {
-      vi.mocked(findSubscriptions).mockResolvedValue([
-        subscription(FCM_ENDPOINT),
-      ]);
-      vi.mocked(claimPushLog).mockResolvedValue(null);
-
-      await sendPushNotification(notificationParams);
-
-      expect(sendWebPush).not.toHaveBeenCalled();
-      expect(recordPushLogResult).not.toHaveBeenCalled();
-    });
-  });
-
   describe('異常系', () => {
     it('VAPID 環境変数が未設定なら警告して何もしない', async () => {
       vi.stubEnv('VAPID_PRIVATE_KEY', '');
@@ -330,6 +316,20 @@ describe('sendPushNotification', () => {
       expect(recordPushLogResult).toHaveBeenCalledWith(10, {
         succeeded: 0,
         failed: 0,
+      });
+    });
+
+    describe('dedupe', () => {
+      it('既に claim 済み(dedupeKey 重複)なら送信しない', async () => {
+        vi.mocked(findSubscriptions).mockResolvedValue([
+          subscription(FCM_ENDPOINT),
+        ]);
+        vi.mocked(claimPushLog).mockResolvedValue(null);
+
+        await sendPushNotification(notificationParams);
+
+        expect(sendWebPush).not.toHaveBeenCalled();
+        expect(recordPushLogResult).not.toHaveBeenCalled();
       });
     });
   });

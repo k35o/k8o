@@ -20,3 +20,4 @@ export const ownerRoutes = new Hono()
   .onError(createErrorHandler('オーナー API'));
 
 export type OwnerApi = typeof ownerRoutes;
+export type { UntrustedText } from './shared/text/untrusted-text';

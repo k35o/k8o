@@ -1,5 +1,6 @@
 import { Button, Heading } from '@k8ordo/ui';
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 
 import styles from './not-found.module.css';
 
@@ -7,7 +8,7 @@ export const metadata = {
   title: '見つかりません',
 } satisfies Metadata;
 
-export default function NotFound() {
+export default function NotFound(): ReactNode {
   return (
     <main className={styles.root}>
       <div className={styles.message}>

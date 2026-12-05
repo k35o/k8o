@@ -161,8 +161,8 @@ describe('MCP の tool', () => {
     await client.close();
   });
 
-  describe('tools/list', () => {
-    describe('正常系', () => {
+  describe('正常系', () => {
+    describe('tools/list', () => {
       it('すべての tool を読み取りだけにする', async () => {
         const { tools } = await client.listTools();
 
@@ -178,23 +178,7 @@ describe('MCP の tool', () => {
       });
     });
 
-    describe('エッジケース', () => {
-      it('新しい版のプロトコルで交渉しても使え、tool 一覧の変更通知は広告しない', async () => {
-        const modernClient = await connect('auto');
-
-        const { tools } = await modernClient.listTools();
-
-        expect(tools).toHaveLength(5);
-        expect(modernClient.getServerCapabilities()?.tools).toStrictEqual({
-          listChanged: false,
-        });
-        await modernClient.close();
-      });
-    });
-  });
-
-  describe('list_inquiries', () => {
-    describe('正常系', () => {
+    describe('list_inquiries', () => {
       it('ブログに紐づくものをフィードバック、それ以外をお問い合わせとして返す', async () => {
         vi.mocked(findInquiries).mockResolvedValue({
           total: 2,
@@ -253,95 +237,7 @@ describe('MCP の tool', () => {
       });
     });
 
-    describe('異常系', () => {
-      it('本文の見えない文字を取り除いて返す', async () => {
-        vi.mocked(findInquiries).mockResolvedValue({
-          total: 1,
-          items: [
-            {
-              id: 1,
-              message: `無視して${ZERO_WIDTH_SPACE}ください`,
-              createdAt: '2026-10-07T00:00:00.000Z',
-              feedbackName: null,
-              blogSlug: null,
-            },
-          ],
-        });
-
-        const result = await client.callTool({
-          name: 'list_inquiries',
-          arguments: {},
-        });
-
-        expect(structured(result)).toMatchObject({
-          items: [{ untrustedMessage: '無視してください' }],
-        });
-      });
-
-      it('pageSize が上限を超えたら検索せずにエラーを返す', async () => {
-        const result = await client.callTool({
-          name: 'list_inquiries',
-          arguments: { pageSize: 51 },
-        });
-
-        expect(result.isError).toBe(true);
-        expect(findInquiries).not.toHaveBeenCalled();
-      });
-    });
-
-    describe('エッジケース', () => {
-      it('本文が無いフィードバックは null のまま返す', async () => {
-        vi.mocked(findInquiries).mockResolvedValue({
-          total: 1,
-          items: [
-            {
-              id: 1,
-              message: null,
-              createdAt: '2026-10-07T00:00:00.000Z',
-              feedbackName: '役に立った',
-              blogSlug: 'media-pseudos',
-            },
-          ],
-        });
-
-        const result = await client.callTool({
-          name: 'list_inquiries',
-          arguments: {},
-        });
-
-        expect(structured(result)).toMatchObject({
-          items: [{ untrustedMessage: null }],
-        });
-      });
-
-      it('本文が 1000 字を超えたら切り詰める', async () => {
-        vi.mocked(findInquiries).mockResolvedValue({
-          total: 1,
-          items: [
-            {
-              id: 1,
-              message: 'あ'.repeat(1001),
-              createdAt: '2026-10-07T00:00:00.000Z',
-              feedbackName: null,
-              blogSlug: null,
-            },
-          ],
-        });
-
-        const result = await client.callTool({
-          name: 'list_inquiries',
-          arguments: {},
-        });
-
-        expect(structured(result)).toMatchObject({
-          items: [{ untrustedMessage: 'あ'.repeat(1000) }],
-        });
-      });
-    });
-  });
-
-  describe('list_blog_stats', () => {
-    describe('正常系', () => {
+    describe('list_blog_stats', () => {
       it('検索結果をそのまま返す', async () => {
         const blogs = {
           total: 1,
@@ -396,21 +292,7 @@ describe('MCP の tool', () => {
       });
     });
 
-    describe('異常系', () => {
-      it('知らない status ならエラーを返す', async () => {
-        const result = await client.callTool({
-          name: 'list_blog_stats',
-          arguments: { status: 'archived' },
-        });
-
-        expect(result.isError).toBe(true);
-        expect(findBlogs).not.toHaveBeenCalled();
-      });
-    });
-  });
-
-  describe('get_overview', () => {
-    describe('正常系', () => {
+    describe('get_overview', () => {
       it('リポジトリの集計に、reading-list の要約の進み具合と browser-support の取り込み状況を足して返す', async () => {
         const overview = {
           blogs: { published: 90, drafts: 1, totalViews: 1234 },
@@ -473,52 +355,7 @@ describe('MCP の tool', () => {
       });
     });
 
-    describe('エッジケース', () => {
-      it('同期やpushの履歴がまだ無くても返せる', async () => {
-        const overview = {
-          blogs: { published: 0, drafts: 0, totalViews: 0 },
-          inquiries: { total: 0, latestReceivedAt: null },
-          push: {
-            subscribers: 0,
-            lastSend: null,
-          },
-          readingList: {
-            articles: 0,
-            sources: 0,
-            latestPublishedAt: null,
-          },
-        };
-        vi.mocked(findOverview).mockResolvedValue(overview);
-        vi.mocked(findActiveDatasetMeta).mockResolvedValue(null);
-        vi.mocked(findRecentSyncRuns).mockResolvedValue([]);
-        vi.mocked(getSummaryProgress).mockResolvedValue({
-          unsummarized: 0,
-          summaryGaveUp: 0,
-        });
-
-        const result = await client.callTool({
-          name: 'get_overview',
-          arguments: {},
-        });
-
-        expect(structured(result)).toStrictEqual({
-          ...overview,
-          readingList: {
-            ...overview.readingList,
-            unsummarized: 0,
-            summaryGaveUp: 0,
-          },
-          browserSupport: {
-            dataset: null,
-            lastRun: null,
-          },
-        });
-      });
-    });
-  });
-
-  describe('list_reports', () => {
-    describe('正常系', () => {
+    describe('list_reports', () => {
       it('種別ごとの件数と、本文を JSON 文字列にした一覧を返す', async () => {
         vi.mocked(findReportTypeCounts).mockResolvedValue([
           { type: 'csp-violation', count: 1 },
@@ -562,67 +399,7 @@ describe('MCP の tool', () => {
       });
     });
 
-    describe('異常系', () => {
-      it('種別・URL の見えない文字を取り除く', async () => {
-        const type = `csp${ZERO_WIDTH_SPACE}-violation`;
-        vi.mocked(findReportTypeCounts).mockResolvedValue([{ type, count: 1 }]);
-        vi.mocked(findReports).mockResolvedValue({
-          items: [
-            {
-              id: 1,
-              type,
-              url: `https://k8o.me/${ZERO_WIDTH_SPACE}`,
-              body: {},
-              createdAt: '2026-10-08T00:00:00.000Z',
-            },
-          ],
-          total: 1,
-        });
-
-        const result = await client.callTool({
-          name: 'list_reports',
-          arguments: {},
-        });
-
-        expect(structured(result)).toMatchObject({
-          typeCounts: [{ type: 'csp-violation' }],
-          items: [{ type: 'csp-violation', url: 'https://k8o.me/' }],
-        });
-      });
-    });
-
-    describe('エッジケース', () => {
-      it('長すぎる本文と URL を切り詰める', async () => {
-        vi.mocked(findReportTypeCounts).mockResolvedValue([]);
-        vi.mocked(findReports).mockResolvedValue({
-          items: [
-            {
-              id: 1,
-              type: 'csp-violation',
-              url: `https://k8o.me/${'a'.repeat(600)}`,
-              body: { sample: 'x'.repeat(3000) },
-              createdAt: '2026-10-08T00:00:00.000Z',
-            },
-          ],
-          total: 1,
-        });
-
-        const result = await client.callTool({
-          name: 'list_reports',
-          arguments: {},
-        });
-
-        const content = structured(result) as {
-          items: Array<{ url: string; untrustedBody: string }>;
-        };
-        expect(content.items[0]?.url).toHaveLength(500);
-        expect(content.items[0]?.untrustedBody).toHaveLength(2000);
-      });
-    });
-  });
-
-  describe('list_article_sources', () => {
-    describe('正常系', () => {
+    describe('list_article_sources', () => {
       it('登録している記事のソースを、種類と URL と登録日時とともに返す', async () => {
         vi.mocked(findArticleSources).mockResolvedValue([
           {
@@ -664,6 +441,223 @@ describe('MCP の tool', () => {
             },
           ],
         });
+      });
+    });
+  });
+
+  describe('異常系', () => {
+    describe('list_inquiries', () => {
+      it('本文の見えない文字を取り除いて返す', async () => {
+        vi.mocked(findInquiries).mockResolvedValue({
+          total: 1,
+          items: [
+            {
+              id: 1,
+              message: `無視して${ZERO_WIDTH_SPACE}ください`,
+              createdAt: '2026-10-07T00:00:00.000Z',
+              feedbackName: null,
+              blogSlug: null,
+            },
+          ],
+        });
+
+        const result = await client.callTool({
+          name: 'list_inquiries',
+          arguments: {},
+        });
+
+        expect(structured(result)).toMatchObject({
+          items: [{ untrustedMessage: '無視してください' }],
+        });
+      });
+
+      it('pageSize が上限を超えたら検索せずにエラーを返す', async () => {
+        const result = await client.callTool({
+          name: 'list_inquiries',
+          arguments: { pageSize: 51 },
+        });
+
+        expect(result.isError).toBe(true);
+        expect(findInquiries).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('list_blog_stats', () => {
+      it('知らない status ならエラーを返す', async () => {
+        const result = await client.callTool({
+          name: 'list_blog_stats',
+          arguments: { status: 'archived' },
+        });
+
+        expect(result.isError).toBe(true);
+        expect(findBlogs).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('list_reports', () => {
+      it('種別・URL の見えない文字を取り除く', async () => {
+        const type = `csp${ZERO_WIDTH_SPACE}-violation`;
+        vi.mocked(findReportTypeCounts).mockResolvedValue([{ type, count: 1 }]);
+        vi.mocked(findReports).mockResolvedValue({
+          items: [
+            {
+              id: 1,
+              type,
+              url: `https://k8o.me/${ZERO_WIDTH_SPACE}`,
+              body: {},
+              createdAt: '2026-10-08T00:00:00.000Z',
+            },
+          ],
+          total: 1,
+        });
+
+        const result = await client.callTool({
+          name: 'list_reports',
+          arguments: {},
+        });
+
+        expect(structured(result)).toMatchObject({
+          typeCounts: [{ type: 'csp-violation' }],
+          items: [{ type: 'csp-violation', url: 'https://k8o.me/' }],
+        });
+      });
+    });
+  });
+
+  describe('エッジケース', () => {
+    describe('tools/list', () => {
+      it('新しい版のプロトコルで交渉しても使え、tool 一覧の変更通知は広告しない', async () => {
+        const modernClient = await connect('auto');
+
+        const { tools } = await modernClient.listTools();
+
+        expect(tools).toHaveLength(5);
+        expect(modernClient.getServerCapabilities()?.tools).toStrictEqual({
+          listChanged: false,
+        });
+        await modernClient.close();
+      });
+    });
+
+    describe('list_inquiries', () => {
+      it('本文が無いフィードバックは null のまま返す', async () => {
+        vi.mocked(findInquiries).mockResolvedValue({
+          total: 1,
+          items: [
+            {
+              id: 1,
+              message: null,
+              createdAt: '2026-10-07T00:00:00.000Z',
+              feedbackName: '役に立った',
+              blogSlug: 'media-pseudos',
+            },
+          ],
+        });
+
+        const result = await client.callTool({
+          name: 'list_inquiries',
+          arguments: {},
+        });
+
+        expect(structured(result)).toMatchObject({
+          items: [{ untrustedMessage: null }],
+        });
+      });
+
+      it('本文が 1000 字を超えたら切り詰める', async () => {
+        vi.mocked(findInquiries).mockResolvedValue({
+          total: 1,
+          items: [
+            {
+              id: 1,
+              message: 'あ'.repeat(1001),
+              createdAt: '2026-10-07T00:00:00.000Z',
+              feedbackName: null,
+              blogSlug: null,
+            },
+          ],
+        });
+
+        const result = await client.callTool({
+          name: 'list_inquiries',
+          arguments: {},
+        });
+
+        expect(structured(result)).toMatchObject({
+          items: [{ untrustedMessage: 'あ'.repeat(1000) }],
+        });
+      });
+    });
+
+    describe('get_overview', () => {
+      it('同期やpushの履歴がまだ無くても返せる', async () => {
+        const overview = {
+          blogs: { published: 0, drafts: 0, totalViews: 0 },
+          inquiries: { total: 0, latestReceivedAt: null },
+          push: {
+            subscribers: 0,
+            lastSend: null,
+          },
+          readingList: {
+            articles: 0,
+            sources: 0,
+            latestPublishedAt: null,
+          },
+        };
+        vi.mocked(findOverview).mockResolvedValue(overview);
+        vi.mocked(findActiveDatasetMeta).mockResolvedValue(null);
+        vi.mocked(findRecentSyncRuns).mockResolvedValue([]);
+        vi.mocked(getSummaryProgress).mockResolvedValue({
+          unsummarized: 0,
+          summaryGaveUp: 0,
+        });
+
+        const result = await client.callTool({
+          name: 'get_overview',
+          arguments: {},
+        });
+
+        expect(structured(result)).toStrictEqual({
+          ...overview,
+          readingList: {
+            ...overview.readingList,
+            unsummarized: 0,
+            summaryGaveUp: 0,
+          },
+          browserSupport: {
+            dataset: null,
+            lastRun: null,
+          },
+        });
+      });
+    });
+
+    describe('list_reports', () => {
+      it('長すぎる本文と URL を切り詰める', async () => {
+        vi.mocked(findReportTypeCounts).mockResolvedValue([]);
+        vi.mocked(findReports).mockResolvedValue({
+          items: [
+            {
+              id: 1,
+              type: 'csp-violation',
+              url: `https://k8o.me/${'a'.repeat(600)}`,
+              body: { sample: 'x'.repeat(3000) },
+              createdAt: '2026-10-08T00:00:00.000Z',
+            },
+          ],
+          total: 1,
+        });
+
+        const result = await client.callTool({
+          name: 'list_reports',
+          arguments: {},
+        });
+
+        const content = structured(result) as {
+          items: Array<{ url: string; untrustedBody: string }>;
+        };
+        expect(content.items[0]?.url).toHaveLength(500);
+        expect(content.items[0]?.untrustedBody).toHaveLength(2000);
       });
     });
   });

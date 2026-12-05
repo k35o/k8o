@@ -17,7 +17,11 @@ const Artifacts = async () => {
 };
 
 // 生成物を移っても一覧を作り直さないよう、ページではなく layout に置く
-export default function Layout({ children }: { children: ReactNode }) {
+export default function Layout({
+  children,
+}: {
+  children: ReactNode;
+}): ReactNode {
   return (
     <>
       <SidebarSection heading="作ったもの" newLabel="チャットで作る">

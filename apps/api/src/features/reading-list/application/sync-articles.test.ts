@@ -422,178 +422,71 @@ describe('syncArticles', () => {
       expect(result.updatedArticles).toBe(0);
       expect(updateArticleTitles).not.toHaveBeenCalled();
     });
-  });
 
-  describe('フィルタリング', () => {
-    it('3ヶ月より前の記事はスキップする', async () => {
-      vi.mocked(findArticleSources).mockResolvedValue([source()]);
-      vi.mocked(fetchFeedItems).mockResolvedValue([
-        {
-          title: '古い記事',
-          link: 'https://web.dev/blog/old',
-          publishedAt: '2025-11-01T00:00:00Z',
-        },
-        {
-          title: '新しい記事',
-          link: 'https://web.dev/blog/new',
-          publishedAt: '2026-03-10T00:00:00Z',
-        },
-      ]);
+    describe('フィルタリング', () => {
+      it('3ヶ月より前の記事はスキップする', async () => {
+        vi.mocked(findArticleSources).mockResolvedValue([source()]);
+        vi.mocked(fetchFeedItems).mockResolvedValue([
+          {
+            title: '古い記事',
+            link: 'https://web.dev/blog/old',
+            publishedAt: '2025-11-01T00:00:00Z',
+          },
+          {
+            title: '新しい記事',
+            link: 'https://web.dev/blog/new',
+            publishedAt: '2026-03-10T00:00:00Z',
+          },
+        ]);
 
-      const result = await syncArticles();
+        const result = await syncArticles();
 
-      expect(result.newArticles).toBe(1);
-    });
+        expect(result.newArticles).toBe(1);
+      });
 
-    it('title・link・publishedAtのいずれかが欠けている記事はスキップする', async () => {
-      vi.mocked(findArticleSources).mockResolvedValue([source()]);
-      vi.mocked(fetchFeedItems).mockResolvedValue([
-        { title: 'タイトルのみ', link: undefined, publishedAt: undefined },
-        {
-          title: undefined,
-          link: 'https://web.dev/blog/no-title',
-          publishedAt: '2026-03-10T00:00:00Z',
-        },
-        {
-          title: '日付なし',
-          link: 'https://web.dev/blog/no-date',
-          publishedAt: undefined,
-        },
-        {
-          title: '完全な記事',
-          link: 'https://web.dev/blog/complete',
-          publishedAt: '2026-03-10T00:00:00Z',
-        },
-      ]);
+      it('非 ISO 形式の publishedAt は ISO 8601 に正規化して保存する', async () => {
+        vi.mocked(findArticleSources).mockResolvedValue([source()]);
+        vi.mocked(fetchFeedItems).mockResolvedValue([
+          {
+            title: 'RFC 2822 日付の記事',
+            link: 'https://web.dev/blog/rfc2822',
+            publishedAt: 'Tue, 10 Mar 2026 09:30:00 GMT',
+          },
+        ]);
 
-      const result = await syncArticles();
+        const result = await syncArticles();
 
-      expect(result.newArticles).toBe(1);
-    });
+        expect(result.newArticles).toBe(1);
+        expect(insertArticlesIgnoringDuplicates).toHaveBeenCalledWith([
+          expect.objectContaining({
+            url: 'https://web.dev/blog/rfc2822',
+            publishedAt: '2026-03-10T09:30:00.000Z',
+          }),
+        ]);
+      });
 
-    it('publishedAt がパース不能な記事はスキップする', async () => {
-      vi.mocked(findArticleSources).mockResolvedValue([source()]);
-      vi.mocked(fetchFeedItems).mockResolvedValue([
-        {
-          title: 'パース不能な日付',
-          link: 'https://web.dev/blog/bad-date',
-          publishedAt: 'not a parsable date',
-        },
-        {
-          // sanitizeFeedDates が不正な Atom 日付を空文字化した場合の経路
-          title: '空文字の日付',
-          link: 'https://web.dev/blog/empty-date',
-          publishedAt: '',
-        },
-        {
-          title: '正常な記事',
-          link: 'https://web.dev/blog/ok',
-          publishedAt: '2026-03-10T00:00:00Z',
-        },
-      ]);
+      it('既にDBに存在するURLの記事は追加しない', async () => {
+        vi.mocked(findArticleSources).mockResolvedValue([source()]);
+        vi.mocked(fetchFeedItems).mockResolvedValue([
+          {
+            title: '既存の記事',
+            link: 'https://web.dev/blog/existing',
+            publishedAt: '2026-03-10T00:00:00Z',
+          },
+          {
+            title: '新規の記事',
+            link: 'https://web.dev/blog/new',
+            publishedAt: '2026-03-11T00:00:00Z',
+          },
+        ]);
+        givenStoredArticles([
+          { url: 'https://web.dev/blog/existing', title: '既存の記事' },
+        ]);
 
-      const result = await syncArticles();
+        const result = await syncArticles();
 
-      expect(result.newArticles).toBe(1);
-      expect(insertArticlesIgnoringDuplicates).toHaveBeenCalledWith([
-        expect.objectContaining({ url: 'https://web.dev/blog/ok' }),
-      ]);
-    });
-
-    it('非 ISO 形式の publishedAt は ISO 8601 に正規化して保存する', async () => {
-      vi.mocked(findArticleSources).mockResolvedValue([source()]);
-      vi.mocked(fetchFeedItems).mockResolvedValue([
-        {
-          title: 'RFC 2822 日付の記事',
-          link: 'https://web.dev/blog/rfc2822',
-          publishedAt: 'Tue, 10 Mar 2026 09:30:00 GMT',
-        },
-      ]);
-
-      const result = await syncArticles();
-
-      expect(result.newArticles).toBe(1);
-      expect(insertArticlesIgnoringDuplicates).toHaveBeenCalledWith([
-        expect.objectContaining({
-          url: 'https://web.dev/blog/rfc2822',
-          publishedAt: '2026-03-10T09:30:00.000Z',
-        }),
-      ]);
-    });
-
-    it('https 以外のスキームの link はスキップして保存しない', async () => {
-      vi.mocked(findArticleSources).mockResolvedValue([source()]);
-      vi.mocked(fetchFeedItems).mockResolvedValue([
-        {
-          title: 'XSS を狙う記事',
-          // oxlint-disable-next-line no-script-url -- 弾かれる不正入力として渡す
-          link: 'javascript:alert(1)',
-          publishedAt: '2026-03-10T00:00:00Z',
-        },
-        {
-          title: 'http の記事',
-          link: 'http://web.dev/blog/http-only',
-          publishedAt: '2026-03-10T00:00:00Z',
-        },
-        {
-          title: '正常な記事',
-          link: 'https://web.dev/blog/safe',
-          publishedAt: '2026-03-10T00:00:00Z',
-        },
-      ]);
-
-      const result = await syncArticles();
-
-      expect(result.newArticles).toBe(1);
-      expect(insertArticlesIgnoringDuplicates).toHaveBeenCalledWith([
-        expect.objectContaining({ url: 'https://web.dev/blog/safe' }),
-      ]);
-    });
-
-    it('同一同期内で重複する URL は1件だけ追加する', async () => {
-      vi.mocked(findArticleSources).mockResolvedValue([source()]);
-      vi.mocked(fetchFeedItems).mockResolvedValue([
-        {
-          title: '記事',
-          link: 'https://web.dev/blog/dup',
-          publishedAt: '2026-03-10T00:00:00Z',
-        },
-        {
-          title: '記事（重複配信）',
-          link: 'https://web.dev/blog/dup',
-          publishedAt: '2026-03-11T00:00:00Z',
-        },
-      ]);
-
-      const result = await syncArticles();
-
-      expect(result.newArticles).toBe(1);
-      expect(insertArticlesIgnoringDuplicates).toHaveBeenCalledWith([
-        expect.objectContaining({ url: 'https://web.dev/blog/dup' }),
-      ]);
-    });
-
-    it('既にDBに存在するURLの記事は追加しない', async () => {
-      vi.mocked(findArticleSources).mockResolvedValue([source()]);
-      vi.mocked(fetchFeedItems).mockResolvedValue([
-        {
-          title: '既存の記事',
-          link: 'https://web.dev/blog/existing',
-          publishedAt: '2026-03-10T00:00:00Z',
-        },
-        {
-          title: '新規の記事',
-          link: 'https://web.dev/blog/new',
-          publishedAt: '2026-03-11T00:00:00Z',
-        },
-      ]);
-      givenStoredArticles([
-        { url: 'https://web.dev/blog/existing', title: '既存の記事' },
-      ]);
-
-      const result = await syncArticles();
-
-      expect(result.newArticles).toBe(1);
+        expect(result.newArticles).toBe(1);
+      });
     });
   });
 
@@ -648,6 +541,31 @@ describe('syncArticles', () => {
         }),
       ]);
     });
+
+    describe('フィルタリング', () => {
+      it('同一同期内で重複する URL は1件だけ追加する', async () => {
+        vi.mocked(findArticleSources).mockResolvedValue([source()]);
+        vi.mocked(fetchFeedItems).mockResolvedValue([
+          {
+            title: '記事',
+            link: 'https://web.dev/blog/dup',
+            publishedAt: '2026-03-10T00:00:00Z',
+          },
+          {
+            title: '記事（重複配信）',
+            link: 'https://web.dev/blog/dup',
+            publishedAt: '2026-03-11T00:00:00Z',
+          },
+        ]);
+
+        const result = await syncArticles();
+
+        expect(result.newArticles).toBe(1);
+        expect(insertArticlesIgnoringDuplicates).toHaveBeenCalledWith([
+          expect.objectContaining({ url: 'https://web.dev/blog/dup' }),
+        ]);
+      });
+    });
   });
 
   describe('異常系', () => {
@@ -687,6 +605,92 @@ describe('syncArticles', () => {
 
       expect(result.newArticles).toBe(1);
       expect(result.failedSources).toStrictEqual(['失敗するソース']);
+    });
+
+    describe('フィルタリング', () => {
+      it('title・link・publishedAtのいずれかが欠けている記事はスキップする', async () => {
+        vi.mocked(findArticleSources).mockResolvedValue([source()]);
+        vi.mocked(fetchFeedItems).mockResolvedValue([
+          { title: 'タイトルのみ', link: undefined, publishedAt: undefined },
+          {
+            title: undefined,
+            link: 'https://web.dev/blog/no-title',
+            publishedAt: '2026-03-10T00:00:00Z',
+          },
+          {
+            title: '日付なし',
+            link: 'https://web.dev/blog/no-date',
+            publishedAt: undefined,
+          },
+          {
+            title: '完全な記事',
+            link: 'https://web.dev/blog/complete',
+            publishedAt: '2026-03-10T00:00:00Z',
+          },
+        ]);
+
+        const result = await syncArticles();
+
+        expect(result.newArticles).toBe(1);
+      });
+
+      it('publishedAt がパース不能な記事はスキップする', async () => {
+        vi.mocked(findArticleSources).mockResolvedValue([source()]);
+        vi.mocked(fetchFeedItems).mockResolvedValue([
+          {
+            title: 'パース不能な日付',
+            link: 'https://web.dev/blog/bad-date',
+            publishedAt: 'not a parsable date',
+          },
+          {
+            // sanitizeFeedDates が不正な Atom 日付を空文字化した場合の経路
+            title: '空文字の日付',
+            link: 'https://web.dev/blog/empty-date',
+            publishedAt: '',
+          },
+          {
+            title: '正常な記事',
+            link: 'https://web.dev/blog/ok',
+            publishedAt: '2026-03-10T00:00:00Z',
+          },
+        ]);
+
+        const result = await syncArticles();
+
+        expect(result.newArticles).toBe(1);
+        expect(insertArticlesIgnoringDuplicates).toHaveBeenCalledWith([
+          expect.objectContaining({ url: 'https://web.dev/blog/ok' }),
+        ]);
+      });
+
+      it('https 以外のスキームの link はスキップして保存しない', async () => {
+        vi.mocked(findArticleSources).mockResolvedValue([source()]);
+        vi.mocked(fetchFeedItems).mockResolvedValue([
+          {
+            title: 'XSS を狙う記事',
+            // oxlint-disable-next-line no-script-url -- 弾かれる不正入力として渡す
+            link: 'javascript:alert(1)',
+            publishedAt: '2026-03-10T00:00:00Z',
+          },
+          {
+            title: 'http の記事',
+            link: 'http://web.dev/blog/http-only',
+            publishedAt: '2026-03-10T00:00:00Z',
+          },
+          {
+            title: '正常な記事',
+            link: 'https://web.dev/blog/safe',
+            publishedAt: '2026-03-10T00:00:00Z',
+          },
+        ]);
+
+        const result = await syncArticles();
+
+        expect(result.newArticles).toBe(1);
+        expect(insertArticlesIgnoringDuplicates).toHaveBeenCalledWith([
+          expect.objectContaining({ url: 'https://web.dev/blog/safe' }),
+        ]);
+      });
     });
   });
 });

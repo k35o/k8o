@@ -401,6 +401,117 @@ export default function Preview() {
       <Button>送信</Button>
     </Form>`);
     });
+
+    // 手書きの対応表は @k8ordo/ui のバージョンアップで黙って古びるため、
+    // インストール済み catalog と機械的に照合して転記漏れを検知する。
+    describe('catalogとのドリフト検知', () => {
+      it.each(catalog.Icon.props.shape.name.options)(
+        'アイコン %s の対応先が renderers の描画するコンポーネントと一致する',
+        (iconName) => {
+          expect(exportedIcons[String(iconComponentOf(iconName))]).toBe(
+            renderedIconComponent(iconName),
+          );
+        },
+      );
+
+      it('CARD_PADDING のキーが catalog の Card.size と1対1で一致する', () => {
+        const sizeOptions: readonly string[] =
+          catalog.Card.props.shape.size.unwrap().options;
+        expect(Object.keys(CARD_PADDING).toSorted()).toStrictEqual(
+          [...sizeOptions].toSorted(),
+        );
+      });
+
+      it.each(Object.entries(CARD_PADDING))(
+        'Card の size %s のパディング（--spacing の %d 倍）が renderers の描画と一致する',
+        (size, spacing) => {
+          expect(paddingSpacingOf(renderedCardClassName(size))).toBe(spacing);
+        },
+      );
+
+      it.each(fieldCases)(
+        '$name を FormControl で包むかどうかが renderers の描画と一致する',
+        ({ name, wrapped }) => {
+          expect(
+            renderWidget(name, fieldPropsOf(name)).type === ui.FormControl,
+          ).toBe(wrapped);
+        },
+      );
+
+      it.each(formControlCases)(
+        '$name の labelAs が renderers の描画と一致する',
+        ({ name, labelAs, props }) => {
+          expect(renderWidget(name, props).props['labelAs']).toBe(labelAs);
+        },
+      );
+
+      it.each(formControlCases)(
+        '$name の renderInput の中身が、同じ名前の @k8ordo/ui の部品である',
+        ({ name, props }) => {
+          expect(renderedInputOf(renderWidget(name, props)).type).toBe(
+            exportedComponents[name],
+          );
+        },
+      );
+
+      it.each(formControlCases)(
+        '$name で FormControl に書く prop（FORM_CONTROL_PROPS）は、renderers が FormControl に渡す prop と一致する',
+        ({ name, props, written, controlKeys, inputKeys }) => {
+          const control = renderWidget(name, props);
+          const input = renderedInputOf(control);
+          expect(
+            written.filter((key) => control.props[key] === props[key]),
+          ).toStrictEqual(controlKeys);
+          expect(
+            written.filter((key) => input.props[key] === props[key]).toSorted(),
+          ).toStrictEqual(inputKeys);
+        },
+      );
+
+      it('CONVERTED_PROPS のキーが catalog に実在するコンポーネントである', () => {
+        expect(unknownConvertedComponents).toStrictEqual([]);
+      });
+
+      it('EXCLUDED_PROPS のキーが変換対象のコンポーネントに閉じている', () => {
+        expect(orphanExcludedComponents).toStrictEqual([]);
+      });
+
+      it.each(convertedCases)(
+        '$name の変換対象 prop が catalog の prop に収まる（catalog に無い prop を出さない）',
+        ({ converted, catalogKeys }) => {
+          expect(
+            converted.filter((prop) => !catalogKeys.includes(prop)),
+          ).toStrictEqual([]);
+        },
+      );
+
+      it.each(convertedCases)(
+        '$name の catalog の prop が変換対象か除外リストのどちらかに載っている',
+        ({ declared, catalogKeys }) => {
+          expect(catalogKeys.filter((key) => !declared.has(key))).toStrictEqual(
+            [],
+          );
+        },
+      );
+
+      it.each(excludedCases)(
+        '$name の除外リストが catalog に実在する prop だけを挙げている',
+        ({ excluded, catalogKeys }) => {
+          expect(
+            excluded.filter((prop) => !catalogKeys.includes(prop)),
+          ).toStrictEqual([]);
+        },
+      );
+
+      it.each(excludedCases)(
+        '$name の除外リストが変換対象と重複しない',
+        ({ excluded, converted }) => {
+          expect(
+            excluded.filter((prop) => converted.includes(prop)),
+          ).toStrictEqual([]);
+        },
+      );
+    });
   });
 
   describe('異常系', () => {
@@ -549,6 +660,12 @@ export default function Preview() {
         String.raw`{/* TODO: Table props={"columns":[{"label":"式"}],"rows":[["a *\/ b","*\/}{alert(1)}{/*"]]} */}`,
       );
     });
+
+    describe('catalogとのドリフト検知', () => {
+      it('catalog に無いアイコン名には対応先を返さない', () => {
+        expect(iconComponentOf('close')).toBeUndefined();
+      });
+    });
   });
 
   describe('エッジケース', () => {
@@ -557,120 +674,5 @@ export default function Preview() {
       const tsx = specToTsx(spec);
       expect(tsx).toContain('export default function Preview()');
     });
-  });
-
-  // 手書きの対応表は @k8ordo/ui のバージョンアップで黙って古びるため、
-  // インストール済み catalog と機械的に照合して転記漏れを検知する。
-  describe('catalogとのドリフト検知', () => {
-    it.each(catalog.Icon.props.shape.name.options)(
-      'アイコン %s の対応先が renderers の描画するコンポーネントと一致する',
-      (iconName) => {
-        expect(exportedIcons[String(iconComponentOf(iconName))]).toBe(
-          renderedIconComponent(iconName),
-        );
-      },
-    );
-
-    it('catalog に無いアイコン名には対応先を返さない', () => {
-      expect(iconComponentOf('close')).toBeUndefined();
-    });
-
-    it('CARD_PADDING のキーが catalog の Card.size と1対1で一致する', () => {
-      const sizeOptions: readonly string[] =
-        catalog.Card.props.shape.size.unwrap().options;
-      expect(Object.keys(CARD_PADDING).toSorted()).toStrictEqual(
-        [...sizeOptions].toSorted(),
-      );
-    });
-
-    it.each(Object.entries(CARD_PADDING))(
-      'Card の size %s のパディング（--spacing の %d 倍）が renderers の描画と一致する',
-      (size, spacing) => {
-        expect(paddingSpacingOf(renderedCardClassName(size))).toBe(spacing);
-      },
-    );
-
-    it.each(fieldCases)(
-      '$name を FormControl で包むかどうかが renderers の描画と一致する',
-      ({ name, wrapped }) => {
-        expect(
-          renderWidget(name, fieldPropsOf(name)).type === ui.FormControl,
-        ).toBe(wrapped);
-      },
-    );
-
-    it.each(formControlCases)(
-      '$name の labelAs が renderers の描画と一致する',
-      ({ name, labelAs, props }) => {
-        expect(renderWidget(name, props).props['labelAs']).toBe(labelAs);
-      },
-    );
-
-    it.each(formControlCases)(
-      '$name の renderInput の中身が、同じ名前の @k8ordo/ui の部品である',
-      ({ name, props }) => {
-        expect(renderedInputOf(renderWidget(name, props)).type).toBe(
-          exportedComponents[name],
-        );
-      },
-    );
-
-    it.each(formControlCases)(
-      '$name で FormControl に書く prop（FORM_CONTROL_PROPS）は、renderers が FormControl に渡す prop と一致する',
-      ({ name, props, written, controlKeys, inputKeys }) => {
-        const control = renderWidget(name, props);
-        const input = renderedInputOf(control);
-        expect(
-          written.filter((key) => control.props[key] === props[key]),
-        ).toStrictEqual(controlKeys);
-        expect(
-          written.filter((key) => input.props[key] === props[key]).toSorted(),
-        ).toStrictEqual(inputKeys);
-      },
-    );
-
-    it('CONVERTED_PROPS のキーが catalog に実在するコンポーネントである', () => {
-      expect(unknownConvertedComponents).toStrictEqual([]);
-    });
-
-    it('EXCLUDED_PROPS のキーが変換対象のコンポーネントに閉じている', () => {
-      expect(orphanExcludedComponents).toStrictEqual([]);
-    });
-
-    it.each(convertedCases)(
-      '$name の変換対象 prop が catalog の prop に収まる（catalog に無い prop を出さない）',
-      ({ converted, catalogKeys }) => {
-        expect(
-          converted.filter((prop) => !catalogKeys.includes(prop)),
-        ).toStrictEqual([]);
-      },
-    );
-
-    it.each(convertedCases)(
-      '$name の catalog の prop が変換対象か除外リストのどちらかに載っている',
-      ({ declared, catalogKeys }) => {
-        expect(catalogKeys.filter((key) => !declared.has(key))).toStrictEqual(
-          [],
-        );
-      },
-    );
-
-    it.each(excludedCases)(
-      '$name の除外リストが catalog に実在する prop だけを挙げている',
-      ({ excluded, catalogKeys }) => {
-        expect(
-          excluded.filter((prop) => !catalogKeys.includes(prop)),
-        ).toStrictEqual([]);
-      },
-    );
-
-    it.each(excludedCases)(
-      '$name の除外リストが変換対象と重複しない',
-      ({ excluded, converted }) => {
-        expect(
-          excluded.filter((prop) => converted.includes(prop)),
-        ).toStrictEqual([]);
-      },
-    );
   });
 });

@@ -4,8 +4,19 @@
 const INVISIBLE_CHARS =
   /(?![\n\t])[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]/gu;
 
+declare const untrustedTextBrand: unique symbol;
+
+/**
+ * 第三者が書いた文を toUntrustedText に通したもの。応答の型でこれを求め、通し忘れを型で止める
+ */
+export type UntrustedText = string & { readonly [untrustedTextBrand]: true };
+
 // UTF-16 のコード単位で切るとサロゲートペアが分断されるため、コードポイント単位で数える
-export const toUntrustedText = (value: string, maxLength: number): string =>
+export const toUntrustedText = (
+  value: string,
+  maxLength: number,
+): UntrustedText =>
+  // ブランドは型だけの印なので、作るここでだけ付ける
   Array.from(value.replaceAll(INVISIBLE_CHARS, ''))
     .slice(0, maxLength)
-    .join('');
+    .join('') as UntrustedText;

@@ -6,11 +6,11 @@ k8o の個人サイトの Turborepo モノレポ。app・package に固有の決
 
 - 戻り値型は明示する
 - コメントとテストの題は日本語で書く
-- features の application で DB を読むのは小さな読み取りだけにし、書き込みと外への接続は infrastructure に置く
+- features の application で DB を読むのは小さな読み取りだけにし、外への接続は infrastructure に置く
 
 ## UI（apps/main・apps/ai）
 
-- 状態は `data-*`・`aria-*` 属性にして、CSS は `&[data-active='true']` のように属性で書く。ダークは色トークン（必要なら `light-dark()`）で表し、色以外の変形だけを `:root[class~='dark'] &` で書く。縦書きは `@container style(--writing: vertical)` で書く
+- ダークは色トークン（必要なら `light-dark()`）で表し、色以外の変形だけを `:root[class~='dark'] &` で書く。縦書きは `@container style(--writing: vertical)` で書く
 - Storybook は各 app にある。部品や props を選ぶ前に、その app で `pnpm exec storybook skills component-docs` を実行して従う。どこにも無い props は推測で使わずユーザーに聞く
 - Story を書く・変える前に `pnpm exec storybook skills write-stories` を実行して従い、UI を変えたあとは `pnpm exec storybook tools test run --changed` で確かめる。変えた部品を見せてと頼まれたら `storybook skills ui-review` に従う
 - ブラウザの挙動は `/agent-browser` スキルで確かめる
@@ -24,7 +24,6 @@ bot（k8o-bot などの自動レビュアー）の inline コメントには返�
 k8o でしか使わない秘密は、ルートの `fnox.toml` の bot の profile に age で暗号化してコミットする（平文や `default` の混入は CI が落とす）。
 
 - 足すときはリポジトリ直下で `fnox set -P bot -p age <KEY>` を実行し、値は stdin で渡す。サブディレクトリで実行すると、そこに新しい `fnox.toml` ができる
-- `fnox edit` は使わない。providers を持たないこのファイルでは値を平文で書き戻す
 - グローバル設定に同名の項目があると、その `default`（平文）が持ち越される。先に `fnox remove -g` で消す
 - main の profile は秘密ではない手元の値なので、直に編集して `default` の平文で置く。秘密をここに足さない
 - グローバルの age の identity を入れ替えるときは、古い identity を捨てる前にリポジトリ直下で `fnox reencrypt -P bot` を実行してコミットする

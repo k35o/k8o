@@ -2,6 +2,8 @@ import 'server-only';
 import * as z from 'zod/mini';
 
 const GITHUB_API_ORIGIN = 'https://api.github.com';
+// fine-grained PAT はすべての公開リポジトリを読めるので、owner は tool の入力に取らない。入力に取ると、
+// だれでも作れるリポジトリが注入の入口になり、tool の引数が宛先を選べる送信にもなる
 export const GITHUB_OWNER = 'k35o';
 const GITHUB_API_VERSION = '2026-03-10';
 const USER_AGENT = 'ai.k8o.me';

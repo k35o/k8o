@@ -1,7 +1,9 @@
+import type { ReactNode } from 'react';
+
 import { ReadingListIndex } from '@/components/reading-list/reading-list-index/reading-list-index';
 import { PageMeta } from '@/components/site/page-meta/page-meta';
 
-export default function ReadingListPage() {
+export default function ReadingListPage(): ReactNode {
   return (
     <>
       <PageMeta

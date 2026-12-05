@@ -236,8 +236,51 @@ describe('公開 API', () => {
     vi.useRealTimers();
   });
 
-  describe('CORS と CSRF', () => {
-    describe('正常系', () => {
+  const CSP_REPORT = {
+    age: 12,
+    type: 'csp-violation',
+    url: 'https://k8o.me/blog/media-pseudos',
+    user_agent: 'Mozilla/5.0',
+    body: {
+      documentURL: 'https://k8o.me/blog/media-pseudos',
+      effectiveDirective: 'connect-src',
+      blockedURL: 'https://evil.example/collect',
+    },
+  };
+
+  const NOOP_RUN = {
+    createdAt: '2026-07-19T06:00:00.000Z',
+    result: 'noop',
+    trigger: 'cron',
+  } as const;
+
+  // 読む件数を減らしても気づけるよう、固定の配列ではなく、渡された件数だけを新しい順に返す
+  const stubRuns = (runs: SyncRunSummary[]) =>
+    vi
+      .mocked(findRecentSyncRuns)
+      .mockImplementation((limit) => Promise.resolve(runs.slice(0, limit)));
+
+  const DIGESTS: Awaited<ReturnType<typeof findDigestsSince>> = [
+    {
+      date: '2026-07-18',
+      overview: 'CSS の話が中心の日。',
+      picks: [],
+      topics: [
+        { kind: 'explainer', headline: 'CSS の解説が出た', articleIds: [10] },
+      ],
+      createdAt: '2026-07-19T00:05:00.000Z',
+    },
+    {
+      date: '2026-07-17',
+      overview: 'ブラウザの <更新> が中心の日。',
+      picks: [{ articleId: 11, reason: '書き方が変わる' }],
+      topics: [],
+      createdAt: '2026-07-18T00:05:00.000Z',
+    },
+  ];
+
+  describe('正常系', () => {
+    describe('CORS と CSRF', () => {
       it.each(['https://k8o.me', 'https://www.k8o.me'])(
         '%s からのプリフライトに、その Origin を許可して答える',
         async (origin) => {
@@ -299,7 +342,644 @@ describe('公開 API', () => {
       );
     });
 
-    describe('異常系', () => {
+    describe('ローカルの main からの呼び出し', () => {
+      it.each([
+        'https://main.k8o.localhost',
+        'https://main.k8o.localhost:1355',
+        'https://api-dev-server.main.k8o.localhost:1355',
+      ])('dev サーバーでは %s からの POST を通す', async (origin) => {
+        vi.stubEnv('NODE_ENV', 'development');
+
+        const res = await post(VIEWS_PATH, { Origin: origin });
+
+        expect(res.status).toBe(204);
+        expect(res.headers.get('access-control-allow-origin')).toBe(origin);
+      });
+    });
+
+    describe('POST /public/blogs/:slug/views', () => {
+      it('公開済みの記事を数えて 204 を返し、Origin を許可する', async () => {
+        const res = await post(VIEWS_PATH, { Origin: ORIGIN });
+
+        expect(res.status).toBe(204);
+        expect(res.headers.get('access-control-allow-origin')).toBe(ORIGIN);
+        expect(findPublishedBlogId).toHaveBeenCalledWith('media-pseudos');
+        expect(incrementBlogView).toHaveBeenCalledWith(7);
+      });
+    });
+
+    describe('POST /public/inquiries', () => {
+      it('お問い合わせを保存して 204 を返す', async () => {
+        const res = await sendJson('/public/inquiries', {
+          message: '質問です',
+        });
+
+        expect(res.status).toBe(204);
+        expect(res.headers.get('access-control-allow-origin')).toBe(ORIGIN);
+        expect(insertInquiry).toHaveBeenCalledWith('質問です');
+      });
+
+      it('JSON のプリフライトに Content-Type を許可して答える', async () => {
+        const res = await app.request('/public/inquiries', {
+          method: 'OPTIONS',
+          headers: {
+            Origin: ORIGIN,
+            'Access-Control-Request-Method': 'POST',
+            'Access-Control-Request-Headers': 'content-type',
+          },
+        });
+
+        expect(res.status).toBe(204);
+        expect(res.headers.get('access-control-allow-headers')).toMatch(
+          /content-type/iu,
+        );
+      });
+    });
+
+    describe('POST /public/blogs/:slug/feedback', () => {
+      const FEEDBACK_PATH = '/public/blogs/media-pseudos/feedback';
+
+      it('評価とコメントを公開済みの記事に紐付けて保存する', async () => {
+        const res = await sendJson(FEEDBACK_PATH, {
+          feedbackId: 1,
+          comment: '分かりやすかった',
+        });
+
+        expect(res.status).toBe(204);
+        expect(findPublishedBlogId).toHaveBeenCalledWith('media-pseudos');
+        expect(insertBlogFeedback).toHaveBeenCalledWith({
+          blogId: 7,
+          feedbackId: 1,
+          message: '分かりやすかった',
+        });
+      });
+
+      it('評価の無いコメントだけのフィードバックも受け付ける', async () => {
+        const res = await sendJson(FEEDBACK_PATH, {
+          feedbackId: null,
+          comment: '続きが読みたい',
+        });
+
+        expect(res.status).toBe(204);
+        expect(insertBlogFeedback).toHaveBeenCalledWith({
+          blogId: 7,
+          feedbackId: null,
+          message: '続きが読みたい',
+        });
+      });
+
+      it('評価だけのときはコメントを null で保存する', async () => {
+        const res = await sendJson(FEEDBACK_PATH, {
+          feedbackId: 2,
+          comment: '',
+        });
+
+        expect(res.status).toBe(204);
+        expect(insertBlogFeedback).toHaveBeenCalledWith({
+          blogId: 7,
+          feedbackId: 2,
+          message: null,
+        });
+      });
+    });
+
+    describe('/public/push-subscriptions', () => {
+      const PATH = '/public/push-subscriptions';
+
+      it('購読を endpoint のホストと一緒に保存する', async () => {
+        const res = await sendJson(PATH, {
+          endpoint: ENDPOINT,
+          keys: { p256dh: P256DH, auth: AUTH },
+        });
+
+        expect(res.status).toBe(204);
+        expect(insertSubscription).toHaveBeenCalledWith({
+          endpoint: ENDPOINT,
+          endpointHost: 'fcm.googleapis.com',
+          p256dh: P256DH,
+          auth: AUTH,
+        });
+      });
+
+      it('DELETE は endpoint と auth が一致する購読を消す', async () => {
+        const res = await sendJson(
+          PATH,
+          { endpoint: ENDPOINT, auth: AUTH },
+          { method: 'DELETE' },
+        );
+
+        expect(res.status).toBe(204);
+        expect(deleteSubscription).toHaveBeenCalledWith(ENDPOINT, AUTH);
+      });
+
+      it('DELETE のプリフライトにメソッドを許可して答える', async () => {
+        const res = await app.request(PATH, {
+          method: 'OPTIONS',
+          headers: {
+            Origin: ORIGIN,
+            'Access-Control-Request-Method': 'DELETE',
+            'Access-Control-Request-Headers': 'content-type',
+          },
+        });
+
+        expect(res.status).toBe(204);
+        expect(res.headers.get('access-control-allow-methods')).toMatch(
+          /DELETE/u,
+        );
+      });
+    });
+
+    describe('POST /public/reports', () => {
+      const PATH = '/public/reports';
+
+      // ブラウザの Reporting API が送る形（Origin は Chromium 134 より前だと付かない）
+      const sendReports = (
+        body: unknown,
+        headers: Record<string, string> = {},
+      ) =>
+        Promise.resolve(
+          app.request(PATH, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/reports+json', ...headers },
+            body: JSON.stringify(body),
+          }),
+        );
+
+      it('Chromium と同じ形のプリフライトに、Origin と Content-Type を許可して答える', async () => {
+        const res = await app.request(PATH, {
+          method: 'OPTIONS',
+          headers: {
+            Origin: ORIGIN,
+            'Access-Control-Request-Method': 'POST',
+            'Access-Control-Request-Headers': 'content-type',
+          },
+        });
+
+        expect(res.status).toBe(204);
+        expect(res.headers.get('access-control-allow-origin')).toBe(ORIGIN);
+        expect(res.headers.get('access-control-allow-headers')).toMatch(
+          /content-type/iu,
+        );
+      });
+
+      it('application/reports+json のレポートを、種別・URL・本文だけ保存して 204 を返す', async () => {
+        const res = await sendReports([CSP_REPORT], { Origin: ORIGIN });
+
+        expect(res.status).toBe(204);
+        expect(insertReports).toHaveBeenCalledWith([
+          {
+            type: 'csp-violation',
+            url: 'https://k8o.me/blog/media-pseudos',
+            body: CSP_REPORT.body,
+          },
+        ]);
+      });
+
+      it('Origin の無いレポートも受ける', async () => {
+        const res = await sendReports([CSP_REPORT]);
+
+        expect(res.status).toBe(204);
+        expect(insertReports).toHaveBeenCalledOnce();
+      });
+
+      it('main のクライアントのエラーを application/json で受ける', async () => {
+        const res = await sendJson(PATH, [
+          {
+            type: 'client-error',
+            age: 0,
+            url: 'https://k8o.me/',
+            user_agent: 'Mozilla/5.0',
+            body: { name: 'TypeError', message: 'x is undefined' },
+          },
+        ]);
+
+        expect(res.status).toBe(204);
+        expect(insertReports).toHaveBeenCalledWith([
+          {
+            type: 'client-error',
+            url: 'https://k8o.me/',
+            body: { name: 'TypeError', message: 'x is undefined' },
+          },
+        ]);
+      });
+    });
+
+    describe('公開の GET', () => {
+      const PATH = '/public/browser-support';
+
+      it.each([
+        ['許可していない Origin', { Origin: 'https://evil.example' }],
+        ['Origin の無い', {}],
+      ])(
+        '%s からの GET にも * を返し、Vary に Origin を付けない',
+        async (_, headers) => {
+          const res = await app.request(PATH, { headers });
+
+          expect(res.status).toBe(200);
+          expect(res.headers.get('access-control-allow-origin')).toBe('*');
+          expect(res.headers.get('vary')).toBeNull();
+        },
+      );
+
+      it('HEAD は本文を返さず、GET と同じヘッダーを返す', async () => {
+        const res = await app.request(PATH, {
+          method: 'HEAD',
+          headers: { Origin: ORIGIN },
+        });
+
+        expect(res.status).toBe(200);
+        expect(res.headers.get('access-control-allow-origin')).toBe('*');
+        expect(res.headers.get('cache-control')).toBe(DAILY_CACHE_CONTROL);
+        await expect(res.text()).resolves.toBe('');
+      });
+    });
+
+    describe('GET /public/browser-support', () => {
+      const PATH = '/public/browser-support';
+
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
+      });
+
+      it('いまの時刻で選んだ機能と、直近30日の更新を返す', async () => {
+        const res = await app.request(PATH);
+
+        expect(res.status).toBe(200);
+        await expect(res.json()).resolves.toStrictEqual({
+          dataset: {
+            upstreamVersion: '3.34.2',
+            ingestedAt: '2026-07-19T06:00:00.000Z',
+          },
+          features: [ANCHOR_POSITIONING, GRID],
+          recentChanges: [FEATURE_CHANGE],
+          generatedAt: '2026-07-20T00:00:00.000Z',
+        });
+        expect(findRecentFeatureChanges).toHaveBeenCalledWith(
+          '2026-06-20T00:00:00.000Z',
+          100,
+        );
+      });
+
+      it('CDN に1時間持たせ、DB が落ちても古い値を返させる', async () => {
+        const res = await app.request(PATH);
+
+        expect(res.headers.get('cache-control')).toBe(DAILY_CACHE_CONTROL);
+      });
+    });
+
+    describe('GET /public/browser-support/recent-changes', () => {
+      const PATH = '/public/browser-support/recent-changes';
+
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
+      });
+
+      it('直近30日の更新だけを返し、機能の一覧は読まない', async () => {
+        const res = await app.request(PATH);
+
+        expect(res.status).toBe(200);
+        await expect(res.json()).resolves.toStrictEqual({
+          recentChanges: [FEATURE_CHANGE],
+        });
+        expect(findRecentFeatureChanges).toHaveBeenCalledWith(
+          '2026-06-20T00:00:00.000Z',
+          100,
+        );
+        expect(findActiveDataset).not.toHaveBeenCalled();
+      });
+
+      it('CDN に1時間持たせ、DB が落ちても古い値を返させる', async () => {
+        const res = await app.request(PATH);
+
+        expect(res.headers.get('cache-control')).toBe(DAILY_CACHE_CONTROL);
+      });
+    });
+
+    describe('GET /public/browser-support/features/:featureId', () => {
+      const PATH = '/public/browser-support/features';
+
+      it('機能の状態を返す', async () => {
+        const res = await app.request(`${PATH}/grid`);
+
+        expect(res.status).toBe(200);
+        expect(res.headers.get('cache-control')).toBe(DAILY_CACHE_CONTROL);
+        await expect(res.json()).resolves.toStrictEqual({ feature: GRID });
+      });
+
+      it('旧い ID は redirects で今の機能に解決する', async () => {
+        const res = await app.request(`${PATH}/old-grid`);
+
+        await expect(res.json()).resolves.toStrictEqual({ feature: GRID });
+      });
+    });
+
+    describe('GET /public/browser-support/health', () => {
+      const PATH = '/public/browser-support/health';
+
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-07-20T09:00:00.000Z'));
+        stubRuns([NOOP_RUN]);
+      });
+
+      it('同期が30時間以内に成功し、active のデータがあれば、ok と active のフロアを 200 で返す', async () => {
+        const res = await app.request(PATH);
+
+        expect(res.status).toBe(200);
+        await expect(res.json()).resolves.toStrictEqual({
+          status: 'ok',
+          dataset: {
+            upstreamVersion: '3.34.2',
+            ingestedAt: '2026-07-19T06:00:00.000Z',
+            minVersions: { chrome: '120' },
+          },
+          lastSuccessAt: '2026-07-19T06:00:00.000Z',
+          lastRun: NOOP_RUN,
+        });
+      });
+
+      it('監視がいつも今の状態を読めるよう、CDN にもブラウザにも持たせない', async () => {
+        const res = await app.request(PATH);
+
+        expect(res.headers.get('cache-control')).toBe('no-store');
+        expect(res.headers.get('access-control-allow-origin')).toBe('*');
+      });
+
+      it('最後の run から続けて失敗していても、それより前の成功を心拍として数える', async () => {
+        const cronFailedRun = {
+          createdAt: '2026-07-20T06:00:00.000Z',
+          result: 'fetch_failed',
+          trigger: 'cron',
+        } as const;
+        const manualFailedRun = {
+          createdAt: '2026-07-19T12:00:00.000Z',
+          result: 'validation_failed',
+          trigger: 'manual',
+        } as const;
+        stubRuns([cronFailedRun, manualFailedRun, NOOP_RUN]);
+
+        const res = await app.request(PATH);
+
+        expect(res.status).toBe(200);
+        await expect(res.json()).resolves.toMatchObject({
+          status: 'ok',
+          lastSuccessAt: '2026-07-19T06:00:00.000Z',
+          lastRun: cronFailedRun,
+        });
+      });
+
+      it.each(['applied', 'skipped_major'] as const)(
+        '%s の run も心拍として数える',
+        async (result) => {
+          stubRuns([{ ...NOOP_RUN, result }]);
+
+          const res = await app.request(PATH);
+
+          expect(res.status).toBe(200);
+        },
+      );
+    });
+
+    describe('GET /public/reading-list', () => {
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
+        vi.mocked(findDigestsSince).mockResolvedValue([]);
+      });
+
+      it('直近90日の記事を、日ごとのまとめに入れて新しい日から返す', async () => {
+        vi.mocked(findDigestsSince).mockResolvedValue([
+          {
+            date: '2026-07-18',
+            overview: 'CSS の話が中心の日。',
+            picks: [{ articleId: 10, reason: '書き方が変わる。' }],
+            topics: [],
+            createdAt: '2026-07-19T00:05:00.000Z',
+          },
+        ]);
+
+        const res = await app.request('/public/reading-list');
+
+        expect(res.status).toBe(200);
+        expect(res.headers.get('cache-control')).toBe(DAILY_CACHE_CONTROL);
+        await expect(res.json()).resolves.toStrictEqual({
+          days: [
+            {
+              date: '2026-07-18',
+              articleCount: 1,
+              overview: 'CSS の話が中心の日。',
+              picks: [
+                { article: SUMMARIZED_ARTICLE, reason: '書き方が変わる。' },
+              ],
+              topics: [],
+              remainingArticles: [],
+            },
+            {
+              date: '2026-07-17',
+              articleCount: 1,
+              overview: null,
+              picks: [],
+              topics: [],
+              remainingArticles: [DESCRIBED_ARTICLE],
+            },
+            {
+              date: '2026-07-16',
+              articleCount: 1,
+              overview: null,
+              picks: [],
+              topics: [],
+              remainingArticles: [BARE_ARTICLE],
+            },
+          ],
+        });
+        expect(findRecentArticles).toHaveBeenCalledWith(
+          '2026-04-21T00:00:00.000Z',
+        );
+      });
+
+      it('本文から作った ETag を付ける', async () => {
+        const res = await app.request('/public/reading-list');
+
+        expect(res.headers.get('etag')).toMatch(/^"[0-9a-f]{40}"$/u);
+      });
+
+      it('同じ ETag の If-None-Match には、本文を送らずに 304 を返し、Cache-Control と ETag を保つ', async () => {
+        const etag = await readingListEtag();
+
+        const res = await app.request('/public/reading-list', {
+          headers: { 'If-None-Match': etag },
+        });
+
+        expect(res.status).toBe(304);
+        await expect(res.text()).resolves.toBe('');
+        expect(res.headers.get('etag')).toBe(etag);
+        expect(res.headers.get('cache-control')).toBe(DAILY_CACHE_CONTROL);
+      });
+    });
+
+    describe('GET /public/reading-list/latest', () => {
+      const PATH = '/public/reading-list/latest';
+
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
+        vi.mocked(findLatestDigestBetween).mockResolvedValue({
+          date: '2026-07-17',
+          overview: 'ブラウザの説明の日。',
+          picks: [{ articleId: 11, reason: '仕様が固まった。' }],
+          topics: [],
+        });
+      });
+
+      it('まとめのある最新の日を、記事の本文や画像まで含めて返す', async () => {
+        const res = await app.request(PATH);
+
+        expect(res.status).toBe(200);
+        await expect(res.json()).resolves.toStrictEqual({
+          day: {
+            date: '2026-07-17',
+            articleCount: 1,
+            overview: 'ブラウザの説明の日。',
+            picks: [{ article: DESCRIBED_ARTICLE, reason: '仕様が固まった。' }],
+            topics: [],
+            remainingArticles: [],
+          },
+        });
+      });
+
+      it('GET /public/reading-list の同じ日と同じ値を返す', async () => {
+        vi.mocked(findDigestsSince).mockResolvedValue([
+          {
+            date: '2026-07-17',
+            overview: 'ブラウザの説明の日。',
+            picks: [{ articleId: 11, reason: '仕様が固まった。' }],
+            topics: [],
+            createdAt: '2026-07-18T00:05:00.000Z',
+          },
+        ]);
+        const list = await (await app.request('/public/reading-list')).json();
+
+        const res = await app.request(PATH);
+
+        await expect(res.json()).resolves.toStrictEqual({
+          day: list.days.find(
+            ({ date }: { date: string }) => date === '2026-07-17',
+          ),
+        });
+      });
+
+      it('直近90日の出した日のまとめから選び、その日の始まり（日本時間）からの記事を読む', async () => {
+        await app.request(PATH);
+
+        expect(findLatestDigestBetween).toHaveBeenCalledWith(
+          '2026-04-21',
+          '2026-07-20',
+        );
+        expect(findRecentArticles).toHaveBeenCalledWith(
+          '2026-07-16T15:00:00.000Z',
+        );
+      });
+
+      it('CDN に1時間持たせ、本文から作った ETag を付ける', async () => {
+        const res = await app.request(PATH);
+
+        expect(res.headers.get('cache-control')).toBe(DAILY_CACHE_CONTROL);
+        expect(res.headers.get('etag')).toMatch(/^"[0-9a-f]{40}"$/u);
+      });
+    });
+
+    describe('GET /public/reading-list/feed', () => {
+      const PATH = '/public/reading-list/feed';
+
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
+        vi.mocked(findDigestsSince).mockResolvedValue(DIGESTS);
+      });
+
+      it('まとめのある日を 1 日 1 件の HTML にし、self を k8o.me の URL にした RSS で返す', async () => {
+        const res = await app.request(PATH);
+
+        expect(res.status).toBe(200);
+        expect(res.headers.get('content-type')).toBe(
+          'application/rss+xml; charset=utf-8',
+        );
+        expect(res.headers.get('cache-control')).toBe(DAILY_CACHE_CONTROL);
+        await expect(res.text()).resolves.toBe(
+          '<?xml version="1.0" encoding="UTF-8"?>' +
+            '<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">' +
+            '<channel>' +
+            '<title>k8o Readings</title>' +
+            '<description>AIとWebフロントエンドまわりの記事を、日ごとにまとめています。</description>' +
+            '<link>https://k8o.me/reading-list</link>' +
+            '<atom:link href="https://k8o.me/reading-list/feed" rel="self" type="application/rss+xml"/>' +
+            '<language>ja</language>' +
+            '<item>' +
+            '<title>7月18日(土)のReadings</title>' +
+            '<description>' +
+            '&lt;p&gt;CSS の話が中心の日。&lt;/p&gt;' +
+            '&lt;h3&gt;話題&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;CSS の解説が出た（1件）&lt;/li&gt;&lt;/ul&gt;' +
+            '&lt;p&gt;まとめはClaudeが書いています。&lt;/p&gt;' +
+            '</description>' +
+            '<link>https://k8o.me/reading-list#2026-07-18</link>' +
+            '<guid isPermaLink="false">https://k8o.me/reading-list#2026-07-18</guid>' +
+            '<pubDate>Sun, 19 Jul 2026 00:05:00 GMT</pubDate>' +
+            '</item>' +
+            '<item>' +
+            '<title>7月17日(金)のReadings</title>' +
+            '<description>' +
+            '&lt;p&gt;ブラウザの &amp;lt;更新&amp;gt; が中心の日。&lt;/p&gt;' +
+            '&lt;h3&gt;注目の記事&lt;/h3&gt;&lt;ul&gt;' +
+            '&lt;li&gt;&lt;a href=&quot;https://example.com/b?x=1&amp;amp;y=2&quot;&gt;説明だけの記事&lt;/a&gt;（Example &amp;amp; Blog）&lt;br&gt;書き方が変わる&lt;/li&gt;' +
+            '&lt;/ul&gt;' +
+            '&lt;p&gt;まとめはClaudeが書いています。&lt;/p&gt;' +
+            '</description>' +
+            '<link>https://k8o.me/reading-list#2026-07-17</link>' +
+            '<guid isPermaLink="false">https://k8o.me/reading-list#2026-07-17</guid>' +
+            '<pubDate>Sat, 18 Jul 2026 00:05:00 GMT</pubDate>' +
+            '</item>' +
+            '</channel>' +
+            '</rss>',
+        );
+        expect(findRecentArticles).toHaveBeenCalledWith(
+          '2026-04-21T00:00:00.000Z',
+        );
+        expect(findDigestsSince).toHaveBeenCalledWith('2026-04-21');
+      });
+
+      it('同じ ETag の If-None-Match には、本文を送らずに 304 を返し、Cache-Control と ETag を保つ', async () => {
+        const etag = String((await app.request(PATH)).headers.get('etag'));
+
+        const res = await app.request(PATH, {
+          headers: { 'If-None-Match': etag },
+        });
+
+        expect(etag).toMatch(/^"[0-9a-f]{40}"$/u);
+        expect(res.status).toBe(304);
+        await expect(res.text()).resolves.toBe('');
+        expect(res.headers.get('etag')).toBe(etag);
+        expect(res.headers.get('cache-control')).toBe(DAILY_CACHE_CONTROL);
+      });
+    });
+
+    describe('GET /public/push-logs', () => {
+      it('50件を上限に読んだ通知の履歴を返し、CDN に10分置く', async () => {
+        const res = await app.request('/public/push-logs');
+
+        expect(res.status).toBe(200);
+        expect(res.headers.get('cache-control')).toBe(
+          'public, max-age=60, s-maxage=600, stale-while-revalidate=86400, stale-if-error=86400',
+        );
+        await expect(res.json()).resolves.toStrictEqual({ logs: [PUSH_LOG] });
+        expect(findPublicPushLogs).toHaveBeenCalledWith(50);
+      });
+    });
+  });
+
+  describe('異常系', () => {
+    describe('CORS と CSRF', () => {
       it('許可していない Origin のプリフライトには、Origin を許可しない', async () => {
         const res = await app.request(VIEWS_PATH, {
           method: 'OPTIONS',
@@ -329,25 +1009,8 @@ describe('公開 API', () => {
         },
       );
     });
-  });
 
-  describe('ローカルの main からの呼び出し', () => {
-    describe('正常系', () => {
-      it.each([
-        'https://main.k8o.localhost',
-        'https://main.k8o.localhost:1355',
-        'https://api-dev-server.main.k8o.localhost:1355',
-      ])('dev サーバーでは %s からの POST を通す', async (origin) => {
-        vi.stubEnv('NODE_ENV', 'development');
-
-        const res = await post(VIEWS_PATH, { Origin: origin });
-
-        expect(res.status).toBe(204);
-        expect(res.headers.get('access-control-allow-origin')).toBe(origin);
-      });
-    });
-
-    describe('異常系', () => {
+    describe('ローカルの main からの呼び出し', () => {
       it('dev サーバーでなければ、ローカルの main からの POST も 403 にする', async () => {
         vi.stubEnv('NODE_ENV', 'production');
 
@@ -375,21 +1038,8 @@ describe('公開 API', () => {
         },
       );
     });
-  });
 
-  describe('POST /public/blogs/:slug/views', () => {
-    describe('正常系', () => {
-      it('公開済みの記事を数えて 204 を返し、Origin を許可する', async () => {
-        const res = await post(VIEWS_PATH, { Origin: ORIGIN });
-
-        expect(res.status).toBe(204);
-        expect(res.headers.get('access-control-allow-origin')).toBe(ORIGIN);
-        expect(findPublishedBlogId).toHaveBeenCalledWith('media-pseudos');
-        expect(incrementBlogView).toHaveBeenCalledWith(7);
-      });
-    });
-
-    describe('異常系', () => {
+    describe('POST /public/blogs/:slug/views', () => {
       it('公開済みの記事が無ければ 404 を返す', async () => {
         vi.mocked(findPublishedBlogId).mockResolvedValue(null);
 
@@ -443,65 +1093,7 @@ describe('公開 API', () => {
       });
     });
 
-    describe('エッジケース', () => {
-      it('本文の上限を超えたら 413 を返す', async () => {
-        const res = await app.request(VIEWS_PATH, {
-          method: 'POST',
-          headers: { Origin: ORIGIN, 'Content-Type': 'text/plain' },
-          body: 'a'.repeat(64 * 1024 + 1),
-        });
-
-        expect(res.status).toBe(413);
-        expect(res.headers.get('access-control-allow-origin')).toBe(ORIGIN);
-        expect(incrementBlogView).not.toHaveBeenCalled();
-      });
-
-      it('Content-Length で上限を超えると分かれば、本文を読まずに 413 を返す', async () => {
-        const res = await app.request(VIEWS_PATH, {
-          method: 'POST',
-          headers: {
-            Origin: ORIGIN,
-            'Content-Type': 'text/plain',
-            'Content-Length': String(64 * 1024 + 1),
-          },
-          body: 'a',
-        });
-
-        expect(res.status).toBe(413);
-      });
-    });
-  });
-
-  describe('POST /public/inquiries', () => {
-    describe('正常系', () => {
-      it('お問い合わせを保存して 204 を返す', async () => {
-        const res = await sendJson('/public/inquiries', {
-          message: '質問です',
-        });
-
-        expect(res.status).toBe(204);
-        expect(res.headers.get('access-control-allow-origin')).toBe(ORIGIN);
-        expect(insertInquiry).toHaveBeenCalledWith('質問です');
-      });
-
-      it('JSON のプリフライトに Content-Type を許可して答える', async () => {
-        const res = await app.request('/public/inquiries', {
-          method: 'OPTIONS',
-          headers: {
-            Origin: ORIGIN,
-            'Access-Control-Request-Method': 'POST',
-            'Access-Control-Request-Headers': 'content-type',
-          },
-        });
-
-        expect(res.status).toBe(204);
-        expect(res.headers.get('access-control-allow-headers')).toMatch(
-          /content-type/iu,
-        );
-      });
-    });
-
-    describe('異常系', () => {
+    describe('POST /public/inquiries', () => {
       it.each([
         ['空の本文', { message: '' }],
         ['256字の本文', { message: 'あ'.repeat(256) }],
@@ -554,66 +1146,9 @@ describe('公開 API', () => {
       });
     });
 
-    describe('エッジケース', () => {
-      it('255字ちょうどは受け付ける', async () => {
-        const res = await sendJson('/public/inquiries', {
-          message: 'あ'.repeat(255),
-        });
+    describe('POST /public/blogs/:slug/feedback', () => {
+      const FEEDBACK_PATH = '/public/blogs/media-pseudos/feedback';
 
-        expect(res.status).toBe(204);
-      });
-    });
-  });
-
-  describe('POST /public/blogs/:slug/feedback', () => {
-    const FEEDBACK_PATH = '/public/blogs/media-pseudos/feedback';
-
-    describe('正常系', () => {
-      it('評価とコメントを公開済みの記事に紐付けて保存する', async () => {
-        const res = await sendJson(FEEDBACK_PATH, {
-          feedbackId: 1,
-          comment: '分かりやすかった',
-        });
-
-        expect(res.status).toBe(204);
-        expect(findPublishedBlogId).toHaveBeenCalledWith('media-pseudos');
-        expect(insertBlogFeedback).toHaveBeenCalledWith({
-          blogId: 7,
-          feedbackId: 1,
-          message: '分かりやすかった',
-        });
-      });
-
-      it('評価の無いコメントだけのフィードバックも受け付ける', async () => {
-        const res = await sendJson(FEEDBACK_PATH, {
-          feedbackId: null,
-          comment: '続きが読みたい',
-        });
-
-        expect(res.status).toBe(204);
-        expect(insertBlogFeedback).toHaveBeenCalledWith({
-          blogId: 7,
-          feedbackId: null,
-          message: '続きが読みたい',
-        });
-      });
-
-      it('評価だけのときはコメントを null で保存する', async () => {
-        const res = await sendJson(FEEDBACK_PATH, {
-          feedbackId: 2,
-          comment: '',
-        });
-
-        expect(res.status).toBe(204);
-        expect(insertBlogFeedback).toHaveBeenCalledWith({
-          blogId: 7,
-          feedbackId: 2,
-          message: null,
-        });
-      });
-    });
-
-    describe('異常系', () => {
       it.each([
         ['評価もコメントも無い', { feedbackId: null, comment: '' }],
         ['画面に無い評価の', { feedbackId: 3, comment: '' }],
@@ -638,66 +1173,9 @@ describe('公開 API', () => {
       });
     });
 
-    describe('エッジケース', () => {
-      it('500字ちょうどのコメントは受け付ける', async () => {
-        const res = await sendJson(FEEDBACK_PATH, {
-          feedbackId: null,
-          comment: 'あ'.repeat(500),
-        });
+    describe('/public/push-subscriptions', () => {
+      const PATH = '/public/push-subscriptions';
 
-        expect(res.status).toBe(204);
-      });
-    });
-  });
-
-  describe('/public/push-subscriptions', () => {
-    const PATH = '/public/push-subscriptions';
-
-    describe('正常系', () => {
-      it('購読を endpoint のホストと一緒に保存する', async () => {
-        const res = await sendJson(PATH, {
-          endpoint: ENDPOINT,
-          keys: { p256dh: P256DH, auth: AUTH },
-        });
-
-        expect(res.status).toBe(204);
-        expect(insertSubscription).toHaveBeenCalledWith({
-          endpoint: ENDPOINT,
-          endpointHost: 'fcm.googleapis.com',
-          p256dh: P256DH,
-          auth: AUTH,
-        });
-      });
-
-      it('DELETE は endpoint と auth が一致する購読を消す', async () => {
-        const res = await sendJson(
-          PATH,
-          { endpoint: ENDPOINT, auth: AUTH },
-          { method: 'DELETE' },
-        );
-
-        expect(res.status).toBe(204);
-        expect(deleteSubscription).toHaveBeenCalledWith(ENDPOINT, AUTH);
-      });
-
-      it('DELETE のプリフライトにメソッドを許可して答える', async () => {
-        const res = await app.request(PATH, {
-          method: 'OPTIONS',
-          headers: {
-            Origin: ORIGIN,
-            'Access-Control-Request-Method': 'DELETE',
-            'Access-Control-Request-Headers': 'content-type',
-          },
-        });
-
-        expect(res.status).toBe(204);
-        expect(res.headers.get('access-control-allow-methods')).toMatch(
-          /DELETE/u,
-        );
-      });
-    });
-
-    describe('異常系', () => {
       it.each([
         [
           'Push サービスでない',
@@ -789,92 +1267,23 @@ describe('公開 API', () => {
         expect(deleteSubscription).not.toHaveBeenCalled();
       });
     });
-  });
-  describe('POST /public/reports', () => {
-    const PATH = '/public/reports';
-    const CSP_REPORT = {
-      age: 12,
-      type: 'csp-violation',
-      url: 'https://k8o.me/blog/media-pseudos',
-      user_agent: 'Mozilla/5.0',
-      body: {
-        documentURL: 'https://k8o.me/blog/media-pseudos',
-        effectiveDirective: 'connect-src',
-        blockedURL: 'https://evil.example/collect',
-      },
-    };
 
-    // ブラウザの Reporting API が送る形（Origin は Chromium 134 より前だと付かない）
-    const sendReports = (body: unknown, headers: Record<string, string> = {}) =>
-      Promise.resolve(
-        app.request(PATH, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/reports+json', ...headers },
-          body: JSON.stringify(body),
-        }),
-      );
+    describe('POST /public/reports', () => {
+      const PATH = '/public/reports';
 
-    describe('正常系', () => {
-      it('Chromium と同じ形のプリフライトに、Origin と Content-Type を許可して答える', async () => {
-        const res = await app.request(PATH, {
-          method: 'OPTIONS',
-          headers: {
-            Origin: ORIGIN,
-            'Access-Control-Request-Method': 'POST',
-            'Access-Control-Request-Headers': 'content-type',
-          },
-        });
-
-        expect(res.status).toBe(204);
-        expect(res.headers.get('access-control-allow-origin')).toBe(ORIGIN);
-        expect(res.headers.get('access-control-allow-headers')).toMatch(
-          /content-type/iu,
+      // ブラウザの Reporting API が送る形（Origin は Chromium 134 より前だと付かない）
+      const sendReports = (
+        body: unknown,
+        headers: Record<string, string> = {},
+      ) =>
+        Promise.resolve(
+          app.request(PATH, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/reports+json', ...headers },
+            body: JSON.stringify(body),
+          }),
         );
-      });
 
-      it('application/reports+json のレポートを、種別・URL・本文だけ保存して 204 を返す', async () => {
-        const res = await sendReports([CSP_REPORT], { Origin: ORIGIN });
-
-        expect(res.status).toBe(204);
-        expect(insertReports).toHaveBeenCalledWith([
-          {
-            type: 'csp-violation',
-            url: 'https://k8o.me/blog/media-pseudos',
-            body: CSP_REPORT.body,
-          },
-        ]);
-      });
-
-      it('Origin の無いレポートも受ける', async () => {
-        const res = await sendReports([CSP_REPORT]);
-
-        expect(res.status).toBe(204);
-        expect(insertReports).toHaveBeenCalledOnce();
-      });
-
-      it('main のクライアントのエラーを application/json で受ける', async () => {
-        const res = await sendJson(PATH, [
-          {
-            type: 'client-error',
-            age: 0,
-            url: 'https://k8o.me/',
-            user_agent: 'Mozilla/5.0',
-            body: { name: 'TypeError', message: 'x is undefined' },
-          },
-        ]);
-
-        expect(res.status).toBe(204);
-        expect(insertReports).toHaveBeenCalledWith([
-          {
-            type: 'client-error',
-            url: 'https://k8o.me/',
-            body: { name: 'TypeError', message: 'x is undefined' },
-          },
-        ]);
-      });
-    });
-
-    describe('異常系', () => {
       it('許可していない Origin のプリフライトには、Origin を許可しない', async () => {
         const res = await app.request(PATH, {
           method: 'OPTIONS',
@@ -994,64 +1403,9 @@ describe('公開 API', () => {
       });
     });
 
-    describe('エッジケース', () => {
-      it('空の配列は 204 を返す', async () => {
-        const res = await sendReports([]);
+    describe('公開の GET', () => {
+      const PATH = '/public/browser-support';
 
-        expect(res.status).toBe(204);
-      });
-
-      it('どの項目も上限ちょうどのレポートは保存する', async () => {
-        const report = {
-          ...CSP_REPORT,
-          type: 'a'.repeat(64),
-          url: `https://k8o.me/${'a'.repeat(2033)}`,
-          user_agent: 'a'.repeat(512),
-          body: { sample: 'a'.repeat(8192 - '{"sample":""}'.length) },
-        };
-
-        const res = await sendReports([report]);
-
-        expect(res.status).toBe(204);
-        expect(insertReports).toHaveBeenCalledWith([
-          { type: report.type, url: report.url, body: report.body },
-        ]);
-      });
-    });
-  });
-
-  describe('公開の GET', () => {
-    const PATH = '/public/browser-support';
-
-    describe('正常系', () => {
-      it.each([
-        ['許可していない Origin', { Origin: 'https://evil.example' }],
-        ['Origin の無い', {}],
-      ])(
-        '%s からの GET にも * を返し、Vary に Origin を付けない',
-        async (_, headers) => {
-          const res = await app.request(PATH, { headers });
-
-          expect(res.status).toBe(200);
-          expect(res.headers.get('access-control-allow-origin')).toBe('*');
-          expect(res.headers.get('vary')).toBeNull();
-        },
-      );
-
-      it('HEAD は本文を返さず、GET と同じヘッダーを返す', async () => {
-        const res = await app.request(PATH, {
-          method: 'HEAD',
-          headers: { Origin: ORIGIN },
-        });
-
-        expect(res.status).toBe(200);
-        expect(res.headers.get('access-control-allow-origin')).toBe('*');
-        expect(res.headers.get('cache-control')).toBe(DAILY_CACHE_CONTROL);
-        await expect(res.text()).resolves.toBe('');
-      });
-    });
-
-    describe('異常系', () => {
       it.each([
         ['GET', `${PATH}?v=1`],
         ['GET', `${PATH}?`],
@@ -1102,121 +1456,10 @@ describe('公開 API', () => {
         });
       });
     });
-  });
 
-  describe('GET /public/browser-support', () => {
-    const PATH = '/public/browser-support';
+    describe('GET /public/browser-support/features/:featureId', () => {
+      const PATH = '/public/browser-support/features';
 
-    beforeEach(() => {
-      vi.useFakeTimers({ toFake: ['Date'] });
-      vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
-    });
-
-    describe('正常系', () => {
-      it('いまの時刻で選んだ機能と、直近30日の更新を返す', async () => {
-        const res = await app.request(PATH);
-
-        expect(res.status).toBe(200);
-        await expect(res.json()).resolves.toStrictEqual({
-          dataset: {
-            upstreamVersion: '3.34.2',
-            ingestedAt: '2026-07-19T06:00:00.000Z',
-          },
-          features: [ANCHOR_POSITIONING, GRID],
-          recentChanges: [FEATURE_CHANGE],
-          generatedAt: '2026-07-20T00:00:00.000Z',
-        });
-        expect(findRecentFeatureChanges).toHaveBeenCalledWith(
-          '2026-06-20T00:00:00.000Z',
-          100,
-        );
-      });
-
-      it('CDN に1時間持たせ、DB が落ちても古い値を返させる', async () => {
-        const res = await app.request(PATH);
-
-        expect(res.headers.get('cache-control')).toBe(DAILY_CACHE_CONTROL);
-      });
-    });
-
-    describe('エッジケース', () => {
-      it('同期前で active のデータが無くても、更新の履歴は返す', async () => {
-        vi.mocked(findActiveDataset).mockResolvedValue(null);
-
-        const res = await app.request(PATH);
-
-        expect(res.status).toBe(200);
-        await expect(res.json()).resolves.toStrictEqual({
-          dataset: null,
-          features: [],
-          recentChanges: [FEATURE_CHANGE],
-          generatedAt: '2026-07-20T00:00:00.000Z',
-        });
-      });
-    });
-  });
-
-  describe('GET /public/browser-support/recent-changes', () => {
-    const PATH = '/public/browser-support/recent-changes';
-
-    beforeEach(() => {
-      vi.useFakeTimers({ toFake: ['Date'] });
-      vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
-    });
-
-    describe('正常系', () => {
-      it('直近30日の更新だけを返し、機能の一覧は読まない', async () => {
-        const res = await app.request(PATH);
-
-        expect(res.status).toBe(200);
-        await expect(res.json()).resolves.toStrictEqual({
-          recentChanges: [FEATURE_CHANGE],
-        });
-        expect(findRecentFeatureChanges).toHaveBeenCalledWith(
-          '2026-06-20T00:00:00.000Z',
-          100,
-        );
-        expect(findActiveDataset).not.toHaveBeenCalled();
-      });
-
-      it('CDN に1時間持たせ、DB が落ちても古い値を返させる', async () => {
-        const res = await app.request(PATH);
-
-        expect(res.headers.get('cache-control')).toBe(DAILY_CACHE_CONTROL);
-      });
-    });
-
-    describe('エッジケース', () => {
-      it('直近30日に更新が無ければ、空の配列を返す', async () => {
-        vi.mocked(findRecentFeatureChanges).mockResolvedValue([]);
-
-        const res = await app.request(PATH);
-
-        await expect(res.json()).resolves.toStrictEqual({ recentChanges: [] });
-      });
-    });
-  });
-
-  describe('GET /public/browser-support/features/:featureId', () => {
-    const PATH = '/public/browser-support/features';
-
-    describe('正常系', () => {
-      it('機能の状態を返す', async () => {
-        const res = await app.request(`${PATH}/grid`);
-
-        expect(res.status).toBe(200);
-        expect(res.headers.get('cache-control')).toBe(DAILY_CACHE_CONTROL);
-        await expect(res.json()).resolves.toStrictEqual({ feature: GRID });
-      });
-
-      it('旧い ID は redirects で今の機能に解決する', async () => {
-        const res = await app.request(`${PATH}/old-grid`);
-
-        await expect(res.json()).resolves.toStrictEqual({ feature: GRID });
-      });
-    });
-
-    describe('異常系', () => {
       it.each([
         ['データに無い ID', 'unknown-feature', ACTIVE_DATASET],
         ['同期前の', 'grid', null],
@@ -1257,95 +1500,15 @@ describe('公開 API', () => {
       );
     });
 
-    describe('エッジケース', () => {
-      it('100字の ID は受け付けて DB を読む', async () => {
-        const res = await app.request(`${PATH}/${'a'.repeat(100)}`);
+    describe('GET /public/browser-support/health', () => {
+      const PATH = '/public/browser-support/health';
 
-        expect(res.status).toBe(404);
-        expect(findActiveDataset).toHaveBeenCalledOnce();
-      });
-    });
-  });
-
-  describe('GET /public/browser-support/health', () => {
-    const PATH = '/public/browser-support/health';
-    const NOOP_RUN = {
-      createdAt: '2026-07-19T06:00:00.000Z',
-      result: 'noop',
-      trigger: 'cron',
-    } as const;
-    // 読む件数を減らしても気づけるよう、固定の配列ではなく、渡された件数だけを新しい順に返す
-    const stubRuns = (runs: SyncRunSummary[]) =>
-      vi
-        .mocked(findRecentSyncRuns)
-        .mockImplementation((limit) => Promise.resolve(runs.slice(0, limit)));
-
-    beforeEach(() => {
-      vi.useFakeTimers({ toFake: ['Date'] });
-      vi.setSystemTime(new Date('2026-07-20T09:00:00.000Z'));
-      stubRuns([NOOP_RUN]);
-    });
-
-    describe('正常系', () => {
-      it('同期が30時間以内に成功し、active のデータがあれば、ok と active のフロアを 200 で返す', async () => {
-        const res = await app.request(PATH);
-
-        expect(res.status).toBe(200);
-        await expect(res.json()).resolves.toStrictEqual({
-          status: 'ok',
-          dataset: {
-            upstreamVersion: '3.34.2',
-            ingestedAt: '2026-07-19T06:00:00.000Z',
-            minVersions: { chrome: '120' },
-          },
-          lastSuccessAt: '2026-07-19T06:00:00.000Z',
-          lastRun: NOOP_RUN,
-        });
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-07-20T09:00:00.000Z'));
+        stubRuns([NOOP_RUN]);
       });
 
-      it('監視がいつも今の状態を読めるよう、CDN にもブラウザにも持たせない', async () => {
-        const res = await app.request(PATH);
-
-        expect(res.headers.get('cache-control')).toBe('no-store');
-        expect(res.headers.get('access-control-allow-origin')).toBe('*');
-      });
-
-      it('最後の run から続けて失敗していても、それより前の成功を心拍として数える', async () => {
-        const cronFailedRun = {
-          createdAt: '2026-07-20T06:00:00.000Z',
-          result: 'fetch_failed',
-          trigger: 'cron',
-        } as const;
-        const manualFailedRun = {
-          createdAt: '2026-07-19T12:00:00.000Z',
-          result: 'validation_failed',
-          trigger: 'manual',
-        } as const;
-        stubRuns([cronFailedRun, manualFailedRun, NOOP_RUN]);
-
-        const res = await app.request(PATH);
-
-        expect(res.status).toBe(200);
-        await expect(res.json()).resolves.toMatchObject({
-          status: 'ok',
-          lastSuccessAt: '2026-07-19T06:00:00.000Z',
-          lastRun: cronFailedRun,
-        });
-      });
-
-      it.each(['applied', 'skipped_major'] as const)(
-        '%s の run も心拍として数える',
-        async (result) => {
-          stubRuns([{ ...NOOP_RUN, result }]);
-
-          const res = await app.request(PATH);
-
-          expect(res.status).toBe(200);
-        },
-      );
-    });
-
-    describe('異常系', () => {
       it('最後の成功から30時間たったら、stale を 503 で返し、キャッシュさせない', async () => {
         vi.setSystemTime(new Date('2026-07-20T12:00:00.000Z'));
 
@@ -1410,116 +1573,13 @@ describe('公開 API', () => {
       );
     });
 
-    describe('エッジケース', () => {
-      it('最後の成功から30時間に1ミリ秒足りなければ ok のまま', async () => {
-        vi.setSystemTime(new Date('2026-07-20T11:59:59.999Z'));
-
-        const res = await app.request(PATH);
-
-        expect(res.status).toBe(200);
+    describe('GET /public/reading-list', () => {
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
+        vi.mocked(findDigestsSince).mockResolvedValue([]);
       });
 
-      it('同期の履歴が無ければ、stale を 503 で返す', async () => {
-        stubRuns([]);
-
-        const res = await app.request(PATH);
-
-        expect(res.status).toBe(503);
-        await expect(res.json()).resolves.toMatchObject({
-          status: 'stale',
-          lastSuccessAt: null,
-          lastRun: null,
-        });
-      });
-
-      it('query 付きの GET は DB を読まずに 400 を返す', async () => {
-        const res = await app.request(`${PATH}?v=1`);
-
-        expect(res.status).toBe(400);
-        expect(findRecentSyncRuns).not.toHaveBeenCalled();
-      });
-    });
-  });
-
-  describe('GET /public/reading-list', () => {
-    beforeEach(() => {
-      vi.useFakeTimers({ toFake: ['Date'] });
-      vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
-      vi.mocked(findDigestsSince).mockResolvedValue([]);
-    });
-
-    describe('正常系', () => {
-      it('直近90日の記事を、日ごとのまとめに入れて新しい日から返す', async () => {
-        vi.mocked(findDigestsSince).mockResolvedValue([
-          {
-            date: '2026-07-18',
-            overview: 'CSS の話が中心の日。',
-            picks: [{ articleId: 10, reason: '書き方が変わる。' }],
-            topics: [],
-            createdAt: '2026-07-19T00:05:00.000Z',
-          },
-        ]);
-
-        const res = await app.request('/public/reading-list');
-
-        expect(res.status).toBe(200);
-        expect(res.headers.get('cache-control')).toBe(DAILY_CACHE_CONTROL);
-        await expect(res.json()).resolves.toStrictEqual({
-          days: [
-            {
-              date: '2026-07-18',
-              articleCount: 1,
-              overview: 'CSS の話が中心の日。',
-              picks: [
-                { article: SUMMARIZED_ARTICLE, reason: '書き方が変わる。' },
-              ],
-              topics: [],
-              remainingArticles: [],
-            },
-            {
-              date: '2026-07-17',
-              articleCount: 1,
-              overview: null,
-              picks: [],
-              topics: [],
-              remainingArticles: [DESCRIBED_ARTICLE],
-            },
-            {
-              date: '2026-07-16',
-              articleCount: 1,
-              overview: null,
-              picks: [],
-              topics: [],
-              remainingArticles: [BARE_ARTICLE],
-            },
-          ],
-        });
-        expect(findRecentArticles).toHaveBeenCalledWith(
-          '2026-04-21T00:00:00.000Z',
-        );
-      });
-
-      it('本文から作った ETag を付ける', async () => {
-        const res = await app.request('/public/reading-list');
-
-        expect(res.headers.get('etag')).toMatch(/^"[0-9a-f]{40}"$/u);
-      });
-
-      it('同じ ETag の If-None-Match には、本文を送らずに 304 を返し、Cache-Control と ETag を保つ', async () => {
-        const etag = await readingListEtag();
-
-        const res = await app.request('/public/reading-list', {
-          headers: { 'If-None-Match': etag },
-        });
-
-        expect(res.status).toBe(304);
-        await expect(res.text()).resolves.toBe('');
-        expect(res.headers.get('etag')).toBe(etag);
-        expect(res.headers.get('cache-control')).toBe(DAILY_CACHE_CONTROL);
-      });
-    });
-
-    describe('異常系', () => {
       it('記事が変わると ETag も変わり、前の ETag の If-None-Match には本文を返す', async () => {
         const etag = await readingListEtag();
         vi.mocked(findRecentArticles).mockResolvedValue([SUMMARIZED_ARTICLE]);
@@ -1552,7 +1612,220 @@ describe('公開 API', () => {
       });
     });
 
-    describe('エッジケース', () => {
+    describe('GET /public/reading-list/feed', () => {
+      const PATH = '/public/reading-list/feed';
+
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
+        vi.mocked(findDigestsSince).mockResolvedValue(DIGESTS);
+      });
+
+      it('まとめが変わると、前の ETag の If-None-Match にも本文を返す', async () => {
+        const etag = String((await app.request(PATH)).headers.get('etag'));
+        vi.mocked(findDigestsSince).mockResolvedValue(DIGESTS.slice(0, 1));
+
+        const res = await app.request(PATH, {
+          headers: { 'If-None-Match': etag },
+        });
+
+        expect(res.status).toBe(200);
+        expect(res.headers.get('etag')).not.toBe(etag);
+        await expect(res.text()).resolves.not.toContain(
+          '<title>7月17日(金)のReadings</title>',
+        );
+      });
+    });
+  });
+
+  describe('エッジケース', () => {
+    describe('POST /public/blogs/:slug/views', () => {
+      it('本文の上限を超えたら 413 を返す', async () => {
+        const res = await app.request(VIEWS_PATH, {
+          method: 'POST',
+          headers: { Origin: ORIGIN, 'Content-Type': 'text/plain' },
+          body: 'a'.repeat(64 * 1024 + 1),
+        });
+
+        expect(res.status).toBe(413);
+        expect(res.headers.get('access-control-allow-origin')).toBe(ORIGIN);
+        expect(incrementBlogView).not.toHaveBeenCalled();
+      });
+
+      it('Content-Length で上限を超えると分かれば、本文を読まずに 413 を返す', async () => {
+        const res = await app.request(VIEWS_PATH, {
+          method: 'POST',
+          headers: {
+            Origin: ORIGIN,
+            'Content-Type': 'text/plain',
+            'Content-Length': String(64 * 1024 + 1),
+          },
+          body: 'a',
+        });
+
+        expect(res.status).toBe(413);
+      });
+    });
+
+    describe('POST /public/inquiries', () => {
+      it('255字ちょうどは受け付ける', async () => {
+        const res = await sendJson('/public/inquiries', {
+          message: 'あ'.repeat(255),
+        });
+
+        expect(res.status).toBe(204);
+      });
+    });
+
+    describe('POST /public/blogs/:slug/feedback', () => {
+      const FEEDBACK_PATH = '/public/blogs/media-pseudos/feedback';
+
+      it('500字ちょうどのコメントは受け付ける', async () => {
+        const res = await sendJson(FEEDBACK_PATH, {
+          feedbackId: null,
+          comment: 'あ'.repeat(500),
+        });
+
+        expect(res.status).toBe(204);
+      });
+    });
+
+    describe('POST /public/reports', () => {
+      const PATH = '/public/reports';
+
+      // ブラウザの Reporting API が送る形（Origin は Chromium 134 より前だと付かない）
+      const sendReports = (
+        body: unknown,
+        headers: Record<string, string> = {},
+      ) =>
+        Promise.resolve(
+          app.request(PATH, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/reports+json', ...headers },
+            body: JSON.stringify(body),
+          }),
+        );
+
+      it('空の配列は 204 を返す', async () => {
+        const res = await sendReports([]);
+
+        expect(res.status).toBe(204);
+      });
+
+      it('どの項目も上限ちょうどのレポートは保存する', async () => {
+        const report = {
+          ...CSP_REPORT,
+          type: 'a'.repeat(64),
+          url: `https://k8o.me/${'a'.repeat(2033)}`,
+          user_agent: 'a'.repeat(512),
+          body: { sample: 'a'.repeat(8192 - '{"sample":""}'.length) },
+        };
+
+        const res = await sendReports([report]);
+
+        expect(res.status).toBe(204);
+        expect(insertReports).toHaveBeenCalledWith([
+          { type: report.type, url: report.url, body: report.body },
+        ]);
+      });
+    });
+
+    describe('GET /public/browser-support', () => {
+      const PATH = '/public/browser-support';
+
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
+      });
+
+      it('同期前で active のデータが無くても、更新の履歴は返す', async () => {
+        vi.mocked(findActiveDataset).mockResolvedValue(null);
+
+        const res = await app.request(PATH);
+
+        expect(res.status).toBe(200);
+        await expect(res.json()).resolves.toStrictEqual({
+          dataset: null,
+          features: [],
+          recentChanges: [FEATURE_CHANGE],
+          generatedAt: '2026-07-20T00:00:00.000Z',
+        });
+      });
+    });
+
+    describe('GET /public/browser-support/recent-changes', () => {
+      const PATH = '/public/browser-support/recent-changes';
+
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
+      });
+
+      it('直近30日に更新が無ければ、空の配列を返す', async () => {
+        vi.mocked(findRecentFeatureChanges).mockResolvedValue([]);
+
+        const res = await app.request(PATH);
+
+        await expect(res.json()).resolves.toStrictEqual({ recentChanges: [] });
+      });
+    });
+
+    describe('GET /public/browser-support/features/:featureId', () => {
+      const PATH = '/public/browser-support/features';
+
+      it('100字の ID は受け付けて DB を読む', async () => {
+        const res = await app.request(`${PATH}/${'a'.repeat(100)}`);
+
+        expect(res.status).toBe(404);
+        expect(findActiveDataset).toHaveBeenCalledOnce();
+      });
+    });
+
+    describe('GET /public/browser-support/health', () => {
+      const PATH = '/public/browser-support/health';
+
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-07-20T09:00:00.000Z'));
+        stubRuns([NOOP_RUN]);
+      });
+
+      it('最後の成功から30時間に1ミリ秒足りなければ ok のまま', async () => {
+        vi.setSystemTime(new Date('2026-07-20T11:59:59.999Z'));
+
+        const res = await app.request(PATH);
+
+        expect(res.status).toBe(200);
+      });
+
+      it('同期の履歴が無ければ、stale を 503 で返す', async () => {
+        stubRuns([]);
+
+        const res = await app.request(PATH);
+
+        expect(res.status).toBe(503);
+        await expect(res.json()).resolves.toMatchObject({
+          status: 'stale',
+          lastSuccessAt: null,
+          lastRun: null,
+        });
+      });
+
+      it('query 付きの GET は DB を読まずに 400 を返す', async () => {
+        const res = await app.request(`${PATH}?v=1`);
+
+        expect(res.status).toBe(400);
+        expect(findRecentSyncRuns).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('GET /public/reading-list', () => {
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
+        vi.mocked(findDigestsSince).mockResolvedValue([]);
+      });
+
       const TODAY_ARTICLE = {
         ...BARE_ARTICLE,
         id: 21,
@@ -1608,81 +1881,21 @@ describe('公開 API', () => {
         expect(res.status).toBe(304);
       });
     });
-  });
 
-  describe('GET /public/reading-list/latest', () => {
-    const PATH = '/public/reading-list/latest';
+    describe('GET /public/reading-list/latest', () => {
+      const PATH = '/public/reading-list/latest';
 
-    beforeEach(() => {
-      vi.useFakeTimers({ toFake: ['Date'] });
-      vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
-      vi.mocked(findLatestDigestBetween).mockResolvedValue({
-        date: '2026-07-17',
-        overview: 'ブラウザの説明の日。',
-        picks: [{ articleId: 11, reason: '仕様が固まった。' }],
-        topics: [],
-      });
-    });
-
-    describe('正常系', () => {
-      it('まとめのある最新の日を、記事の本文や画像まで含めて返す', async () => {
-        const res = await app.request(PATH);
-
-        expect(res.status).toBe(200);
-        await expect(res.json()).resolves.toStrictEqual({
-          day: {
-            date: '2026-07-17',
-            articleCount: 1,
-            overview: 'ブラウザの説明の日。',
-            picks: [{ article: DESCRIBED_ARTICLE, reason: '仕様が固まった。' }],
-            topics: [],
-            remainingArticles: [],
-          },
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
+        vi.mocked(findLatestDigestBetween).mockResolvedValue({
+          date: '2026-07-17',
+          overview: 'ブラウザの説明の日。',
+          picks: [{ articleId: 11, reason: '仕様が固まった。' }],
+          topics: [],
         });
       });
 
-      it('GET /public/reading-list の同じ日と同じ値を返す', async () => {
-        vi.mocked(findDigestsSince).mockResolvedValue([
-          {
-            date: '2026-07-17',
-            overview: 'ブラウザの説明の日。',
-            picks: [{ articleId: 11, reason: '仕様が固まった。' }],
-            topics: [],
-            createdAt: '2026-07-18T00:05:00.000Z',
-          },
-        ]);
-        const list = await (await app.request('/public/reading-list')).json();
-
-        const res = await app.request(PATH);
-
-        await expect(res.json()).resolves.toStrictEqual({
-          day: list.days.find(
-            ({ date }: { date: string }) => date === '2026-07-17',
-          ),
-        });
-      });
-
-      it('直近90日の出した日のまとめから選び、その日の始まり（日本時間）からの記事を読む', async () => {
-        await app.request(PATH);
-
-        expect(findLatestDigestBetween).toHaveBeenCalledWith(
-          '2026-04-21',
-          '2026-07-20',
-        );
-        expect(findRecentArticles).toHaveBeenCalledWith(
-          '2026-07-16T15:00:00.000Z',
-        );
-      });
-
-      it('CDN に1時間持たせ、本文から作った ETag を付ける', async () => {
-        const res = await app.request(PATH);
-
-        expect(res.headers.get('cache-control')).toBe(DAILY_CACHE_CONTROL);
-        expect(res.headers.get('etag')).toMatch(/^"[0-9a-f]{40}"$/u);
-      });
-    });
-
-    describe('エッジケース', () => {
       it('日本時間 9 時より前は、一覧と同じく前日のまとめを選ばない', async () => {
         // 日本時間では 7 月 20 日の 8 時
         vi.setSystemTime(new Date('2026-07-19T23:00:00.000Z'));
@@ -1712,119 +1925,16 @@ describe('公開 API', () => {
         await expect(res.json()).resolves.toStrictEqual({ day: null });
       });
     });
-  });
 
-  describe('GET /public/reading-list/feed', () => {
-    const PATH = '/public/reading-list/feed';
-    const DIGESTS: Awaited<ReturnType<typeof findDigestsSince>> = [
-      {
-        date: '2026-07-18',
-        overview: 'CSS の話が中心の日。',
-        picks: [],
-        topics: [
-          { kind: 'explainer', headline: 'CSS の解説が出た', articleIds: [10] },
-        ],
-        createdAt: '2026-07-19T00:05:00.000Z',
-      },
-      {
-        date: '2026-07-17',
-        overview: 'ブラウザの <更新> が中心の日。',
-        picks: [{ articleId: 11, reason: '書き方が変わる' }],
-        topics: [],
-        createdAt: '2026-07-18T00:05:00.000Z',
-      },
-    ];
+    describe('GET /public/reading-list/feed', () => {
+      const PATH = '/public/reading-list/feed';
 
-    beforeEach(() => {
-      vi.useFakeTimers({ toFake: ['Date'] });
-      vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
-      vi.mocked(findDigestsSince).mockResolvedValue(DIGESTS);
-    });
-
-    describe('正常系', () => {
-      it('まとめのある日を 1 日 1 件の HTML にし、self を k8o.me の URL にした RSS で返す', async () => {
-        const res = await app.request(PATH);
-
-        expect(res.status).toBe(200);
-        expect(res.headers.get('content-type')).toBe(
-          'application/rss+xml; charset=utf-8',
-        );
-        expect(res.headers.get('cache-control')).toBe(DAILY_CACHE_CONTROL);
-        await expect(res.text()).resolves.toBe(
-          '<?xml version="1.0" encoding="UTF-8"?>' +
-            '<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">' +
-            '<channel>' +
-            '<title>k8o Readings</title>' +
-            '<description>AIとWebフロントエンドまわりの記事を、日ごとにまとめています。</description>' +
-            '<link>https://k8o.me/reading-list</link>' +
-            '<atom:link href="https://k8o.me/reading-list/feed" rel="self" type="application/rss+xml"/>' +
-            '<language>ja</language>' +
-            '<item>' +
-            '<title>7月18日(土)のReadings</title>' +
-            '<description>' +
-            '&lt;p&gt;CSS の話が中心の日。&lt;/p&gt;' +
-            '&lt;h3&gt;話題&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;CSS の解説が出た（1件）&lt;/li&gt;&lt;/ul&gt;' +
-            '&lt;p&gt;まとめはClaudeが書いています。&lt;/p&gt;' +
-            '</description>' +
-            '<link>https://k8o.me/reading-list#2026-07-18</link>' +
-            '<guid isPermaLink="false">https://k8o.me/reading-list#2026-07-18</guid>' +
-            '<pubDate>Sun, 19 Jul 2026 00:05:00 GMT</pubDate>' +
-            '</item>' +
-            '<item>' +
-            '<title>7月17日(金)のReadings</title>' +
-            '<description>' +
-            '&lt;p&gt;ブラウザの &amp;lt;更新&amp;gt; が中心の日。&lt;/p&gt;' +
-            '&lt;h3&gt;注目の記事&lt;/h3&gt;&lt;ul&gt;' +
-            '&lt;li&gt;&lt;a href=&quot;https://example.com/b?x=1&amp;amp;y=2&quot;&gt;説明だけの記事&lt;/a&gt;（Example &amp;amp; Blog）&lt;br&gt;書き方が変わる&lt;/li&gt;' +
-            '&lt;/ul&gt;' +
-            '&lt;p&gt;まとめはClaudeが書いています。&lt;/p&gt;' +
-            '</description>' +
-            '<link>https://k8o.me/reading-list#2026-07-17</link>' +
-            '<guid isPermaLink="false">https://k8o.me/reading-list#2026-07-17</guid>' +
-            '<pubDate>Sat, 18 Jul 2026 00:05:00 GMT</pubDate>' +
-            '</item>' +
-            '</channel>' +
-            '</rss>',
-        );
-        expect(findRecentArticles).toHaveBeenCalledWith(
-          '2026-04-21T00:00:00.000Z',
-        );
-        expect(findDigestsSince).toHaveBeenCalledWith('2026-04-21');
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
+        vi.mocked(findDigestsSince).mockResolvedValue(DIGESTS);
       });
 
-      it('同じ ETag の If-None-Match には、本文を送らずに 304 を返し、Cache-Control と ETag を保つ', async () => {
-        const etag = String((await app.request(PATH)).headers.get('etag'));
-
-        const res = await app.request(PATH, {
-          headers: { 'If-None-Match': etag },
-        });
-
-        expect(etag).toMatch(/^"[0-9a-f]{40}"$/u);
-        expect(res.status).toBe(304);
-        await expect(res.text()).resolves.toBe('');
-        expect(res.headers.get('etag')).toBe(etag);
-        expect(res.headers.get('cache-control')).toBe(DAILY_CACHE_CONTROL);
-      });
-    });
-
-    describe('異常系', () => {
-      it('まとめが変わると、前の ETag の If-None-Match にも本文を返す', async () => {
-        const etag = String((await app.request(PATH)).headers.get('etag'));
-        vi.mocked(findDigestsSince).mockResolvedValue(DIGESTS.slice(0, 1));
-
-        const res = await app.request(PATH, {
-          headers: { 'If-None-Match': etag },
-        });
-
-        expect(res.status).toBe(200);
-        expect(res.headers.get('etag')).not.toBe(etag);
-        await expect(res.text()).resolves.not.toContain(
-          '<title>7月17日(金)のReadings</title>',
-        );
-      });
-    });
-
-    describe('エッジケース', () => {
       it('まとめのどこにも入らなかった記事は、話題の最後に「そのほかの記事」として数える', async () => {
         vi.mocked(findRecentArticles).mockResolvedValue([
           { ...BARE_ARTICLE, id: 13, publishedAt: '2026-07-18T10:00:00.000Z' },
@@ -1900,21 +2010,6 @@ describe('公開 API', () => {
           expect(findRecentArticles).not.toHaveBeenCalled();
         },
       );
-    });
-  });
-
-  describe('GET /public/push-logs', () => {
-    describe('正常系', () => {
-      it('50件を上限に読んだ通知の履歴を返し、CDN に10分置く', async () => {
-        const res = await app.request('/public/push-logs');
-
-        expect(res.status).toBe(200);
-        expect(res.headers.get('cache-control')).toBe(
-          'public, max-age=60, s-maxage=600, stale-while-revalidate=86400, stale-if-error=86400',
-        );
-        await expect(res.json()).resolves.toStrictEqual({ logs: [PUSH_LOG] });
-        expect(findPublicPushLogs).toHaveBeenCalledWith(50);
-      });
     });
   });
 });

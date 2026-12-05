@@ -932,89 +932,41 @@ describe('handleChat', () => {
         }),
       );
     });
-  });
 
-  describe('切断', () => {
-    it('応答の body を少し読んで切断しても、最後まで生成して完成した返答を保存する', async () => {
-      const secondStep = Promise.withResolvers<undefined>();
-      mockClaude(toolStep('list_blogs', {}), async () => {
-        await secondStep.promise;
-        return convertArrayToReadableStream(textStep('最後までの答え'));
+    describe('停止', () => {
+      it('停止の要求を受けると、途中までの返答を stopped として保存し、実行中の印を外す', async () => {
+        mockHangingClaude();
+
+        const response = await handleChat(chatRequest(chatBody()));
+        const reader = await readUntil(response, '途中まで');
+        const watchInput = watchedRun();
+        watchInput.onStop();
+        await readToEnd(reader);
+        await settle();
+
+        expect(watchInput).toMatchObject({
+          threadId: THREAD_ID,
+          runId: startedRunId(),
+        });
+        const assistant = savedAssistant();
+        expect(contentParts(assistant)).toMatchObject([
+          { type: 'text', text: '途中まで' },
+        ]);
+        expect(assistant.metadata).toStrictEqual({ end: 'stopped' });
+        expect(releaseThreadRun).toHaveBeenCalledOnce();
       });
 
-      const response = await handleChat(chatRequest(chatBody()));
-      const reader = response.body?.getReader();
-      await reader?.read();
-      await reader?.cancel();
-      secondStep.resolve(undefined);
-      await settle();
+      it('実行が終わると、停止の監視を止める', async () => {
+        mockClaude(textStep('答え'));
 
-      const assistant = savedAssistant();
-      expect(contentParts(assistant)).toMatchObject([
-        { type: 'tool-list_blogs', state: 'output-available' },
-        { type: 'text', text: '最後までの答え' },
-      ]);
-      expect(assistant.metadata).toStrictEqual({ end: 'completed' });
-      expect(releaseThreadRun).toHaveBeenCalledOnce();
-    });
+        const response = await handleChat(chatRequest(chatBody()));
+        const watchInput = watchedRun();
+        expect(watchInput.signal.aborted).toBe(false);
+        await response.text();
+        await settle();
 
-    it('要求の signal が中断されても、モデルへの中断のシグナルは立たない', async () => {
-      const secondStep = Promise.withResolvers<undefined>();
-      const model = mockClaude(toolStep('list_blogs', {}), async () => {
-        await secondStep.promise;
-        return convertArrayToReadableStream(textStep('最後までの答え'));
+        expect(watchInput.signal.aborted).toBe(true);
       });
-      const controller = new AbortController();
-
-      const response = await handleChat(
-        chatRequest(chatBody(), controller.signal),
-      );
-      const reader = response.body?.getReader();
-      await reader?.read();
-      controller.abort();
-      await reader?.cancel();
-      secondStep.resolve(undefined);
-      await settle();
-
-      expect(model.doStreamCalls).toHaveLength(2);
-      expect(model.doStreamCalls[1]?.abortSignal?.aborted).toBe(false);
-      expect(savedAssistant().metadata).toStrictEqual({ end: 'completed' });
-    });
-  });
-
-  describe('停止', () => {
-    it('停止の要求を受けると、途中までの返答を stopped として保存し、実行中の印を外す', async () => {
-      mockHangingClaude();
-
-      const response = await handleChat(chatRequest(chatBody()));
-      const reader = await readUntil(response, '途中まで');
-      const watchInput = watchedRun();
-      watchInput.onStop();
-      await readToEnd(reader);
-      await settle();
-
-      expect(watchInput).toMatchObject({
-        threadId: THREAD_ID,
-        runId: startedRunId(),
-      });
-      const assistant = savedAssistant();
-      expect(contentParts(assistant)).toMatchObject([
-        { type: 'text', text: '途中まで' },
-      ]);
-      expect(assistant.metadata).toStrictEqual({ end: 'stopped' });
-      expect(releaseThreadRun).toHaveBeenCalledOnce();
-    });
-
-    it('実行が終わると、停止の監視を止める', async () => {
-      mockClaude(textStep('答え'));
-
-      const response = await handleChat(chatRequest(chatBody()));
-      const watchInput = watchedRun();
-      expect(watchInput.signal.aborted).toBe(false);
-      await response.text();
-      await settle();
-
-      expect(watchInput.signal.aborted).toBe(true);
     });
   });
 
@@ -1764,6 +1716,54 @@ describe('handleChat', () => {
         '送り返した thinking が履歴と噛み合わず、Claude API に落とされました',
         inputTransformations,
       );
+    });
+
+    describe('切断', () => {
+      it('応答の body を少し読んで切断しても、最後まで生成して完成した返答を保存する', async () => {
+        const secondStep = Promise.withResolvers<undefined>();
+        mockClaude(toolStep('list_blogs', {}), async () => {
+          await secondStep.promise;
+          return convertArrayToReadableStream(textStep('最後までの答え'));
+        });
+
+        const response = await handleChat(chatRequest(chatBody()));
+        const reader = response.body?.getReader();
+        await reader?.read();
+        await reader?.cancel();
+        secondStep.resolve(undefined);
+        await settle();
+
+        const assistant = savedAssistant();
+        expect(contentParts(assistant)).toMatchObject([
+          { type: 'tool-list_blogs', state: 'output-available' },
+          { type: 'text', text: '最後までの答え' },
+        ]);
+        expect(assistant.metadata).toStrictEqual({ end: 'completed' });
+        expect(releaseThreadRun).toHaveBeenCalledOnce();
+      });
+
+      it('要求の signal が中断されても、モデルへの中断のシグナルは立たない', async () => {
+        const secondStep = Promise.withResolvers<undefined>();
+        const model = mockClaude(toolStep('list_blogs', {}), async () => {
+          await secondStep.promise;
+          return convertArrayToReadableStream(textStep('最後までの答え'));
+        });
+        const controller = new AbortController();
+
+        const response = await handleChat(
+          chatRequest(chatBody(), controller.signal),
+        );
+        const reader = response.body?.getReader();
+        await reader?.read();
+        controller.abort();
+        await reader?.cancel();
+        secondStep.resolve(undefined);
+        await settle();
+
+        expect(model.doStreamCalls).toHaveLength(2);
+        expect(model.doStreamCalls[1]?.abortSignal?.aborted).toBe(false);
+        expect(savedAssistant().metadata).toStrictEqual({ end: 'completed' });
+      });
     });
   });
 });

@@ -1,6 +1,17 @@
 ls:
-  '{apps,packages,tools}/*/src':
+  '{apps,packages,tools}/*/src': &names
     .dir: kebab-case | regex:^_*[a-z0-9-\[\]\(\)@.]*$ | regex:^\[[a-zA-Z]+\]$
     .*: kebab-case | regex:^README$
+  # 下の key は親の規則を引き継がないので、名前の規則を並べ直す
+  apps/ai/src/{features,shared}/**:
+    <<: *names
+    .tsx: exists:0
+  # {src,src/**} の glob の key にすると、親の key とどちらが当たるかが実行ごとに変わる
+  packages/helpers/src:
+    <<: *names
+    .test.ts: exists:0
+  packages/helpers/src/**:
+    <<: *names
+    .test.ts: exists:0
 ignore:
   - node_modules

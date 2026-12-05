@@ -8,6 +8,7 @@ import '@/i18n';
 import './_styles/globals.css';
 
 import { cn } from '@repo/helpers/cn';
+import type { ReactNode } from 'react';
 
 import { mPlus2, notoSansJp } from './_styles/font';
 
@@ -19,7 +20,7 @@ export default function GlobalError({
 }: {
   error: Error & { digest?: string };
   reset: () => void;
-}) {
+}): ReactNode {
   return (
     <html lang="ja">
       <body className={cn(mPlus2.variable, notoSansJp.variable, styles.body)}>

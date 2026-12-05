@@ -9,7 +9,9 @@ describe('judgeDatabaseImport', () => {
     test('features/*/infrastructure からはどのサブパスも import できる', () => {
       expect(
         judgeDatabaseImport(
-          file('apps/main/src/features/blog/infrastructure/blog-repository.ts'),
+          file(
+            'apps/api/src/features/reading-list/infrastructure/reading-list-repository.ts',
+          ),
           '@repo/database',
         ),
       ).toBe('allowed');
@@ -26,7 +28,7 @@ describe('judgeDatabaseImport', () => {
     test('features/*/application からも import できる', () => {
       expect(
         judgeDatabaseImport(
-          file('apps/main/src/features/blog/application/blogs.ts'),
+          file('apps/api/src/features/blog/application/blogs.ts'),
           '@repo/database',
         ),
       ).toBe('allowed');
@@ -96,7 +98,7 @@ describe('judgeDatabaseImport', () => {
     test('features/*/interface からの import は禁止', () => {
       expect(
         judgeDatabaseImport(
-          file('apps/main/src/features/blog/interface/actions.ts'),
+          file('apps/api/src/features/blog/interface/routes.ts'),
           '@repo/database',
         ),
       ).toBe('forbiddenLayer');
@@ -124,27 +126,39 @@ describe('judgeDatabaseImport', () => {
           '@repo/ai-database/schema',
         ),
       ).toBe('authSubpathOnly');
+    });
+
+    test('shared/auth の共用例外は ai だけで、api の shared/auth からは import できない', () => {
       expect(
+        judgeDatabaseImport(
+          file('apps/api/src/shared/auth/require-bearer-secret.ts'),
+          '@repo/database',
+        ),
+      ).toBe('forbiddenLayer');
+    });
+
+    test('main は、どの DB パッケージも import しない', () => {
+      expect(
+        ['@repo/database', '@repo/ai-database/auth'].map((specifier) =>
+          judgeDatabaseImport(
+            file('apps/main/src/features/blog/infrastructure/blogs.ts'),
+            specifier,
+          ),
+        ),
+      ).toStrictEqual(['foreignDatabase', 'foreignDatabase']);
+    });
+
+    test('api は ai の DB を、ai は k8o の DB を import しない', () => {
+      expect([
+        judgeDatabaseImport(
+          file('apps/api/src/features/blog/infrastructure/blogs.ts'),
+          '@repo/ai-database',
+        ),
         judgeDatabaseImport(
           file('apps/ai/src/shared/auth/allowed-session.ts'),
           '@repo/database',
         ),
-      ).toBe('authSubpathOnly');
-    });
-
-    test('auth の共用例外は ai だけで、main と api には無い', () => {
-      expect(
-        judgeDatabaseImport(
-          file('apps/main/src/shared/auth/session.ts'),
-          '@repo/ai-database/auth',
-        ),
-      ).toBe('forbiddenLayer');
-      expect(
-        judgeDatabaseImport(
-          file('apps/api/src/shared/auth/require-bearer-secret.ts'),
-          '@repo/ai-database/auth',
-        ),
-      ).toBe('forbiddenLayer');
+      ]).toStrictEqual(['foreignDatabase', 'foreignDatabase']);
     });
   });
 
@@ -161,7 +175,7 @@ describe('judgeDatabaseImport', () => {
     test('infrastructure ディレクトリ直下でなくファイル名の一致では許可しない', () => {
       expect(
         judgeDatabaseImport(
-          file('apps/main/src/features/blog/infrastructure.ts'),
+          file('apps/api/src/features/blog/infrastructure.ts'),
           '@repo/database',
         ),
       ).toBe('forbiddenLayer');
@@ -171,7 +185,7 @@ describe('judgeDatabaseImport', () => {
       expect(
         judgeDatabaseImport(
           file(
-            'apps/tools/src/fixtures/apps/main/src/features/x/infrastructure/repo.ts',
+            'apps/tools/src/fixtures/apps/api/src/features/x/infrastructure/repo.ts',
           ),
           '@repo/database',
         ),
@@ -181,7 +195,7 @@ describe('judgeDatabaseImport', () => {
     test('Windows 形式のパス区切りでも判定できる', () => {
       expect(
         judgeDatabaseImport(
-          'C:\\dev\\k8o\\apps\\main\\src\\app\\page.tsx',
+          'C:\\dev\\k8o\\apps\\api\\src\\index.ts',
           '@repo/database',
         ),
       ).toBe('forbiddenLayer');
