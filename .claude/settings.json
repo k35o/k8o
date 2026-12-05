@@ -18,6 +18,7 @@
       "Bash(*vercel * rm *)",
       "Bash(*vercel * remove *)",
       "Bash(*drizzle-kit drop*)",
+      "Bash(*fnox edit*)",
       "Read(**/.next/**)",
       "Read(**/.turbo/**)"
     ]

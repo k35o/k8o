@@ -24,7 +24,6 @@ bot（k8o-bot などの自動レビュアー）の inline コメントには返�
 k8o でしか使わない秘密は、ルートの `fnox.toml` の bot の profile に age で暗号化してコミットする（平文や `default` の混入は CI が落とす）。
 
 - 足すときはリポジトリ直下で `fnox set -P bot -p age <KEY>` を実行し、値は stdin で渡す。サブディレクトリで実行すると、そこに新しい `fnox.toml` ができる
-- `fnox edit` は使わない。providers を持たないこのファイルでは値を平文で書き戻す
 - グローバル設定に同名の項目があると、その `default`（平文）が持ち越される。先に `fnox remove -g` で消す
 - main の profile は秘密ではない手元の値なので、直に編集して `default` の平文で置く。秘密をここに足さない
 - グローバルの age の identity を入れ替えるときは、古い identity を捨てる前にリポジトリ直下で `fnox reencrypt -P bot` を実行してコミットする
