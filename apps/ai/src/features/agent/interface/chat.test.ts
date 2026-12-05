@@ -1326,6 +1326,26 @@ describe('handleChat', () => {
       ]);
     });
 
+    it('日付が変わった次のターンでも、system と tools の定義は前のターンと同じものを送る', async () => {
+      const firstTurn = mockClaude(textStep('答え'));
+      const firstResponse = await handleChat(chatRequest(chatBody()));
+      await firstResponse.text();
+      await settle();
+      vi.setSystemTime('2026-10-15T03:00:00.000Z');
+
+      const nextTurn = await sendNextTurn('ほかには？', 'u2');
+
+      const fixedPart = (
+        model: MockLanguageModelV4,
+      ): { system: unknown; tools: unknown } => ({
+        system: model.doStreamCalls[0]?.prompt.filter(
+          (message) => message.role === 'system',
+        ),
+        tools: model.doStreamCalls[0]?.tools,
+      });
+      expect(fixedPart(nextTurn)).toStrictEqual(fixedPart(firstTurn));
+    });
+
     it('途中で止まった返答のあとの次のターンでは、結果の無い tool 呼び出しを落として送る', async () => {
       vi.mocked(selectThread).mockResolvedValue(existingThread());
       vi.mocked(selectThreadMessages).mockResolvedValue([
