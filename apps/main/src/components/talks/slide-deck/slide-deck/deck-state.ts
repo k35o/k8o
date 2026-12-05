@@ -1,8 +1,8 @@
 import { definePageState } from '@k8ordo/state';
 import * as z from 'zod/mini';
 
-// 表示する枚は fragment の #<番号>（1 始まり）。文字列のまま持ち、読むときに解く（理由は
-// apps/main/CLAUDE.md の「ツールの URL の状態」）
+// 表示する枚は fragment の #<番号>（1 始まり）。番号でない fragment と #0 も受けられるよう文字列のまま持ち、
+// slideIndexOf が読むときに解く
 export const slideDeckState = definePageState('slide-deck', {
   url: z.object({
     mode: z._default(z.enum(['viewer', 'presenter']), 'viewer'),
