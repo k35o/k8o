@@ -6,7 +6,7 @@ describe('getArtifacts', () => {
   it('公開している制作物一覧を返す', () => {
     const projects = getArtifacts();
 
-    expect(projects).toHaveLength(14);
+    expect(projects).toHaveLength(13);
     expect(projects).toStrictEqual(
       expect.arrayContaining([
         expect.objectContaining({

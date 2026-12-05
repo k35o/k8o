@@ -11,7 +11,6 @@ export type ArtifactIcon =
   | 'image'
   | 'dice'
   | 'flame'
-  | 'rocket'
   | 'search'
   | 'paint'
   | 'settings'
@@ -95,16 +94,6 @@ export const getArtifacts = (): Artifact[] => [
     githubUrl: 'https://github.com/k35o/storybook-framework-hono-vite',
     websiteUrl: null,
     npmPackageName: 'storybook-framework-hono-vite',
-  },
-  {
-    name: '@k8o/create',
-    group: 'config',
-    icon: 'rocket',
-    description:
-      'vp create @k8oで、k8oの規約一式が入ったリポジトリの雛形を生成する。',
-    githubUrl: 'https://github.com/k35o/templates',
-    websiteUrl: null,
-    npmPackageName: '@k8o/create',
   },
   {
     name: 'vite-plus-inspector',

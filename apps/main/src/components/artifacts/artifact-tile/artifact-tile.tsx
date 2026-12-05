@@ -6,7 +6,6 @@ import {
   PackageIcon,
   PaintBucketIcon,
   RefreshIcon,
-  RocketIcon,
   SearchIcon,
   SettingsIcon,
 } from '@k8ordo/ui/icons';
@@ -34,7 +33,6 @@ const ICON: Record<ArtifactIcon, FC<Partial<BaseIconProps>>> = {
   image: ImageIcon,
   dice: DiceIcon,
   flame: FlameIcon,
-  rocket: RocketIcon,
   search: SearchIcon,
   paint: PaintBucketIcon,
   settings: SettingsIcon,
