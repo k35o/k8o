@@ -81,6 +81,7 @@ const talkOf = (
 const mockMetadata = (
   missing: readonly string[] = [],
   featureIds: Readonly<Record<string, string[]>> = {},
+  createdAts: Readonly<Record<string, string>> = {},
 ): void => {
   vi.mocked(findBlogMetadata).mockImplementation((slug) =>
     Promise.resolve(
@@ -89,7 +90,7 @@ const mockMetadata = (
         : {
             title: `題 ${slug}`,
             description: null,
-            createdAt: '2026-01-01T00:00:00.000Z',
+            createdAt: createdAts[slug] ?? '2026-01-01T00:00:00.000Z',
             updatedAt: '2026-01-02T00:00:00.000Z',
             ...(featureIds[slug] === undefined
               ? {}
@@ -101,30 +102,30 @@ const mockMetadata = (
 
 describe('getBlogContents', () => {
   describe('正常系', () => {
-    it('api の一覧の並びのまま、タグの名前・MDX の題と日付・読了時間を付けて返す', async () => {
+    it('MDX の createdAt の新しい順に、タグの名前・MDX の題と日付・読了時間を付けて返す', async () => {
       vi.mocked(getPublishedBlogs).mockResolvedValue([
         published(2, 'blog-b', [CSS, BASELINE]),
         published(1, 'blog-a'),
       ]);
-      mockMetadata();
+      mockMetadata([], {}, { 'blog-a': '2026-02-01T00:00:00.000Z' });
       vi.mocked(getMarkdown).mockResolvedValue('本文');
 
       await expect(getBlogContents()).resolves.toStrictEqual([
-        {
-          id: 2,
-          slug: 'blog-b',
-          tags: ['CSS', 'Baseline'],
-          title: '題 blog-b',
-          description: null,
-          createdAt: '2026-01-01T00:00:00.000Z',
-          updatedAt: '2026-01-02T00:00:00.000Z',
-          readingTime: 1,
-        },
         {
           id: 1,
           slug: 'blog-a',
           tags: [],
           title: '題 blog-a',
+          description: null,
+          createdAt: '2026-02-01T00:00:00.000Z',
+          updatedAt: '2026-01-02T00:00:00.000Z',
+          readingTime: 1,
+        },
+        {
+          id: 2,
+          slug: 'blog-b',
+          tags: ['CSS', 'Baseline'],
+          title: '題 blog-b',
           description: null,
           createdAt: '2026-01-01T00:00:00.000Z',
           updatedAt: '2026-01-02T00:00:00.000Z',
@@ -154,6 +155,21 @@ describe('getBlogContents', () => {
       );
 
       await expect(getBlogContents()).rejects.toThrow('DB に繋がらない');
+    });
+  });
+
+  describe('エッジケース', () => {
+    it('MDX の createdAt が同じ記事は、api の一覧の並びのまま返す', async () => {
+      vi.mocked(getPublishedBlogs).mockResolvedValue([
+        published(2, 'blog-b'),
+        published(1, 'blog-a'),
+      ]);
+      mockMetadata();
+      vi.mocked(getMarkdown).mockResolvedValue('本文');
+
+      await expect(
+        getBlogContents().then((blogs) => blogs.map((blog) => blog.slug)),
+      ).resolves.toStrictEqual(['blog-b', 'blog-a']);
     });
   });
 });

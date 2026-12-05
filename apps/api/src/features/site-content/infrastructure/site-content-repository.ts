@@ -41,7 +41,7 @@ export const findPublishedBlogRows = (): Promise<PublishedBlogRow[]> =>
     with: {
       blogTag: { with: { tag: { columns: { id: true, name: true } } } },
     },
-    orderBy: (blog, { desc }) => [desc(blog.createdAt), desc(blog.id)],
+    orderBy: (blog, { desc }) => desc(blog.id),
   });
 
 export const findTagRows = (): Promise<TagRow[]> =>

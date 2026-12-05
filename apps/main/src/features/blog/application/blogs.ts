@@ -18,7 +18,7 @@ export type Blog = {
   featureIds: string[];
 };
 
-// 公開済みで MDX のある記事を、api の一覧の並び（新しい順）のまま返す。題・説明・日付は MDX から、
+// 公開済みで MDX のある記事を、MDX の日付の新しい順に返す。題・説明・日付は MDX から、
 // スライドのリンク先は記事を解説に持つトークから足す
 export const getBlogs = async (): Promise<Blog[]> => {
   const talks = await getTalks();
@@ -44,7 +44,11 @@ export const getBlogs = async (): Promise<Blog[]> => {
       };
     }),
   );
-  return blogs.filter((blog) => blog !== null);
+  return blogs
+    .filter((blog) => blog !== null)
+    .toSorted(
+      (left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt),
+    );
 };
 
 const RELATED_BLOGS_LIMIT = 6;
