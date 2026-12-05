@@ -44,6 +44,7 @@ export default defineConfig({
       'k8o/database-import-boundary': 'error',
       // features の層（interface・application・infrastructure）をまたぐ import の向きを強制する
       'k8o/feature-layer-boundary': 'error',
+      'k8o/server-action-location': 'error',
     },
     overrides: [
       {

@@ -63,6 +63,7 @@ const diagnosticsFor = (filename: string, code: string): Diagnostic[] =>
 
 const BOUNDARY = 'k8o(database-import-boundary)';
 const LAYER = 'k8o(feature-layer-boundary)';
+const SERVER_ACTION = 'k8o(server-action-location)';
 
 describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
   describe('正常系', () => {
@@ -70,6 +71,7 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
       const cleanFiles = [
         'apps/ai/src/features/demo/infrastructure/demo-repository.ts',
         'apps/main/src/features/demo/application/demo.ts',
+        'apps/ai/src/features/demo/interface/actions.ts',
       ];
       for (const file of cleanFiles) {
         expect(
@@ -90,6 +92,8 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
           `apps/ai/src/app/feature-import.tsx ${LAYER}`,
           `apps/api/src/features/demo/interface/routes.ts ${LAYER}`,
           `apps/api/src/features/other/application/other.ts ${LAYER}`,
+          `apps/ai/src/features/demo/application/action.ts ${SERVER_ACTION}`,
+          `apps/ai/src/app/inline-action.tsx ${SERVER_ACTION}`,
         ].toSorted(),
       );
     });
@@ -142,6 +146,21 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
       );
       expect(found).toHaveLength(1);
       expect(found[0]?.message).toContain('別の feature の infrastructure');
+    });
+
+    test('features/*/interface の外のファイルの use server を検出する', () => {
+      expect(
+        diagnosticsFor(
+          'apps/ai/src/features/demo/application/action.ts',
+          SERVER_ACTION,
+        ),
+      ).toHaveLength(1);
+    });
+
+    test('部品の中の関数に書いた use server も検出する', () => {
+      expect(
+        diagnosticsFor('apps/ai/src/app/inline-action.tsx', SERVER_ACTION),
+      ).toHaveLength(1);
     });
   });
 });
