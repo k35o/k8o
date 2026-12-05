@@ -64,6 +64,42 @@ export default defineConfig({
         },
       },
       {
+        files: ['apps/ai/src/**'],
+        rules: {
+          'no-restricted-imports': [
+            'error',
+            {
+              patterns: [
+                drizzleImportPattern,
+                {
+                  group: [
+                    '@ai-sdk/anthropic',
+                    '@/shared/claude/claude-provider',
+                  ],
+                  message:
+                    'Claude は ai_usages の行を予約してから呼ぶ。予約を通す run-agent.ts・web-tools.ts・generation-stream.ts の外から provider を読まない。',
+                },
+              ],
+            },
+          ],
+        },
+      },
+      {
+        files: [
+          'apps/ai/src/features/agent/application/run-agent.ts',
+          'apps/ai/src/features/agent/application/web-tools.ts',
+          'apps/ai/src/features/generation/application/generation-stream.ts',
+          'apps/ai/src/shared/claude/**',
+          'apps/ai/src/**/*.test.{ts,tsx}',
+        ],
+        rules: {
+          'no-restricted-imports': [
+            'error',
+            { patterns: [drizzleImportPattern] },
+          ],
+        },
+      },
+      {
         files: ['apps/main/src/content/**'],
         rules: {
           // override は規則の設定を丸ごと置き換えるので、apps/** の drizzle の制限も並べる
