@@ -17,6 +17,12 @@
   background-color: var(--color-bg-surface);
 }
 
+.detailBar,
+.detail {
+  max-inline-size: calc(var(--spacing) * 320);
+  margin-inline: auto;
+}
+
 .detailBar {
   display: flex;
   justify-content: flex-end;
@@ -27,9 +33,7 @@
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   gap: calc(var(--spacing) * 2);
-  max-inline-size: calc(var(--spacing) * 320);
   block-size: 75svh;
-  margin-inline: auto;
 
   @media (width >= 64rem) {
     grid-template-rows: minmax(0, 1fr);
