@@ -8,11 +8,13 @@ const GTAG_URL = 'https://www.googletagmanager.com/gtag/js?id=G-TEST';
 // ga-init.js が使う cloneNode と removeAttribute だけを持つ要素。src への代入は Trusted Types の sink なので数える
 class FakeElement {
   readonly srcAssignments: string[] = [];
+  readonly tagName: string;
+  readonly attributes: Map<string, string>;
 
-  constructor(
-    readonly tagName: string,
-    readonly attributes: Map<string, string>,
-  ) {}
+  constructor(tagName: string, attributes: Map<string, string>) {
+    this.tagName = tagName;
+    this.attributes = attributes;
+  }
 
   get src(): string {
     return this.attributes.get('src') ?? '';
