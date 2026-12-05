@@ -58,6 +58,18 @@ const jsxElementsNamed = (nodes: Nodes[], names: string[]): Nodes[] =>
       isMdxJsxElement(node) && node.name !== null && names.includes(node.name),
   );
 
+const DARK_CLASS_PATTERN =
+  /\bclass(?:Name)?=["'][^"']*\bdark(?![\w-])|classList\.\w+\(\s*["']dark["']|\.dark(?![\w-])/u;
+
+const layerOrder = (css: string): string[] => [
+  ...new Set(
+    Array.from(
+      css.matchAll(/@layer\s+([\w\s,.-]+?)\s*[;{]/gu),
+      ([, names = '']) => names.split(',').map((name) => name.trim()),
+    ).flat(),
+  ),
+];
+
 describe('src/content/blog の記事の書式', () => {
   describe('正常系', () => {
     it.each(slugs)('%s の本文は太字を使わない', (slug) => {
@@ -247,6 +259,32 @@ describe('src/content/blog の記事の書式', () => {
                 [demo.css, demo.js, demo.tsx].join('\n'),
               ),
             )
+            .map((demo) => demo.name),
+        ).toStrictEqual([]);
+      },
+    );
+
+    it.each(slugs)(
+      '%s の動く例は dark のクラスを使わない（例の文書には初めから .dark の規則がある）',
+      (slug) => {
+        expect(
+          readDemos(readFileSync(blogPath(slug), 'utf8'))
+            .filter((demo) =>
+              DARK_CLASS_PATTERN.test(
+                [demo.html, demo.css, demo.js, demo.tsx].join('\n'),
+              ),
+            )
+            .map((demo) => demo.name),
+        ).toStrictEqual([]);
+      },
+    );
+
+    it.each(slugs)(
+      '%s の動く例の @layer に base を書くなら最初に並べる（例の文書には初めから base のレイヤーがある）',
+      (slug) => {
+        expect(
+          readDemos(readFileSync(blogPath(slug), 'utf8'))
+            .filter((demo) => layerOrder(demo.css).indexOf('base') > 0)
             .map((demo) => demo.name),
         ).toStrictEqual([]);
       },
