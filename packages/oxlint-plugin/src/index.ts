@@ -6,6 +6,7 @@ import { describeGroups } from './describe-groups.ts';
 import { featureLayerBoundary } from './feature-layer-boundary.ts';
 import { imgDimensions } from './img-dimensions.ts';
 import { requireSessionGate } from './require-session-gate.ts';
+import { routeContentType } from './route-content-type.ts';
 import { serverActionLocation } from './server-action-location.ts';
 
 const plugin: Plugin = {
@@ -17,6 +18,7 @@ const plugin: Plugin = {
     'feature-layer-boundary': featureLayerBoundary,
     'img-dimensions': imgDimensions,
     'require-session-gate': requireSessionGate,
+    'route-content-type': routeContentType,
     'server-action-location': serverActionLocation,
   },
 };

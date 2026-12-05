@@ -53,6 +53,7 @@ export default defineConfig({
       'k8o/server-action-location': 'error',
       'k8o/require-session-gate': 'error',
       'k8o/application-db-read-only': 'error',
+      'k8o/route-content-type': 'error',
       'k8o/describe-groups': 'error',
     },
     overrides: [

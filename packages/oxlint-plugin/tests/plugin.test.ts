@@ -68,6 +68,7 @@ const IMG = 'k8o(img-dimensions)';
 const DESCRIBE = 'k8o(describe-groups)';
 const GATE = 'k8o(require-session-gate)';
 const WRITE = 'k8o(application-db-read-only)';
+const ROUTE = 'k8o(route-content-type)';
 
 describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
   describe('正常系', () => {
@@ -104,6 +105,7 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
           `apps/ai/src/features/demo/interface/ungated-actions.ts ${GATE}`,
           `apps/ai/src/features/demo/interface/handlers.ts ${GATE}`,
           `apps/api/src/features/demo/application/write-demo.ts ${WRITE}`,
+          `apps/main/src/routes/untyped/route.ts ${ROUTE}`,
         ].toSorted(),
       );
     });
@@ -213,6 +215,12 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
       ).toHaveLength(1);
     });
 
+    test('Content-Type の無い route.ts の Response を検出する', () => {
+      expect(
+        diagnosticsFor('apps/main/src/routes/untyped/route.ts', ROUTE),
+      ).toHaveLength(1);
+    });
+
     test('width か height の無い img を検出する', () => {
       expect(
         diagnosticsFor('apps/main/src/components/demo/missing-size.tsx', IMG),
@@ -221,6 +229,12 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
   });
 
   describe('エッジケース', () => {
+    test('エラーの応答は書き出されないので、Content-Type が無くても検出しない', () => {
+      expect(
+        diagnosticsFor('apps/main/src/routes/typed/route.ts', ROUTE),
+      ).toStrictEqual([]);
+    });
+
     test('spread で属性を渡す img は、width と height を書いたかを決められないので検出しない', () => {
       expect(
         diagnosticsFor('apps/main/src/components/demo/spread.tsx', IMG),
