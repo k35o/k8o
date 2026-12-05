@@ -27,7 +27,7 @@ Next.js は学習データと違う版なので、書く前に `node_modules/nex
 ## 第三者の文と秘密
 
 - 出力を保存しない tool でも入力は保存して毎ターン送るので、`list_browser_reports` の type には第三者の種別が残る。保存する tool の出力に、第三者が書ける項目を足さない
-- `OWNER_API_TOKEN` と `GITHUB_READ_TOKEN` は、本番と preview で別の値を Vercel に Sensitive で置く（Sensitive でない値は prebuilt の `vercel pull` が依存のコードも動く runner に書き出す）。GitHub のトークンを turbo.json と workflow に足さず、`GITHUB_TOKEN` の名前を使わない
+- `OWNER_API_TOKEN` と `GITHUB_READ_TOKEN` は、本番と preview で別の値を Vercel に Sensitive で置く（Sensitive でない値は prebuilt の `vercel pull` が依存のコードも動く runner に書き出す）
 - ai は api の応答の形を実行時に確かめないので、オーナー API の口を変えるときは api を先にデプロイする
 
 ## 画面
