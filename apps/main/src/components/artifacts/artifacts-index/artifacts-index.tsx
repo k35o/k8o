@@ -25,7 +25,8 @@ export const ArtifactsIndex: FC<{
               .filter((artifact) => artifact.group === group)
               .map((artifact) => (
                 <li
-                  className={title === null ? styles.featured : undefined}
+                  className={styles.tile}
+                  data-featured={title === null}
                   key={artifact.name}
                 >
                   <ArtifactTile

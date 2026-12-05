@@ -1,4 +1,3 @@
-import { cn } from '@repo/helpers/cn';
 import type { FC, ReactNode } from 'react';
 
 import { Logo } from '@/app/_components/brand-icons/logo';
@@ -12,7 +11,7 @@ export const Stage: FC<{ children: ReactNode; flush?: boolean }> = ({
   flush = false,
 }) => (
   <div className={styles.root}>
-    <div className={cn(styles.box, !flush && styles.framed)}>
+    <div className={styles.box} data-framed={!flush}>
       <Logo className={styles.watermark} />
       <div className={styles.content}>{children}</div>
     </div>

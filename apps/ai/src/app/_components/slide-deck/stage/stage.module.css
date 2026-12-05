@@ -17,11 +17,11 @@
   overflow: hidden;
   background-color: var(--color-bg-base);
   color: var(--color-fg-base);
-}
 
-.framed {
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
+  &[data-framed='true'] {
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
 }
 
 .content {
