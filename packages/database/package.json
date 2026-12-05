@@ -26,7 +26,8 @@
     "generate:custom": "drizzle-kit generate --custom",
     "migrate": "drizzle-kit migrate",
     "studio": "drizzle-kit studio",
-    "build:erd": "node scripts/erd.ts"
+    "build:erd": "node scripts/erd.ts",
+    "test": "vitest run"
   },
   "dependencies": {
     "@libsql/client": "catalog:",
@@ -34,6 +35,7 @@
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
-    "drizzle-kit": "catalog:"
+    "drizzle-kit": "catalog:",
+    "vitest": "catalog:"
   }
 }
