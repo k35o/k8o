@@ -6,7 +6,6 @@ Next.js は学習データと違う版なので、書く前に `node_modules/nex
 
 - スレッドの間、system・tools の集合と定義・model・effort・thinking の設定を変えず、履歴は追記だけにする（編集・削除・regenerate の口を作らない）。thinking の署名と prompt cache がそれより前の内容に結び付き、変えると既存のスレッドの thinking が落ちる
 - 会話の外から Claude に直させる口は `/chat?draft=` の書き出しだけにする。利用者の発言として送り、system・tools・履歴の形を変えない
-- 出力を保存しない client の tool（`WITHHOLDS_OUTPUT`）には `toModelOutput` を付けない。次のターンでは置き換えた文で呼ばれる
 - pause_turn で止まると実行は completed で終わり、返答は途中のまま残る。続きは利用者が頼む
 
 ## 費用と認証
