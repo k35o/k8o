@@ -55,6 +55,7 @@ export default defineConfig({
       'k8o/application-db-read-only': 'error',
       'k8o/route-content-type': 'error',
       'k8o/describe-groups': 'error',
+      'k8o/no-conditional-module-class': 'error',
     },
     overrides: [
       {

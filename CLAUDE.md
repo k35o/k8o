@@ -10,7 +10,7 @@ k8o の個人サイトの Turborepo モノレポ。app・package に固有の決
 
 ## UI（apps/main・apps/ai）
 
-- 状態は `data-*`・`aria-*` 属性にして、CSS は `&[data-active='true']` のように属性で書く。ダークは色トークン（必要なら `light-dark()`）で表し、色以外の変形だけを `:root[class~='dark'] &` で書く。縦書きは `@container style(--writing: vertical)` で書く
+- ダークは色トークン（必要なら `light-dark()`）で表し、色以外の変形だけを `:root[class~='dark'] &` で書く。縦書きは `@container style(--writing: vertical)` で書く
 - Storybook は各 app にある。部品や props を選ぶ前に、その app で `pnpm exec storybook skills component-docs` を実行して従う。どこにも無い props は推測で使わずユーザーに聞く
 - Story を書く・変える前に `pnpm exec storybook skills write-stories` を実行して従い、UI を変えたあとは `pnpm exec storybook tools test run --changed` で確かめる。変えた部品を見せてと頼まれたら `storybook skills ui-review` に従う
 - ブラウザの挙動は `/agent-browser` スキルで確かめる

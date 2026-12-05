@@ -69,6 +69,7 @@ const DESCRIBE = 'k8o(describe-groups)';
 const GATE = 'k8o(require-session-gate)';
 const WRITE = 'k8o(application-db-read-only)';
 const ROUTE = 'k8o(route-content-type)';
+const CONDITIONAL_CLASS = 'k8o(no-conditional-module-class)';
 
 describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
   describe('正常系', () => {
@@ -106,6 +107,8 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
           `apps/ai/src/features/demo/interface/handlers.ts ${GATE}`,
           `apps/api/src/features/demo/application/write-demo.ts ${WRITE}`,
           `apps/main/src/routes/untyped/route.ts ${ROUTE}`,
+          `apps/main/src/components/demo/conditional-class.tsx ${CONDITIONAL_CLASS}`,
+          `apps/main/src/components/demo/conditional-class.tsx ${CONDITIONAL_CLASS}`,
         ].toSorted(),
       );
     });
@@ -219,6 +222,15 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
       expect(
         diagnosticsFor('apps/main/src/routes/untyped/route.ts', ROUTE),
       ).toHaveLength(1);
+    });
+
+    test('CSS Modules のクラスを条件で付け外しする className を検出する', () => {
+      expect(
+        diagnosticsFor(
+          'apps/main/src/components/demo/conditional-class.tsx',
+          CONDITIONAL_CLASS,
+        ),
+      ).toHaveLength(2);
     });
 
     test('width か height の無い img を検出する', () => {
