@@ -70,6 +70,29 @@ const layerOrder = (css: string): string[] => [
   ),
 ];
 
+const SITE_FILE_URL_PATTERN =
+  /(?:src|href)=["']?(\/[^"'\s>]+)|url\(\s*["']?(\/[^"')\s]+)|["'`](\/[\w./-]+\.[a-z\d]+)["'`]/gu;
+
+const publicDir = join(cwd(), 'public');
+
+const misplacedDemoFiles = (slug: string): string[] =>
+  readDemos(readFileSync(blogPath(slug), 'utf8'))
+    .flatMap((demo) =>
+      Array.from(
+        [demo.html, demo.css, demo.js, demo.tsx]
+          .join('\n')
+          .matchAll(SITE_FILE_URL_PATTERN),
+        ([, attribute, cssUrl, literal]) =>
+          (attribute ?? cssUrl ?? literal ?? '').replace(/[?#].*$/u, ''),
+      ),
+    )
+    .filter((url) => !url.startsWith('//'))
+    .filter(
+      (url) =>
+        !existsSync(join(publicDir, url)) ||
+        (url.startsWith('/demos/') && !url.startsWith(`/demos/${slug}/`)),
+    );
+
 describe('src/content/blog の記事の書式', () => {
   describe('正常系', () => {
     it.each(slugs)('%s の本文は太字を使わない', (slug) => {
@@ -261,6 +284,13 @@ describe('src/content/blog の記事の書式', () => {
             )
             .map((demo) => demo.name),
         ).toStrictEqual([]);
+      },
+    );
+
+    it.each(slugs)(
+      '%s の動く例が読むサイトのファイルは public にあり、/demos/ の下なら記事の slug のディレクトリに置く',
+      (slug) => {
+        expect(misplacedDemoFiles(slug)).toStrictEqual([]);
       },
     );
 
