@@ -24,7 +24,7 @@ export const useKeyboardNav = ({
   onPrev: () => void;
   onFirst: () => void;
   onLast: () => void;
-}) => {
+}): void => {
   const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented) return;
     const { target } = event;

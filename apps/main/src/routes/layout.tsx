@@ -4,6 +4,7 @@ import mPlus2LatinUrl from '@fontsource-variable/m-plus-2/files/m-plus-2-latin-w
 import { ColorSchemeProvider, ColorSchemeScript } from '@k8ordo/color-scheme';
 import type { LayoutProps } from '@k8ordo/framework';
 import { ToastProvider } from '@k8ordo/ui';
+import type { ReactNode } from 'react';
 import { preload } from 'react-dom';
 
 import { WritingModeProvider } from '@/components/blog/blog-layout/writing-mode/writing-mode-context';
@@ -17,7 +18,7 @@ import { COLOR_SCHEME_SCRIPT_OPTIONS } from '@/shared/site/color-scheme-script';
 // CSS Modules の型は __generated__ を rootDirs で重ねて引くので、@/ ではなく相対で import する
 import styles from '../components/site/root-layout.module.css';
 
-export default function RootLayout({ children }: LayoutProps<'/'>) {
+export default function RootLayout({ children }: LayoutProps<'/'>): ReactNode {
   const gaId = process.env['GOOGLE_ANALYTICS_ID'];
   // どのページも描く ASCII の Latin の face だけを preload する。日本語の字は unicode-range で 100 本余りの
   // face に分かれ、ページごとに要る face が違う。preload が無いと、初めての訪問では CSS を読んでから

@@ -1,11 +1,12 @@
 import { href } from '@k8ordo/framework';
 import { Suspense } from 'react';
+import type { ReactNode } from 'react';
 
 import { Copyright } from './copyright';
 
 import styles from './footer.module.css';
 
-export function Footer() {
+export function Footer(): ReactNode {
   return (
     <footer className={styles.root}>
       <nav aria-label="サイト情報">

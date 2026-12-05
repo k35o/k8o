@@ -18,7 +18,11 @@ const Threads = async () => {
 
 // スレッドを移っても一覧を作り直さないよう、ページではなく layout に置く。layout は移動で
 // 取り直されないので、このタブで触ったスレッドは TouchedThreads が一覧に重ねる
-export default function Layout({ children }: { children: ReactNode }) {
+export default function Layout({
+  children,
+}: {
+  children: ReactNode;
+}): ReactNode {
   return (
     <>
       <SidebarSection heading="履歴" newLabel="新しいチャット">

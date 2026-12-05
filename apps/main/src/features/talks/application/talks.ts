@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 
 import { getTalks as readTalks } from '@repo/api/build-data';
+import type { Talk as ApiTalk } from '@repo/api/build-data';
 import { parsePdfDeck } from '@repo/talk-deck/deck';
 import type { PdfDeck } from '@repo/talk-deck/deck';
 
@@ -9,6 +10,21 @@ import { deckMdxPath, pdfDeckPath } from './path';
 import { pdfPageSources } from './pdf-deck';
 
 type DeckKind = 'mdx' | 'pdf';
+
+type Deck = { slug: string; kind: DeckKind };
+
+type Cover = {
+  src: string;
+  srcSet: string;
+  width: number;
+  height: number;
+};
+
+export type Talk = Omit<ApiTalk, 'slug'> & {
+  deck: Deck | null;
+  cover: Cover | null;
+  slidesHref: string | null;
+};
 
 // マニフェストが無いことだけを null にし、壊れたマニフェストはそのまま投げる
 export const findPdfDeck = async (slug: string): Promise<PdfDeck | null> => {
@@ -43,14 +59,7 @@ const findDeckKind = async (slug: string | null): Promise<DeckKind | null> => {
 };
 
 // 一覧に出す表紙。PDF から作ったデッキの 1 ページ目
-const findCover = async (
-  deck: { slug: string; kind: DeckKind } | null,
-): Promise<{
-  src: string;
-  srcSet: string;
-  width: number;
-  height: number;
-} | null> => {
+const findCover = async (deck: Deck | null): Promise<Cover | null> => {
   if (deck?.kind !== 'pdf') {
     return null;
   }
@@ -65,7 +74,7 @@ const findCover = async (
 };
 
 // api の一覧の並びのまま、トークにデッキの種類・表紙・スライドのリンク先を足す
-export const getTalks = async () =>
+export const getTalks = async (): Promise<Talk[]> =>
   Promise.all(
     (await readTalks()).map(async (talk) => {
       const kind = await findDeckKind(talk.slug);

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import type { ReactNode } from 'react';
 
 import { verifySession } from '@/shared/auth/verify-session';
 
@@ -32,7 +33,7 @@ const NewChat = async ({
   );
 };
 
-export default function Page({ searchParams }: PageProps<'/chat'>) {
+export default function Page({ searchParams }: PageProps<'/chat'>): ReactNode {
   return (
     <Suspense fallback={<NewChatPlaceholder />}>
       <NewChat searchParams={searchParams} />

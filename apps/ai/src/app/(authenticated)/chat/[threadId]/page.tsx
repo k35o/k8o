@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import type { ReactNode } from 'react';
 
 import { loadThreadForRoute } from '@/features/agent/interface/queries';
 import { verifySession } from '@/shared/auth/verify-session';
@@ -39,7 +40,9 @@ const ExistingChat = async ({
   );
 };
 
-export default function Page({ params }: PageProps<'/chat/[threadId]'>) {
+export default function Page({
+  params,
+}: PageProps<'/chat/[threadId]'>): ReactNode {
   return (
     <Suspense fallback={<ChatLoading />}>
       <ExistingChat params={params} />

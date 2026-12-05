@@ -1,4 +1,5 @@
 import { Card } from '@k8ordo/ui';
+import type { ReactNode } from 'react';
 
 import { LogoIcon } from '@/app/_components/brand-icons/logo';
 
@@ -6,7 +7,7 @@ import { SignInForm } from './_components/sign-in-form';
 
 import styles from './page.module.css';
 
-export default function Page() {
+export default function Page(): ReactNode {
   return (
     <div className={styles.root}>
       <Card variant="shadow">

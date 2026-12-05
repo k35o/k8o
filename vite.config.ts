@@ -56,6 +56,7 @@ export default defineConfig({
       'k8o/route-content-type': 'error',
       'k8o/describe-groups': 'error',
       'k8o/no-conditional-module-class': 'error',
+      'typescript/explicit-module-boundary-types': 'error',
     },
     overrides: [
       {

@@ -1,4 +1,5 @@
 import { Code } from '@k8ordo/ui';
+import type { ReactNode } from 'react';
 
 import styles from './checkerboard-comparison.module.css';
 
@@ -8,7 +9,7 @@ const CHECKERBOARD =
 
 const VALUES = ['auto', 'crisp-edges', 'pixelated'] as const;
 
-export const CheckerboardComparison = () => (
+export const CheckerboardComparison = (): ReactNode => (
   <div className={styles.root}>
     {VALUES.map((value) => (
       <figure className={styles.item} key={value}>

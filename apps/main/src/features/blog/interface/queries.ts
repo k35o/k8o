@@ -8,6 +8,7 @@ import { buildDemoDocument } from '@/features/blog/application/demo-document';
 import { getBlogDemos } from '@/features/blog/application/demos';
 import type { BlogDemo } from '@/features/blog/application/demos';
 import { buildFeatureBlogMap } from '@/features/blog/application/feature-blog-map';
+import type { BlogLink } from '@/features/blog/application/feature-blog-map';
 import { getMarkdown } from '@/features/blog/application/markdown';
 import { estimateReadingTimeMinutes } from '@/features/blog/application/reading-time';
 import { memoizeInBuild } from '@/shared/cache/memoize-in-build';
@@ -135,7 +136,7 @@ export const getBlogsByTags = async (slug: string): Promise<RelatedBlog[]> =>
     tags: blog.tags.map((tag) => tag.name),
   }));
 
-export const getFeatureBlogMap = async () =>
+export const getFeatureBlogMap = async (): Promise<Record<string, BlogLink>> =>
   buildFeatureBlogMap(await getBlogs());
 
 export { getBlogToc } from '@/features/blog/application/blog';

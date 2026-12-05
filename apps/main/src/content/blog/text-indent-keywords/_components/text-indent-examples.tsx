@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import styles from './text-indent-examples.module.css';
 
 const inquiry = [
@@ -15,19 +17,19 @@ const notes = [
   '※在庫の数はおよそ5分ごとに更新します。',
 ].join('\n');
 
-export const EachLineExample = () => (
+export const EachLineExample = (): ReactNode => (
   <div className={styles.root}>
     <p className={styles.comment}>{inquiry}</p>
   </div>
 );
 
-export const HangingExample = () => (
+export const HangingExample = (): ReactNode => (
   <div className={styles.root}>
     <p className={styles.note}>{priceNote}</p>
   </div>
 );
 
-export const HangingEachLineExample = () => (
+export const HangingEachLineExample = (): ReactNode => (
   <div className={styles.root}>
     <p className={styles.notes}>{notes}</p>
   </div>

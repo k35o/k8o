@@ -1,4 +1,5 @@
 import type { PageProps } from '@k8ordo/framework';
+import type { ReactNode } from 'react';
 
 import { PageMeta } from '@/components/site/page-meta/page-meta';
 import { DeckFrame } from '@/components/talks/deck-frame/deck-frame';
@@ -8,7 +9,7 @@ import { getTalkDeck } from '@/features/talks/interface/queries';
 
 export default async function TalkDeckPage({
   params,
-}: PageProps<'/talks/:slug'>) {
+}: PageProps<'/talks/:slug'>): Promise<ReactNode> {
   const { slug } = params;
   const talk = await getTalkDeck(slug);
 
