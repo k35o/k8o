@@ -24,9 +24,11 @@ jobs:
         (github.event_name == 'pull_request_review_comment' || startsWith(github.event.comment.body, '/k8owl')))
     # main を digest で固定する。k8owl の main が進んでから Renovate が digest を上げるまでは、コメントの main とずれる。
     # Renovate はコメントが `# main` だけのときしか追跡しないので、zizmor の抑制は .github/zizmor.yml に書く
-    uses: k35o/k8owl/.github/workflows/review.yml@31f1c2f29d6bd97402c0699f91dc70c11e90e0e9 # main
+    uses: k35o/k8owl/.github/workflows/review.yml@d2bf438cf96d4073aa2fd63fe45485b269f1bf2f # main
     with:
       instructions: default,nextjs,typescript
+      # Renovate を k8owl と同じ App（k8o-bot）で動かしているので、k8o-bot が開いた PR もレビューさせる
+      allow_bots: renovate,k8o-bot
       extra_prompt: |
         k8ordo の static（apps/main）、Next.js App Router（apps/ai）、Hono（apps/api）+ oxlint のモノレポ。共有コードは packages/。
     secrets:
