@@ -1,5 +1,7 @@
 name: Renovate
 
+# 公開リポジトリの pull_request_target は既定で止められるので、Actions ポリシー「Renovate workflow events」で
+# このファイルにだけ下のイベントを許している。ファイル名やイベントを変えるときはポリシーも直す
 on:
   # 毎時 0 分は GitHub に遅らされたり飛ばされたりするので外す
   schedule:
