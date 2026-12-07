@@ -1,4 +1,5 @@
 import type { Element, Root } from 'hast';
+import { unified } from 'unified';
 import { describe, expect, it } from 'vitest';
 
 import rehypeCodeHighlight from './index.ts';
@@ -23,15 +24,10 @@ const codeBlock = (lang: string, code: string): Root => ({
 });
 
 const highlight = async (tree: Root): Promise<void> => {
-  // このプラグインは unified の processor・options・VFile を読まないので、空の値で呼ぶ
-  const transform = rehypeCodeHighlight.call(
-    {} as ThisParameterType<typeof rehypeCodeHighlight>,
-    {} as Parameters<typeof rehypeCodeHighlight>[0],
-  );
-  if (typeof transform !== 'function') {
-    throw new TypeError('rehype のプラグインが変換の関数を返さない');
-  }
-  await transform(tree, {} as Parameters<typeof transform>[1], () => {});
+  // このプラグインは options を読まないので、空の値を渡す
+  await unified()
+    .use(rehypeCodeHighlight, {} as Parameters<typeof rehypeCodeHighlight>[0])
+    .run(tree);
 };
 
 const spansOf = (node: Root | Element, text: string): Element[] =>
