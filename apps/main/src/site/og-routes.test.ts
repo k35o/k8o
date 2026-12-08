@@ -20,26 +20,40 @@ const pagesWithoutOgRoute = pageDirs.filter(
     !pagesSharingOgImage.has(pageDir) && !existsSync(ogRouteOf(pageDir)),
 );
 
-const pageTitleOf = (pageDir: string): string | undefined =>
-  /^\s+title="([^"]+)"$/mu.exec(
-    readFileSync(join(routesDir, pageDir, 'page.tsx'), 'utf8'),
-  )?.[1];
+const pageSourceOf = (pageDir: string): string =>
+  readFileSync(join(routesDir, pageDir, 'page.tsx'), 'utf8');
 
-const ogTitleOf = (pageDir: string): string | undefined =>
-  /OgImage\(\{ title: '([^']+)' \}\)/u.exec(
-    readFileSync(ogRouteOf(pageDir), 'utf8'),
-  )?.[1];
+const ogSourceOf = (pageDir: string): string =>
+  readFileSync(ogRouteOf(pageDir), 'utf8');
 
-const titleMismatches = pageDirs
-  .filter((pageDir) => existsSync(ogRouteOf(pageDir)))
+const pageDirsWithOgRoute = pageDirs.filter((pageDir) =>
+  existsSync(ogRouteOf(pageDir)),
+);
+
+const titleMismatches = pageDirsWithOgRoute
   .map((pageDir) => ({
     pageDir,
-    pageTitle: pageTitleOf(pageDir),
-    ogTitle: ogTitleOf(pageDir),
+    pageTitle: /^\s+title="([^"]+)"$/mu.exec(pageSourceOf(pageDir))?.[1],
+    ogTitle: /^\s+title:\s+'([^']+)',$/mu.exec(ogSourceOf(pageDir))?.[1],
   }))
   .filter(
     ({ pageTitle, ogTitle }) =>
       pageTitle !== undefined && pageTitle !== ogTitle,
+  );
+
+const descriptionMismatches = pageDirsWithOgRoute
+  .map((pageDir) => ({
+    pageDir,
+    firstSentence: /^\s+description="([^。"]+。)/mu.exec(
+      pageSourceOf(pageDir),
+    )?.[1],
+    ogDescription: /^\s+description:\s+'([^']+)',$/mu.exec(
+      ogSourceOf(pageDir),
+    )?.[1],
+  }))
+  .filter(
+    ({ firstSentence, ogDescription }) =>
+      firstSentence !== undefined && firstSentence !== ogDescription,
   );
 
 describe('OG の画像の route', () => {
@@ -50,6 +64,10 @@ describe('OG の画像の route', () => {
 
     it('OG の画像の題を、ページの題と同じにする', () => {
       expect(titleMismatches).toStrictEqual([]);
+    });
+
+    it('OG の画像の説明文を、ページの説明文の最初の一文にする', () => {
+      expect(descriptionMismatches).toStrictEqual([]);
     });
   });
 });
