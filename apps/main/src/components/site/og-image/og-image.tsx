@@ -1,5 +1,4 @@
 import type { FC } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 
 import { renderOgPng } from '@/shared/og/render-og-png';
 
@@ -22,31 +21,32 @@ const TEXT_AREA_WIDTH = 720;
 const CARD_PADDING_RIGHT = 1100 - 40 - 16 - TEXT_AREA_WIDTH;
 
 const WATERMARK_SIZE = 520;
-
-// satori は img の SVG を単体の文書として読むので、名前空間と大きさを足し、currentColor の色を color で決める
-const watermarkDataUrl = (Icon: FC): string => {
-  const svg = renderToStaticMarkup(<Icon />).replace(
-    '<svg ',
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${WATERMARK_SIZE.toString()}" height="${WATERMARK_SIZE.toString()}" color="#ccfbf1" `,
-  );
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
-};
+// アイコンの svg は大きさを受け取らず、satori は大きさの無い svg を viewBox（16）の大きさで描くので、箱ごと拡大する
+const ICON_VIEWBOX_SIZE = 16;
 
 export async function OgImage({
   title,
   description,
-  icon,
+  icon: Icon,
 }: OgImageProps): Promise<Response> {
   return renderOgPng(
     <OgFrame cardStyle={{ padding: 40, paddingRight: CARD_PADDING_RIGHT }}>
       <OgJellyfishLegs />
-      <img
-        alt=""
-        height={WATERMARK_SIZE}
-        src={watermarkDataUrl(icon)}
-        style={{ position: 'absolute', right: -70, bottom: -90 }}
-        width={WATERMARK_SIZE}
-      />
+      <div
+        style={{
+          position: 'absolute',
+          right: -70,
+          bottom: -90,
+          display: 'flex',
+          width: ICON_VIEWBOX_SIZE,
+          height: ICON_VIEWBOX_SIZE,
+          color: '#ccfbf1',
+          transform: `scale(${(WATERMARK_SIZE / ICON_VIEWBOX_SIZE).toString()})`,
+          transformOrigin: 'bottom right',
+        }}
+      >
+        <Icon />
+      </div>
       <OgTitleColumn
         description={description}
         fontSize={ogTitleFontSize(title, {
