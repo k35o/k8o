@@ -6,7 +6,7 @@ import type { BlogLink } from '@/features/blog/interface/queries';
 
 import { ActivityFeed } from '../activity-feed/activity-feed';
 import { BrowserOnly } from '../browser-only/browser-only';
-import { EmailTooltip } from '../email-tooltip/email-tooltip';
+import { EmailLink } from '../email-link/email-link';
 import {
   HomeBaseline,
   HomeBaselineSkeleton,
@@ -52,7 +52,7 @@ export const Home: FC<HomeProps> = ({ activity, featureBlogs }) => (
           <Heading level="h1">k8o</Heading>
           <div className={styles.contacts}>
             <SocialIcons />
-            <EmailTooltip />
+            <EmailLink />
           </div>
         </div>
 
