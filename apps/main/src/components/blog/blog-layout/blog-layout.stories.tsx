@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ComponentProps, FC } from 'react';
-import { expect, screen } from 'storybook/test';
+import { expect } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
 import { BlogLayoutContent } from './blog-layout-content';
@@ -150,8 +150,11 @@ export const TagLinks = Primary.extend({
 export const ResetFeedbackDraftOnNavigation = Primary.extend({
   render: (args) => <MoveToNextBlog {...args} />,
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: '良い' }));
-    await userEvent.type(canvas.getByRole('textbox'), '参考になりました');
+    await userEvent.click(canvas.getByRole('button', { name: '役に立った' }));
+    await userEvent.type(
+      await canvas.findByRole('textbox'),
+      '参考になりました',
+    );
 
     await userEvent.click(
       canvas.getByRole('button', { name: '次の記事へ移る' }),
@@ -160,23 +163,23 @@ export const ResetFeedbackDraftOnNavigation = Primary.extend({
     await expect(
       await canvas.findByRole('heading', { name: nextBlog.title }),
     ).toBeInTheDocument();
-    await expect(canvas.getByRole('button', { name: '良い' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
-    await expect(canvas.getByRole('textbox')).toHaveValue('');
+    await expect(
+      canvas.getByRole('button', { name: '役に立った' }),
+    ).toHaveAttribute('aria-pressed', 'false');
+    await expect(canvas.queryByRole('textbox')).not.toBeInTheDocument();
   },
 });
 
 export const ResetFeedbackSentOnNavigation = Primary.extend({
   render: (args) => <MoveToNextBlog {...args} />,
-  // 送信のトーストは数秒で自動で閉じるので、撮影の時機で写り方が変わらないよう外す
-  parameters: { vrt: { remove: '[data-toast-id]' } },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: '良い' }));
+    await userEvent.click(canvas.getByRole('button', { name: '役に立った' }));
+    await userEvent.type(
+      await canvas.findByRole('textbox'),
+      '参考になりました',
+    );
     await userEvent.click(canvas.getByRole('button', { name: '送信' }));
-    await screen.findByText('フィードバックを送信しました！');
-    await canvas.findByText('フィードバックありがとうございます！');
+    await canvas.findByText('コメントもありがとうございます！');
 
     await userEvent.click(
       canvas.getByRole('button', { name: '次の記事へ移る' }),
@@ -186,10 +189,10 @@ export const ResetFeedbackSentOnNavigation = Primary.extend({
       await canvas.findByRole('heading', { name: nextBlog.title }),
     ).toBeInTheDocument();
     await expect(
-      canvas.queryByText('フィードバックありがとうございます！'),
-    ).not.toBeInTheDocument();
-    await expect(
-      canvas.getByRole('button', { name: '送信' }),
+      canvas.getByText('この記事は役に立ちましたか？'),
     ).toBeInTheDocument();
+    await expect(
+      canvas.getByRole('button', { name: '役に立った' }),
+    ).toHaveAttribute('aria-disabled', 'false');
   },
 });

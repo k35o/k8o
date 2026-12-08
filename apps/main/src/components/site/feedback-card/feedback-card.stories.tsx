@@ -1,4 +1,4 @@
-import { expect, fn, within } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
 import { FeedbackCard } from './feedback-card';
@@ -19,82 +19,87 @@ const meta = preview.meta({
 
 export const Primary = meta.story({
   args: {
-    title: 'この記事はどうでしたか？',
+    title: 'この記事は役に立ちましたか？',
     onSubmit: fn(() => Promise.resolve(true)),
   },
 });
 
-export const SelectFeedback = meta.story({
+export const Vote = meta.story({
   args: {
-    title: 'この記事はどうでしたか？',
+    title: 'この記事は役に立ちましたか？',
     onSubmit: fn(() => Promise.resolve(true)),
   },
-  play: async ({ canvasElement, userEvent }) => {
-    const canvas = within(canvasElement);
-
-    const goodButton = canvas.getByRole('button', { name: '良い' });
+  play: async ({ canvas, userEvent, args }) => {
+    const goodButton = canvas.getByRole('button', { name: '役に立った' });
     await userEvent.click(goodButton);
 
-    const submitButton = canvas.getByRole('button', { name: '送信' });
-    await expect(submitButton).not.toBeDisabled();
-  },
-});
-
-export const InputComment = meta.story({
-  args: {
-    title: 'この記事はどうでしたか？',
-    onSubmit: fn(() => Promise.resolve(true)),
-  },
-  play: async ({ canvasElement, userEvent }) => {
-    const canvas = within(canvasElement);
-
-    const textarea = canvas.getByRole('textbox');
-    await userEvent.type(textarea, 'とても参考になりました！');
-
-    const submitButton = canvas.getByRole('button', { name: '送信' });
-    await expect(submitButton).not.toBeDisabled();
-  },
-});
-
-export const SubmitFeedback = meta.story({
-  args: {
-    title: 'この記事はどうでしたか？',
-    onSubmit: fn(() => Promise.resolve(true)),
-  },
-  play: async ({ canvasElement, userEvent, args }) => {
-    const canvas = within(canvasElement);
-
-    const goodButton = canvas.getByRole('button', { name: '良い' });
-    await userEvent.click(goodButton);
-
-    const textarea = canvas.getByRole('textbox');
-    await userEvent.type(textarea, 'ありがとうございます');
-
-    const submitButton = canvas.getByRole('button', { name: '送信' });
-    await userEvent.click(submitButton);
-
-    await expect(args.onSubmit).toHaveBeenCalled();
+    await expect(args.onSubmit).toHaveBeenCalledWith(1, '');
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      'ありがとうございます！',
+    );
+    await expect(goodButton).toHaveAttribute('aria-pressed', 'true');
     await expect(
-      await canvas.findByText('フィードバックありがとうございます！'),
+      canvas.getByRole('textbox', { name: 'よければ理由を教えてください' }),
     ).toBeInTheDocument();
   },
 });
 
-export const SubmitFailureKeepsForm = meta.story({
+export const VoteOnlyOnce = meta.story({
   args: {
-    title: 'この記事はどうでしたか？',
-    onSubmit: fn(() => Promise.resolve(false)),
+    title: 'この記事は役に立ちましたか？',
+    onSubmit: fn(() => Promise.resolve(true)),
   },
-  play: async ({ canvasElement, userEvent, args }) => {
-    const canvas = within(canvasElement);
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '役に立った' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'いまひとつ' }));
 
-    await userEvent.click(canvas.getByRole('button', { name: '良い' }));
+    await expect(args.onSubmit).toHaveBeenCalledTimes(1);
+    await expect(
+      canvas.getByRole('button', { name: 'いまひとつ' }),
+    ).toHaveAttribute('aria-pressed', 'false');
+  },
+});
+
+export const SendComment = meta.story({
+  args: {
+    title: 'この記事は役に立ちましたか？',
+    onSubmit: fn(() => Promise.resolve(true)),
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'いまひとつ' }));
+    await userEvent.type(
+      await canvas.findByRole('textbox'),
+      '例のコードが動きませんでした',
+    );
     await userEvent.click(canvas.getByRole('button', { name: '送信' }));
 
+    await expect(args.onSubmit).toHaveBeenLastCalledWith(
+      null,
+      '例のコードが動きませんでした',
+    );
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      'コメントもありがとうございます！',
+    );
+    await expect(canvas.queryByRole('textbox')).not.toBeInTheDocument();
+  },
+});
+
+export const VoteFailureKeepsChoices = meta.story({
+  args: {
+    title: 'この記事は役に立ちましたか？',
+    onSubmit: fn(() => Promise.resolve(false)),
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '役に立った' }));
+
     await expect(args.onSubmit).toHaveBeenCalled();
-    // 送信失敗時はフォームを維持し、再送できるようにする
+    // 送れなかったときは問いとボタンを残し、押し直せるようにする
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      'この記事は役に立ちましたか？',
+    );
     await expect(
-      await canvas.findByRole('button', { name: '送信' }),
-    ).toBeInTheDocument();
+      canvas.getByRole('button', { name: '役に立った' }),
+    ).toHaveAttribute('aria-disabled', 'false');
+    await expect(canvas.queryByRole('textbox')).not.toBeInTheDocument();
   },
 });

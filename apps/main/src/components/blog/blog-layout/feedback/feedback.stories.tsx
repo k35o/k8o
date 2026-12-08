@@ -16,7 +16,7 @@ const meta = preview.meta({
   args: {
     slug: 'media-pseudos',
   },
-  // どの Story もトーストで終わる。トーストは数秒で自動で閉じるので、撮影の時機で
+  // 送れなかった Story はトーストで終わる。トーストは数秒で自動で閉じるので、撮影の時機で
   // 写り方が変わらないよう外す
   parameters: { vrt: { remove: '[data-toast-id]' } },
   // 送信中はボタンが無効になってフォーカスを失うことがあり、応答の速さでフォーカスの枠が
@@ -38,20 +38,24 @@ export const Submit = meta.story({
     );
   },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: '良い' }));
+    await userEvent.click(canvas.getByRole('button', { name: '役に立った' }));
+
+    await expect(await canvas.findByRole('textbox')).toBeInTheDocument();
+    await expect(receivedFeedback).toHaveBeenCalledWith({
+      slug: 'media-pseudos',
+      body: { feedbackId: 1, comment: '' },
+    });
+
     await userEvent.type(canvas.getByRole('textbox'), '参考になりました');
     await userEvent.click(canvas.getByRole('button', { name: '送信' }));
 
     await expect(
-      await screen.findByText('フィードバックを送信しました！'),
+      await canvas.findByText('コメントもありがとうございます！'),
     ).toBeInTheDocument();
-    await expect(receivedFeedback).toHaveBeenCalledWith({
+    await expect(receivedFeedback).toHaveBeenLastCalledWith({
       slug: 'media-pseudos',
-      body: { feedbackId: 1, comment: '参考になりました' },
+      body: { feedbackId: null, comment: '参考になりました' },
     });
-    await expect(
-      await canvas.findByText('フィードバックありがとうございます！'),
-    ).toBeInTheDocument();
   },
 });
 
@@ -64,15 +68,14 @@ export const NotFound = meta.story({
     );
   },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: '良い' }));
-    await userEvent.click(canvas.getByRole('button', { name: '送信' }));
+    await userEvent.click(canvas.getByRole('button', { name: '役に立った' }));
 
     await expect(
       await screen.findByText('指定されたブログが見つかりません'),
     ).toBeInTheDocument();
     await expect(
-      canvas.getByRole('button', { name: '送信' }),
-    ).toBeInTheDocument();
+      canvas.getByRole('button', { name: '役に立った' }),
+    ).toHaveAttribute('aria-pressed', 'false');
   },
 });
 
@@ -88,13 +91,12 @@ export const ServerError = meta.story({
     );
   },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: '良い' }));
-    await userEvent.click(canvas.getByRole('button', { name: '送信' }));
+    await userEvent.click(canvas.getByRole('button', { name: '役に立った' }));
 
     await expect(await screen.findByText(FAILED_MESSAGE)).toBeInTheDocument();
     await expect(
-      canvas.getByRole('button', { name: '送信' }),
-    ).toBeInTheDocument();
+      canvas.getByRole('button', { name: '役に立った' }),
+    ).toHaveAttribute('aria-pressed', 'false');
   },
 });
 
@@ -103,8 +105,7 @@ export const NetworkError = meta.story({
     msw.use(http.post(FEEDBACK_URL, () => HttpResponse.error()));
   },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: '良い' }));
-    await userEvent.click(canvas.getByRole('button', { name: '送信' }));
+    await userEvent.click(canvas.getByRole('button', { name: '役に立った' }));
 
     await expect(await screen.findByText(FAILED_MESSAGE)).toBeInTheDocument();
   },
