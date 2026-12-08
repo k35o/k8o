@@ -88,26 +88,85 @@ describe('getTagSummaries', () => {
 
 describe('getTagContent', () => {
   describe('正常系', () => {
-    it('タグの記事とトークを、タグが持つ id の並びで、題を付けて返すべき', async () => {
+    it('タグの記事とトークを、それぞれの一覧の並びのまま返すべき', async () => {
       vi.mocked(getTag).mockResolvedValue({
         id: 1,
         name: 'CSS',
         blogIds: [2, 1],
         talkIds: [4, 3],
       });
+      vi.mocked(getTags).mockResolvedValue([
+        { id: 1, name: 'CSS', blogIds: [2, 1], talkIds: [4, 3] },
+      ]);
 
-      await expect(getTagContent(1)).resolves.toStrictEqual({
+      const tag = await getTagContent(1);
+
+      expect(tag.blogs).toStrictEqual([blog(1, '記事1'), blog(2, '記事2')]);
+      expect(tag.talks).toStrictEqual([talk(3, 'トーク3'), talk(4, 'トーク4')]);
+    });
+
+    it('一緒に付いているタグを、一緒に付いた回数の多い順に返すべき', async () => {
+      vi.mocked(getTag).mockResolvedValue({
         id: 1,
         name: 'CSS',
-        blogs: [
-          { id: 2, slug: 'blog-2', title: '記事2' },
-          { id: 1, slug: 'blog-1', title: '記事1' },
-        ],
-        talks: [
-          { id: 4, title: 'トーク4' },
-          { id: 3, title: 'トーク3' },
-        ],
+        blogIds: [1, 2],
+        talkIds: [3],
       });
+      vi.mocked(getTags).mockResolvedValue([
+        { id: 1, name: 'CSS', blogIds: [1, 2], talkIds: [3] },
+        { id: 2, name: 'HTML', blogIds: [1], talkIds: [] },
+        { id: 3, name: 'color', blogIds: [1, 2], talkIds: [3] },
+        { id: 4, name: 'React', blogIds: [], talkIds: [4] },
+      ]);
+
+      const tag = await getTagContent(1);
+
+      expect(tag.relatedTags).toStrictEqual([
+        { id: 3, name: 'color' },
+        { id: 2, name: 'HTML' },
+      ]);
+    });
+
+    it('一緒に付いた回数が同じなら、コンテンツの多いタグから並べるべき', async () => {
+      vi.mocked(getTag).mockResolvedValue({
+        id: 1,
+        name: 'CSS',
+        blogIds: [1],
+        talkIds: [],
+      });
+      vi.mocked(getTags).mockResolvedValue([
+        { id: 1, name: 'CSS', blogIds: [1], talkIds: [] },
+        { id: 2, name: 'color', blogIds: [1], talkIds: [] },
+        { id: 3, name: 'HTML', blogIds: [1, 2], talkIds: [] },
+      ]);
+
+      const tag = await getTagContent(1);
+
+      expect(tag.relatedTags).toStrictEqual([
+        { id: 3, name: 'HTML' },
+        { id: 2, name: 'color' },
+      ]);
+    });
+
+    it('一緒に付いた回数もコンテンツの数も同じなら、名前の順に並べるべき', async () => {
+      vi.mocked(getTag).mockResolvedValue({
+        id: 1,
+        name: 'CSS',
+        blogIds: [1],
+        talkIds: [],
+      });
+      vi.mocked(getTags).mockResolvedValue([
+        { id: 1, name: 'CSS', blogIds: [1], talkIds: [] },
+        { id: 2, name: 'scroll', blogIds: [1], talkIds: [] },
+        { id: 3, name: 'HTML', blogIds: [1], talkIds: [] },
+      ]);
+
+      const tag = await getTagContent(1);
+
+      expect(tag.relatedTags).toStrictEqual([
+        { id: 3, name: 'HTML' },
+        { id: 2, name: 'scroll' },
+      ]);
     });
   });
 
@@ -119,11 +178,63 @@ describe('getTagContent', () => {
         blogIds: [7, 1],
         talkIds: [],
       });
+      vi.mocked(getTags).mockResolvedValue([
+        { id: 9, name: 'Draft', blogIds: [7, 1], talkIds: [] },
+      ]);
 
       const tag = await getTagContent(9);
 
-      expect(tag.blogs).toStrictEqual([
-        { id: 1, slug: 'blog-1', title: '記事1' },
+      expect(tag.blogs).toStrictEqual([blog(1, '記事1')]);
+    });
+
+    it('MDXの無い公開済みの記事でだけ一緒に付いたタグは、一緒に付いているタグに含めないべき', async () => {
+      vi.mocked(getTag).mockResolvedValue({
+        id: 1,
+        name: 'CSS',
+        blogIds: [1, 7],
+        talkIds: [],
+      });
+      vi.mocked(getTags).mockResolvedValue([
+        { id: 1, name: 'CSS', blogIds: [1, 7], talkIds: [] },
+        { id: 2, name: 'Draft', blogIds: [7], talkIds: [] },
+      ]);
+
+      const tag = await getTagContent(1);
+
+      expect(tag.relatedTags).toStrictEqual([]);
+    });
+
+    it('一緒に付いているタグは10個までにするべき', async () => {
+      const others = Array.from({ length: 11 }, (_, index) => ({
+        id: index + 2,
+        name: `tag${(index + 10).toString()}`,
+        blogIds: [1],
+        talkIds: [],
+      }));
+      vi.mocked(getTag).mockResolvedValue({
+        id: 1,
+        name: 'CSS',
+        blogIds: [1],
+        talkIds: [],
+      });
+      vi.mocked(getTags).mockResolvedValue([
+        { id: 1, name: 'CSS', blogIds: [1], talkIds: [] },
+        ...others,
+      ]);
+
+      const tag = await getTagContent(1);
+
+      expect(tag.relatedTags.map((related) => related.name)).toStrictEqual([
+        'tag10',
+        'tag11',
+        'tag12',
+        'tag13',
+        'tag14',
+        'tag15',
+        'tag16',
+        'tag17',
+        'tag18',
+        'tag19',
       ]);
     });
   });
