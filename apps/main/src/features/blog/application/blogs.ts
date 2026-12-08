@@ -53,7 +53,9 @@ export const getBlogs = async (): Promise<Blog[]> => {
 
 const RELATED_BLOGS_LIMIT = 6;
 
-// タグを共有する記事を、共有するタグの多い順に返す。同じ数なら一覧の並びのまま
+// タグを共有する記事を、共有するタグの重みの合計が大きい順に返す。同じなら一覧の並びのまま。
+// CSS や Baseline のように多くの記事に付くタグを 1 つと数えると、どの記事にも同じ新しい記事が並ぶので、
+// 付いている記事が少ないタグほど重くする（log(記事の数 / そのタグの付いた記事の数)）
 export const selectRelatedBlogs = (
   blogs: readonly Blog[],
   slug: string,
@@ -63,10 +65,22 @@ export const selectRelatedBlogs = (
     return [];
   }
   const tagIds = new Set(current.tags.map((tag) => tag.id));
-  const sharedTagCount = (blog: Blog): number =>
-    blog.tags.filter((tag) => tagIds.has(tag.id)).length;
+  const taggedCounts = new Map<number, number>();
+  for (const blog of blogs) {
+    for (const tag of blog.tags) {
+      taggedCounts.set(tag.id, (taggedCounts.get(tag.id) ?? 0) + 1);
+    }
+  }
+  const sharedTags = (blog: Blog): TagRef[] =>
+    blog.tags.filter((tag) => tagIds.has(tag.id));
+  const relatedness = (blog: Blog): number =>
+    sharedTags(blog).reduce(
+      (sum, tag) =>
+        sum + Math.log(blogs.length / (taggedCounts.get(tag.id) ?? 1)),
+      0,
+    );
   return blogs
-    .filter((blog) => blog.slug !== slug && sharedTagCount(blog) > 0)
-    .toSorted((a, b) => sharedTagCount(b) - sharedTagCount(a))
+    .filter((blog) => blog.slug !== slug && sharedTags(blog).length > 0)
+    .toSorted((a, b) => relatedness(b) - relatedness(a))
     .slice(0, RELATED_BLOGS_LIMIT);
 };

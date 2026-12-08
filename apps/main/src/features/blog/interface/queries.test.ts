@@ -48,6 +48,7 @@ vi.mock('@/features/blog/application/demo-scripts', () => ({
 const CSS = { id: 3, name: 'CSS' };
 const BASELINE = { id: 5, name: 'Baseline' };
 const REACT = { id: 7, name: 'React' };
+const COLOR = { id: 8, name: 'color' };
 
 const published = (
   id: number,
@@ -376,12 +377,34 @@ describe('getBlogsByTags', () => {
       ]);
     });
 
-    it('共有するタグの数が同じなら、一覧の並び（新しい順）のまま 6 件までを返す', async () => {
+    it('多くの記事に付くタグを2つ共有する記事より、珍しいタグを1つ共有する記事を先に返す', async () => {
+      vi.mocked(getPublishedBlogs).mockResolvedValue([
+        published(6, 'common', [CSS, BASELINE]),
+        published(5, 'rare', [COLOR]),
+        published(4, 'filler-a', [CSS, BASELINE]),
+        published(3, 'filler-b', [CSS, BASELINE]),
+        published(2, 'filler-c', [CSS, BASELINE]),
+        published(1, 'current', [CSS, BASELINE, COLOR]),
+      ]);
+      mockMetadata();
+
+      const result = await getBlogsByTags('current');
+
+      expect(result.map((blog) => blog.slug)).toStrictEqual([
+        'rare',
+        'common',
+        'filler-a',
+        'filler-b',
+        'filler-c',
+      ]);
+    });
+
+    it('共有するタグが同じなら、一覧の並び（新しい順）のまま 6 件までを返す', async () => {
       vi.mocked(getPublishedBlogs).mockResolvedValue([
         ...Array.from({ length: 8 }, (_, index) =>
           published(10 - index, `blog-${(10 - index).toString()}`, [CSS]),
         ),
-        published(1, 'current', [CSS]),
+        published(1, 'current', [CSS, REACT]),
       ]);
       mockMetadata();
 
