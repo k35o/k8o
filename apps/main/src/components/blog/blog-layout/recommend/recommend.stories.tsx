@@ -15,28 +15,24 @@ export const Primary = meta.story({
         id: 11,
         slug: 'atomics-pause',
         title: 'Atomicsで共有メモリ上のデータを安全に取り扱う',
+        description:
+          'Atomics.pauseは、スピンロックで待つあいだCPUに短い休みを入れるメソッドです。共有メモリを複数のスレッドで扱うときの待ち方と合わせて説明します。',
         createdAt: '2025-04-13T02:50:57.000Z',
-        tags: ['JavaScript', 'Baseline 2025', 'Atomics', 'Atomics.pause'],
       },
       {
         id: 9,
         slug: 'screen-wake-lock',
         title: '画面のスリープを防ぐScreen Wake Lock API',
+        description: null,
         createdAt: '2025-04-04T13:43:04.139Z',
-        tags: ['JavaScript', 'Baseline 2025', 'Screen Wake Lock'],
       },
       {
         id: 10,
         slug: 'async-clipboard',
         title: '任意のデータをコピー&ペーストするClipboard API',
+        description:
+          'Clipboard APIのwriteとreadを使うと、文字列だけでなく画像やHTMLもクリップボードに書き込めます。',
         createdAt: '2025-04-06T10:02:57.807Z',
-        tags: [
-          'JavaScript',
-          'Baseline 2025',
-          'Clipboard API',
-          'ClipboardItem',
-          'ClipboardItem supports',
-        ],
       },
     ],
   },

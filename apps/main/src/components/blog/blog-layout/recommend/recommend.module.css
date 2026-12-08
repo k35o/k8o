@@ -1,29 +1,33 @@
+.link {
+  display: block;
+  height: 100%;
+}
+
 .card {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--spacing) * 4);
+  gap: calc(var(--spacing) * 2);
+  height: 100%;
   padding: calc(var(--spacing) * 4);
 }
 
-.details {
-  display: flex;
-  flex-direction: column;
-  flex-wrap: wrap;
-  gap: calc(var(--spacing) * 2);
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing);
+.description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--color-fg-mute);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
 }
 
 .date {
   display: flex;
   align-items: center;
   gap: var(--spacing);
+  margin-top: auto;
   margin-left: auto;
+  padding-top: calc(var(--spacing) * 2);
   color: var(--color-fg-mute);
   font-size: var(--font-size-xs);
   line-height: var(--line-height-xs);

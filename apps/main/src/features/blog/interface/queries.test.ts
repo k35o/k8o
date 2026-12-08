@@ -350,29 +350,21 @@ describe('findBlogDemoDocument', () => {
 
 describe('getBlogsByTags', () => {
   describe('正常系', () => {
-    it('タグを共有する記事を、共有するタグの多い順に、題・公開日・タグの名前つきで返す', async () => {
+    it('タグを共有する記事を、題・説明・公開日つきで返す', async () => {
       vi.mocked(getPublishedBlogs).mockResolvedValue([
-        published(4, 'one-tag', [CSS]),
         published(3, 'no-tag', [REACT]),
-        published(2, 'two-tags', [CSS, BASELINE]),
-        published(1, 'current', [CSS, BASELINE]),
+        published(2, 'shared', [CSS]),
+        published(1, 'current', [CSS]),
       ]);
       mockMetadata();
 
       await expect(getBlogsByTags('current')).resolves.toStrictEqual([
         {
           id: 2,
-          slug: 'two-tags',
-          title: '題 two-tags',
+          slug: 'shared',
+          title: '題 shared',
+          description: null,
           createdAt: '2026-01-01T00:00:00.000Z',
-          tags: ['CSS', 'Baseline'],
-        },
-        {
-          id: 4,
-          slug: 'one-tag',
-          title: '題 one-tag',
-          createdAt: '2026-01-01T00:00:00.000Z',
-          tags: ['CSS'],
         },
       ]);
     });
