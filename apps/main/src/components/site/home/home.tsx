@@ -57,8 +57,7 @@ export const Home: FC<HomeProps> = ({ activity, featureBlogs }) => (
         </div>
 
         <p className={styles.intro}>
-          Webフロントエンドを軸足に、最近は新しくブラウザで使えるようになった機能の深掘りをブログに残しています。
-          デザインとの境界にも興味があり、デザインシステム@k8ordo/uiを育てています。
+          Webフロントエンドを軸足に、最近は新しくブラウザで使えるようになった機能の深掘りをブログに残しています。デザインとの境界にも興味があり、デザインシステム@k8ordo/uiを育てています。
         </p>
       </header>
 
