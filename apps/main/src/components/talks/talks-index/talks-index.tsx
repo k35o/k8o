@@ -8,7 +8,9 @@ import { TalkCard } from '../talk-card/talk-card';
 
 import styles from './talks-index.module.css';
 
-type Talk = ComponentProps<typeof TalkCard> & { id: number };
+type Talk = Omit<ComponentProps<typeof TalkCard>, 'headingType'> & {
+  id: number;
+};
 
 export const TalksIndex: FC<{ talks: readonly Talk[] }> = ({ talks }) => (
   <div className={styles.root}>
@@ -17,7 +19,7 @@ export const TalksIndex: FC<{ talks: readonly Talk[] }> = ({ talks }) => (
       <Stack gap="md">
         <JsonLd data={talkEventsJsonLd(talks)} />
         {talks.map((talk) => (
-          <TalkCard key={talk.id} {...talk} />
+          <TalkCard headingType="h2" key={talk.id} {...talk} />
         ))}
       </Stack>
     </Stack>

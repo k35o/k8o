@@ -6,6 +6,9 @@ import { TalkCard } from './talk-card';
 const meta = preview.meta({
   title: 'app/talks/talk-card',
   component: TalkCard,
+  args: {
+    headingType: 'h2',
+  },
 });
 
 export const Primary = meta.story({
