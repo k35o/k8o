@@ -1,7 +1,7 @@
 'use client';
 
 import { Alert, Button, Card } from '@k8ordo/ui';
-import { BookmarkIcon } from '@k8ordo/ui/icons';
+import { BellIcon } from '@k8ordo/ui/icons';
 import {
   useEffect,
   useState,
@@ -179,7 +179,7 @@ export const PushSubscribe: FC<Props> = ({ vapidPublicKey }) => {
                 variant="outline"
                 disabled={isPending}
                 onClick={unsubscribe}
-                startIcon={<BookmarkIcon />}
+                startIcon={<BellIcon />}
               >
                 {isPending ? '処理中...' : '購読を解除する'}
               </Button>
@@ -189,7 +189,7 @@ export const PushSubscribe: FC<Props> = ({ vapidPublicKey }) => {
                 variant="solid"
                 disabled={isPending}
                 onClick={subscribe}
-                startIcon={<BookmarkIcon />}
+                startIcon={<BellIcon />}
               >
                 {isPending ? '処理中...' : '通知を受け取る'}
               </Button>
