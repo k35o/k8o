@@ -83,7 +83,7 @@ describe('PageMeta', () => {
       expect(metaOf(tags, 'property', 'og:site_name')).toBe('k8o');
       expect(metaOf(tags, 'property', 'og:locale')).toBe('ja_JP');
       expect(metaOf(tags, 'property', 'og:type')).toBe('website');
-      expect(metaOf(tags, 'name', 'twitter:card')).toBe('summary');
+      expect(metaOf(tags, 'name', 'twitter:card')).toBe('summary_large_image');
     });
 
     it('noindex でなければ、canonical をパスの絶対 URL で書く', () => {
@@ -113,8 +113,21 @@ describe('PageMeta', () => {
       }
     });
 
-    it('画像を省くと、サイトの OG の画像を、中身の版を付けた URL で og と twitter に書く', () => {
-      const tags = tagsOf({ path: '/about' });
+    it('画像を省くと、パスの og.png を、題を alt にして og と twitter に書く', () => {
+      const tags = tagsOf({ title: 'About', path: '/about' });
+
+      expect(metaOf(tags, 'property', 'og:image')).toBe(
+        'https://k8o.me/about/og.png',
+      );
+      expect(metaOf(tags, 'property', 'og:image:alt')).toBe('About');
+      expect(metaOf(tags, 'name', 'twitter:image')).toBe(
+        'https://k8o.me/about/og.png',
+      );
+      expect(metaOf(tags, 'name', 'twitter:image:alt')).toBe('About');
+    });
+
+    it('トップで画像を省くと、サイトの OG の画像を、中身の版を付けた URL で og と twitter に書く', () => {
+      const tags = tagsOf({ path: '/' });
 
       expect(metaOf(tags, 'property', 'og:image')).toBe(
         'https://k8o.me/og.png?v=0123456789abcdef',
@@ -145,15 +158,6 @@ describe('PageMeta', () => {
 
       expect(titleOf(tags)).toBe('CSSのabs()とsign()');
       expect(metaOf(tags, 'property', 'og:title')).toBe('CSSのabs()とsign()');
-    });
-
-    it('twitter のカードの型を変えられる', () => {
-      const tags = tagsOf({
-        path: '/blog/abs-sign',
-        twitterCard: 'summary_large_image',
-      });
-
-      expect(metaOf(tags, 'name', 'twitter:card')).toBe('summary_large_image');
     });
 
     it('記事の日付を渡すと、og の型を article にし、公開日・更新日・著者を書く', () => {

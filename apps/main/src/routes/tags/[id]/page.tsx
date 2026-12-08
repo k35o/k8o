@@ -22,6 +22,8 @@ export default async function TagPage({
     <>
       <PageMeta
         description={`「${tag.name}」タグに関連するブログやトークをまとめたページです。`}
+        // タグは 150 ほどあり、1 枚ずつ描くとデプロイの容量が膨らむので、一覧の画像を使う
+        image={{ path: '/tags/og.png', alt: 'Tags' }}
         noindex={tag.blogs.length + tag.talks.length === 0}
         path={`/tags/${tag.id.toString()}`}
         title={`タグ: ${tag.name}`}

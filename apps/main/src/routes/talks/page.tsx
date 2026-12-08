@@ -11,7 +11,6 @@ export default async function TalksPage(): Promise<ReactNode> {
     <>
       <PageMeta
         description="過去の登壇テーマや資料へのリンクをまとめています。"
-        image={{ path: '/talks/og.png', alt: 'talks' }}
         path="/talks"
         title="Talks"
       />
