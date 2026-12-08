@@ -4,7 +4,6 @@ import { IconButton } from '@k8ordo/ui';
 import type { FC } from 'react';
 
 import { GitHubIcon } from '@/components/site/brand-icons/github-icon';
-import { QiitaIcon } from '@/components/site/brand-icons/qiita-icon';
 import { TwitterIcon } from '@/components/site/brand-icons/twitter-icon';
 
 export const SocialIcons: FC = () => (
@@ -24,14 +23,6 @@ export const SocialIcons: FC = () => (
       target="_blank"
     >
       <GitHubIcon />
-    </IconButton>
-    <IconButton
-      href="https://qiita.com/k8o"
-      label="Qiitaのアカウント"
-      rel="noopener noreferrer"
-      target="_blank"
-    >
-      <QiitaIcon />
     </IconButton>
   </>
 );

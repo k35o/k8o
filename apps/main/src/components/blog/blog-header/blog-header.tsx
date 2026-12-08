@@ -3,7 +3,7 @@ import { Heading } from '@k8ordo/ui';
 import type { FC } from 'react';
 
 import { WritingModeSwitcher } from '../blog-layout/writing-mode/writing-mode-switcher';
-import { ExternalBlog } from '../external-blog/external-blog';
+import { RssFeedLink } from '../rss-feed-link/rss-feed-link';
 
 import styles from './blog-header.module.css';
 
@@ -14,7 +14,7 @@ export const BlogHeader: FC = () => (
     </a>
     <div className={styles.actions}>
       <WritingModeSwitcher />
-      <ExternalBlog />
+      <RssFeedLink />
     </div>
   </div>
 );
