@@ -52,7 +52,10 @@ export const BlogLayoutContent: FC<BlogLayoutContentProps> = ({
             <header className={styles.header}>
               <div className={styles.headerRow}>
                 <div className={styles.meta}>
-                  <span className={styles.metaItem}>
+                  <span
+                    className={styles.metaItem}
+                    data-superseded={blog.updatedAt !== blog.createdAt}
+                  >
                     <span className={styles.metaIcon}>
                       <CalendarIcon size="sm" />
                     </span>

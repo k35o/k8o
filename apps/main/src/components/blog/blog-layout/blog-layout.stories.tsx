@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ComponentProps, FC } from 'react';
-import { expect } from 'storybook/test';
+import { expect, within } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
 import { BlogLayoutContent } from './blog-layout-content';
@@ -194,5 +194,35 @@ export const ResetFeedbackSentOnNavigation = Primary.extend({
     await expect(
       canvas.getByRole('button', { name: '役に立った' }),
     ).toHaveAttribute('aria-disabled', 'false');
+  },
+});
+
+// スマホの幅では、更新した記事の日付を更新日だけにする
+export const ShowsOnlyUpdatedDateOnMobile = Primary.extend({
+  globals: { viewport: { value: 'mobile1' } },
+  play: async ({ canvas }) => {
+    const article = within(canvas.getByRole('article'));
+    await expect(article.getByText(/^公開:/u)).not.toBeVisible();
+    await expect(article.getByText(/^更新:/u)).toBeVisible();
+  },
+});
+
+// 更新していない記事は日付が 1 つなので、狭い幅でも公開日を出す
+export const ShowsPublishedDateWhenNotUpdated = Primary.extend({
+  args: { blog: { ...blog, updatedAt: blog.createdAt } },
+  globals: { viewport: { value: 'mobile1' } },
+  play: async ({ canvas }) => {
+    const article = within(canvas.getByRole('article'));
+    await expect(article.getByText(/^公開:/u)).toBeVisible();
+  },
+});
+
+// 幅に余裕があるときは、公開日と更新日を並べて出す
+export const ShowsBothDatesWhenWide = Primary.extend({
+  globals: { viewport: { value: 'desktop' } },
+  play: async ({ canvas }) => {
+    const article = within(canvas.getByRole('article'));
+    await expect(article.getByText(/^公開:/u)).toBeVisible();
+    await expect(article.getByText(/^更新:/u)).toBeVisible();
   },
 });
