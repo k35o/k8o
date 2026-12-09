@@ -1,7 +1,7 @@
 'use client';
 
 import { href } from '@k8ordo/framework';
-import { Anchor, Button } from '@k8ordo/ui';
+import { Anchor, Button, Heading } from '@k8ordo/ui';
 import type { FC } from 'react';
 
 import notFound640 from './404.640w.avif';
@@ -13,13 +13,17 @@ import styles from './not-found.module.css';
 export const NotFound: FC = () => (
   <div className={styles.root}>
     <img
-      alt="404 Not Found"
+      alt=""
       height={720}
       sizes="(width >= 82rem) 80rem, calc(100vw - 2rem)"
       src={notFoundImage}
       srcSet={`${notFound640} 640w, ${notFound960} 960w, ${notFoundImage} 1280w`}
       width={1280}
     />
+    <div className={styles.message}>
+      <Heading level="h2">ページが見つかりませんでした</Heading>
+      <p>URL が変わったか、ページがなくなった可能性があります。</p>
+    </div>
     <Button href={href('/')} size="lg">
       トップへ戻る
     </Button>

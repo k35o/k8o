@@ -12,3 +12,11 @@
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);
 }
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  text-align: center;
+}

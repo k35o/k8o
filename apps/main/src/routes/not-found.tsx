@@ -6,7 +6,7 @@ import { PageMeta } from '@/components/site/page-meta/page-meta';
 export default function NotFoundPage(): ReactNode {
   return (
     <>
-      <PageMeta noindex path="/" />
+      <PageMeta noindex path="/" title="ページが見つかりません" />
       <NotFound />
     </>
   );
