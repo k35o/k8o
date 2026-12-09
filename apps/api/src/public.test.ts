@@ -14,7 +14,7 @@ import {
 } from './features/browser-support/infrastructure/browser-support-repository';
 import type { SyncRunSummary } from './features/browser-support/infrastructure/browser-support-repository';
 import { insertInquiry } from './features/inquiries/infrastructure/inquiry-repository';
-import { findPublicPushLogs } from './features/push-notification/infrastructure/push-log-repository';
+import { findPublicPushLogsSince } from './features/push-notification/infrastructure/push-log-repository';
 import {
   deleteSubscription,
   insertSubscription,
@@ -50,7 +50,7 @@ vi.mock('./features/inquiries/infrastructure/inquiry-repository', () => ({
 vi.mock(
   './features/push-notification/infrastructure/push-log-repository',
   () => ({
-    findPublicPushLogs: vi.fn(),
+    findPublicPushLogsSince: vi.fn(),
   }),
 );
 vi.mock(
@@ -227,7 +227,7 @@ describe('公開 API', () => {
       DESCRIBED_ARTICLE,
       BARE_ARTICLE,
     ]);
-    vi.mocked(findPublicPushLogs).mockResolvedValue([PUSH_LOG]);
+    vi.mocked(findPublicPushLogsSince).mockResolvedValue([PUSH_LOG]);
   });
 
   afterEach(() => {
@@ -965,7 +965,10 @@ describe('公開 API', () => {
     });
 
     describe('GET /public/push-logs', () => {
-      it('50件を上限に読んだ通知の履歴を返し、CDN に10分置く', async () => {
+      it('直近2週間の通知の履歴を返し、CDN に10分置く', async () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
+
         const res = await app.request('/public/push-logs');
 
         expect(res.status).toBe(200);
@@ -973,7 +976,9 @@ describe('公開 API', () => {
           'public, max-age=60, s-maxage=600, stale-while-revalidate=86400, stale-if-error=86400',
         );
         await expect(res.json()).resolves.toStrictEqual({ logs: [PUSH_LOG] });
-        expect(findPublicPushLogs).toHaveBeenCalledWith(50);
+        expect(findPublicPushLogsSince).toHaveBeenCalledWith(
+          '2026-07-06T00:00:00.000Z',
+        );
       });
     });
   });

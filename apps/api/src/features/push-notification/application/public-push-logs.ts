@@ -1,7 +1,13 @@
-import { findPublicPushLogs } from '../infrastructure/push-log-repository';
+import { DAY_MS } from '../../../shared/time/day-ms';
+import { findPublicPushLogsSince } from '../infrastructure/push-log-repository';
 
-const PUSH_LOG_HISTORY_LIMIT = 50;
+// 通知は 1 日に 1〜2 件届くので、公開の履歴は直近 2 週間に絞る
+const PUSH_LOG_HISTORY_DAYS = 14;
 
 export const getPublicPushLogs = async (): Promise<{
-  logs: Awaited<ReturnType<typeof findPublicPushLogs>>;
-}> => ({ logs: await findPublicPushLogs(PUSH_LOG_HISTORY_LIMIT) });
+  logs: Awaited<ReturnType<typeof findPublicPushLogsSince>>;
+}> => ({
+  logs: await findPublicPushLogsSince(
+    new Date(Date.now() - PUSH_LOG_HISTORY_DAYS * DAY_MS).toISOString(),
+  ),
+});
