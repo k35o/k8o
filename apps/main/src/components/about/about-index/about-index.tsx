@@ -11,44 +11,76 @@ export const AboutIndex: FC = () => (
       <section className={styles.section}>
         <Heading level="h3">k8oについて</Heading>
         <p className={styles.paragraph}>
-          Webフロントエンドを軸足に活動しているソフトウェアエンジニアです。TypeScriptとWeb標準が好きで、新しくブラウザで使えるようになった機能を試し、深掘りした結果をブログに残しています。解説には実際に動くデモを添えることを大切にしています。デザインとフロントエンドの境界にも興味があり、デザインシステム
-          <Anchor href="https://www.npmjs.com/package/@k8ordo/ui" openInNewTab>
-            @k8ordo/ui
+          TypeScriptとWeb標準が好きなWebフロントエンドエンジニアです。ブラウザで新しく使えるようになった機能を、記事の中で触って試せるようにして解説しています。デザインとフロントエンドの境界にも興味があり、フレームワークやデザインシステムをまとめたReactのパッケージ群
+          <Anchor href="https://ordo.k8o.me" openInNewTab>
+            k8ordo
           </Anchor>
-          の構築を通じてその交差点を探っています。
+          を作っています。
         </p>
       </section>
       <section className={styles.section}>
         <Heading level="h3">このサイトについて</Heading>
         <p className={styles.paragraph}>
-          k8o.meは、k8oの活動と制作物をまとめた個人サイトです。Webフロントエンドを中心とした
-          <Anchor href={href('/blog')}>ブログ</Anchor>
-          、過去の<Anchor href={href('/talks')}>登壇資料へのリンク</Anchor>
-          を公開しています。
+          k8o.meは、k8oの書いた記事と作ったものをまとめた個人サイトです。
         </p>
+        <ul className={styles.list}>
+          <li>
+            <Anchor href={href('/blog')}>Blog</Anchor>
+            ：ブラウザの新しい機能とWebフロントエンドの解説記事です。
+            <Anchor href={href('/tags')}>タグ</Anchor>からも探せます。
+          </li>
+          <li>
+            <Anchor href={href('/talks')}>Talks</Anchor>
+            ：登壇のスライドと解説記事です。スライドはこのサイトで読めます。
+          </li>
+          <li>
+            <Anchor href={href('/artifacts')}>Artifacts</Anchor>
+            ：自作のライブラリやツール、設定です。
+          </li>
+          <li>
+            <Anchor href={href('/reading-list')}>Readings</Anchor>
+            ：AIとWebフロントエンドまわりで読んだ記事です。
+          </li>
+          <li>
+            Lab：色を見てHexコードを当てる
+            <Anchor href={href('/hex-sense')}>Hex Sense</Anchor>
+            、絵の具を流して模様を描く
+            <Anchor href="https://fluida.k8o.me" openInNewTab>
+              fluida
+            </Anchor>
+            、Webの機能のブラウザ対応を追う
+            <Anchor href={href('/browser-support')}>Browser Support</Anchor>
+            があります。
+          </li>
+        </ul>
         <p className={styles.paragraph}>
-          このサイト自体も自作のReactフレームワークk8ordoで静的に書き出すTurborepoモノレポとして開発しており、ソースコードは
+          ブログの更新は
+          <Anchor href="/blog/feed" openInNewTab>
+            RSS
+          </Anchor>
+          で、ReadingsとBrowser Supportの更新は
+          <Anchor href={href('/notifications')}>通知</Anchor>
+          で受け取れます。このサイトもk8ordoで作っていて、ソースコードは
           <Anchor href="https://github.com/k35o/k8o" openInNewTab>
             GitHub
           </Anchor>
-          で公開しています。デザインは@k8ordo/uiのコンポーネントとセマンティックトークンで統一しています。
+          で公開しています。
         </p>
       </section>
       <section className={styles.section}>
         <Heading level="h3">発信している場所</Heading>
         <p className={styles.paragraph}>
-          技術記事はこのサイトの<Anchor href={href('/blog')}>ブログ</Anchor>
-          に書き、日々の気づきは
+          日々の気づきは
           <Anchor href="https://x.com/k8ome" openInNewTab>
             X
           </Anchor>
-          で発信しています。開発の活動は
+          に、開発の記録は
           <Anchor href="https://github.com/k35o" openInNewTab>
             GitHub
           </Anchor>
-          にまとまっています。連絡手段は
+          に残しています。連絡は
           <Anchor href={href('/contact')}>Contact</Anchor>
-          を参照してください。
+          のページから受け付けています。
         </p>
       </section>
     </Stack>

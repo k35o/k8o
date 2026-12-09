@@ -1,4 +1,4 @@
-import { Heading } from '@k8ordo/ui';
+import { Anchor, Heading } from '@k8ordo/ui';
 import type { FC } from 'react';
 
 import type { ActivityItem } from '@/features/activity/interface/queries';
@@ -57,7 +57,11 @@ export const Home: FC<HomeProps> = ({ activity, featureBlogs }) => (
         </div>
 
         <p className={styles.intro}>
-          Webフロントエンドを軸足に、最近は新しくブラウザで使えるようになった機能の深掘りをブログに残しています。デザインとの境界にも興味があり、デザインシステム@k8ordo/uiを育てています。
+          ブラウザで新しく使えるようになった機能を、記事の中で触って試せるようにして解説しています。フレームワークやデザインシステムをまとめたReactのパッケージ群
+          <Anchor href="https://ordo.k8o.me" openInNewTab>
+            k8ordo
+          </Anchor>
+          も作っています。
         </p>
       </header>
 
