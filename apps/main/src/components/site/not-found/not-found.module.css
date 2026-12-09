@@ -20,3 +20,9 @@
   gap: calc(var(--spacing) * 2);
   text-align: center;
 }
+
+.illustration {
+  width: 100%;
+  max-width: 48rem;
+  height: auto;
+}
