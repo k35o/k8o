@@ -129,8 +129,9 @@ describe('syncBrowserSupport', () => {
         detail: 'skipped: 1件',
       });
       expect(notify).toHaveBeenCalledExactlyOnceWith({
-        title: 'Browser Support更新',
-        body: 'Newly: 1件、ステータス変更: 1件',
+        title:
+          '1件の機能がBaseline Newly available、1件がWidely availableになりました',
+        body: 'Newly available: b / Widely available: a',
         dedupeKey: 'browser-support:v3.2.0',
       });
       expect(
