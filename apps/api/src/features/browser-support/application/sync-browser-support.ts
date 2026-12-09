@@ -11,6 +11,7 @@ import type {
 import {
   applyDataset,
   findActiveDataset,
+  recordSyncAlert,
   recordSyncRun,
 } from '../infrastructure/browser-support-repository';
 import {
@@ -33,10 +34,11 @@ import {
   invariantRejectedAlert,
   majorChangedAlert,
   minVersionsChangedAlert,
-  updateNotification,
   upstreamStaleAlert,
   warningAlert,
-} from './sync-notifications';
+} from './sync-alerts';
+import type { SyncAlert } from './sync-alerts';
+import { updateNotification } from './sync-notifications';
 import type { SyncNotification } from './sync-notifications';
 
 // 対応している上流メジャー。上流が v4 を出したら取り込みを止めて警報し、
@@ -55,6 +57,15 @@ export type SyncSummary = BaselineDiffCounts & {
   result: BrowserSupportSyncResult;
   upstreamVersion: string | null;
   detail: string | null;
+};
+
+// 警報を残せなくても同期は止めない。取り込みの結果は心拍（sync run）に残る
+const alert = async (syncAlert: SyncAlert): Promise<void> => {
+  try {
+    await recordSyncAlert(syncAlert);
+  } catch (error) {
+    console.error('Browser Support の警報を記録できませんでした:', error);
+  }
 };
 
 const NO_CHANGES: BaselineDiffCounts = {
@@ -97,7 +108,7 @@ export async function syncBrowserSupport({
   } catch (error) {
     // Location の構造変化(発見の契約破壊)は transient ではないので警報も出す
     if (error instanceof UpstreamDiscoveryError) {
-      await notify(discoveryFailedAlert(error.message, new Date()));
+      await alert(discoveryFailedAlert(error.message, new Date()));
     }
     return finish({
       result: 'fetch_failed',
@@ -109,7 +120,7 @@ export async function syncBrowserSupport({
 
   // 2. メジャーガード。v4 を黙って飲まない(fail-closed)。
   if (major !== SUPPORTED_MAJOR) {
-    await notify(majorChangedAlert(version, major));
+    await alert(majorChangedAlert(version, major));
     return finish({
       result: 'skipped_major',
       upstreamVersion: version,
@@ -123,7 +134,7 @@ export async function syncBrowserSupport({
   if (active?.upstreamVersion === version && !force) {
     const ageMs = Date.now() - new Date(active.ingestedAt).getTime();
     if (ageMs > UPSTREAM_STALE_DAYS * DAY_MS) {
-      await notify(upstreamStaleAlert(version, UPSTREAM_STALE_DAYS));
+      await alert(upstreamStaleAlert(version, UPSTREAM_STALE_DAYS));
     }
     return finish({ result: 'noop', upstreamVersion: version, detail: null });
   }
@@ -146,7 +157,7 @@ export async function syncBrowserSupport({
     transformed = transformUpstreamData(raw, version);
   } catch (error) {
     if (error instanceof UpstreamFormatError) {
-      await notify(formatBrokenAlert(version, error.message));
+      await alert(formatBrokenAlert(version, error.message));
       return finish({
         result: 'validation_failed',
         upstreamVersion: version,
@@ -164,7 +175,7 @@ export async function syncBrowserSupport({
   });
   if (violations.length > 0) {
     const detail = violations.join(' / ');
-    await notify(invariantRejectedAlert(version, detail));
+    await alert(invariantRejectedAlert(version, detail));
     return finish({
       result: 'validation_failed',
       upstreamVersion: version,
@@ -197,11 +208,11 @@ export async function syncBrowserSupport({
     if (
       minVersionsChanged(active?.dataset.minVersions ?? {}, dataset.minVersions)
     ) {
-      await notify(minVersionsChangedAlert(version));
+      await alert(minVersionsChangedAlert(version));
     }
   }
   if (warnings.length > 0) {
-    await notify(warningAlert(version, warnings));
+    await alert(warningAlert(version, warnings));
   }
 
   return finish({

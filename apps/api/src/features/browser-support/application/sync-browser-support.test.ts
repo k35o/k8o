@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   applyDataset,
   findActiveDataset,
+  recordSyncAlert,
   recordSyncRun,
 } from '../infrastructure/browser-support-repository';
 import {
@@ -18,10 +19,11 @@ import { checkBaselineInvariants } from './baseline-invariants';
 import { syncBrowserSupport } from './sync-browser-support';
 
 // infrastructure と helpers をモックし、実 DB クライアントや外部通信なしで
-// application 層のオーケストレーション(通知・記録の分岐)を検証する。
+// application 層のオーケストレーション(通知・警報・記録の分岐)を検証する。
 vi.mock('../infrastructure/browser-support-repository', () => ({
   applyDataset: vi.fn(),
   findActiveDataset: vi.fn(),
+  recordSyncAlert: vi.fn(),
   recordSyncRun: vi.fn(),
 }));
 vi.mock('../infrastructure/upstream-release-source', () => ({
@@ -62,7 +64,6 @@ describe('syncBrowserSupport', () => {
   const notify =
     vi.fn<
       (notification: {
-        kind: 'update' | 'alert';
         title: string;
         body: string;
         dedupeKey: string;
@@ -104,7 +105,7 @@ describe('syncBrowserSupport', () => {
       expect(applyDataset).toHaveBeenCalledOnce();
       expect(notify).not.toHaveBeenCalled();
     });
-    it('機能が baseline に届き、フロアが変わり、警告があれば、更新・フロア・警告の順に通知する', async () => {
+    it('機能が baseline に届けば更新を通知し、フロアの変化と警告は通知せずに警報として残す', async () => {
       vi.mocked(transformUpstreamData).mockReturnValue({
         dataset: {
           ...makeDataset([feature('a', 'widely'), feature('b', 'newly')]),
@@ -127,23 +128,20 @@ describe('syncBrowserSupport', () => {
         upstreamVersion: '3.2.0',
         detail: 'skipped: 1件',
       });
+      expect(notify).toHaveBeenCalledExactlyOnceWith({
+        title: 'Browser Support更新',
+        body: 'Newly: 1件、ステータス変更: 1件',
+        dedupeKey: 'browser-support:v3.2.0',
+      });
       expect(
-        notify.mock.calls.map(([notification]) => notification),
+        vi.mocked(recordSyncAlert).mock.calls.map(([alert]) => alert),
       ).toStrictEqual([
         {
-          kind: 'update',
-          title: 'Browser Support更新',
-          body: 'Newly: 1件、ステータス変更: 1件',
-          dedupeKey: 'browser-support:v3.2.0',
-        },
-        {
-          kind: 'alert',
           title: 'Browser Support: 最低対応バージョンが変化',
           body: 'v3.2.0 でブラウザ最低版フロアが変わりました。外形監視が再生成PRを自動で作成し、CI通過後にマージされます。',
           dedupeKey: 'browser-support:alert:min-versions:v3.2.0',
         },
         {
-          kind: 'alert',
           title: 'Browser Support同期: 警告',
           body: 'v3.2.0: minVersionsが下がった: chrome 122 -> 121',
           dedupeKey: 'browser-support:alert:warning:v3.2.0',
@@ -180,7 +178,7 @@ describe('syncBrowserSupport', () => {
   });
 
   describe('異常系', () => {
-    it('上流のメジャーが変わったら取り込まず、メジャーごとに1回だけ警報する', async () => {
+    it('上流のメジャーが変わったら取り込まず、通知せずに警報を残す', async () => {
       vi.mocked(discoverLatestVersion).mockResolvedValue({
         version: '4.0.1',
         major: 4,
@@ -193,16 +191,16 @@ describe('syncBrowserSupport', () => {
         upstreamVersion: '4.0.1',
         detail: 'supported=3',
       });
-      expect(notify).toHaveBeenCalledExactlyOnceWith({
-        kind: 'alert',
+      expect(recordSyncAlert).toHaveBeenCalledExactlyOnceWith({
         title: 'Browser Support同期: 上流メジャーバージョン変化',
         body: 'web-features v4.0.1 が公開されています。変換・検証の対応後に SUPPORTED_MAJOR を更新してください。それまで前回データで表示を継続します。',
         dedupeKey: 'browser-support:alert:major:v4',
       });
+      expect(notify).not.toHaveBeenCalled();
       expect(applyDataset).not.toHaveBeenCalled();
     });
 
-    it('検証で違反があれば取り込まず、違反の内容を警報する', async () => {
+    it('検証で違反があれば取り込まず、違反の内容を警報に残す', async () => {
       vi.mocked(checkBaselineInvariants).mockReturnValue({
         violations: ['番人featureが見つからない: grid', 'skip数が多い'],
         warnings: [],
@@ -214,13 +212,26 @@ describe('syncBrowserSupport', () => {
         result: 'validation_failed',
         detail: '番人featureが見つからない: grid / skip数が多い',
       });
-      expect(notify).toHaveBeenCalledExactlyOnceWith({
-        kind: 'alert',
+      expect(recordSyncAlert).toHaveBeenCalledExactlyOnceWith({
         title: 'Browser Support同期: 検証で拒否',
         body: 'v3.2.0: 番人featureが見つからない: grid / skip数が多い',
         dedupeKey: 'browser-support:alert:invariant:v3.2.0',
       });
       expect(applyDataset).not.toHaveBeenCalled();
+    });
+
+    it('警報を残せなくても、同期の結果を返す', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.mocked(discoverLatestVersion).mockResolvedValue({
+        version: '4.0.1',
+        major: 4,
+      });
+      vi.mocked(recordSyncAlert).mockRejectedValue(new Error('db'));
+
+      const summary = await syncBrowserSupport({ trigger: 'cron', notify });
+
+      expect(summary.result).toBe('skipped_major');
+      expect(recordSyncRun).toHaveBeenCalledOnce();
     });
 
     it('取得に失敗したら fetch_failed を返し、通知しない', async () => {
@@ -238,7 +249,7 @@ describe('syncBrowserSupport', () => {
   });
 
   describe('エッジケース', () => {
-    it('取り込み済みの版が45日を超えて変わらなければ、上流の停滞を警報する', async () => {
+    it('取り込み済みの版が45日を超えて変わらなければ、上流の停滞を警報に残す', async () => {
       vi.mocked(discoverLatestVersion).mockResolvedValue({
         version: '3.1.0',
         major: 3,
@@ -255,8 +266,7 @@ describe('syncBrowserSupport', () => {
       const summary = await syncBrowserSupport({ trigger: 'cron', notify });
 
       expect(summary.result).toBe('noop');
-      expect(notify).toHaveBeenCalledExactlyOnceWith({
-        kind: 'alert',
+      expect(recordSyncAlert).toHaveBeenCalledExactlyOnceWith({
         title: 'Browser Support同期: 上流リリースが停滞',
         body: 'web-features が 45 日以上更新されていません(現行 v3.1.0)。上流の動向を確認してください。',
         dedupeKey: 'browser-support:alert:stale:v3.1.0',

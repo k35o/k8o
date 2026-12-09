@@ -107,6 +107,7 @@ const OVERVIEW: OwnerOverview = {
       trigger: 'cron',
       createdAt: '2026-10-20T06:00:00.000Z',
     },
+    recentAlerts: [],
   },
 };
 
@@ -178,7 +179,7 @@ describe('siteTools', () => {
       expect(definitions).toStrictEqual({
         get_site_overview: {
           description:
-            'k8o.me の運営の概要を返す。ブログの公開数・下書き数・総閲覧数、お問い合わせと記事へのフィードバックの合計件数と最新の受信日時、Web Push の購読数と直近の送信の成功・失敗の数、reading-list の記事数・ソース数・最新の記事の公開日時と、直近90日の要約の状況（未要約の数と、そのうち試行の上限に達してあきらめた数）、browser-support の取り込んだ版と直近の同期の結果',
+            'k8o.me の運営の概要を返す。ブログの公開数・下書き数・総閲覧数、お問い合わせと記事へのフィードバックの合計件数と最新の受信日時、Web Push の購読数と直近の送信の成功・失敗の数、reading-list の記事数・ソース数・最新の記事の公開日時と、直近90日の要約の状況（未要約の数と、そのうち試行の上限に達してあきらめた数）、browser-support の取り込んだ版と直近の同期の結果と、直近5件の警報（同期の異常や、持ち主が手を入れる変化）',
           inputSchema: objectSchema({}),
         },
         list_inquiries: {

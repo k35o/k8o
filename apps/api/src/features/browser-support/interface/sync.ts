@@ -7,8 +7,6 @@ import type {
   SyncSummary,
 } from '../application/sync-browser-support';
 
-// 警報のリンク先も公開側に寄せる。/browser-support は鮮度(データ基準日)を常時表示
-// しており、api のデプロイ URL に依存せず状況を確認できる。
 const BROWSER_SUPPORT_URL = 'https://k8o.me/browser-support';
 
 export function runBrowserSupportSync(
@@ -21,14 +19,9 @@ export function runBrowserSupportSync(
     notify: async (notification) => {
       try {
         await sendPushNotification({
-          kind:
-            notification.kind === 'update'
-              ? 'browser_support_updated'
-              : 'browser_support_alert',
-          title: notification.title,
-          body: notification.body,
+          kind: 'browser_support_updated',
+          ...notification,
           url: BROWSER_SUPPORT_URL,
-          dedupeKey: notification.dedupeKey,
         });
       } catch (error) {
         // 通知失敗で同期を止めない。基準はDBに置換済みなので二重取り込みは起きない。

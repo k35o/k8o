@@ -16,7 +16,6 @@ type PushLog = PushLogs['logs'][number];
 const KIND_LABEL: Record<PushLog['kind'], string> = {
   readings_updated: 'Readings',
   browser_support_updated: 'Browser Support',
-  browser_support_alert: 'Browser Support警報',
 };
 
 const loadPushLogs = (): Promise<PushLogs | null> =>

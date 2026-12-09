@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { findBlogs } from './features/blog/infrastructure/blog-repository';
 import {
   findActiveDatasetMeta,
+  findRecentSyncAlerts,
   findRecentSyncRuns,
 } from './features/browser-support/infrastructure/browser-support-repository';
 import { findInquiries } from './features/inquiries/infrastructure/inquiry-repository';
@@ -21,6 +22,7 @@ vi.mock(
   './features/browser-support/infrastructure/browser-support-repository',
   () => ({
     findActiveDatasetMeta: vi.fn(),
+    findRecentSyncAlerts: vi.fn(),
     findRecentSyncRuns: vi.fn(),
   }),
 );
@@ -331,6 +333,13 @@ describe('GET /owner/overview', () => {
           trigger: 'manual',
         },
       ]);
+      vi.mocked(findRecentSyncAlerts).mockResolvedValue([
+        {
+          title: 'Browser Support: 最低対応バージョンが変化',
+          body: 'v3.40.1 でブラウザ最低版フロアが変わりました。',
+          createdAt: '2026-10-08T14:40:36.027Z',
+        },
+      ]);
       vi.mocked(getSummaryProgress).mockResolvedValue({
         unsummarized: 20,
         summaryGaveUp: 2,
@@ -367,6 +376,13 @@ describe('GET /owner/overview', () => {
             trigger: 'manual',
             createdAt: '2026-10-08T14:40:36.027Z',
           },
+          recentAlerts: [
+            {
+              title: 'Browser Support: 最低対応バージョンが変化',
+              body: 'v3.40.1 でブラウザ最低版フロアが変わりました。',
+              createdAt: '2026-10-08T14:40:36.027Z',
+            },
+          ],
         },
       });
     });
