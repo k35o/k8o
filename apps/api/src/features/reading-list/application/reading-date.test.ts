@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { groupByReadingDate, readingDateOf } from './reading-date';
+import {
+  groupByReadingDate,
+  readingDateOf,
+  readingDayTitle,
+} from './reading-date';
 
 describe('readingDateOf', () => {
   describe('エッジケース', () => {
@@ -27,6 +31,14 @@ describe('groupByReadingDate', () => {
         ['2026-11-19', [2]],
         ['2026-11-18', [1]],
       ]);
+    });
+  });
+});
+
+describe('readingDayTitle', () => {
+  describe('正常系', () => {
+    it('日付を月と日と曜日にして、その日のReadingsと題する', () => {
+      expect(readingDayTitle('2026-12-08')).toBe('12月8日(火)のReadings');
     });
   });
 });
