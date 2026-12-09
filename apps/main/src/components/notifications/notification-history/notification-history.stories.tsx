@@ -13,18 +13,18 @@ const buildTime: PushLogs = {
     {
       id: 2,
       kind: 'browser_support_updated',
-      title: 'Browser Support更新',
-      body: 'Newly: 1件',
+      title: '4件の機能がBaseline Newly availableになりました',
+      body: 'Newly available: CSS typed object model、Numeric factory functions、Media element pseudo-classes、devicePixelRatio',
       url: 'https://k8o.me/browser-support',
-      sentAt: '2026-10-16T06:00:01.857Z',
+      sentAt: '2026-11-27T06:00:03.792Z',
     },
     {
       id: 1,
       kind: 'readings_updated',
-      title: 'フィード取得失敗',
-      body: '3件追加、0件更新（1件のソースで失敗）',
-      url: 'https://k8o.me/reading-list',
-      sentAt: '2026-09-18T06:30:07.528Z',
+      title: '11月26日(木)のReadings（13本）',
+      body: 'Vite 8.4とpnpm 12.24のリリースがあり、web-featuresの更新でBaselineに入った機能も並びました。',
+      url: 'https://k8o.me/reading-list#2026-11-26',
+      sentAt: '2026-11-27T00:21:00.000Z',
     },
   ],
 };
@@ -35,10 +35,10 @@ const latest: PushLogs = {
     {
       id: 3,
       kind: 'readings_updated',
-      title: 'フィード取得完了',
-      body: '6件追加、0件更新',
-      url: 'https://k8o.me/reading-list',
-      sentAt: '2026-10-23T00:00:38.052Z',
+      title: '11月28日(土)のReadings（3本）',
+      body: 'CSSの解説記事が中心の日で、light-dark()の使い方をまとめた記事がありました。',
+      url: 'https://k8o.me/reading-list#2026-11-28',
+      sentAt: '2026-11-29T00:21:00.000Z',
     },
     ...buildTime.logs,
   ],
@@ -61,12 +61,41 @@ export const Replaced = meta.story({
   },
   play: async ({ canvas }) => {
     await expect(
-      await canvas.findByText('フィード取得完了'),
-    ).toBeInTheDocument();
-    await expect(
-      canvas.getByText('2026年10月23日(金) 09:00'),
+      await canvas.findByText('11月28日(土)のReadings（3本）'),
     ).toBeInTheDocument();
     await expect(canvas.getAllByRole('listitem')).toHaveLength(3);
+  },
+});
+
+// 届いた日ごとに見出しを立て、その日の通知をまとめる
+export const GroupsByDay = meta.story({
+  args: { pushLogs: latest },
+  beforeEach: ({ msw }) => {
+    msw.use(http.get(PUSH_LOGS_URL, () => HttpResponse.json(latest)));
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas
+        .getAllByRole('heading', { level: 4 })
+        .map((heading) => heading.textContent),
+    ).toStrictEqual(['11月29日(日)', '11月27日(金)']);
+  },
+});
+
+// 通知の行き先は、このサイトの中のパスでリンクする
+export const LinksToSitePath = meta.story({
+  beforeEach: ({ msw }) => {
+    msw.use(http.get(PUSH_LOGS_URL, () => HttpResponse.json(buildTime)));
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole('link', { name: '11月26日(木)のReadings（13本）' }),
+    ).toHaveAttribute('href', '/reading-list#2026-11-26');
+    await expect(
+      canvas.getByRole('link', {
+        name: '4件の機能がBaseline Newly availableになりました',
+      }),
+    ).toHaveAttribute('href', '/browser-support');
   },
 });
 
@@ -88,9 +117,11 @@ export const KeepsBuildTimeOnFailure = meta.story({
       await expect(requested).toHaveBeenCalled();
     });
     await expect(canvas.getAllByRole('listitem')).toHaveLength(2);
-    await expect(canvas.getByText('Browser Support更新')).toBeInTheDocument();
     await expect(
-      canvas.queryByText('フィード取得完了'),
+      canvas.getByText('4件の機能がBaseline Newly availableになりました'),
+    ).toBeInTheDocument();
+    await expect(
+      canvas.queryByText('11月28日(土)のReadings（3本）'),
     ).not.toBeInTheDocument();
   },
 });
@@ -104,29 +135,37 @@ export const Empty = meta.story({
   },
 });
 
-const nonHttpUrl: PushLogs = {
+const otherSiteUrls: PushLogs = {
   logs: [
+    {
+      id: 2,
+      kind: 'readings_updated',
+      title: '11月26日(木)のReadings（13本）',
+      body: 'Vite 8.4とpnpm 12.24のリリースがありました。',
+      url: 'https://example.com/reading-list',
+      sentAt: '2026-11-27T00:21:00.000Z',
+    },
     {
       id: 1,
       kind: 'readings_updated',
-      title: 'フィード取得完了',
-      body: '6件追加、0件更新',
+      title: '11月25日(水)のReadings（15本）',
+      body: 'Reactまわりのセキュリティ情報が目立ちました。',
       // oxlint-disable-next-line eslint/no-script-url -- リンクにしないことを確かめる値
       url: 'javascript:alert(1)',
-      sentAt: '2026-10-23T00:00:38.052Z',
+      sentAt: '2026-11-26T00:21:00.000Z',
     },
   ],
 };
 
-// 異常系: http(s) でない URL はリンクにしない
-export const SkipsNonHttpUrl = meta.story({
+// 異常系: このサイトの外を指す URL はリンクにしない
+export const SkipsOtherSiteUrl = meta.story({
   parameters: { vrt: { skip: true } },
-  args: { pushLogs: nonHttpUrl },
+  args: { pushLogs: otherSiteUrls },
   beforeEach: ({ msw }) => {
     msw.use(
       http.get(PUSH_LOGS_URL, () => {
         requested();
-        return HttpResponse.json(nonHttpUrl);
+        return HttpResponse.json(otherSiteUrls);
       }),
     );
   },
@@ -135,12 +174,13 @@ export const SkipsNonHttpUrl = meta.story({
     await waitFor(async () => {
       await expect(requested).toHaveBeenCalled();
     });
-    await expect(canvas.getByText('フィード取得完了')).toBeInTheDocument();
+    await expect(
+      canvas.getByText('11月26日(木)のReadings（13本）'),
+    ).toBeInTheDocument();
     await expect(canvas.queryByRole('link')).not.toBeInTheDocument();
   },
 });
 
-// ビルドのときに履歴が無くても、そのあとに届いた通知は差し替えで出す
 export const ReplacedFromEmpty = meta.story({
   args: { pushLogs: { logs: [] } },
   beforeEach: ({ msw }) => {
@@ -148,7 +188,7 @@ export const ReplacedFromEmpty = meta.story({
   },
   play: async ({ canvas }) => {
     await expect(
-      await canvas.findByText('フィード取得完了'),
+      await canvas.findByText('11月28日(土)のReadings（3本）'),
     ).toBeInTheDocument();
     await expect(
       canvas.queryByText('まだ通知の履歴はありません。'),
