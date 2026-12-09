@@ -29,7 +29,7 @@ export const Horizontal = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('button', { name: '縦書きで読む' }),
-    ).toHaveAttribute('aria-pressed', 'false');
+    ).toBeInTheDocument();
     await expect(getComputedStyle(canvas.getByText('display')).display).toBe(
       'inline',
     );
@@ -39,9 +39,10 @@ export const Horizontal = meta.story({
 export const Vertical = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const switcher = canvas.getByRole('button', { name: '縦書きで読む' });
-    await userEvent.click(switcher);
-    await expect(switcher).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(canvas.getByRole('button', { name: '縦書きで読む' }));
+    await expect(
+      canvas.getByRole('button', { name: '横書きで読む' }),
+    ).toBeInTheDocument();
 
     const code = within(
       canvas.getByRole('region', { name: '縦書き本文' }),
