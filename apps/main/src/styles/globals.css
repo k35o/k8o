@@ -7,6 +7,10 @@
     'Yu Gothic UI', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif;
 }
 
+:root {
+  --spacing-header-clearance: calc(var(--spacing) * 24);
+}
+
 /* 画面の下に固定するドックが覆う高さ。ドックの行き先は 48rem より狭い幅でだけ出て、
    ページが足した項目（記事のもくじ）の帯は 80rem より狭い幅でだけ出る */
 :root {
@@ -24,7 +28,7 @@
 }
 
 html {
-  scroll-padding-top: calc(var(--spacing) * 24);
+  scroll-padding-top: var(--spacing-header-clearance);
   scroll-padding-bottom: var(--spacing-dock-clearance);
 }
 
