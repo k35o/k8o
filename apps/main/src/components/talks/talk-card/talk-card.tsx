@@ -7,6 +7,7 @@ import type { FC } from 'react';
 import styles from './talk-card.module.css';
 
 export const TalkCard: FC<{
+  headingType: 'h2' | 'h4';
   title: string;
   eventUrl: string;
   eventName: string;
@@ -30,6 +31,7 @@ export const TalkCard: FC<{
     name: string;
   }>;
 }> = ({
+  headingType: Title,
   title,
   eventUrl,
   eventName,
@@ -63,13 +65,13 @@ export const TalkCard: FC<{
       )}
       <div className={styles.body}>
         <div className={styles.heading}>
-          <h2 className={styles.title}>
+          <Title className={styles.title}>
             {slidesHref === null ? (
               title
             ) : (
               <Anchor href={slidesHref}>{title}</Anchor>
             )}
-          </h2>
+          </Title>
           <p className={styles.event}>
             <Anchor href={eventUrl}>{eventName}</Anchor>
           </p>

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { ogTitleFontSize } from './og-frame';
 
-// 既定の OG（og-image.tsx）の題の列と同じ寸法
 const TEXT_AREA = {
   width: 1004,
   maxHeight: 320,

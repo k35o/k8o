@@ -1,42 +1,39 @@
-.summary {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--spacing) * 4);
-  padding: calc(var(--spacing) * 6);
-  border-radius: var(--radius-xl);
-  background-color: var(--color-bg-base);
-  box-shadow: var(--shadow-sm);
+.root {
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
 }
 
-.icon {
+.title {
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: calc(var(--spacing) * 10);
-  height: calc(var(--spacing) * 10);
-  border-radius: var(--radius-full);
-  background-color: var(--color-primary-bg);
+  gap: var(--spacing);
+}
+
+.titleIcon {
   color: var(--color-primary-fg);
 }
 
-.count {
+.counts {
   color: var(--color-fg-mute);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);
 }
 
+.related {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+}
+
+.relatedLabel {
+  color: var(--color-fg-mute);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+}
+
 .section {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--spacing) * 4);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(min(calc(var(--spacing) * 70), 100%), 1fr)
-  );
-  justify-items: center;
   gap: calc(var(--spacing) * 4);
 }

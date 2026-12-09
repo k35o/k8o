@@ -1,4 +1,4 @@
-import { Heading } from '@k8ordo/ui';
+import { Anchor, Heading } from '@k8ordo/ui';
 import type { FC } from 'react';
 
 import type { ActivityItem } from '@/features/activity/interface/queries';
@@ -6,7 +6,7 @@ import type { BlogLink } from '@/features/blog/interface/queries';
 
 import { ActivityFeed } from '../activity-feed/activity-feed';
 import { BrowserOnly } from '../browser-only/browser-only';
-import { EmailTooltip } from '../email-tooltip/email-tooltip';
+import { EmailLink } from '../email-link/email-link';
 import {
   HomeBaseline,
   HomeBaselineSkeleton,
@@ -52,13 +52,16 @@ export const Home: FC<HomeProps> = ({ activity, featureBlogs }) => (
           <Heading level="h1">k8o</Heading>
           <div className={styles.contacts}>
             <SocialIcons />
-            <EmailTooltip />
+            <EmailLink />
           </div>
         </div>
 
         <p className={styles.intro}>
-          Webフロントエンドを軸足に、最近は新しくブラウザで使えるようになった機能の深掘りをブログに残しています。
-          デザインとの境界にも興味があり、デザインシステム@k8ordo/uiを育てています。
+          ブラウザで新しく使えるようになった機能を、記事の中で触って試せるようにして解説しています。フレームワークやデザインシステムをまとめたReactのパッケージ群
+          <Anchor href="https://ordo.k8o.me" openInNewTab>
+            k8ordo
+          </Anchor>
+          も作っています。
         </p>
       </header>
 

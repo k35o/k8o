@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Stack, Textarea } from '@k8ordo/ui';
+import { Button, Textarea } from '@k8ordo/ui';
 import { ThumbsDownIcon, ThumbsUpIcon } from '@k8ordo/ui/icons';
 import { useId, useState, useTransition } from 'react';
 import type { FC } from 'react';
@@ -22,100 +22,103 @@ export const FeedbackCard: FC<{
   const errorId = useId();
   const [choice, setChoice] = useState<Choice | null>(null);
   const [comment, setComment] = useState('');
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [isCommentSent, setIsCommentSent] = useState(false);
+  const [isVoting, startVoting] = useTransition();
+  const [isSending, startSending] = useTransition();
 
   const isInvalidComment = comment.length > 500;
+  const isVoteLocked = choice !== null || isVoting;
 
-  const handleSubmit = () => {
-    startTransition(async () => {
-      const isSuccess = await onSubmit(
-        choice === null ? null : FEEDBACK_MAP[choice],
-        comment,
-      );
-      if (isSuccess) {
-        setIsSubmitted(true);
+  const vote = (key: Choice): void => {
+    if (isVoteLocked) {
+      return;
+    }
+    startVoting(async () => {
+      if (await onSubmit(FEEDBACK_MAP[key], '')) {
+        setChoice(key);
       }
     });
   };
 
-  const toggleFeedback = (key: Choice): void => {
-    setChoice((prev) => (prev === key ? null : key));
+  const sendComment = (): void => {
+    startSending(async () => {
+      if (await onSubmit(null, comment)) {
+        setIsCommentSent(true);
+      }
+    });
   };
 
-  if (isSubmitted) {
-    return (
-      <p className={styles.thanks}>フィードバックありがとうございます！</p>
-    );
-  }
-
   return (
-    <Stack gap="md">
+    <div className={styles.root}>
       <div className={styles.header}>
-        <p className={styles.title}>{title}</p>
+        <p className={styles.title} role="status">
+          {choice === null
+            ? title
+            : isCommentSent
+              ? 'コメントもありがとうございます！'
+              : 'ありがとうございます！'}
+        </p>
+        {/* 押したボタンを disabled にするとフォーカスが落ちるので、aria-disabled で押せなくする */}
         <fieldset aria-label="フィードバック" className={styles.choices}>
           <button
+            aria-disabled={isVoteLocked}
             aria-pressed={choice === 'good'}
             className={styles.pill}
-            disabled={isPending}
             onClick={() => {
-              toggleFeedback('good');
+              vote('good');
             }}
             type="button"
           >
             <ThumbsUpIcon size="sm" />
-            良い
+            役に立った
           </button>
           <button
+            aria-disabled={isVoteLocked}
             aria-pressed={choice === 'bad'}
             className={styles.pill}
-            disabled={isPending}
             onClick={() => {
-              toggleFeedback('bad');
+              vote('bad');
             }}
             type="button"
           >
             <ThumbsDownIcon size="sm" />
-            悪い
+            いまひとつ
           </button>
         </fieldset>
       </div>
-      <div className={styles.body}>
-        <label className={styles.srOnly} htmlFor={textareaId}>
-          コメント
-        </label>
-        <Textarea
-          aria-describedby={isInvalidComment ? errorId : undefined}
-          disabled={isPending}
-          id={textareaId}
-          invalid={isInvalidComment}
-          onChange={(e) => {
-            setComment(e.target.value);
-          }}
-          placeholder="ひとことあれば…"
-          rows={2}
-          value={comment}
-        />
-        {isInvalidComment && (
-          <p className={styles.error} id={errorId}>
-            500文字以内でご記入ください
-          </p>
-        )}
-        <div className={styles.actions}>
-          <Button
-            disabled={
-              (choice === null && comment === '') ||
-              isInvalidComment ||
-              isPending
-            }
-            onClick={handleSubmit}
-            size="sm"
-            type="button"
-          >
-            送信
-          </Button>
+      {choice !== null && !isCommentSent && (
+        <div className={styles.body}>
+          <label className={styles.label} htmlFor={textareaId}>
+            よければ理由を教えてください
+          </label>
+          <Textarea
+            aria-describedby={isInvalidComment ? errorId : undefined}
+            disabled={isSending}
+            id={textareaId}
+            invalid={isInvalidComment}
+            onChange={(e) => {
+              setComment(e.target.value);
+            }}
+            rows={2}
+            value={comment}
+          />
+          {isInvalidComment && (
+            <p className={styles.error} id={errorId}>
+              500文字以内でご記入ください
+            </p>
+          )}
+          <div className={styles.actions}>
+            <Button
+              disabled={comment === '' || isInvalidComment || isSending}
+              onClick={sendComment}
+              size="sm"
+              type="button"
+            >
+              送信
+            </Button>
+          </div>
         </div>
-      </div>
-    </Stack>
+      )}
+    </div>
   );
 };

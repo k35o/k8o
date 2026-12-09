@@ -4,38 +4,131 @@
   line-height: var(--line-height-sm);
 }
 
+/* 行の下地を見出しの端からはみ出させ、アイコンと文字の頭を見出しにそろえる */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 6);
+
+  @media (width >= 48rem) {
+    margin-inline: calc(var(--spacing) * -4);
+  }
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing);
+}
+
+.date {
+  padding-inline: calc(var(--spacing) * 4);
+  color: var(--color-fg-mute);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-sm);
+
+  @media (width < 48rem) {
+    padding-inline: 0;
+  }
+}
+
 .list {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--spacing) * 4);
 }
 
 .item {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--spacing) * 2);
-  padding: calc(var(--spacing) * 4);
+  display: grid;
+  position: relative;
+  grid-template-columns: auto 1fr;
+  column-gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  border-radius: var(--radius-xl);
+  transition: background-color var(--duration-fast) var(--easing-out);
+
+  @media (width < 48rem) {
+    padding-inline: 0;
+  }
+
+  &:has(.title:focus-visible) {
+    box-shadow: var(--shadow-ring-info);
+
+    @media (forced-colors: active) {
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+    }
+  }
+
+  @media (hover: hover) {
+    &:has(a.title):hover {
+      background-color: var(--color-bg-mute);
+
+      /* 強制カラーでは下地の色が出ないので、行を囲んで示す */
+      @media (forced-colors: active) {
+        outline: thin solid var(--color-system-highlight);
+      }
+    }
+  }
 }
 
-.meta {
+.node {
   display: flex;
   align-items: center;
-  gap: calc(var(--spacing) * 2);
+  justify-content: center;
+  width: calc(var(--spacing) * 8);
+  height: calc(var(--spacing) * 8);
+  border-radius: var(--radius-full);
+  background-color: color-mix(
+    in oklab,
+    var(--color-group-primary) 14%,
+    var(--color-bg-base)
+  );
+  color: var(--color-group-primary);
+
+  [data-kind='browser_support_updated'] > & {
+    background-color: color-mix(
+      in oklab,
+      var(--color-group-tertiary) 14%,
+      var(--color-bg-base)
+    );
+    color: var(--color-group-tertiary);
+  }
 }
 
-.time {
-  color: var(--color-fg-mute);
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-xs);
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing);
+  min-width: 0;
 }
 
 .title {
   color: var(--color-fg-base);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-relaxed);
+  transition: color var(--duration-fast) var(--easing-out);
+
+  /* 行のどこを押しても移れるように、リンクを行いっぱいに広げる */
+  &:is(a)::after {
+    position: absolute;
+    content: '';
+    inset: 0;
+  }
+
+  /* フォーカスの輪は、リンクが広がっている行に描く */
+  &:focus-visible {
+    outline-style: none;
+  }
+
+  .item:hover &:is(a),
+  &:focus-visible {
+    color: var(--color-primary-fg);
+  }
 }
 
 .body {
-  color: var(--color-fg-base);
+  color: var(--color-fg-mute);
   font-size: var(--font-size-sm);
-  line-height: var(--line-height-sm);
+  line-height: var(--line-height-relaxed);
 }

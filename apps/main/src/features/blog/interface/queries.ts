@@ -32,9 +32,10 @@ export type BlogDetail = Pick<
   | 'updatedAt'
 >;
 
-export type RelatedBlog = Pick<Blog, 'id' | 'slug' | 'title' | 'createdAt'> & {
-  tags: string[];
-};
+export type RelatedBlog = Pick<
+  Blog,
+  'id' | 'slug' | 'title' | 'description' | 'createdAt'
+>;
 
 // 一覧・詳細・関連記事・paths はどれもこの 1 つの一覧から引く。公開していない記事と MDX の無い記事は見つからない
 const getBlogs = memoizeInBuild(_getBlogs);
@@ -132,8 +133,8 @@ export const getBlogsByTags = async (slug: string): Promise<RelatedBlog[]> =>
     id: blog.id,
     slug: blog.slug,
     title: blog.title,
+    description: blog.description,
     createdAt: blog.createdAt,
-    tags: blog.tags.map((tag) => tag.name),
   }));
 
 export const getFeatureBlogMap = async (): Promise<Record<string, BlogLink>> =>

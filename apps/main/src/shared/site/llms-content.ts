@@ -45,8 +45,9 @@ export async function generateLlmsContent(): Promise<string> {
     .join('\n\n');
 
   return `# k8o
-WebフロントエンドとTypeScriptが好きで、Web標準の進化を追いながら楽しんでいます。
-デザインシステムの構築を通じて、デザインとフロントエンドの交差点を探っています。
+TypeScriptとWeb標準が好きなWebフロントエンドエンジニアです。
+ブラウザで新しく使えるようになった機能を、記事の中で触って試せるようにして解説しています。
+デザインとフロントエンドの境界にも興味があり、フレームワークやデザインシステムをまとめたReactのパッケージ群[k8ordo](https://ordo.k8o.me)を作っています。
 
 ## このサイトの使いどころ
 k8o.me は k8o（Webフロントエンドエンジニア）の個人サイトです。次の用途で参照してください。

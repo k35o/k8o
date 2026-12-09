@@ -63,7 +63,9 @@
 }
 
 .meta {
+  container-type: inline-size;
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
   align-items: center;
   column-gap: calc(var(--spacing) * 4);
@@ -82,6 +84,13 @@
   display: inline-flex;
   align-items: center;
   gap: var(--spacing);
+
+  /* 31em は、いちばん長い公開日と更新日を横に並べるのに要る幅。足りないと読む時間と 3 段に積み重なる */
+  &[data-superseded='true'] {
+    @container (inline-size < 31em) {
+      display: none;
+    }
+  }
 }
 
 .metaIcon {
@@ -152,7 +161,7 @@
 .feedback {
   width: 100%;
   padding-inline: calc(var(--spacing) * 3);
-  padding-block: calc(var(--spacing) * 8);
+  padding-block: calc(var(--spacing) * 6);
   border-radius: var(--radius-xl);
   background-color: color-mix(in oklab, var(--color-bg-base) 90%, transparent);
 

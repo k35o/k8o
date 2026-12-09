@@ -38,15 +38,14 @@ export const ogTitleFontSize = (
 };
 
 // satori は配列を返す関数コンポーネントを描けないので、呼び出して要素の並びを置く
-const ogTitleWords = (title: string): ReactNode[] =>
+const ogWords = (text: string): ReactNode[] =>
   loadDefaultJapaneseParser()
-    .parse(title)
+    .parse(text)
     .map((word, index) => (
       <span
         key={`${word}-${index.toString()}`}
         style={{
           display: 'block',
-          color: '#0f172a',
         }}
       >
         {word}
@@ -134,12 +133,14 @@ export function OgJellyfishLegs(): ReactNode {
   );
 }
 
-// カードの左の列。上に題、下にアイコンと名前を置く
+// カードの左の列。上に題と説明文、下にアイコンと名前を置く
 export function OgTitleColumn({
   title,
+  description,
   fontSize,
 }: {
   title: string;
+  description?: string | undefined;
   fontSize: number;
 }): ReactNode {
   return (
@@ -157,19 +158,34 @@ export function OgTitleColumn({
         paddingLeft: 16,
       }}
     >
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'flex-start',
-          flexWrap: 'wrap',
-          alignItems: 'flex-start',
-          color: '#0f172a',
-          fontSize,
-          lineHeight: TITLE_LINE_HEIGHT,
-          letterSpacing: '-0.02em',
-        }}
-      >
-        {ogTitleWords(title)}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'flex-start',
+            flexWrap: 'wrap',
+            alignItems: 'flex-start',
+            color: '#0f172a',
+            fontSize,
+            lineHeight: TITLE_LINE_HEIGHT,
+            letterSpacing: '-0.02em',
+          }}
+        >
+          {ogWords(title)}
+        </div>
+        {description !== undefined && (
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              color: '#475569',
+              fontSize: 32,
+              lineHeight: 1.6,
+            }}
+          >
+            {ogWords(description)}
+          </div>
+        )}
       </div>
       <div
         style={{
@@ -196,6 +212,15 @@ export function OgTitleColumn({
           }}
         >
           k8o
+        </span>
+        <span
+          style={{
+            color: '#94a3b8',
+            fontSize: 28,
+            marginLeft: 8,
+          }}
+        >
+          k8o.me
         </span>
       </div>
     </div>

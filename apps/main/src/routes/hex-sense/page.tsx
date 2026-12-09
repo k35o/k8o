@@ -8,7 +8,6 @@ export default function HexSensePage(): ReactNode {
     <>
       <PageMeta
         description="色からHexコードを当てたり、Hexコードから色を選ぶクイズです。"
-        image={{ path: '/hex-sense/og.png', alt: 'Hex Sense' }}
         path="/hex-sense"
         title="Hex Sense"
       />

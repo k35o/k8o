@@ -1,5 +1,5 @@
 import { db } from '@repo/database';
-import { desc, eq } from '@repo/database/orm';
+import { desc, eq, gte } from '@repo/database/orm';
 import type { PushLogKind } from '@repo/database/schema';
 
 type PublicPushLog = {
@@ -17,7 +17,9 @@ type DeliveryCounts = {
 };
 
 // 送信の成否（succeeded・failed）は購読者の数を明かすので返さない
-export const findPublicPushLogs = (limit: number): Promise<PublicPushLog[]> =>
+export const findPublicPushLogsSince = (
+  since: string,
+): Promise<PublicPushLog[]> =>
   db.query.pushLogs.findMany({
     columns: {
       id: true,
@@ -27,8 +29,8 @@ export const findPublicPushLogs = (limit: number): Promise<PublicPushLog[]> =>
       url: true,
       sentAt: true,
     },
+    where: gte(db._schema.pushLogs.sentAt, since),
     orderBy: (logs) => [desc(logs.sentAt)],
-    limit,
   });
 
 // dedupeKey の unique 制約により、並行して実行されても履歴行を確保できるのは1実行だけ。

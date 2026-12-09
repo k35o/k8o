@@ -30,8 +30,7 @@ export const ContactIndex: FC = () => (
           <Anchor href="https://github.com/k35o/k8o/issues/new" openInNewTab>
             GitHubリポジトリのIssue
           </Anchor>
-          で受け付けています。再現手順や期待する挙動を書いてもらえると助かります。Pull
-          Requestも歓迎しています。
+          で受け付けています。再現手順や期待する挙動を書いてもらえると助かります。
         </p>
       </section>
       <section className={styles.section}>

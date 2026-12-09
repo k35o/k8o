@@ -16,7 +16,6 @@ export default async function ArtifactsPage(): Promise<ReactNode> {
     <>
       <PageMeta
         description="自作のライブラリやツール、設定をまとめています。"
-        image={{ path: '/artifacts/og.png', alt: 'artifacts' }}
         path="/artifacts"
         title="Artifacts"
       />

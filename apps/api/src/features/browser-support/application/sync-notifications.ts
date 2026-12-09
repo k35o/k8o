@@ -1,104 +1,58 @@
-import { countDiff } from './baseline-diff';
+import type { BrowserSupportChangeStatus } from '@repo/database/schema';
+
 import type { BaselineDiff } from './baseline-diff';
 
 export type SyncNotification = {
-  kind: 'update' | 'alert';
   title: string;
   body: string;
   dedupeKey: string;
 };
 
-export const discoveryFailedAlert = (
-  message: string,
-  now: Date,
-): SyncNotification => ({
-  kind: 'alert',
-  title: 'Browser Support同期: バージョン発見に失敗',
-  body: message,
-  dedupeKey: `browser-support:alert:discovery:${now.toISOString().slice(0, 10)}`,
-});
+const STATUS_LABEL = {
+  newly: 'Newly available',
+  widely: 'Widely available',
+} satisfies Record<BrowserSupportChangeStatus, string>;
 
-export const majorChangedAlert = (
-  version: string,
-  major: number,
-): SyncNotification => ({
-  kind: 'alert',
-  title: 'Browser Support同期: 上流メジャーバージョン変化',
-  body: `web-features v${version} が公開されています。変換・検証の対応後に SUPPORTED_MAJOR を更新してください。それまで前回データで表示を継続します。`,
-  dedupeKey: `browser-support:alert:major:v${String(major)}`,
-});
+const MAX_NAMES = 5;
 
-export const upstreamStaleAlert = (
-  version: string,
-  staleDays: number,
-): SyncNotification => ({
-  kind: 'alert',
-  title: 'Browser Support同期: 上流リリースが停滞',
-  body: `web-features が ${String(staleDays)} 日以上更新されていません(現行 v${version})。上流の動向を確認してください。`,
-  dedupeKey: `browser-support:alert:stale:v${version}`,
-});
-
-export const formatBrokenAlert = (
-  version: string,
-  message: string,
-): SyncNotification => ({
-  kind: 'alert',
-  title: 'Browser Support同期: 上流フォーマットの破壊的変化',
-  body: `v${version} の変換に失敗しました: ${message}`,
-  dedupeKey: `browser-support:alert:format:v${version}`,
-});
-
-export const invariantRejectedAlert = (
-  version: string,
-  detail: string,
-): SyncNotification => ({
-  kind: 'alert',
-  title: 'Browser Support同期: 検証で拒否',
-  body: `v${version}: ${detail}`,
-  dedupeKey: `browser-support:alert:invariant:v${version}`,
-});
-
-const buildUpdateBody = (diff: BaselineDiff): string => {
-  const parts: string[] = [];
-  const { newlyCount, widelyCount, statusChangeCount } = countDiff(diff);
-  if (newlyCount > 0) {
-    parts.push(`Newly: ${String(newlyCount)}件`);
-  }
-  if (widelyCount > 0) {
-    parts.push(`Widely: ${String(widelyCount)}件`);
-  }
-  if (statusChangeCount > 0) {
-    parts.push(`ステータス変更: ${String(statusChangeCount)}件`);
-  }
-  return parts.join('、');
+const namesOf = (names: readonly string[]): string => {
+  const shown = names.slice(0, MAX_NAMES).join('、');
+  const rest = names.length - MAX_NAMES;
+  return rest > 0 ? `${shown}ほか${String(rest)}件` : shown;
 };
 
+const titleOf = (newly: number, widely: number): string => {
+  if (newly > 0 && widely > 0) {
+    return `${String(newly)}件の機能がBaseline ${STATUS_LABEL.newly}、${String(widely)}件が${STATUS_LABEL.widely}になりました`;
+  }
+  return newly > 0
+    ? `${String(newly)}件の機能がBaseline ${STATUS_LABEL.newly}になりました`
+    : `${String(widely)}件の機能がBaseline ${STATUS_LABEL.widely}になりました`;
+};
+
+// Baseline に届いた機能と、Baseline の中で状態が変わった機能を、変わった先の状態ごとに数えて名前を並べる。
 // dedupeKey は版ごと。手動の再同期やトリガーの重なりがあっても、同じ版の更新通知は1回になる
 export const updateNotification = (
   version: string,
   diff: BaselineDiff,
-): SyncNotification => ({
-  kind: 'update',
-  title: 'Browser Support更新',
-  body: buildUpdateBody(diff),
-  dedupeKey: `browser-support:v${version}`,
-});
-
-// RootLayout のフロアはリポジトリにコミットした生成物で、反映には PR のマージと
-// デプロイを経る。外形監視が PR を出すまで古いフロアが残ることを知らせる。
-export const minVersionsChangedAlert = (version: string): SyncNotification => ({
-  kind: 'alert',
-  title: 'Browser Support: 最低対応バージョンが変化',
-  body: `v${version} でブラウザ最低版フロアが変わりました。外形監視が再生成PRを自動で作成し、CI通過後にマージされます。`,
-  dedupeKey: `browser-support:alert:min-versions:v${version}`,
-});
-
-export const warningAlert = (
-  version: string,
-  warnings: readonly string[],
-): SyncNotification => ({
-  kind: 'alert',
-  title: 'Browser Support同期: 警告',
-  body: `v${version}: ${warnings.join(' / ')}`,
-  dedupeKey: `browser-support:alert:warning:v${version}`,
-});
+): SyncNotification => {
+  const changed = [
+    ...diff.reached,
+    ...diff.statusChanges.map(({ feature }) => feature),
+  ];
+  const namesByStatus = {
+    newly: changed.filter((f) => f.status === 'newly').map((f) => f.name),
+    widely: changed.filter((f) => f.status === 'widely').map((f) => f.name),
+  } satisfies Record<BrowserSupportChangeStatus, string[]>;
+  return {
+    title: titleOf(namesByStatus.newly.length, namesByStatus.widely.length),
+    body: (['newly', 'widely'] as const)
+      .filter((status) => namesByStatus[status].length > 0)
+      .map(
+        (status) =>
+          `${STATUS_LABEL[status]}: ${namesOf(namesByStatus[status])}`,
+      )
+      .join(' / '),
+    dedupeKey: `browser-support:v${version}`,
+  };
+};

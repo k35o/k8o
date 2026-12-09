@@ -1,72 +1,98 @@
 import { href } from '@k8ordo/framework';
-import { Heading, Stack } from '@k8ordo/ui';
+import { Breadcrumb, Heading, Stack } from '@k8ordo/ui';
 import { TagIcon } from '@k8ordo/ui/icons';
-import type { FC } from 'react';
+import { useId } from 'react';
+import type { ComponentProps, FC } from 'react';
 
-import { TagCard } from '../tag-card/tag-card';
+import { BlogCard } from '@/components/blog/blog-card/blog-card';
+import { TalkCard } from '@/components/talks/talk-card/talk-card';
+
+import { TagChips } from '../tag-chips/tag-chips';
 
 import styles from './tag-content.module.css';
 
+type Blog = ComponentProps<typeof BlogCard> & { id: number };
+type Talk = Omit<ComponentProps<typeof TalkCard>, 'headingType'> & {
+  id: number;
+};
+
+const describeCounts = (blogCount: number, talkCount: number): string => {
+  const counts = [
+    ...(blogCount > 0 ? [`ブログ${blogCount.toString()}件`] : []),
+    ...(talkCount > 0 ? [`トーク${talkCount.toString()}件`] : []),
+  ];
+  return counts.length === 0
+    ? 'このタグの付いたコンテンツはまだありません'
+    : counts.join('・');
+};
+
 export const TagContent: FC<{
+  id: number;
   name: string;
-  blogs: Array<{
-    id: number;
-    slug: string;
-    title: string;
-  }>;
-  talks: Array<{
-    id: number;
-    title: string;
-  }>;
-}> = ({ name, blogs, talks }) => (
-  <Stack gap="xl">
-    <div className={styles.summary}>
-      <div className={styles.icon}>
-        <TagIcon />
-      </div>
-      <Stack gap="sm">
-        <Heading level="h3">{name}</Heading>
-        <p className={styles.count}>
-          {blogs.length + talks.length}
-          件のコンテンツがあります
-        </p>
+  blogs: readonly Blog[];
+  talks: readonly Talk[];
+  relatedTags: ReadonlyArray<{ id: number; name: string }>;
+}> = ({ id, name, blogs, talks, relatedTags }) => {
+  const relatedLabelId = useId();
+
+  return (
+    <div className={styles.root}>
+      <Stack gap="xl">
+        <Stack gap="md">
+          <Breadcrumb.List size="sm">
+            <Breadcrumb.Item>
+              <Breadcrumb.Link href={href('/tags')}>タグ置き場</Breadcrumb.Link>
+            </Breadcrumb.Item>
+            <Breadcrumb.Separator />
+            <Breadcrumb.Item>
+              <Breadcrumb.Link current href={href('/tags/:id', { id })}>
+                {name}
+              </Breadcrumb.Link>
+            </Breadcrumb.Item>
+          </Breadcrumb.List>
+          <Stack gap="sm">
+            <Heading level="h2">
+              <span className={styles.title}>
+                <span className={styles.titleIcon}>
+                  <TagIcon />
+                </span>
+                {name}
+              </span>
+            </Heading>
+            <p className={styles.counts}>
+              {describeCounts(blogs.length, talks.length)}
+            </p>
+          </Stack>
+          {relatedTags.length > 0 && (
+            <nav aria-labelledby={relatedLabelId} className={styles.related}>
+              <p className={styles.relatedLabel} id={relatedLabelId}>
+                一緒に付いているタグ
+              </p>
+              <TagChips tags={relatedTags} />
+            </nav>
+          )}
+        </Stack>
+        {talks.length > 0 && (
+          <section className={styles.section}>
+            <Heading level="h3">Talks</Heading>
+            <Stack gap="md">
+              {talks.map((talk) => (
+                <TalkCard headingType="h4" key={talk.id} {...talk} />
+              ))}
+            </Stack>
+          </section>
+        )}
+        {blogs.length > 0 && (
+          <section className={styles.section}>
+            <Heading level="h3">Blog</Heading>
+            <Stack gap="md">
+              {blogs.map((blog) => (
+                <BlogCard key={blog.id} {...blog} />
+              ))}
+            </Stack>
+          </section>
+        )}
       </Stack>
     </div>
-    <Stack gap="xl">
-      {blogs.length > 0 && (
-        <div className={styles.section}>
-          <a href={href('/blog')}>
-            <Heading level="h4">Blog</Heading>
-          </a>
-          <div className={styles.grid}>
-            {blogs.map((blog) => (
-              <TagCard
-                href={href('/blog/:slug', { slug: blog.slug })}
-                key={blog.id}
-                label="ブログを読む"
-                title={blog.title}
-              />
-            ))}
-          </div>
-        </div>
-      )}
-      {talks.length > 0 && (
-        <div className={styles.section}>
-          <a href={href('/talks')}>
-            <Heading level="h4">Talks</Heading>
-          </a>
-          <div className={styles.grid}>
-            {talks.map((talk) => (
-              <TagCard
-                href={href('/talks')}
-                key={talk.id}
-                label="Talks"
-                title={talk.title}
-              />
-            ))}
-          </div>
-        </div>
-      )}
-    </Stack>
-  </Stack>
-);
+  );
+};

@@ -18,11 +18,9 @@ export default async function TalkDeckPage({
       <PageMeta
         article={{ publishedTime: talk.eventDate }}
         description={`${talk.eventName}で発表したスライドです。`}
-        image={{ path: `/talks/${slug}/og.png`, alt: talk.title }}
         path={`/talks/${slug}`}
         title={talk.title}
         titleTemplate={false}
-        twitterCard="summary_large_image"
       />
       <DeckFrame>
         {talk.deck.kind === 'pdf' ? (

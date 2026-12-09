@@ -11,7 +11,6 @@ export default async function BlogIndexPage(): Promise<ReactNode> {
     <>
       <PageMeta
         description="Webフロントエンドを中心に、日々のことも書いています。"
-        image={{ path: '/blog/og.png', alt: 'blog' }}
         path="/blog"
         rssFeedPath="/blog/feed"
         title="Blog"

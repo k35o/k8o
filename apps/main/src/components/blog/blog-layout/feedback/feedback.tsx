@@ -22,7 +22,6 @@ export const Feedback: FC<{
             json: { feedbackId, comment },
           });
           if (res.ok) {
-            open('success', 'フィードバックを送信しました！');
             return true;
           }
           open(
@@ -36,7 +35,7 @@ export const Feedback: FC<{
         }
         return false;
       }}
-      title="この記事はどうでしたか？"
+      title="この記事は役に立ちましたか？"
     />
   );
 };

@@ -757,6 +757,27 @@
       "when": 1795773194999,
       "tag": "0107_devicepixelratio_article",
       "breakpoints": true
+    },
+    {
+      "idx": 108,
+      "version": "6",
+      "when": 1796800513542,
+      "tag": "0108_readings_notifications_per_day",
+      "breakpoints": true
+    },
+    {
+      "idx": 109,
+      "version": "6",
+      "when": 1796800587726,
+      "tag": "0109_browser_support_alerts",
+      "breakpoints": true
+    },
+    {
+      "idx": 110,
+      "version": "6",
+      "when": 1796800640787,
+      "tag": "0110_browser_support_notification_names",
+      "breakpoints": true
     }
   ]
 }

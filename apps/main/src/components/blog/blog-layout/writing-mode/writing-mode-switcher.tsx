@@ -9,15 +9,12 @@ import { useWritingMode } from './writing-mode-context';
 export const WritingModeSwitcher: FC = () => {
   const { mode, toggle } = useWritingMode();
   const isVertical = mode === 'vertical';
-  // aria-pressed と組み合わせるため状態記述のラベルにする (APG toggle button パターン)
-  const label = isVertical ? '縦書きモード' : '横書きモード';
 
   return (
     <IconButton
-      action={toggle}
-      aria-pressed={isVertical}
       color="base"
-      label={label}
+      label={isVertical ? '横書きで読む' : '縦書きで読む'}
+      onClick={toggle}
       size="md"
       variant="solid"
     >

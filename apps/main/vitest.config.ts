@@ -63,6 +63,8 @@ export default defineConfig({
       {
         test: {
           name: { label: 'site test', color: 'cyan' },
+          // OG の route がたどる @k8ordo/ui の dist は CSS を import するので、Node に読ませず Vite で変換する
+          server: { deps: { inline: ['@k8ordo/ui'] } },
           include: ['src/site/**/*.test.ts'],
         },
       },

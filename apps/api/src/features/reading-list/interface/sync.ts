@@ -3,7 +3,8 @@
 import { sendPushNotification } from '../../push-notification/interface/commands';
 import { generateDigests } from '../application/generate-digests';
 import type { DigestResult } from '../application/generate-digests';
-import { READING_LIST_URL } from '../application/reading-list-url';
+import { readingDayNotification } from '../application/reading-day-notification';
+import { getNewlyPublishedReadingDay } from '../application/reading-list';
 import { summarizeArticles } from '../application/summarize-articles';
 import type { SummarizeResult } from '../application/summarize-articles';
 import { syncArticles } from '../application/sync-articles';
@@ -42,25 +43,18 @@ export async function runArticleSync(): Promise<ArticleSyncSummary> {
       },
     );
 
-  // 同日のリトライで結果カウントが変わっても重複通知しないよう、dedupe は日付のみで行う
-  const today = new Date().toISOString().slice(0, 10);
-  const dedupeKey = `readings:${today}`;
-  const hasFailedSources = failedSources.length > 0;
-  if (hasFailedSources) {
-    // 失敗したソース名は内部情報のため公開通知には含めず、api のログにのみ残す
+  if (failedSources.length > 0) {
+    // 取得の失敗は持ち主向けの情報なので、公開の通知には入れず api のログにだけ残す
     console.warn('フィード取得に失敗したソース:', failedSources);
   }
-  const counts = `${newArticles}件追加、${updatedArticles}件更新`;
   try {
-    await sendPushNotification({
-      kind: 'readings_updated',
-      title: hasFailedSources ? 'フィード取得失敗' : 'フィード取得完了',
-      body: hasFailedSources
-        ? `${counts}（${failedSources.length}件のソースで失敗）`
-        : counts,
-      url: READING_LIST_URL,
-      dedupeKey,
-    });
+    const day = await getNewlyPublishedReadingDay(Date.now());
+    if (day !== null) {
+      await sendPushNotification({
+        kind: 'readings_updated',
+        ...readingDayNotification(day),
+      });
+    }
   } catch (error) {
     // 通知失敗で同期を失敗にしない（記事はDBに反映済み）。
     console.error('プッシュ通知の送信に失敗しました:', error);

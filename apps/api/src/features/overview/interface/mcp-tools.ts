@@ -11,7 +11,7 @@ export const registerOverviewTools = (server: McpServer): void => {
     {
       title: 'k8o の概要',
       description:
-        'ブログの公開数と総閲覧数、お問い合わせとブログへのフィードバックの合計件数と最新の受信日時、Web Push の購読数と直近の送信結果、reading-list の記事数とソース数と直近90日の要約の状況（要約の対象で未要約の数と、そのうち試行の上限に達してあきらめた数。フィードの項目の本文が短く要約しない記事は、どちらにも数えない）、browser-support の取り込み状況をまとめて返す。',
+        'ブログの公開数と総閲覧数、お問い合わせとブログへのフィードバックの合計件数と最新の受信日時、Web Push の購読数と直近の送信結果、reading-list の記事数とソース数と直近90日の要約の状況（要約の対象で未要約の数と、そのうち試行の上限に達してあきらめた数。フィードの項目の本文が短く要約しない記事は、どちらにも数えない）、browser-support の取り込み状況と直近5件の警報（同期の異常や、持ち主が手を入れる変化）をまとめて返す。',
       inputSchema: z.object({}),
       outputSchema: z.object({
         blogs: z.object({
@@ -51,6 +51,13 @@ export const registerOverviewTools = (server: McpServer): void => {
               createdAt: z.string(),
             })
             .nullable(),
+          recentAlerts: z.array(
+            z.object({
+              title: z.string(),
+              body: z.string(),
+              createdAt: z.string(),
+            }),
+          ),
         }),
       }),
       annotations: READ_ONLY_TOOL_ANNOTATIONS,

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ComponentProps, FC } from 'react';
-import { expect, screen } from 'storybook/test';
+import { expect, within } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
 import { BlogLayoutContent } from './blog-layout-content';
@@ -63,28 +63,22 @@ const recommendedBlogs = [
     id: 11,
     slug: 'atomics-pause',
     title: 'Atomicsで共有メモリ上のデータを安全に取り扱う',
+    description: null,
     createdAt: '2025-04-13T02:50:57.000Z',
-    tags: ['JavaScript', 'Baseline 2025', 'Atomics', 'Atomics.pause'],
   },
   {
     id: 9,
     slug: 'screen-wake-lock',
     title: '画面のスリープを防ぐScreen Wake Lock API',
+    description: null,
     createdAt: '2025-04-04T13:43:04.139Z',
-    tags: ['JavaScript', 'Baseline 2025', 'Screen Wake Lock'],
   },
   {
     id: 10,
     slug: 'async-clipboard',
     title: '任意のデータをコピー&ペーストするClipboard API',
+    description: null,
     createdAt: '2025-04-06T10:02:57.807Z',
-    tags: [
-      'JavaScript',
-      'Baseline 2025',
-      'Clipboard API',
-      'ClipboardItem',
-      'ClipboardItem supports',
-    ],
   },
 ];
 
@@ -156,8 +150,11 @@ export const TagLinks = Primary.extend({
 export const ResetFeedbackDraftOnNavigation = Primary.extend({
   render: (args) => <MoveToNextBlog {...args} />,
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: '良い' }));
-    await userEvent.type(canvas.getByRole('textbox'), '参考になりました');
+    await userEvent.click(canvas.getByRole('button', { name: '役に立った' }));
+    await userEvent.type(
+      await canvas.findByRole('textbox'),
+      '参考になりました',
+    );
 
     await userEvent.click(
       canvas.getByRole('button', { name: '次の記事へ移る' }),
@@ -166,23 +163,23 @@ export const ResetFeedbackDraftOnNavigation = Primary.extend({
     await expect(
       await canvas.findByRole('heading', { name: nextBlog.title }),
     ).toBeInTheDocument();
-    await expect(canvas.getByRole('button', { name: '良い' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
-    await expect(canvas.getByRole('textbox')).toHaveValue('');
+    await expect(
+      canvas.getByRole('button', { name: '役に立った' }),
+    ).toHaveAttribute('aria-pressed', 'false');
+    await expect(canvas.queryByRole('textbox')).not.toBeInTheDocument();
   },
 });
 
 export const ResetFeedbackSentOnNavigation = Primary.extend({
   render: (args) => <MoveToNextBlog {...args} />,
-  // 送信のトーストは数秒で自動で閉じるので、撮影の時機で写り方が変わらないよう外す
-  parameters: { vrt: { remove: '[data-toast-id]' } },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: '良い' }));
+    await userEvent.click(canvas.getByRole('button', { name: '役に立った' }));
+    await userEvent.type(
+      await canvas.findByRole('textbox'),
+      '参考になりました',
+    );
     await userEvent.click(canvas.getByRole('button', { name: '送信' }));
-    await screen.findByText('フィードバックを送信しました！');
-    await canvas.findByText('フィードバックありがとうございます！');
+    await canvas.findByText('コメントもありがとうございます！');
 
     await userEvent.click(
       canvas.getByRole('button', { name: '次の記事へ移る' }),
@@ -192,10 +189,40 @@ export const ResetFeedbackSentOnNavigation = Primary.extend({
       await canvas.findByRole('heading', { name: nextBlog.title }),
     ).toBeInTheDocument();
     await expect(
-      canvas.queryByText('フィードバックありがとうございます！'),
-    ).not.toBeInTheDocument();
-    await expect(
-      canvas.getByRole('button', { name: '送信' }),
+      canvas.getByText('この記事は役に立ちましたか？'),
     ).toBeInTheDocument();
+    await expect(
+      canvas.getByRole('button', { name: '役に立った' }),
+    ).toHaveAttribute('aria-disabled', 'false');
+  },
+});
+
+// スマホの幅では、更新した記事の日付を更新日だけにする
+export const ShowsOnlyUpdatedDateOnMobile = Primary.extend({
+  globals: { viewport: { value: 'mobile1' } },
+  play: async ({ canvas }) => {
+    const article = within(canvas.getByRole('article'));
+    await expect(article.getByText(/^公開:/u)).not.toBeVisible();
+    await expect(article.getByText(/^更新:/u)).toBeVisible();
+  },
+});
+
+// 更新していない記事は日付が 1 つなので、狭い幅でも公開日を出す
+export const ShowsPublishedDateWhenNotUpdated = Primary.extend({
+  args: { blog: { ...blog, updatedAt: blog.createdAt } },
+  globals: { viewport: { value: 'mobile1' } },
+  play: async ({ canvas }) => {
+    const article = within(canvas.getByRole('article'));
+    await expect(article.getByText(/^公開:/u)).toBeVisible();
+  },
+});
+
+// 幅に余裕があるときは、公開日と更新日を並べて出す
+export const ShowsBothDatesWhenWide = Primary.extend({
+  globals: { viewport: { value: 'desktop' } },
+  play: async ({ canvas }) => {
+    const article = within(canvas.getByRole('article'));
+    await expect(article.getByText(/^公開:/u)).toBeVisible();
+    await expect(article.getByText(/^更新:/u)).toBeVisible();
   },
 });

@@ -103,6 +103,13 @@ erDiagram
     integer published
     text created_at
   }
+  browser_support_alerts {
+    integer id PK
+    text title
+    text body
+    text dedupe_key UK
+    text created_at
+  }
   browser_support_datasets {
     integer id PK
     text upstream_version UK

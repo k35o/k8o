@@ -25,7 +25,6 @@ type PageMetaProps = {
   canonical?: boolean;
   image?: { path: string; alt: string };
   rssFeedPath?: string;
-  twitterCard?: 'summary' | 'summary_large_image';
   article?: { publishedTime: string; modifiedTime?: string };
   category?: string;
   noindex?: boolean;
@@ -36,9 +35,8 @@ export const PageMeta: FC<PageMetaProps> = ({
   titleTemplate = true,
   description = SITE_DESCRIPTION,
   path,
-  image = SITE_OG_IMAGE,
+  image,
   rssFeedPath,
-  twitterCard = 'summary',
   article,
   category,
   noindex = false,
@@ -46,7 +44,10 @@ export const PageMeta: FC<PageMetaProps> = ({
 }) => {
   const pageTitle = title ?? SITE_NAME;
   const url = absoluteUrl(path);
-  const imageUrl = absoluteUrl(image.path);
+  const ogImage =
+    image ??
+    (path === '/' ? SITE_OG_IMAGE : { path: `${path}/og.png`, alt: pageTitle });
+  const imageUrl = absoluteUrl(ogImage.path);
 
   return (
     <>
@@ -79,7 +80,7 @@ export const PageMeta: FC<PageMetaProps> = ({
       <meta content={OG_IMAGE.type} property="og:image:type" />
       <meta content={OG_IMAGE.width} property="og:image:width" />
       <meta content={OG_IMAGE.height} property="og:image:height" />
-      <meta content={image.alt} property="og:image:alt" />
+      <meta content={ogImage.alt} property="og:image:alt" />
       {article === undefined ? (
         <meta content="website" property="og:type" />
       ) : (
@@ -98,13 +99,13 @@ export const PageMeta: FC<PageMetaProps> = ({
           <meta content={SITE_NAME} property="article:author" />
         </>
       )}
-      <meta content={twitterCard} name="twitter:card" />
+      <meta content="summary_large_image" name="twitter:card" />
       <meta content={pageTitle} name="twitter:title" />
       {description !== null && (
         <meta content={description} name="twitter:description" />
       )}
       <meta content={imageUrl} name="twitter:image" />
-      <meta content={image.alt} name="twitter:image:alt" />
+      <meta content={ogImage.alt} name="twitter:image:alt" />
       <meta content={OG_IMAGE.type} name="twitter:image:type" />
       <meta content={OG_IMAGE.width} name="twitter:image:width" />
       <meta content={OG_IMAGE.height} name="twitter:image:height" />

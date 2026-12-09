@@ -1,32 +1,18 @@
-import { href } from '@k8ordo/framework';
 import type { FC } from 'react';
 
-import { TagCard } from '../tag-card/tag-card';
+import { TagChips } from '../tag-chips/tag-chips';
+import { orderTags } from './order-tags';
+import type { TagSummary } from './order-tags';
 
-import styles from './tags-index.module.css';
+const MAJOR_COUNT = 3;
 
-export const TagsIndex: FC<{
-  tags: ReadonlyArray<{
-    id: number;
-    name: string;
-    blogCount: number;
-    talkCount: number;
-  }>;
-}> = ({ tags }) => (
-  <section className={styles.root}>
-    {tags.map((tag) => {
-      if (tag.blogCount + tag.talkCount === 0) {
-        return null;
-      }
-      return (
-        <TagCard
-          count={tag.blogCount + tag.talkCount}
-          href={href('/tags/:id', { id: tag.id })}
-          key={tag.id}
-          label="コンテンツを見る"
-          title={tag.name}
-        />
-      );
-    })}
-  </section>
+export const TagsIndex: FC<{ tags: readonly TagSummary[] }> = ({ tags }) => (
+  <TagChips
+    tags={orderTags(tags).map((tag) => ({
+      id: tag.id,
+      name: tag.name,
+      count: tag.count,
+      major: tag.count >= MAJOR_COUNT,
+    }))}
+  />
 );

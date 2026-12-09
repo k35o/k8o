@@ -208,3 +208,38 @@ export const recordSyncRun = async (run: {
 }): Promise<void> => {
   await db.insert(db._schema.browserSupportSyncRuns).values(run);
 };
+
+// 同じ異常の警報は dedupeKey で 1 件にまとめ、最初に記録した時刻を残す
+export const recordSyncAlert = async (alert: {
+  title: string;
+  body: string;
+  dedupeKey: string;
+}): Promise<void> => {
+  await db
+    .insert(db._schema.browserSupportAlerts)
+    .values(alert)
+    .onConflictDoNothing({
+      target: db._schema.browserSupportAlerts.dedupeKey,
+    });
+};
+
+export type SyncAlertSummary = {
+  title: string;
+  body: string;
+  createdAt: string;
+};
+
+export const findRecentSyncAlerts = (
+  limit: number,
+): Promise<SyncAlertSummary[]> => {
+  const alerts = db._schema.browserSupportAlerts;
+  return db
+    .select({
+      title: alerts.title,
+      body: alerts.body,
+      createdAt: alerts.createdAt,
+    })
+    .from(alerts)
+    .orderBy(desc(alerts.id))
+    .limit(limit);
+};

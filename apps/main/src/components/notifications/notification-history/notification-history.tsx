@@ -1,26 +1,54 @@
 'use client';
 
-import { Anchor, Badge, Card } from '@k8ordo/ui';
+import { ListIcon, ShieldCheckIcon } from '@k8ordo/ui/icons';
 import { formatDate } from '@repo/helpers/date/format';
-import { isHttpUrl } from '@repo/helpers/url/is-http-url';
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 
 import type { PushLogs } from '@/features/push-notification/interface/queries';
 import { useLiveSnapshot } from '@/shared/api/live-snapshot';
 import { publicApi, readOrNull } from '@/shared/api/public-api';
+import { SITE_URL } from '@/shared/site/site-url';
 
 import styles from './notification-history.module.css';
 
 type PushLog = PushLogs['logs'][number];
 
-const KIND_LABEL: Record<PushLog['kind'], string> = {
-  readings_updated: 'Readings',
-  browser_support_updated: 'Browser Support',
-  browser_support_alert: 'Browser Support警報',
+const KIND_ICON = {
+  readings_updated: <ListIcon size="sm" />,
+  browser_support_updated: <ShieldCheckIcon size="sm" />,
+} satisfies Record<PushLog['kind'], ReactNode>;
+
+// 通知はこのサイトのページを指すので、開発中やプレビューでもその環境のページへ移れるようパスにする。
+const sitePathOf = (url: string | null): string | null => {
+  const parsed = url === null ? null : URL.parse(url);
+  return parsed?.origin === SITE_URL
+    ? `${parsed.pathname}${parsed.hash}`
+    : null;
 };
 
 const loadPushLogs = (): Promise<PushLogs | null> =>
   readOrNull(publicApi.public['push-logs'].$get());
+
+const Entry: FC<{ log: PushLog }> = ({ log }) => {
+  const path = sitePathOf(log.url);
+  return (
+    <li className={styles.item} data-kind={log.kind}>
+      <span aria-hidden="true" className={styles.node}>
+        {KIND_ICON[log.kind]}
+      </span>
+      <div className={styles.content}>
+        {path === null ? (
+          <p className={styles.title}>{log.title}</p>
+        ) : (
+          <a className={styles.title} href={path}>
+            {log.title}
+          </a>
+        )}
+        <p className={styles.body}>{log.body}</p>
+      </div>
+    </li>
+  );
+};
 
 export const NotificationHistory: FC<{ pushLogs: PushLogs }> = ({
   pushLogs,
@@ -31,27 +59,25 @@ export const NotificationHistory: FC<{ pushLogs: PushLogs }> = ({
     return <p className={styles.empty}>まだ通知の履歴はありません。</p>;
   }
 
+  const days = Map.groupBy(logs, (log) =>
+    formatDate(new Date(log.sentAt), 'yyyy-MM-dd'),
+  );
   return (
-    <ul className={styles.list}>
-      {logs.map((log) => (
-        <li key={log.id}>
-          <Card width="full" variant="outline">
-            <div className={styles.item}>
-              <div className={styles.meta}>
-                <Badge label={KIND_LABEL[log.kind]} tone="info" />
-                <time className={styles.time} dateTime={log.sentAt}>
-                  {formatDate(new Date(log.sentAt), 'yyyy年M月d日(E) HH:mm')}
-                </time>
-              </div>
-              <p className={styles.title}>{log.title}</p>
-              <p className={styles.body}>{log.body}</p>
-              {log.url !== null && isHttpUrl(log.url) && (
-                <Anchor href={log.url}>{log.url}</Anchor>
-              )}
-            </div>
-          </Card>
-        </li>
+    <div className={styles.root}>
+      {[...days].map(([date, dayLogs]) => (
+        <section className={styles.day} key={date}>
+          <h4 className={styles.date}>
+            <time dateTime={date}>
+              {formatDate(new Date(`${date}T00:00:00+09:00`), 'M月d日(E)')}
+            </time>
+          </h4>
+          <ul className={styles.list}>
+            {dayLogs.map((log) => (
+              <Entry key={log.id} log={log} />
+            ))}
+          </ul>
+        </section>
       ))}
-    </ul>
+    </div>
   );
 };

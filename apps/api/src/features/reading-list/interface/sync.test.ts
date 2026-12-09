@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { sendPushNotification } from '../../push-notification/interface/commands';
 import { generateDigests } from '../application/generate-digests';
+import type { ReadingDay } from '../application/reading-days';
+import { getNewlyPublishedReadingDay } from '../application/reading-list';
 import { summarizeArticles } from '../application/summarize-articles';
 import { syncArticles } from '../application/sync-articles';
 import { runArticleSync } from './sync';
@@ -12,6 +14,9 @@ vi.mock('../../push-notification/interface/commands', () => ({
 vi.mock('../application/generate-digests', () => ({
   generateDigests: vi.fn(),
 }));
+vi.mock('../application/reading-list', () => ({
+  getNewlyPublishedReadingDay: vi.fn(),
+}));
 vi.mock('../application/summarize-articles', () => ({
   summarizeArticles: vi.fn(),
 }));
@@ -20,6 +25,23 @@ vi.mock('../application/sync-articles', () => ({
 }));
 
 const NOW = new Date('2026-10-09T00:00:00.000Z');
+
+const day: ReadingDay = {
+  date: '2026-10-08',
+  articleCount: 3,
+  overview: 'Chrome 158の出荷と、CSSの新しい関数の解説がありました。',
+  picks: [],
+  topics: [],
+  remainingArticles: [],
+};
+
+const dayNotification = {
+  kind: 'readings_updated',
+  title: '10月8日(木)のReadings（3本）',
+  body: 'Chrome 158の出荷と、CSSの新しい関数の解説がありました。',
+  url: 'https://k8o.me/reading-list#2026-10-08',
+  dedupeKey: 'readings:2026-10-08',
+};
 
 describe('runArticleSync', () => {
   beforeEach(() => {
@@ -41,6 +63,7 @@ describe('runArticleSync', () => {
       failedDigests: 0,
       digestAborted: false,
     });
+    vi.mocked(getNewlyPublishedReadingDay).mockResolvedValue(day);
   });
 
   afterEach(() => {
@@ -66,22 +89,21 @@ describe('runArticleSync', () => {
       expect(sendPushNotification).toHaveBeenCalledOnce();
     });
 
-    it('すべてのソースを取得できたら、追加と更新の件数を完了として通知する', async () => {
-      vi.mocked(syncArticles).mockResolvedValue({
-        newArticles: 2,
-        updatedArticles: 1,
-        failedSources: [],
-      });
+    it('同期の回で新しく出した日のまとめを通知する', async () => {
+      await runArticleSync();
+
+      expect(getNewlyPublishedReadingDay).toHaveBeenCalledWith(NOW.getTime());
+      expect(sendPushNotification).toHaveBeenCalledExactlyOnceWith(
+        dayNotification,
+      );
+    });
+
+    it('新しく出した日に記事が無ければ、通知しない', async () => {
+      vi.mocked(getNewlyPublishedReadingDay).mockResolvedValue(null);
 
       await runArticleSync();
 
-      expect(sendPushNotification).toHaveBeenCalledExactlyOnceWith({
-        kind: 'readings_updated',
-        title: 'フィード取得完了',
-        body: '2件追加、1件更新',
-        url: 'https://k8o.me/reading-list',
-        dedupeKey: 'readings:2026-10-09',
-      });
+      expect(sendPushNotification).not.toHaveBeenCalled();
     });
 
     it('要約の締め切りは、同期を始めてから180秒後にする', async () => {
@@ -119,7 +141,7 @@ describe('runArticleSync', () => {
       expect(sendPushNotification).toHaveBeenCalledOnce();
     });
 
-    it('取得に失敗したソースがあれば、ソース名を出さずに件数だけを失敗として通知する', async () => {
+    it('取得に失敗したソースがあっても、通知には失敗を入れない', async () => {
       vi.spyOn(console, 'warn').mockImplementation(() => undefined);
       vi.mocked(syncArticles).mockResolvedValue({
         newArticles: 2,
@@ -130,13 +152,16 @@ describe('runArticleSync', () => {
       const result = await runArticleSync();
 
       expect(result.failedSources).toStrictEqual(['web.dev', 'WebKit']);
-      expect(sendPushNotification).toHaveBeenCalledExactlyOnceWith({
-        kind: 'readings_updated',
-        title: 'フィード取得失敗',
-        body: '2件追加、1件更新（2件のソースで失敗）',
-        url: 'https://k8o.me/reading-list',
-        dedupeKey: 'readings:2026-10-09',
-      });
+      expect(sendPushNotification).toHaveBeenCalledExactlyOnceWith(
+        dayNotification,
+      );
+    });
+
+    it('通知する日を読めなくても、同期の結果を返す', async () => {
+      vi.mocked(getNewlyPublishedReadingDay).mockRejectedValue(new Error('db'));
+
+      await expect(runArticleSync()).resolves.toMatchObject({ newArticles: 2 });
+      expect(sendPushNotification).not.toHaveBeenCalled();
     });
 
     it('通知の送信に失敗しても、同期の結果を返す', async () => {

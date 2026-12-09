@@ -22,12 +22,10 @@ export default async function BlogPage({
         canonical
         category={blog.tags.map((tag) => tag.name).join(', ')}
         description={blog.description}
-        image={{ path: `/blog/${slug}/og.png`, alt: blog.title }}
         path={`/blog/${slug}`}
         rssFeedPath="/blog/feed"
         title={blog.title}
         titleTemplate={false}
-        twitterCard="summary_large_image"
       />
       <BlogLayout slug={slug}>
         <BlogArticle slug={slug} />

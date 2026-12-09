@@ -2,7 +2,12 @@
   &[data-vertical='true'] {
     width: 100%;
     min-width: 100%;
-    inline-size: calc(100svh - 8rem);
+    /* 切り替えた位置のまま列が画面に収まるよう、列より上に並ぶヘッダー、main の上の余白（10）、
+       Blog の行（10）とその下の間隔（6）を引く。この並びを変えたら合わせて直す */
+    inline-size: calc(
+      100svh - var(--spacing-header-clearance) - var(--spacing) * 26 -
+        var(--spacing-dock-clearance) - var(--spacing) * 4
+    );
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-x: contain;

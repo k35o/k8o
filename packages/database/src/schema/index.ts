@@ -5,6 +5,7 @@ import { blogTag, blogTagRelations } from './blog-tag.ts';
 import { blogViewDailies } from './blog-view-dailies.ts';
 import { blogViews } from './blog-views.ts';
 import { blogs, blogsRelations } from './blogs.ts';
+import { browserSupportAlerts } from './browser-support-alerts.ts';
 import { browserSupportDatasets } from './browser-support-datasets.ts';
 import { browserSupportFeatureChanges } from './browser-support-feature-changes.ts';
 import { browserSupportSyncRuns } from './browser-support-sync-runs.ts';
@@ -23,6 +24,7 @@ export const schema = {
   tags,
   comments,
   reportingReports,
+  browserSupportAlerts,
   browserSupportDatasets,
   browserSupportFeatureChanges,
   browserSupportSyncRuns,
