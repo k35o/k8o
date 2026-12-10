@@ -21,6 +21,7 @@ import { COLOR_SCHEME_SCRIPT_OPTIONS } from './src/shared/site/color-scheme-scri
 import { SITE_URL } from './src/shared/site/site-url.ts';
 import { blogDemoScripts, demoBundler } from './src/site/blog-demo-scripts.ts';
 import type { TsxDemo } from './src/site/blog-demo-scripts.ts';
+import { blogReviewApi } from './src/site/blog-review-api.ts';
 import { browserTargets } from './src/site/browser-targets.ts';
 import { demoAssetsCors } from './src/site/demo-assets.ts';
 import { inlineScriptHashes } from './src/site/inline-script-hashes.ts';
@@ -226,6 +227,7 @@ const config: UserConfigFnPromise = async ({ command, isPreview }) => ({
     }),
     betterCssModules(),
     blogDemoScripts(readTsxDemos, bundleTsxDemo),
+    blogReviewApi,
     demoAssetsCors,
   ],
   css: {

@@ -1,0 +1,188 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  addOwnerMessage,
+  answerThread,
+  openThread,
+  parseReview,
+  removeThread,
+  ReviewError,
+} from './review';
+import type { Review, ReviewTarget } from './review';
+
+const target: ReviewTarget = {
+  kind: 'text',
+  context: 'prose',
+  quote: '可逆圧縮のアルゴリズム',
+  prefix: 'Metaが開発した',
+  suffix: 'です。',
+  heading: 'はじめに',
+};
+
+const now = new Date('2026-12-10T08:00:00.000Z');
+const later = new Date('2026-12-10T09:00:00.000Z');
+
+const reviewWithOpenThread = (): Review =>
+  openThread(
+    { threads: [] },
+    { id: 'thread-1', target, text: '言い切りにしてほしい', now },
+  );
+
+describe('openThread', () => {
+  describe('正常系', () => {
+    it('k8o の依頼を最初の発言にした、反映待ちのスレッドを末尾に足す', () => {
+      expect(reviewWithOpenThread()).toStrictEqual({
+        threads: [
+          {
+            id: 'thread-1',
+            target,
+            status: 'open',
+            messages: [
+              {
+                author: 'owner',
+                text: '言い切りにしてほしい',
+                createdAt: '2026-12-10T08:00:00.000Z',
+              },
+            ],
+          },
+        ],
+      });
+    });
+  });
+});
+
+describe('answerThread', () => {
+  describe('正常系', () => {
+    it('反映待ちのスレッドに Claude の返事を足し、返事済みにする', () => {
+      const review = answerThread(reviewWithOpenThread(), {
+        threadId: 'thread-1',
+        text: '「〜です」で言い切った',
+        now: later,
+      });
+
+      expect(review.threads[0]).toStrictEqual({
+        id: 'thread-1',
+        target,
+        status: 'answered',
+        messages: [
+          {
+            author: 'owner',
+            text: '言い切りにしてほしい',
+            createdAt: '2026-12-10T08:00:00.000Z',
+          },
+          {
+            author: 'claude',
+            text: '「〜です」で言い切った',
+            createdAt: '2026-12-10T09:00:00.000Z',
+          },
+        ],
+      });
+    });
+  });
+
+  describe('異常系', () => {
+    it('返事済みのスレッドには、続けて返事をしない', () => {
+      const answered = answerThread(reviewWithOpenThread(), {
+        threadId: 'thread-1',
+        text: '直した',
+        now: later,
+      });
+
+      expect(() =>
+        answerThread(answered, { threadId: 'thread-1', text: '再び', now }),
+      ).toThrow(new ReviewError('not-open', 'thread-1'));
+    });
+
+    it('無いスレッドには返事をしない', () => {
+      expect(() =>
+        answerThread(reviewWithOpenThread(), {
+          threadId: 'missing',
+          text: '直した',
+          now,
+        }),
+      ).toThrow(new ReviewError('not-found', 'missing'));
+    });
+  });
+});
+
+describe('addOwnerMessage', () => {
+  describe('正常系', () => {
+    it('返事済みのスレッドに k8o が追記すると、反映待ちに戻す', () => {
+      const answered = answerThread(reviewWithOpenThread(), {
+        threadId: 'thread-1',
+        text: '直した',
+        now: later,
+      });
+
+      const reopened = addOwnerMessage(answered, {
+        threadId: 'thread-1',
+        text: 'もっと短く',
+        now: later,
+      });
+
+      expect(reopened.threads[0]?.status).toBe('open');
+      expect(reopened.threads[0]?.messages.at(-1)).toStrictEqual({
+        author: 'owner',
+        text: 'もっと短く',
+        createdAt: '2026-12-10T09:00:00.000Z',
+      });
+    });
+  });
+
+  describe('異常系', () => {
+    it('無いスレッドには追記しない', () => {
+      expect(() =>
+        addOwnerMessage(reviewWithOpenThread(), {
+          threadId: 'missing',
+          text: 'もっと短く',
+          now,
+        }),
+      ).toThrow(new ReviewError('not-found', 'missing'));
+    });
+  });
+});
+
+describe('removeThread', () => {
+  describe('正常系', () => {
+    it('指したスレッドだけを消す', () => {
+      const review = openThread(reviewWithOpenThread(), {
+        id: 'thread-2',
+        target,
+        text: '例を足してほしい',
+        now,
+      });
+
+      expect(
+        removeThread(review, 'thread-1').threads.map(({ id }) => id),
+      ).toStrictEqual(['thread-2']);
+    });
+  });
+
+  describe('異常系', () => {
+    it('無いスレッドは消さずに失敗させる', () => {
+      expect(() => removeThread(reviewWithOpenThread(), 'missing')).toThrow(
+        new ReviewError('not-found', 'missing'),
+      );
+    });
+  });
+});
+
+describe('parseReview', () => {
+  describe('正常系', () => {
+    it('保存した形のまま読む', () => {
+      const review = reviewWithOpenThread();
+
+      expect(parseReview(structuredClone(review))).toStrictEqual(review);
+    });
+  });
+
+  describe('異常系', () => {
+    it('発言の無いスレッドは読まない', () => {
+      expect(() =>
+        parseReview({
+          threads: [{ id: 'thread-1', target, status: 'open', messages: [] }],
+        }),
+      ).toThrow(/"messages"/u);
+    });
+  });
+});
