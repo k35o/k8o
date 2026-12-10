@@ -29,6 +29,7 @@ jobs:
       instructions: default,nextjs,typescript
       # Renovate を k8owl と同じ App（k8o-bot）で動かしているので、k8o-bot が開いた PR もレビューさせる
       allow_bots: renovate,k8o-bot
+      ignore_paths: packages/database/migrations/meta/**
       extra_prompt: |
         k8ordo の static（apps/main）、Next.js App Router（apps/ai）、Hono（apps/api）+ oxlint のモノレポ。共有コードは packages/。
     secrets:
