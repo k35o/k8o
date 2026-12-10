@@ -28,11 +28,11 @@ describe('estimateReadingTimeMinutes', () => {
   });
 
   describe('エッジケース', () => {
-    it('コードブロックはコード用のレートで算入する', () => {
-      // コード内 約1000文字 / 300cpm ≈ 3.3 → 4分
-      const text = ['```ts', 'a'.repeat(1000), '```'].join('\n');
+    it('コードブロックは流し読みする前提で、本文より速いレートで算入する', () => {
+      // 閉じるフェンスの前の改行も1文字に数えるので、2999文字で3000文字にそろえる
+      const text = ['```ts', 'a'.repeat(2999), '```'].join('\n');
 
-      expect(estimateReadingTimeMinutes(text)).toBe(4);
+      expect(estimateReadingTimeMinutes(text)).toBe(3);
     });
 
     it('リンクはテキストのみカウントしURLは除外する', () => {
