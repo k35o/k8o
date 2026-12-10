@@ -4,7 +4,7 @@ import { findTalkRows } from '../infrastructure/site-content-repository';
 import { getTalks } from './site-content';
 
 vi.mock('../infrastructure/site-content-repository', () => ({
-  findPublishedBlogRows: vi.fn(),
+  findBlogRows: vi.fn(),
   findTagRows: vi.fn(),
   findTalkRows: vi.fn(),
 }));

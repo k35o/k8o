@@ -1,6 +1,6 @@
 import { isNotFound } from '@k8ordo/framework';
 import { getPublishedBlogs } from '@repo/api/build-data';
-import type { PublishedBlog } from '@repo/api/build-data';
+import type { SiteBlog } from '@repo/api/build-data';
 import { describe, expect, it, vi } from 'vitest';
 
 import { findBlogMetadata } from '@/features/blog/application/blog';
@@ -53,8 +53,8 @@ const COLOR = { id: 8, name: 'color' };
 const published = (
   id: number,
   slug: string,
-  tags: PublishedBlog['tags'] = [],
-): PublishedBlog => ({
+  tags: SiteBlog['tags'] = [],
+): SiteBlog => ({
   id,
   slug,
   tags,
