@@ -1,0 +1,738 @@
+---
+title: 'Anchor PositioningでメニューやツールチップをCSSだけで配置する'
+description: 'Anchor Positioningは、ボタンを基準にメニューやツールチップを配置するCSSの機能です。Popover APIと組み合わせれば、画面の端で反転するドロップダウンをJavaScriptなしで作れます。'
+createdAt: 2026-12-10
+updatedAt: 2026-12-10
+featureIds:
+  - anchor-positioning
+---
+
+# Anchor PositioningでメニューやツールチップをCSSだけで配置する
+
+<BrowserSupportStatus featureId="anchor-positioning" />
+
+## はじめに
+
+Anchor Positioningは、ある要素（アンカー）を基準に、別の要素を配置するCSSの機能です。ボタンのそばにメニューやツールチップを出すといった配置を、主に次のものを組み合わせて書きます。
+
+- `anchor-name`と`position-anchor`：アンカーと、配置する要素を紐づける
+- `position-area`と`anchor()`：アンカーに対してどこに出すかを決める
+- `position-try-fallbacks`と`position-try-order`：画面からはみ出すときに、別の位置へ出し直す
+- `anchor-size()`：アンカーの幅や高さを、配置する要素の大きさに使う
+- `position-visibility`：アンカーが隠れたときに、配置した要素も隠すかを決める
+
+これまでメニューをボタンのそばに出すには、JavaScriptでボタンの位置からメニューの座標を計算していました。ほかにも、スクロールやリサイズへの追従や画面の端での境界処理など考えることが多く、自分で書くと手間がかかるため、Floating UIのようなライブラリに任せるのが普通でした。
+
+Anchor Positioningでは、位置の計算もスクロールへの追従も反転もブラウザが行ってくれます。開閉を[Popover API](/blog/popover)に任せれば、ドロップダウンメニューをHTMLとCSSだけで作れるようになりました。
+
+Anchor Positioningのほとんどの機能は、2026年1月にリリースされたFirefox 147で使えるようになっていました。ただ、`position-visibility`の値だけは、Firefoxが旧仕様の`anchors-visible`と`anchors-valid`という名前で実装していたため、Baselineには入っていませんでした。今回リリースされたFirefox 162で値の名前が仕様と同じ`anchor-visible`と`anchor-valid`になり、Baseline 2026に入りました。
+
+## アンカーを基準に配置する
+
+アンカーとする要素に`anchor-name`で`--`から始まる名前を付け、配置する要素の`position-anchor`にその名前を書くことで、2つの要素が紐づきます。配置する要素は`position: absolute`か`position: fixed`にします。
+
+配置する要素の表示場所は`position-area`で決めます。アンカーを中央に置いた3×3のマス目のうち、どのマスに配置するかを書きます。
+
+```html demo="area"
+<!-- [!fold] -->
+<div class="controls">
+  <label>
+    position-area
+    <select id="area">
+      <optgroup label="1つだけ書く">
+        <option data-note="上の3マス。箱はアンカーの中央にそろう">top</option>
+        <option data-note="下の3マス。箱はアンカーの中央にそろう" selected>bottom</option>
+        <option data-note="左の3マス。箱はアンカーの中央にそろう">left</option>
+        <option data-note="右の3マス。箱はアンカーの中央にそろう">right</option>
+        <option data-note="アンカーと同じマス。箱はアンカーに重なる">center</option>
+      </optgroup>
+      <optgroup label="角を書く">
+        <option data-note="左上の1マス。箱はアンカーの左上の角に接する">top left</option>
+        <option data-note="右上の1マス。箱はアンカーの右上の角に接する">top right</option>
+        <option data-note="左下の1マス。箱はアンカーの左下の角に接する">bottom left</option>
+        <option data-note="右下の1マス。箱はアンカーの右下の角に接する">bottom right</option>
+      </optgroup>
+      <optgroup label="span-で広げる">
+        <option data-note="下と右下の2マス。箱の左端がアンカーの左端にそろう">bottom span-right</option>
+        <option data-note="下と左下の2マス。箱の右端がアンカーの右端にそろう">bottom span-left</option>
+        <option data-note="上と右上の2マス。箱の左端がアンカーの左端にそろう">top span-right</option>
+        <option data-note="右と右下の2マス。箱の上端がアンカーの上端にそろう">right span-bottom</option>
+        <option data-note="下の3マス。bottomと同じ">bottom span-all</option>
+      </optgroup>
+    </select>
+  </label>
+  <output id="note" for="area"></output>
+</div>
+<!-- [!fold-end] -->
+
+<div class="stage">
+  <div class="anchor">アンカー</div>
+  <div class="target">ここ</div>
+  <!-- [!fold] -->
+  <div class="area"></div>
+  <!-- [!fold-end] -->
+</div>
+```
+
+```css demo="area" selected
+.anchor {
+  /* [!hl] */
+  anchor-name: --anchor;
+}
+
+.target {
+  position: absolute;
+  /* [!hl] */
+  position-anchor: --anchor;
+  /* [!hl] */
+  position-area: bottom;
+}
+/* [!fold] */
+
+/* position-areaが指す範囲を塗る */
+.area {
+  position: absolute;
+  position-anchor: --anchor;
+  position-area: bottom;
+  place-self: stretch;
+  z-index: -1;
+  background-color: light-dark(lavender, darkslateblue);
+}
+
+/* アンカーの辺を延ばして、マス目の線を引く */
+.anchor::before,
+.anchor::after {
+  content: '';
+  position: absolute;
+  border: 0 dashed gray;
+}
+
+.anchor::before {
+  inset: -1px -100vw;
+  border-block-width: 1px;
+}
+
+.anchor::after {
+  inset: -100vh -1px;
+  border-inline-width: 1px;
+}
+
+.anchor {
+  position: relative;
+  padding: 0.5rem 1.5rem;
+  border: 1px solid gray;
+}
+
+.target {
+  padding: 0.25rem 0.5rem;
+  background-color: light-dark(lightyellow, darkolivegreen);
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  place-items: center;
+  inline-size: min(100%, 20rem);
+  block-size: 9rem;
+  border: 1px dashed gray;
+}
+
+.controls {
+  display: grid;
+  gap: 0.5rem;
+  margin-block-end: 1rem;
+}
+
+.controls label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+#note {
+  min-block-size: 2lh;
+}
+/* [!fold-end] */
+```
+
+```js demo="area"
+const select = document.querySelector('#area');
+const note = document.querySelector('#note');
+const boxes = document.querySelectorAll('.target, .area');
+
+const show = () => {
+  for (const box of boxes) {
+    box.style.positionArea = select.value;
+  }
+  note.value = select.selectedOptions[0].dataset.note;
+};
+
+select.addEventListener('change', show);
+show();
+```
+
+点線が3×3のマス目で、色を付けた範囲が`position-area`で指したマスです。
+
+`position-area`は、`block-end`や`span-inline-end`のような論理方向の値でも書けます。
+
+`position-area`より細かく位置を決めたいときは、`anchor()`関数を使います。`anchor()`は、`anchor(top)`ならアンカーの上端、`anchor(right)`なら右端の位置を返す関数です。これを`top`や`left`の値に書くと、`position: absolute`と組み合わせてアンカーを基準に配置できます。たとえば、通知の数を出すバッジをボタンの右上の角に重ねるときは、次のように書きます。
+
+```html demo="badge"
+<button>通知</button>
+<span class="badge">3</span>
+<!-- [!fold] -->
+<button id="area-button">通知</button>
+<span class="badge area-badge">3</span>
+<!-- [!fold-end] -->
+```
+
+```css demo="badge" selected
+button {
+  anchor-name: --button;
+}
+
+.badge {
+  position: absolute;
+  position-anchor: --button;
+  /* [!callout: ボタンの上端から0.5rem上] */
+  top: calc(anchor(top) - 0.5rem);
+  /* [!callout: ボタンの右端から0.5rem左] */
+  left: calc(anchor(right) - 0.5rem);
+}
+/* [!fold] */
+
+.badge {
+  box-sizing: border-box;
+  min-inline-size: 1.25rem;
+  padding-inline: 0.375rem;
+  border-radius: 9999px;
+  background-color: light-dark(oklch(51% 0.096 186), oklch(85.5% 0.138 181));
+  color: light-dark(white, oklch(25% 0.0015 235));
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+/* 比べるために、右のボタンのバッジは position-area で置く */
+#area-button {
+  anchor-name: --area-button;
+}
+
+.area-badge {
+  position-anchor: --area-button;
+  top: auto;
+  left: auto;
+  position-area: top right;
+}
+
+/* 2つのボタンを並べ、上に出るバッジが切れない余白を取る */
+body {
+  display: flex;
+  gap: 3rem;
+  align-items: start;
+  padding-top: 2rem;
+}
+/* [!fold-end] */
+```
+
+ボタンの上端と右端から`calc()`でずらしているので、左のボタンのバッジは右上の角に重なって出ます。上下の位置は、`top: anchor(top)`と`margin-top: -0.5rem`を組み合わせても同じになります。右のボタンは比較用で、バッジを`position-area: top right`で配置しています。
+
+## ポップオーバーを開いたボタンをアンカーにする
+
+Popover APIで開くメニューを、押したボタンのそばに出す例です。
+
+```html demo="menu" selected
+<!-- [!hl] -->
+<button popovertarget="menu">メニュー</button>
+
+<div id="menu" popover>
+  <button>名前を変更</button>
+  <button>複製</button>
+  <button>削除</button>
+</div>
+```
+
+```css demo="menu"
+#menu {
+  /* [!hl] */
+  position-area: bottom span-right;
+  margin-top: 0.25rem;
+}
+/* [!fold] */
+
+#menu {
+  min-inline-size: 10rem;
+  padding: 0.25rem;
+  border: none;
+  border-radius: 0.875rem;
+  background-color: light-dark(white, oklch(30% 0.002 235));
+  box-shadow: 0 10px 30px light-dark(rgb(25 35 45 / 0.12), rgb(0 0 0 / 0.5));
+}
+
+#menu button {
+  display: block;
+  inline-size: 100%;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  border-radius: 0.625rem;
+  background-color: transparent;
+  color: inherit;
+  font-weight: 400;
+  text-align: start;
+}
+
+#menu button:hover {
+  background-color: light-dark(oklch(95.5% 0.0015 235), oklch(36% 0.003 235));
+}
+
+/* 開いたメニューが収まる高さを取る */
+body {
+  min-height: 12rem;
+}
+/* [!fold-end] */
+```
+
+ボタンを押すと、メニューはボタンのすぐ下に出ます。
+
+`popovertarget`でポップオーバーを開くときは、`anchor-name`と`position-anchor`を書く必要はありません。押したボタンが暗黙のアンカーになり、そのボタンを基準に配置されるためです。
+
+Invoker Commandsの`commandfor`と`command`でポップオーバーを開いたときも同じようになります。ボタンを次のように書いても、同じ位置にメニューが出ます。
+
+```html
+<button commandfor="menu" command="toggle-popover">メニュー</button>
+```
+
+JavaScriptでポップオーバーを開くときは、`showPopover()`の`source`にボタンを渡すと、そのボタンが暗黙のアンカーになります。たとえばツールチップは、カーソルを載せたときやフォーカスしたときにポップオーバーを開き、外れると閉じるInterest Invokersの`interestfor`がまだBaselineに入っていないため、開閉をJavaScriptで書きます。Baselineに入れば、ツールチップもHTMLとCSSだけで作れるようになります。
+
+```html demo="tooltip"
+<button id="save" aria-describedby="tip">保存</button>
+<div id="tip" popover="manual" role="tooltip">変更をサーバーに保存します</div>
+```
+
+```css demo="tooltip"
+#tip {
+  /* [!hl] */
+  position-area: top;
+  /* [!hl] */
+  position-try-fallbacks: flip-y;
+  margin-block: 0.5rem;
+}
+/* [!fold] */
+
+#tip {
+  padding: 0.25rem 0.5rem;
+  border: none;
+  border-radius: 0.5rem;
+  background-color: light-dark(oklch(25% 0.0015 235), oklch(95.5% 0.0015 235));
+  color: light-dark(oklch(97.5% 0.001 235), oklch(25% 0.0015 235));
+  font-size: 0.875rem;
+}
+
+/* 開いたツールチップが収まる高さを取る */
+body {
+  display: grid;
+  place-items: center;
+  min-height: 8rem;
+}
+/* [!fold-end] */
+```
+
+```js demo="tooltip" selected
+const button = document.querySelector('#save');
+const tip = document.querySelector('#tip');
+
+/* [!hl] */
+const show = () => tip.showPopover({ source: button });
+const hide = () => tip.hidePopover();
+
+button.addEventListener('mouseenter', show);
+button.addEventListener('focus', show);
+button.addEventListener('mouseleave', hide);
+button.addEventListener('blur', hide);
+```
+
+保存のボタンにカーソルを載せるか、Tabキーでフォーカスを移すと、ボタンの上にツールチップが出ます。カーソルやフォーカスが外れると消えます。JavaScriptで書いているのは開閉だけで、どこに出すかはメニューと同じく`position-area`で決めています。`showPopover()`に`source`を渡さずに開くと、アンカーが無いので`position-area`が効かず、ツールチップはボタンのそばに出ません。
+
+## はみ出すときに反転させる
+
+ボタンが画面の下端に近いと、下に出したメニューは画面からはみ出します。`position-try-fallbacks: flip-y`を書くと、下に収まらないときは上下を入れ替えて上に出します。
+
+```html demo="flip"
+<button popovertarget="menu">上のボタン</button>
+<button popovertarget="menu">下のボタン</button>
+
+<div id="menu" popover>
+  <button>名前を変更</button>
+  <button>複製</button>
+  <button>削除</button>
+</div>
+```
+
+```css demo="flip" selected
+#menu {
+  position-area: bottom span-right;
+  /* [!hl] */
+  position-try-fallbacks: flip-y;
+  margin-top: 0.25rem;
+}
+/* [!fold] */
+
+#menu {
+  min-inline-size: 10rem;
+  padding: 0.25rem;
+  border: none;
+  border-radius: 0.875rem;
+  background-color: light-dark(white, oklch(30% 0.002 235));
+  box-shadow: 0 10px 30px light-dark(rgb(25 35 45 / 0.12), rgb(0 0 0 / 0.5));
+}
+
+#menu button {
+  display: block;
+  inline-size: 100%;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  border-radius: 0.625rem;
+  background-color: transparent;
+  color: inherit;
+  font-weight: 400;
+  text-align: start;
+}
+
+#menu button:hover {
+  background-color: light-dark(oklch(95.5% 0.0015 235), oklch(36% 0.003 235));
+}
+
+/* 下のボタンの下に、メニューが収まらない高さにする */
+body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: start;
+  min-height: 18rem;
+}
+/* [!fold-end] */
+```
+
+上のボタンを押すと、メニューはボタンのすぐ下に出ます。下のボタンの下にはメニューが収まる高さが無いので、下のボタンを押すと上下を入れ替えてボタンのすぐ上に出ます。`popovertarget`のボタンは既定で開閉を切り替えるので、メニューを開いたまま別のボタンを押すと、メニューは閉じます。
+
+`position-try-fallbacks`には、`position-area`に書いた位置に収まらないときの候補を、試す順に書きます。
+
+- `flip-y`：上下を入れ替える
+- `flip-x`：左右を入れ替える
+- `flip-y flip-x`：上下と左右の両方を入れ替える
+- `top span-right`のような`position-area`の値：その位置に置く
+
+論理方向で反転させる`flip-block`と`flip-inline`もあります。横書きでは、`flip-block`は`flip-y`と、`flip-inline`は`flip-x`と同じ向きに反転します。
+
+```css
+/* [!og] */
+#menu {
+  position-area: bottom span-right;
+  position-try-fallbacks:
+    /* [!callout: 下に収まらなければ、上に出す] */
+    flip-y,
+    /* [!callout: 上にも収まらなければ、下に出して右端をそろえる] */
+    flip-x,
+    /* [!callout: それでも収まらなければ、上に出して右端をそろえる] */
+    flip-y flip-x;
+}
+```
+
+画面の右下の角にあるボタンから開くと、メニューはボタンの上に、右端をそろえて出ます。
+
+`margin`も位置と一緒に反転します。先ほどのメニューは`margin-top`でボタンとの隙間を空けていますが、上に反転すると隙間はメニューの下側に移り、ボタンとの間に残ります。
+
+候補のどれを試しても画面に収まらないときは、反転せずに`position-area`に書いた位置が使われます。このとき要素は、画面からはみ出さないところまでずれます。
+
+```html demo="nofit"
+<button popovertarget="menu">メニュー</button>
+
+<div id="menu" popover>
+  <button>名前を変更</button>
+  <button>複製</button>
+  <button>移動</button>
+  <button>共有</button>
+  <button>ダウンロード</button>
+  <button>削除</button>
+</div>
+```
+
+```css demo="nofit" selected
+#menu {
+  position-area: bottom span-right;
+  position-try-fallbacks: flip-y;
+  margin-top: 0.25rem;
+}
+/* [!fold] */
+
+#menu {
+  min-inline-size: 10rem;
+  padding: 0.25rem;
+  border: none;
+  border-radius: 0.875rem;
+  background-color: light-dark(white, oklch(30% 0.002 235));
+  box-shadow: 0 10px 30px light-dark(rgb(25 35 45 / 0.12), rgb(0 0 0 / 0.5));
+}
+
+#menu button {
+  display: block;
+  inline-size: 100%;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  border-radius: 0.625rem;
+  background-color: transparent;
+  color: inherit;
+  font-weight: 400;
+  text-align: start;
+}
+
+#menu button:hover {
+  background-color: light-dark(oklch(95.5% 0.0015 235), oklch(36% 0.003 235));
+}
+
+/* ボタンの上にも下にも、メニューが収まらない高さにする */
+body {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  min-height: 18rem;
+}
+/* [!fold-end] */
+```
+
+メニューを開くと、上にも下にも収まらないので、画面の下端に沿うところまで上にずれて、ボタンに重なります。
+
+`position-area`に書いた位置に収まれば、候補は試されずにそこに出ます。そのため、ボタンの下にメニューが収まれば、上に広い領域があっても下に出ます。広いほうに出したいときは、`position-try-order: most-height`を書きます。
+
+```html demo="order"
+<div class="buttons">
+  <button popovertarget="normal">指定なし</button>
+  <button popovertarget="most">most-height</button>
+</div>
+<!-- [!fold] -->
+<div class="space top">上の空き</div>
+<div class="space bottom">下の空き</div>
+<!-- [!fold-end] -->
+
+<div id="normal" class="menu" popover>
+  <button>名前を変更</button>
+  <button>複製</button>
+  <button>削除</button>
+</div>
+
+<div id="most" class="menu" popover>
+  <button>名前を変更</button>
+  <button>複製</button>
+  <button>削除</button>
+</div>
+```
+
+```css demo="order" selected
+.menu {
+  position-area: bottom span-right;
+  position-try-fallbacks: flip-y;
+  margin-top: 0.25rem;
+}
+
+#most {
+  /* [!callout: 上と下のうち、使える高さが広いほうに出す] */
+  position-try-order: most-height;
+}
+/* [!fold] */
+
+.menu {
+  min-inline-size: 10rem;
+  padding: 0.25rem;
+  border: none;
+  border-radius: 0.875rem;
+  background-color: light-dark(white, oklch(30% 0.002 235));
+  box-shadow: 0 10px 30px light-dark(rgb(25 35 45 / 0.12), rgb(0 0 0 / 0.5));
+}
+
+.menu button {
+  display: block;
+  inline-size: 100%;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  border-radius: 0.625rem;
+  background-color: transparent;
+  color: inherit;
+  font-weight: 400;
+  text-align: start;
+}
+
+.menu button:hover {
+  background-color: light-dark(oklch(95.5% 0.0015 235), oklch(36% 0.003 235));
+}
+
+/* ボタンの下にメニューが収まり、上のほうが広くなる位置にボタンを置く */
+body {
+  isolation: isolate;
+  display: grid;
+  align-content: end;
+  min-height: 28rem;
+}
+
+.buttons {
+  anchor-name: --buttons;
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 9rem;
+}
+
+/* ボタンの上と下の空きを描く */
+.space {
+  position: absolute;
+  position-anchor: --buttons;
+  place-self: stretch;
+  margin: 0.5rem;
+  z-index: -1;
+  display: grid;
+  place-items: center;
+  border: 1px dashed gray;
+  border-radius: 0.75rem;
+  color: gray;
+}
+
+.space.top {
+  position-area: top span-all;
+}
+
+.space.bottom {
+  position-area: bottom span-all;
+}
+/* [!fold-end] */
+```
+
+点線の枠は、ボタンの上と下の空きです。どちらのボタンも、下の空きにメニューが収まる位置にあります。指定なしのボタンではメニューが下に出て、`most-height`のボタンでは広いほうの上に出ます。Safariでは、`most-height`を書いても広いほうを選ばず、下に出たままでした。
+
+`position-try-order`には、幅で比べる`most-width`や、論理方向で比べる`most-block-size`と`most-inline-size`も書けます。
+
+## アンカーの幅に合わせる
+
+`anchor-size()`は、アンカーの幅や高さを返します。ドロップダウンのメニューをボタンと同じ幅にするときは、`width`に`anchor-size(width)`を書きます。
+
+```html demo="dropdown"
+<button popovertarget="options">並び替え：新しい順</button>
+
+<div id="options" popover>
+  <button>新しい順</button>
+  <button>古い順</button>
+  <button>名前順</button>
+</div>
+```
+
+```css demo="dropdown" selected
+#options {
+  position-area: bottom;
+  position-try-fallbacks: flip-y;
+  /* [!hl] */
+  width: anchor-size(width);
+  box-sizing: border-box;
+  margin-top: 0.25rem;
+}
+/* [!fold] */
+
+#options {
+  padding: 0.25rem;
+  border: none;
+  border-radius: 0.875rem;
+  background-color: light-dark(white, oklch(30% 0.002 235));
+  box-shadow: 0 10px 30px light-dark(rgb(25 35 45 / 0.12), rgb(0 0 0 / 0.5));
+}
+
+#options button {
+  display: block;
+  inline-size: 100%;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  border-radius: 0.625rem;
+  background-color: transparent;
+  color: inherit;
+  font-weight: 400;
+  text-align: start;
+}
+
+#options button:hover {
+  background-color: light-dark(oklch(95.5% 0.0015 235), oklch(36% 0.003 235));
+}
+
+/* 開いたメニューが収まる高さを取る */
+body {
+  min-height: 11rem;
+}
+/* [!fold-end] */
+```
+
+ボタンを押すと、ボタンと同じ幅のメニューが真下に出ます。`box-sizing: border-box`を書かないと、`padding`や枠線のぶん、メニューがボタンより広くなります。
+
+## アンカーが隠れたときに隠す
+
+スクロールできる領域の中のボタンから開いたポップオーバーは、スクロールに合わせてボタンに付いて動きます。ボタンが領域の外に隠れたときの表示は、`position-visibility`で決めます。
+
+```html demo="visibility"
+<div class="scroller">
+  <button popovertarget="default-tip">指定なし</button>
+  <button popovertarget="always-tip">always</button>
+</div>
+
+<div id="default-tip" class="tip" popover="manual">指定なし</div>
+<div id="always-tip" class="tip" popover="manual">always</div>
+```
+
+```css demo="visibility" selected
+.tip {
+  position-area: bottom;
+  margin-top: 0.25rem;
+}
+
+#always-tip {
+  /* [!callout: ボタンが隠れても出したままにする] */
+  position-visibility: always;
+}
+/* [!fold] */
+
+.tip {
+  padding: 0.25rem 0.75rem;
+  border: none;
+  border-radius: 0.625rem;
+  background-color: light-dark(white, oklch(30% 0.002 235));
+  box-shadow: 0 10px 30px light-dark(rgb(25 35 45 / 0.12), rgb(0 0 0 / 0.5));
+}
+
+/* ボタンを枠の外までスクロールできるようにする */
+.scroller {
+  box-sizing: border-box;
+  block-size: 10rem;
+  padding: 3rem 1rem 0;
+  overflow: auto;
+  border: 1px dashed gray;
+}
+
+.scroller button + button {
+  margin-inline-start: 0.25rem;
+}
+
+.scroller::after {
+  content: '';
+  display: block;
+  block-size: 14rem;
+}
+/* [!fold-end] */
+```
+
+両方のボタンを押してから点線の枠の中をスクロールすると、ボタンが完全に隠れた時点で指定なしのポップオーバーが見えなくなります。`position-visibility`の初期値は`anchor-visible`で、アンカーが隠れたら配置した要素も隠します。ポップオーバーは閉じておらず、ボタンが見えるところまでスクロールを戻すとまた出ます。`always`を書いたほうは、ボタンが隠れても出たままです。Firefoxでは、指定なしのほうも出たままでした。アンカーが隠れてもポップオーバーを隠さない不具合で、Firefox 163で直ります。
+
+## まだJavaScriptが要るところ
+
+ツールチップの開閉のほかにも、次のようなときはまだJavaScriptが要ります。
+
+- 右クリックした位置や選択したテキストのそばに出す：アンカーにできるのは要素だけなので、位置を計算して`top`と`left`に書く。Floating UIは、`getBoundingClientRect()`を持つオブジェクトを基準にできる
+- 反転に合わせて矢印の向きを変える：どの位置が選ばれたかをCSSから知る手段が、Baselineには無い
+
+## おわりに
+
+Anchor Positioningを使うと、メニューやツールチップをボタンのそばに出し、はみ出すときに反転させるところまでCSSで書けます。Baselineに入ったので、Popover APIと組み合わせれば、ドロップダウンメニューは座標を計算するライブラリを使わずにHTMLとCSSだけで作れます。
