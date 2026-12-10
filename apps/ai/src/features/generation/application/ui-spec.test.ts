@@ -35,7 +35,7 @@ const brokenSpec = (count: number): Spec => ({
 const draftOf = (overrides: Partial<UiSpecDraft> = {}): UiSpecDraft => ({
   spec: BUTTON,
   appliedPatchCount: 2,
-  prose: 'タイトル: 確認ボタン\nOK のボタンを置きました。',
+  prose: 'OK のボタンを置きました。',
   ...overrides,
 });
 
@@ -64,7 +64,7 @@ describe('uiUserPrompt', () => {
 
 describe('settleUiSpec', () => {
   describe('正常系', () => {
-    it('組み上がって検証に通れば、spec と、タイトル行を除いた会話文を要約にして返す', () => {
+    it('組み上がって検証に通れば、spec と、会話文を要約にして返す', () => {
       expect(
         settleUiSpec({
           draft: draftOf(),
@@ -90,7 +90,7 @@ describe('settleUiSpec', () => {
   });
 
   describe('異常系', () => {
-    it('パッチが1件も無ければ、タイトル行を除いた会話文を添えて no-change にする', () => {
+    it('パッチが1件も無ければ、会話文を添えて no-change にする', () => {
       expect(
         settleUiSpec({
           draft: draftOf({

@@ -192,7 +192,7 @@ describe('streamUiSpec', () => {
     it('会話文とパッチを分け、パッチが当たるたびに育つ spec を流し、最後の draft を返す', async () => {
       mockClaude(
         response([
-          'タイトル: 確認\nOK のボタンを置きました。\n```spec\n',
+          'OK のボタンを置きました。\n```spec\n',
           `${ROOT_PATCH}\n`,
           `${STACK_PATCH}\n`,
           `${BUTTON_PATCH}\n\`\`\``,
@@ -205,7 +205,7 @@ describe('streamUiSpec', () => {
         {
           spec: null,
           appliedPatchCount: 1,
-          prose: 'タイトル: 確認\nOK のボタンを置きました。',
+          prose: 'OK のボタンを置きました。',
         },
         {
           spec: {
@@ -213,12 +213,12 @@ describe('streamUiSpec', () => {
             elements: { root: BUILT.elements['root'] },
           },
           appliedPatchCount: 2,
-          prose: 'タイトル: 確認\nOK のボタンを置きました。',
+          prose: 'OK のボタンを置きました。',
         },
         {
           spec: BUILT,
           appliedPatchCount: 3,
-          prose: 'タイトル: 確認\nOK のボタンを置きました。',
+          prose: 'OK のボタンを置きました。',
         },
       ]);
       expect(result).toStrictEqual(drafts.at(-1));

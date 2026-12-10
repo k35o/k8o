@@ -48,7 +48,7 @@ const BROKEN: Spec = {
   elements: { ok: { type: 'Button', props: { label: 'OK', bogus: true } } },
 };
 
-const PROSE = 'タイトル: 確認\nOK のボタンを置きました。';
+const PROSE = 'OK のボタンを置きました。';
 
 const draftOf = (
   spec: Spec | null,
@@ -480,12 +480,12 @@ describe('generateUi', () => {
       expect(progressLabelsOf(outputs)).toStrictEqual(['1', '3']);
     });
 
-    it('変わらなかったときにタイトル行のほかに文が無ければ、文を添えずにエラーにする', async () => {
+    it('変わらなかったときに文が無ければ、文を添えずにエラーにする', async () => {
       mockAttempts({
         drafts: [],
         result: draftOf(null, {
           appliedPatchCount: 0,
-          prose: 'タイトル: 確認',
+          prose: '',
         }),
       });
 
@@ -499,7 +499,7 @@ describe('generateUi', () => {
         drafts: [],
         result: draftOf(null, {
           appliedPatchCount: 0,
-          prose: `タイトル: 確認\n${'あ'.repeat(301)}`,
+          prose: 'あ'.repeat(301),
         }),
       });
 
@@ -509,7 +509,7 @@ describe('generateUi', () => {
     });
 
     it('要約は 300 文字で切り、続きがあることを … で示す', async () => {
-      const prose = `タイトル: 確認\n${'あ'.repeat(301)}`;
+      const prose = 'あ'.repeat(301);
       mockAttempts({
         drafts: [],
         result: draftOf(BUTTON, { prose }),

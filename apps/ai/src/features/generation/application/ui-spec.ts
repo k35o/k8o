@@ -7,7 +7,7 @@ import { truncateChars } from '@/shared/truncate-chars';
 
 import { validateGeneratedSpec } from './json-render-catalog';
 import type { GeneratedSpecIssue } from './json-render-catalog';
-import { parseSpecProse, toSpec } from './spec-message';
+import { toSpec } from './spec-message';
 
 export type UiSpecDraft = {
   spec: Spec | null;
@@ -63,7 +63,7 @@ export const settleUiSpec = (input: {
   instruction: string;
 }): UiSpecSettlement => {
   const { draft, base } = input;
-  const summary = parseSpecProse(draft.prose).description;
+  const summary = draft.prose.trim();
   if (
     draft.appliedPatchCount === 0 ||
     (base !== null && isDeepStrictEqual(draft.spec, base))

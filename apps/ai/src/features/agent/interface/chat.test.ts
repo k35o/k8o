@@ -343,7 +343,6 @@ const UI_SPEC = {
 const uiSpecStep = (): LanguageModelV4StreamPart[] =>
   textStep(
     [
-      'タイトル: 確認',
       'OK のボタンを置きました。',
       '```spec',
       '{"op":"add","path":"/root","value":"ok"}',
