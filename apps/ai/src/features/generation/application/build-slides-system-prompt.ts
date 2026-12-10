@@ -48,7 +48,7 @@ const BASE_PROMPT = [
   '',
   '# 出力フォーマット（厳守）',
   '1. 最初に ````md フェンス（バッククォート4つ）でデッキ全体を出力する。スライド内のコードブロックはバッククォート3つにして、外側のフェンスと衝突させない。',
-  '2. 続けて ```json フェンスで {"title": string, "description": string, "changes": string[]} を出力する。title はデッキのタイトル、description は今回の生成・変更の一言説明、changes は変更点の箇条書き。',
+  '2. 続けて ```json フェンスで {"description": string} を出力する。description は今回の生成・変更の一言説明。',
   'それ以外の前置き・後置きの文章は書かない。',
 ].join('\n');
 

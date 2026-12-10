@@ -372,7 +372,7 @@ const slidesDeckStep = (): LanguageModelV4StreamPart[] =>
       '````',
       '',
       '```json',
-      '{"title": "発表", "description": "2枚のスライドにしました。", "changes": []}',
+      '{"description": "2枚のスライドにしました。"}',
       '```',
     ].join('\n'),
   );

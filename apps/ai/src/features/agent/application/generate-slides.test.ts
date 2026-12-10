@@ -37,8 +37,7 @@ const DECK = [COVER, '', '---', '', '## まとめ', '', '- 振り返り'].join('
 
 const BASE_DECK = [COVER, '', '---', '', '## 前のまとめ'].join('\n');
 
-const metaOf = (description: string): string =>
-  JSON.stringify({ title: '発表', description, changes: [] });
+const metaOf = (description: string): string => JSON.stringify({ description });
 
 const outputOf = (
   deck: string,
