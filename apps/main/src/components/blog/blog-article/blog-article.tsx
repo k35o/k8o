@@ -21,5 +21,18 @@ export const BlogArticle: FC<{ slug: string }> = async ({ slug }) => {
     notFound();
   }
   const Article = await load();
-  return <MdxContent Content={Article} components={blogMdxComponents(slug)} />;
+  const content = (
+    <MdxContent Content={Article} components={blogMdxComponents(slug)} />
+  );
+  // レビュワーは dev の口とだけ話すので、ビルドの client の束に入れないよう dev でだけ読み込む
+  if (import.meta.env.DEV) {
+    const { BlogReview } =
+      await import('@/components/blog/blog-review/blog-review');
+    return (
+      <BlogReview key={slug} slug={slug}>
+        {content}
+      </BlogReview>
+    );
+  }
+  return content;
 };
