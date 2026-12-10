@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 
 import { stripAnnotationComments } from '@repo/code-highlight/parser';
+import type { StripAnnotationOptions } from '@repo/code-highlight/parser';
 import type { Root, RootContent } from 'mdast';
 
 import { mdxParser, stringAttribute } from '@/shared/mdx/mdx-tree';
@@ -20,7 +21,10 @@ const nodeRange = (node: RootContent): [number, number] | undefined => {
 // MDX記事のソースをCommonMarkとして読める素のmarkdownへ変換する。
 // 全体を再シリアライズせず、MDX固有ノードのスパンだけを元テキストから置換することで、
 // 本文のフォーマットを原文のまま保つ。
-export const mdxToMarkdown = (source: string): string => {
+export const mdxToMarkdown = (
+  source: string,
+  options: StripAnnotationOptions = {},
+): string => {
   const tree: Root = mdxParser.parse(source);
   const edits: Edit[] = [];
 
@@ -92,7 +96,7 @@ export const mdxToMarkdown = (source: string): string => {
         handleJsx(node, range);
       } else if (node.type === 'code') {
         const slice = source.slice(range[0], range[1]);
-        const stripped = stripAnnotationComments(slice);
+        const stripped = stripAnnotationComments(slice, options);
         if (stripped !== slice) replace(range, stripped);
       } else if ('children' in node) {
         walk(node.children);
@@ -114,5 +118,8 @@ export const mdxToMarkdown = (source: string): string => {
   return `${cleaned}\n`;
 };
 
-export const getMarkdown = async (slug: string): Promise<string> =>
-  mdxToMarkdown(await readFile(blogPath(slug), 'utf-8'));
+export const getMarkdown = async (
+  slug: string,
+  options: StripAnnotationOptions = {},
+): Promise<string> =>
+  mdxToMarkdown(await readFile(blogPath(slug), 'utf-8'), options);

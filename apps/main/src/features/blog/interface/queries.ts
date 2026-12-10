@@ -42,7 +42,7 @@ const getBlogs = memoizeInBuild(_getBlogs);
 
 export const getBlogReadingTime = memoizeInBuild(
   async (slug: string): Promise<number> =>
-    estimateReadingTimeMinutes(await getMarkdown(slug)),
+    estimateReadingTimeMinutes(await getMarkdown(slug, { folded: 'omit' })),
 );
 
 export const getBlogContents = memoizeInBuild(

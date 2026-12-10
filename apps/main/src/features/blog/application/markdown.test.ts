@@ -92,6 +92,30 @@ describe('mdxToMarkdown', () => {
         ].join('\n'),
       );
     });
+
+    it('folded に omit を渡すと、コードブロックの畳む範囲の行を削除する', () => {
+      const source = [
+        '本文',
+        '',
+        '```html demo="menu"',
+        '<button>メニュー</button>',
+        '<!-- [!fold] -->',
+        '<button>比較用</button>',
+        '<!-- [!fold-end] -->',
+        '```',
+      ].join('\n');
+
+      expect(mdxToMarkdown(source, { folded: 'omit' })).toBe(
+        [
+          '本文',
+          '',
+          '```html demo="menu"',
+          '<button>メニュー</button>',
+          '```',
+          '',
+        ].join('\n'),
+      );
+    });
   });
 
   describe('エッジケース', () => {
