@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { messageTextOf, threadTitleFrom, withSentAt } from './agent-message';
+import {
+  messageTextOf,
+  threadTitleFrom,
+  withPreviousEnd,
+  withSentAt,
+} from './agent-message';
 import type { AgentUIMessage } from './agent-message';
 
 const userMessage = (text: string): AgentUIMessage => ({
@@ -41,6 +46,57 @@ describe('withSentAt', () => {
         type: 'data-sent-at',
         data: '送信日時: 2026-10-16（金）01:30 JST',
       });
+    });
+  });
+});
+
+const assistantMessage = (
+  end: NonNullable<AgentUIMessage['metadata']>['end'],
+): AgentUIMessage => ({
+  id: 'a1',
+  role: 'assistant',
+  parts: [{ type: 'text', text: '途中までの返答' }],
+  metadata: end === undefined ? {} : { end },
+});
+
+describe('withPreviousEnd', () => {
+  describe('正常系', () => {
+    it('前の返答が途中で止まっていれば、止まった理由を本文の前に data パーツで足す', () => {
+      expect(
+        withPreviousEnd(userMessage('続けて'), [
+          userMessage('記事を全部読んで'),
+          assistantMessage('step-limit'),
+        ]),
+      ).toStrictEqual({
+        id: 'u1',
+        role: 'user',
+        parts: [
+          {
+            type: 'data-previous-end',
+            data: '前の返答の終わり: ステップの上限に達し、途中のまま止まった',
+          },
+          { type: 'text', text: '続けて' },
+        ],
+      });
+    });
+
+    it('前の返答が最後まで終わっていれば、何も足さない', () => {
+      const message = userMessage('ありがとう');
+
+      expect(
+        withPreviousEnd(message, [
+          userMessage('要約して'),
+          assistantMessage('completed'),
+        ]),
+      ).toBe(message);
+    });
+  });
+
+  describe('エッジケース', () => {
+    it('スレッドの最初の発言には、何も足さない', () => {
+      const message = userMessage('こんにちは');
+
+      expect(withPreviousEnd(message, [])).toBe(message);
     });
   });
 });

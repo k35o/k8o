@@ -1370,7 +1370,11 @@ describe('handleChat', () => {
         { role: 'user', content: [{ type: 'text', text: 'UI を作って' }] },
         {
           role: 'user',
-          content: sentUserContent(),
+          content: [
+            { type: 'text', text: SENT_AT },
+            { type: 'text', text: '前の返答の終わり: 利用者が途中で止めた' },
+            { type: 'text', text: 'arianotify の記事を要約して' },
+          ],
         },
       ]);
     });
