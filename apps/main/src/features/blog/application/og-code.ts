@@ -11,10 +11,7 @@ export type BlogOgCode = {
   code: string;
 };
 
-export const getBlogOgCode = async (
-  slug: string,
-): Promise<BlogOgCode | null> => {
-  const content = await readFile(blogPath(slug), 'utf-8');
+export const findOgCode = (content: string): BlogOgCode | null => {
   const tree = remark().use(remarkPreset).parse(content);
 
   for (const node of tree.children) {
@@ -26,9 +23,21 @@ export const getBlogOgCode = async (
       lineAnnotations.some((annotation) => annotation.type === 'og'),
     );
     if (isOgTarget) {
-      return { lang: node.lang ?? 'text', code };
+      const visibleCode = code
+        .split('\n')
+        .filter(
+          (_, index) =>
+            !annotations[index]?.some(
+              (annotation) => annotation.type === 'fold',
+            ),
+        )
+        .join('\n');
+      return { lang: node.lang ?? 'text', code: visibleCode };
     }
   }
 
   return null;
 };
+
+export const getBlogOgCode = async (slug: string): Promise<BlogOgCode | null> =>
+  findOgCode(await readFile(blogPath(slug), 'utf-8'));
