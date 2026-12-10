@@ -242,6 +242,32 @@ describe('stripAnnotationComments', () => {
         ['<!-- 補足 -->', '<div></div>'].join('\n'),
       );
     });
+
+    it('folded に omit を渡すと、畳む範囲の行も削除する', () => {
+      const input = [
+        '.menu {',
+        '  /* [!callout: 下に出す] */',
+        '  position-area: bottom;',
+        '}',
+        '/* [!fold] */',
+        '/* [!callout: 見た目だけの指定] */',
+        '.menu {',
+        '  padding: 0.25rem;',
+        '}',
+        '/* [!fold-end] */',
+        '.badge {}',
+      ].join('\n');
+
+      expect(stripAnnotationComments(input, { folded: 'omit' })).toBe(
+        [
+          '.menu {',
+          '  /* 下に出す */',
+          '  position-area: bottom;',
+          '}',
+          '.badge {}',
+        ].join('\n'),
+      );
+    });
   });
 
   describe('エッジケース', () => {

@@ -1,11 +1,10 @@
 // 記事本文（マークダウン）から推定読了時間（分）を算出する。
 // 日本語(CJK)は文字数、英数字は単語数で見積もる。
-// コードブロックは本文より読むのに時間がかかるため、低めのレートで別に算入する。
 // インラインコード・画像・URL は読み飛ばされる前提で除外する。
 
 const CJK_CHARS_PER_MINUTE = 500;
 const WORDS_PER_MINUTE = 250;
-const CODE_CHARS_PER_MINUTE = 300;
+const CODE_CHARS_PER_MINUTE = 1000;
 
 const CJK_RE = /[぀-ヿ㐀-䶿一-鿿ｦ-ﾟ]/gu;
 

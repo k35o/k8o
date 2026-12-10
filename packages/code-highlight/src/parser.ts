@@ -57,12 +57,27 @@ const matchDirectiveLine = (line: string): Directive | null => {
   return null;
 };
 
+export type StripAnnotationOptions = {
+  folded?: 'keep' | 'omit';
+};
+
 // markdown配信などレンダリングを伴わない出力向けに、注釈ディレクティブ行を除去する。
 // コールアウトは本文が読者向けの説明なので、コメント記法を保ったまま本文だけ残す。
-export const stripAnnotationComments = (code: string): string => {
+export const stripAnnotationComments = (
+  code: string,
+  { folded = 'keep' }: StripAnnotationOptions = {},
+): string => {
   const outLines: string[] = [];
+  let folding = false;
   for (const line of code.split('\n')) {
     const directive = matchDirectiveLine(line);
+    if (directive?.type === 'fold-start' || directive?.type === 'fold-end') {
+      folding = directive.type === 'fold-start';
+      continue;
+    }
+    if (folding && folded === 'omit') {
+      continue;
+    }
     if (directive === null) {
       outLines.push(line);
       continue;
