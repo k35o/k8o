@@ -75,3 +75,6 @@ __generated__/
 
 # PDF から作ったデッキ（upload:talk-deck が書き、ビルドがストアから取り込む。中身はコミットしない）
 /apps/main/public/talks/*/
+
+# 記事のレビュワーのコメント（dev の口が書き、/blog-apply-review が読む。手元だけに置く）
+/apps/main/.blog-review/

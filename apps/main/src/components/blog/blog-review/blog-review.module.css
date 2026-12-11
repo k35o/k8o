@@ -1,0 +1,97 @@
+.scope {
+  display: contents;
+
+  &[data-reviewing='true'] {
+    /* better-css-modules-disable-next-line pure/subject -- 記事の動く例の iframe は自分が書かない */
+    & iframe {
+      pointer-events: none;
+    }
+
+    /* better-css-modules-disable-next-line pure/subject -- 記事のブロックは自分が書かない */
+    & > [data-review-hover] {
+      border-radius: var(--radius-md);
+      outline: 1px solid var(--color-primary-border);
+      outline-offset: calc(var(--spacing) * 1);
+    }
+
+    /* better-css-modules-disable-next-line pure/subject -- 記事のブロックは自分が書かない */
+    & [data-review-thread='open'] {
+      border-radius: var(--radius-md);
+      outline: 2px dashed var(--color-border-warning);
+      outline-offset: calc(var(--spacing) * 1);
+    }
+
+    /* better-css-modules-disable-next-line pure/subject -- 記事のブロックは自分が書かない */
+    & [data-review-thread='answered'] {
+      border-radius: var(--radius-md);
+      outline: 2px dashed var(--color-border-success);
+      outline-offset: calc(var(--spacing) * 1);
+    }
+
+    /* better-css-modules-disable-next-line pure/subject -- 記事のブロックは自分が書かない */
+    & [data-review-active] {
+      border-radius: var(--radius-md);
+      outline: 2px solid var(--color-primary-fg);
+      outline-offset: calc(var(--spacing) * 1);
+    }
+  }
+}
+
+/* better-css-modules-disable-next-line pure/global -- CSS.highlights に JS から登録する名前と合わせる。Lightning CSS は ::highlight() の名前にもハッシュを付け、その名前を styles に出さない */
+:global(::highlight(blog-review-open)) {
+  background-color: var(--color-bg-warning);
+  text-decoration: underline wavy var(--color-fg-warning);
+}
+
+/* better-css-modules-disable-next-line pure/global -- CSS.highlights に JS から登録する名前と合わせる。Lightning CSS は ::highlight() の名前にもハッシュを付け、その名前を styles に出さない */
+:global(::highlight(blog-review-answered)) {
+  background-color: var(--color-bg-success);
+  text-decoration: underline var(--color-fg-success);
+}
+
+/* better-css-modules-disable-next-line pure/global -- CSS.highlights に JS から登録する名前と合わせる。Lightning CSS は ::highlight() の名前にもハッシュを付け、その名前を styles に出さない */
+:global(::highlight(blog-review-focus)) {
+  background-color: var(--color-primary-bg-subtle);
+  text-decoration: underline var(--color-primary-fg);
+}
+
+.toolbar {
+  inset: auto calc(var(--spacing) * 4) calc(var(--spacing) * 4) auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+
+  @media (width < 48rem) {
+    inset-block-end: calc(var(--spacing) * 24);
+  }
+}
+
+.toolbarStack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: calc(var(--spacing) * 2);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 1.5)
+    calc(var(--spacing) * 1.5) calc(var(--spacing) * 4);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-raised);
+  box-shadow: var(--shadow-lg);
+}
+
+.hint {
+  color: var(--color-fg-mute);
+  font-size: var(--font-size-sm);
+
+  @media (width < 48rem) {
+    display: none;
+  }
+}

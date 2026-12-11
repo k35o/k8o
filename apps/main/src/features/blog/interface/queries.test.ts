@@ -1,7 +1,7 @@
 import { isNotFound } from '@k8ordo/framework';
-import { getPublishedBlogs } from '@repo/api/build-data';
-import type { PublishedBlog } from '@repo/api/build-data';
-import { describe, expect, it, vi } from 'vitest';
+import { getDraftBlogs, getPublishedBlogs } from '@repo/api/build-data';
+import type { SiteBlog } from '@repo/api/build-data';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { findBlogMetadata } from '@/features/blog/application/blog';
 import { getBlogDemos } from '@/features/blog/application/demos';
@@ -19,7 +19,10 @@ import {
   getFeatureBlogMap,
 } from './queries';
 
-vi.mock('@repo/api/build-data', () => ({ getPublishedBlogs: vi.fn() }));
+vi.mock('@repo/api/build-data', () => ({
+  getPublishedBlogs: vi.fn(),
+  getDraftBlogs: vi.fn(() => Promise.resolve([])),
+}));
 vi.mock('@/features/talks/interface/queries', () => ({
   getTalks: vi.fn(() => Promise.resolve([])),
 }));
@@ -53,8 +56,8 @@ const COLOR = { id: 8, name: 'color' };
 const published = (
   id: number,
   slug: string,
-  tags: PublishedBlog['tags'] = [],
-): PublishedBlog => ({
+  tags: SiteBlog['tags'] = [],
+): SiteBlog => ({
   id,
   slug,
   tags,
@@ -102,7 +105,35 @@ const mockMetadata = (
 };
 
 describe('getBlogContents', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.mocked(getDraftBlogs).mockReset();
+  });
+
   describe('正常系', () => {
+    it('dev では、下書きの記事も公開済みの記事と同じく MDX の createdAt の新しい順に並べる', async () => {
+      vi.mocked(getPublishedBlogs).mockResolvedValue([published(1, 'blog-a')]);
+      vi.mocked(getDraftBlogs).mockResolvedValue([published(2, 'draft-b')]);
+      mockMetadata([], {}, { 'draft-b': '2026-03-01T00:00:00.000Z' });
+      vi.mocked(getMarkdown).mockResolvedValue('本文');
+
+      await expect(
+        getBlogContents().then((blogs) => blogs.map((blog) => blog.slug)),
+      ).resolves.toStrictEqual(['draft-b', 'blog-a']);
+    });
+
+    it('ビルドでは下書きの記事を挙げない', async () => {
+      vi.stubEnv('DEV', false);
+      vi.mocked(getPublishedBlogs).mockResolvedValue([published(1, 'blog-a')]);
+      vi.mocked(getDraftBlogs).mockResolvedValue([published(2, 'draft-b')]);
+      mockMetadata();
+      vi.mocked(getMarkdown).mockResolvedValue('本文');
+
+      await expect(
+        getBlogContents().then((blogs) => blogs.map((blog) => blog.slug)),
+      ).resolves.toStrictEqual(['blog-a']);
+    });
+
     it('MDX の createdAt の新しい順に、タグの名前・MDX の題と日付・読了時間を付けて返す', async () => {
       vi.mocked(getPublishedBlogs).mockResolvedValue([
         published(2, 'blog-b', [CSS, BASELINE]),

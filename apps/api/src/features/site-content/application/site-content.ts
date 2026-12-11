@@ -1,5 +1,5 @@
 import {
-  findPublishedBlogRows,
+  findBlogRows,
   findTagRows,
   findTalkRows,
 } from '../infrastructure/site-content-repository';
@@ -7,7 +7,7 @@ import { publishedDeckSlug } from './deck-publication';
 
 type TagRef = { id: number; name: string };
 
-export type PublishedBlog = {
+export type SiteBlog = {
   id: number;
   slug: string;
   tags: TagRef[];
@@ -33,12 +33,16 @@ export type Talk = {
 };
 
 // 新しい順。題・説明・日付は main の MDX にあるので、DB にあるものだけを返す
-export const getPublishedBlogs = async (): Promise<PublishedBlog[]> =>
-  (await findPublishedBlogRows()).map((row) => ({
+const getBlogs = async (published: boolean): Promise<SiteBlog[]> =>
+  (await findBlogRows({ published })).map((row) => ({
     id: row.id,
     slug: row.slug,
     tags: row.blogTag.map(({ tag }) => tag),
   }));
+
+export const getPublishedBlogs = (): Promise<SiteBlog[]> => getBlogs(true);
+
+export const getDraftBlogs = (): Promise<SiteBlog[]> => getBlogs(false);
 
 export const getTags = async (): Promise<Tag[]> =>
   (await findTagRows()).map((row) => ({

@@ -2,7 +2,7 @@ import { db } from '@repo/database';
 
 type TagRef = { id: number; name: string };
 
-type PublishedBlogRow = {
+type BlogRow = {
   id: number;
   slug: string;
   blogTag: Array<{ blogId: number; tagId: number; tag: TagRef }>;
@@ -34,10 +34,14 @@ type TalkRow = {
   talkTag: Array<{ talkId: number; tagId: number; tag: TagRef }>;
 };
 
-export const findPublishedBlogRows = (): Promise<PublishedBlogRow[]> =>
+export const findBlogRows = ({
+  published,
+}: {
+  published: boolean;
+}): Promise<BlogRow[]> =>
   db.query.blogs.findMany({
     columns: { id: true, slug: true },
-    where: (blog, { eq }) => eq(blog.published, true),
+    where: (blog, { eq }) => eq(blog.published, published),
     with: {
       blogTag: { with: { tag: { columns: { id: true, name: true } } } },
     },

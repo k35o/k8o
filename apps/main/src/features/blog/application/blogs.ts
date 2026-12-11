@@ -1,4 +1,5 @@
-import { getPublishedBlogs } from '@repo/api/build-data';
+import { getDraftBlogs, getPublishedBlogs } from '@repo/api/build-data';
+import type { SiteBlog } from '@repo/api/build-data';
 
 import { getTalks } from '@/features/talks/interface/queries';
 
@@ -18,12 +19,17 @@ export type Blog = {
   featureIds: string[];
 };
 
-// 公開済みで MDX のある記事を、MDX の日付の新しい順に返す。題・説明・日付は MDX から、
+const getSiteBlogs = async (): Promise<SiteBlog[]> =>
+  import.meta.env.DEV
+    ? [...(await getPublishedBlogs()), ...(await getDraftBlogs())]
+    : getPublishedBlogs();
+
+// 公開済み（dev では下書きも）で MDX のある記事を、MDX の日付の新しい順に返す。題・説明・日付は MDX から、
 // スライドのリンク先は記事を解説に持つトークから足す
 export const getBlogs = async (): Promise<Blog[]> => {
   const talks = await getTalks();
   const blogs = await Promise.all(
-    (await getPublishedBlogs()).map(async (blog) => {
+    (await getSiteBlogs()).map(async (blog) => {
       const metadata = await findBlogMetadata(blog.slug);
       if (metadata === null) {
         return null;
