@@ -14,8 +14,7 @@ const DECK = [
   '- 振り返り',
 ].join('\n');
 
-const META =
-  '{"title": "発表", "description": "5枚のスライドにしました。", "changes": []}';
+const META = '{"description": "5枚のスライドにしました。"}';
 
 const output = (deck: string, fence = '````'): string =>
   [`${fence}md`, deck, fence, '', '```json', META, '```'].join('\n');

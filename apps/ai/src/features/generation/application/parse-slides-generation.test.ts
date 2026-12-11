@@ -20,13 +20,12 @@ describe('parseSlidesGeneration', () => {
         DECK,
         '````',
         '```json',
-        '{"title": "デッキ", "description": "新規作成", "changes": ["表紙を追加"]}',
+        '{"description": "新規作成"}',
         '```',
       ].join('\n');
       const result = parseSlidesGeneration(raw);
       expect(result.source).toBe(DECK);
-      expect(result.meta?.title).toBe('デッキ');
-      expect(result.meta?.changes).toStrictEqual(['表紙を追加']);
+      expect(result.meta?.description).toBe('新規作成');
       expect(result.isSourceComplete).toBe(true);
     });
 
@@ -51,12 +50,12 @@ describe('parseSlidesGeneration', () => {
         DECK,
         '```',
         '```json',
-        '{"title": "デッキ", "description": "新規作成", "changes": []}',
+        '{"description": "新規作成"}',
         '```',
       ].join('\n');
       const result = parseSlidesGeneration(raw);
       expect(result.source).toBe(DECK);
-      expect(result.meta?.title).toBe('デッキ');
+      expect(result.meta?.description).toBe('新規作成');
       expect(result.isSourceComplete).toBe(true);
     });
 
@@ -70,25 +69,26 @@ describe('parseSlidesGeneration', () => {
     });
 
     it('デッキ内に ```json コードブロックがあっても meta と誤認しない', () => {
-      const deck = ['## 設定', '```json', '{"title": "偽物"}', '```'].join(
-        '\n',
-      );
+      const deck = [
+        '## 設定',
+        '```json',
+        '{"description": "偽物"}',
+        '```',
+      ].join('\n');
       const raw = [
         '````md',
         deck,
         '````',
         '```json',
-        '{"title": "本物", "description": "", "changes": []}',
+        '{"description": "本物"}',
         '```',
       ].join('\n');
       const result = parseSlidesGeneration(raw);
-      expect(result.meta?.title).toBe('本物');
+      expect(result.meta?.description).toBe('本物');
     });
 
     it('json フェンスだけのテキストからも meta を取れる', () => {
-      const raw = ['```json', '{"title": "t", "description": "d"}', '```'].join(
-        '\n',
-      );
+      const raw = ['```json', '{"description": "d"}', '```'].join('\n');
       const result = parseSlidesGeneration(raw);
       expect(result.source).toBeNull();
       expect(result.meta?.description).toBe('d');
@@ -140,12 +140,12 @@ describe('parseSlidesGeneration', () => {
         '```',
         '',
         '```json',
-        '{"title": "デッキ", "description": "新規作成", "changes": []}',
+        '{"description": "新規作成"}',
         '```',
       ].join('\n');
       const result = parseSlidesGeneration(raw);
       expect(result.source).toBe('## コード\n\n```ts\nconst a = 1;');
-      expect(result.meta?.title).toBe('デッキ');
+      expect(result.meta?.description).toBe('新規作成');
       expect(result.isSourceComplete).toBe(false);
     });
 
@@ -164,12 +164,12 @@ describe('parseSlidesGeneration', () => {
         '```',
         '',
         '```json',
-        '{"title": "デッキ", "description": "新規作成", "changes": []}',
+        '{"description": "新規作成"}',
         '```',
       ].join('\n');
       const result = parseSlidesGeneration(raw);
       expect(result.source).toBe('## 入れ方');
-      expect(result.meta?.title).toBe('デッキ');
+      expect(result.meta?.description).toBe('新規作成');
       expect(result.isSourceComplete).toBe(false);
     });
 
@@ -187,7 +187,7 @@ describe('parseSlidesGeneration', () => {
         '```',
         '```',
         '```json',
-        '{"title": "デッキ", "description": "新規作成", "changes": []}',
+        '{"description": "新規作成"}',
         '```',
       ].join('\n');
       const result = parseSlidesGeneration(raw);
@@ -226,11 +226,11 @@ describe('parseSlidesGeneration', () => {
         '````',
         '',
         '````json',
-        '{"title": "デッキ", "description": "新規作成", "changes": []}',
+        '{"description": "新規作成"}',
         '````',
       ].join('\n');
       const result = parseSlidesGeneration(raw);
-      expect(result.meta?.title).toBe('デッキ');
+      expect(result.meta?.description).toBe('新規作成');
       expect(result.isSourceComplete).toBe(true);
     });
   });

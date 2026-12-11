@@ -50,8 +50,7 @@ export const agentTools = {
     }),
   }),
   read_blog: tool({
-    description:
-      'k8o.me のブログ記事の本文を markdown で返す。slug は list_blogs で調べる',
+    description: `k8o.me のブログ記事の本文を markdown で返す。slug は list_blogs で調べる。本文が ${MAX_MARKDOWN_CHARS} 文字を超えると先頭だけを返し、末尾に全体の文字数を書く。続きを読む引数は無い。slug の記事が無ければエラーを返す`,
     inputSchema: z.object({
       slug: z
         .string()
