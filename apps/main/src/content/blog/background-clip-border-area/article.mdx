@@ -1,0 +1,193 @@
+---
+title: 'background-clip: border-areaでボーダーをグラデーションにする'
+description: 'background-clip: border-areaは、背景をボーダーの形に切り抜くCSSの値です。角丸や破線のボーダーをグラデーションにでき、内側は透明なまま残せます。background-originの落とし穴も説明します。'
+createdAt: 2026-12-11
+updatedAt: 2026-12-11
+featureIds:
+  - background-clip-border-area
+---
+
+# background-clip: border-areaでボーダーをグラデーションにする
+
+<BrowserSupportStatus featureId="background-clip-border-area" />
+
+## はじめに
+
+`background-clip: border-area`は、背景をボーダーが描かれる部分だけに切り抜くCSSの値です。背景に指定したグラデーションや画像が、そのままボーダーの模様になります。Firefox 162が対応して、Baseline 2026に入りました。
+
+これまでボーダーをグラデーションにするには、`border-image`を使うか、`border-box`のグラデーションの上に`padding-box`の単色を重ねていました。ただ、`border-image`は角丸に沿わず、背景を重ねるやり方は内側が単色で塗りつぶされてしまうところが難点でした。
+
+この2つを解決するのが`border-area`です。角丸や破線のボーダーをグラデーションにしても、内側は透明なまま残ります。縞模様の上に、3つのやり方で描いた角丸の箱を並べると、次のようになります。
+
+```css demo="border"
+/* [!og] */
+.card {
+  border: 6px solid transparent;
+  border-radius: 1.5rem;
+}
+
+.border-area {
+  background:
+    linear-gradient(to right, deeppink, royalblue)
+    /* [!hl] */
+    border-area;
+}
+
+.dashed {
+  border-style: dashed;
+}
+/* [!fold] */
+
+.border-image {
+  border-image: linear-gradient(to right, deeppink, royalblue) 1;
+}
+
+.layered {
+  background:
+    linear-gradient(Canvas, Canvas) padding-box,
+    linear-gradient(to right, deeppink, royalblue) border-box;
+}
+
+.stage {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  background-image: repeating-linear-gradient(
+    45deg,
+    light-dark(gainsboro, dimgray) 0 8px,
+    transparent 8px 16px
+  );
+}
+
+.card {
+  padding: 0.5rem 1rem;
+}
+/* [!fold-end] */
+```
+
+```html demo="border"
+<div class="stage">
+  <div class="card border-image">border-image</div>
+  <div class="card layered">背景を重ねる</div>
+  <div class="card border-area">border-area</div>
+  <div class="card border-area dashed">border-area（破線）</div>
+</div>
+```
+
+結果の欄では、`border-image`の箱は角が四角いままで、背景を重ねた箱は内側が塗られて縞模様が隠れます。`border-area`の2つの箱は、角丸に沿ってグラデーションが付き、内側には縞模様が透けます。破線の切れ目には何も描かれず、切れ目の位置はブラウザによって異なります。
+
+ボーダーは背景の上に描かれるので、`border-color`は`transparent`にします。不透明な色を付けると、ボーダーがその色で塗られ、下のグラデーションは見えなくなります。
+
+## 一括指定を使わずに書く
+
+一括指定の`background`を使わずに`background-image`と`background-clip`で書くと、`background-origin`は既定の`padding-box`のまま残り、ボーダーの左右で色がずれます。`background-origin`を既定のままにした箱と`border-box`にした箱を、`background-clip`を書かない場合と`border-area`にした場合で並べます。
+
+```css demo="origin"
+.card {
+  border: 12px solid transparent;
+  background-image: linear-gradient(to right, deeppink, royalblue);
+}
+
+.border-area {
+  /* [!hl] */
+  background-clip: border-area;
+}
+
+.border-box {
+  /* [!hl] */
+  background-origin: border-box;
+}
+/* [!fold] */
+
+.stack {
+  display: grid;
+  gap: 0.75rem;
+}
+
+p {
+  margin: 0;
+}
+
+p:not(:first-child) {
+  margin-block-start: 0.75rem;
+}
+
+.card {
+  padding: 0.5rem 1rem;
+}
+/* [!fold-end] */
+```
+
+```html demo="origin"
+<div class="stack">
+  <p>background-clipなし</p>
+  <div class="card">background-origin: padding-box（既定）</div>
+  <div class="card border-box">background-origin: border-box</div>
+  <p>background-clip: border-area</p>
+  <div class="card border-area">background-origin: padding-box（既定）</div>
+  <div class="card border-area border-box">background-origin: border-box</div>
+</div>
+```
+
+`background-origin`が既定の2つの箱は、`background-clip`の有無に関係なく、左のボーダーが青、右のボーダーがピンクになります。`border-box`にした2つの箱は、左のボーダーのピンクから右のボーダーの青まで1本のグラデーションになります。
+
+背景画像は`background-origin`で決めた箱に合わせて置かれ、箱の外側には同じ画像が繰り返し描かれます。いちばん上の箱では、ピンクから青までのグラデーションが、パディングの箱にちょうど収まっています。左のボーダーには左隣に繰り返した画像の右端の青が、右のボーダーには右隣の画像の左端のピンクが出ます。`border-area`は、描かれた背景をボーダーの形に切り抜くだけなので、同じずれがそのまま残ります。`background-repeat: no-repeat`を足すと、ボーダーには何も出なくなります。
+
+## 内側を塗る
+
+内側を塗りたいときに`background-color`を足しても、内側は塗られません。`background-color`を足した箱と、一括指定の最後に色と`padding-box`を足した箱を並べます。
+
+```css demo="fill"
+.card {
+  border: 6px solid transparent;
+  border-radius: 1.5rem;
+  background:
+    linear-gradient(to right, deeppink, royalblue) border-area;
+}
+
+.background-color {
+  /* [!hl] */
+  background-color: light-dark(white, black);
+}
+
+.padding-box {
+  background:
+    linear-gradient(to right, deeppink, royalblue) border-area,
+    /* [!hl] */
+    light-dark(white, black) padding-box;
+}
+/* [!fold] */
+
+.stage {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  background-image: repeating-linear-gradient(
+    45deg,
+    light-dark(gainsboro, dimgray) 0 8px,
+    transparent 8px 16px
+  );
+}
+
+.card {
+  padding: 0.5rem 1rem;
+}
+/* [!fold-end] */
+```
+
+```html demo="fill"
+<div class="stage">
+  <div class="card background-color">background-color</div>
+  <div class="card padding-box">色とpadding-box</div>
+</div>
+```
+
+結果の欄では、上の箱は内側に縞模様が透けたままで、下の箱だけ内側が塗られます。どちらの箱も、ボーダーはグラデーションのまま残ります。
+
+一括指定の`background`には、カンマで区切っていくつもの背景を重ねて書けます。最初に書いたものがいちばん上に、最後に書いたものがいちばん下に描かれます。`background-color`の色はさらにその下に描かれ、最後に書いた背景の`background-clip`の値で切り抜かれます。
+
+上の箱は、`border-area`で切り抜くグラデーションを1つ書いただけなので、色もボーダーの形に切り抜かれ、上のグラデーションに隠れます。下の箱は、最後に`light-dark(white, black) padding-box`を足しています。色を書けるのは最後の背景だけで、ここに書いた色は`padding-box`で切り抜かれるので、内側が塗られます。
+
+## おわりに
+
+`background-clip: border-area`を使うと、角丸や破線のボーダーに、内側を透明にしたままグラデーションを付けられます。一括指定を使わずに書くときは`background-origin`を`border-box`にそろえ、内側を塗るときは一括指定の最後に色と`padding-box`を足します。
