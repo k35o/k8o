@@ -31,7 +31,12 @@ const HOVER_ATTRIBUTE = 'data-review-hover';
 const THREAD_ATTRIBUTE = 'data-review-thread';
 
 type Active =
-  | { kind: 'draft'; key: string; target: ReviewTarget }
+  | {
+      kind: 'draft';
+      key: string;
+      target: ReviewTarget;
+      selectedText: string | null;
+    }
   | { kind: 'thread'; id: string };
 
 type Placed = { thread: ReviewThread; place: ReviewPlace };
@@ -175,9 +180,17 @@ export const BlogReview: FC<{ slug: string; children: ReactNode }> = ({
     hoveredRef.current = block;
   };
 
-  const startDraft = (target: ReviewTarget): void => {
+  const startDraft = (
+    target: ReviewTarget,
+    selectedText: string | null,
+  ): void => {
     flushSync(() => {
-      setActive({ kind: 'draft', key: crypto.randomUUID(), target });
+      setActive({
+        kind: 'draft',
+        key: crypto.randomUUID(),
+        target,
+        selectedText,
+      });
     });
     draftInputRef.current?.focus();
   };
@@ -210,8 +223,9 @@ export const BlogReview: FC<{ slug: string; children: ReactNode }> = ({
     ) {
       const target = textTargetOf(selection.getRangeAt(0), root);
       if (target !== null) {
+        const selectedText = selection.toString();
         selection.removeAllRanges();
-        startDraft(target);
+        startDraft(target, selectedText);
       }
       return;
     }
@@ -231,7 +245,7 @@ export const BlogReview: FC<{ slug: string; children: ReactNode }> = ({
     if (hit !== undefined) {
       setActive({ kind: 'thread', id: hit.thread.id });
     } else if (block !== null) {
-      startDraft(blockTargetOf(block));
+      startDraft(blockTargetOf(block), null);
     }
   };
 
@@ -300,6 +314,7 @@ export const BlogReview: FC<{ slug: string; children: ReactNode }> = ({
                   setActive(null);
                 }}
                 rootRef={rootRef}
+                selectedText={active.selectedText}
                 target={active.target}
               />
             )}
