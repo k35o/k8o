@@ -1,0 +1,153 @@
+.root {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+
+  /* 時間の軸は横に流すので、縦書きの記事でも横書きの島にする */
+  @container style(--writing: vertical) {
+    width: min(42rem, 100svw - 2rem);
+    writing-mode: horizontal-tb;
+  }
+}
+
+.scenario {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.attributes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: calc(var(--spacing) * 2);
+  margin: 0;
+  color: var(--color-fg-base);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+
+.tags {
+  display: flex;
+  column-gap: calc(var(--spacing) * 2);
+}
+
+.tag {
+  font-family: var(--font-family-mono);
+}
+
+.note {
+  color: var(--color-fg-mute);
+}
+
+.chart {
+  position: relative;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+}
+
+.marker {
+  grid-column: 2;
+  justify-self: start;
+  /* better-css-modules-disable-next-line tokens/spacing -- 余白ではなく、時間の軸の上の位置 */
+  margin-inline-start: calc(var(--at) / var(--end) * 100%);
+  translate: -50% 0;
+  color: var(--color-primary-fg);
+  font-weight: var(--font-weight-bold);
+}
+
+.laneName {
+  grid-column: 1;
+  color: var(--color-fg-mute);
+}
+
+.track {
+  position: relative;
+  grid-column: 2;
+  block-size: calc(var(--spacing) * 7);
+}
+
+.bar {
+  position: absolute;
+  inset-block: 0;
+  /* better-css-modules-disable-next-line tokens/spacing -- 余白ではなく、時間の軸の上の位置 */
+  inset-inline-start: calc(var(--from) / var(--end) * 100%);
+  display: grid;
+  place-items: center;
+  inline-size: calc((var(--to) - var(--from)) / var(--end) * 100%);
+  overflow: hidden;
+  border: 1px solid var(--color-border-base);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+
+  &[data-tone='parse'] {
+    border-color: var(--color-border-emphasize);
+    background-color: var(--color-bg-emphasize);
+  }
+
+  &[data-tone='load'] {
+    border-color: var(--color-border-subtle);
+    background-color: var(--color-bg-subtle);
+    color: var(--color-fg-mute);
+    font-family: var(--font-family-mono);
+  }
+
+  &[data-tone='blank'] {
+    border-style: dashed;
+    color: var(--color-fg-mute);
+  }
+
+  &[data-tone='before'] {
+    background-color: var(--color-bg-mute);
+    color: var(--color-fg-base);
+  }
+
+  &[data-tone='after'] {
+    border-color: var(--color-primary-border);
+    background-color: var(--color-primary-bg);
+    color: var(--color-primary-fg);
+    font-weight: var(--font-weight-bold);
+  }
+}
+
+.outsideLabel {
+  position: absolute;
+  inset-block: 0;
+  /* better-css-modules-disable-next-line tokens/spacing -- 余白ではなく、時間の軸の上の位置 */
+  inset-inline-start: calc(
+    var(--at) / var(--end) * 100% + var(--spacing) * 1.5
+  );
+  display: grid;
+  place-items: center;
+  color: var(--color-fg-mute);
+  font-family: var(--font-family-mono);
+  white-space: nowrap;
+}
+
+.guide {
+  position: absolute;
+  grid-column: 2;
+  grid-row: 2 / span 3;
+  inset-block: 0;
+  /* better-css-modules-disable-next-line tokens/spacing -- 余白ではなく、時間の軸の上の位置 */
+  inset-inline-start: calc(var(--at) / var(--end) * 100%);
+  border-inline-start: 1px dashed var(--color-primary-border);
+  pointer-events: none;
+}
+
+.axis {
+  position: relative;
+  grid-column: 2;
+  block-size: 1lh;
+  color: var(--color-fg-mute);
+}
+
+.tick {
+  position: absolute;
+  /* better-css-modules-disable-next-line tokens/spacing -- 余白ではなく、時間の軸の上の位置 */
+  inset-inline-start: calc(var(--at) / var(--end) * 100%);
+  translate: -50% 0;
+}
