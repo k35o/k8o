@@ -173,14 +173,16 @@ export const RenderTimeline = ({ scripts }: Props): ReactNode => {
       {scenarios.map((scenario) => (
         <div className={styles.scenario} key={scenario.name}>
           <p className={styles.attributes}>
-            {scenario.tags.map((tag) => (
-              <code className={styles.tag} key={tag}>
-                {tag}
-              </code>
-            ))}
             {scenario.note !== undefined && (
               <span className={styles.note}>{scenario.note}</span>
             )}
+            <span className={styles.tags}>
+              {scenario.tags.map((tag) => (
+                <code className={styles.tag} key={tag}>
+                  {tag}
+                </code>
+              ))}
+            </span>
           </p>
           <div className={styles.chart}>
             <span className={styles.marker} style={{ '--at': scenario.runsAt }}>

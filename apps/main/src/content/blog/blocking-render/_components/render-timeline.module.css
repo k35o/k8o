@@ -28,6 +28,11 @@
   line-height: var(--line-height-sm);
 }
 
+.tags {
+  display: flex;
+  column-gap: calc(var(--spacing) * 2);
+}
+
 .tag {
   font-family: var(--font-family-mono);
 }
