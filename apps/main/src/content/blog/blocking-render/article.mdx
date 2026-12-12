@@ -63,7 +63,7 @@ document.querySelector('button').textContent = '今すぐ申し込む';
 
 ## 書く場所と要素
 
-`blocking="render"`が効くのは、`<body>`のパースが始まる前に`<head>`へ入った要素だけです。`<body>`の中に書いたscriptは、属性を付けても描画を止めませんでした。`<body>`のパースが始まってから`<head>`に足したscriptも同様でした。
+`blocking="render"`が効くのは、`<body>`のパースが始まる前に`<head>`へ入った要素だけです。`<body>`の中に書いたscriptは、属性を付けても描画を止めませんでした。`<body>`のパースが始まってから`<head>`に追加したscriptも同様でした。
 
 `src`を持つscriptなら、`async`と`defer`と`type="module"`のどれでも`blocking="render"`が効きます。`src`を持たない`<script type="module">`にも効き、中で`import`したファイルの読み込みが終わるまで待ちます。
 
@@ -75,7 +75,7 @@ document.querySelector('button').textContent = '今すぐ申し込む';
 
 `async`のscriptに付けても描画は待ちますが、scriptが動く時刻は変わりません。読み込みが速いとパースの途中で動くので、`<body>`の要素がまだ無く、書き換えられないことがあります。`type="module"`のscriptは、何も付けなくても`defer`と同じく、パースが終わってから動きます。そのため、`<body>`の要素を書き換えるscriptには、`defer`か`type="module"`を使います。`<html>`にクラスを付けるような、`<body>`の要素を使わないscriptなら`async`でも使えます。
 
-`<head>`に書いた`<link rel="stylesheet">`と`<style>`は、もともと描画を止めるので、属性を付けても何も変わりません。違いが出るのは、JavaScriptで足すときです。保存したテーマに合わせて、読むCSSを選ぶ例です。
+`<head>`に書いた`<link rel="stylesheet">`と`<style>`は、もともと描画を止めるので、属性を付けても何も変わりません。違いが出るのは、JavaScriptで追加するときです。保存したテーマに合わせて、読むCSSを選ぶ例です。
 
 ```html title="index.html"
 <head>
@@ -139,4 +139,4 @@ document.querySelector('button').textContent = label;
 
 ## おわりに
 
-`blocking="render"`を使うと、`defer`や`type="module"`のscriptが動くまでと、JavaScriptで足したスタイルシートを読み込むまで、描画を待たせられます。効くのは`<head>`の中だけで、待つのはscriptの実行が始まるまでです。Chromeは応答が届くまで待ち続けるので、遅くなりうるファイルに付けるときは、待つ時間を自分で区切ります。
+`blocking="render"`を使うと、`defer`や`type="module"`のscriptが動くまでと、JavaScriptで追加したスタイルシートを読み込むまで、描画を待たせられます。効くのは`<head>`の中だけで、待つのはscriptの実行が始まるまでです。Chromeは応答が届くまで待ち続けるので、遅くなりうるファイルに付けるときは、待つ時間を自分で区切ります。
