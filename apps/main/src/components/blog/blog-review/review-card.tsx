@@ -3,7 +3,14 @@
 import { Badge, Button, IconButton, Textarea } from '@k8ordo/ui';
 import { TrashIcon, XIcon } from '@k8ordo/ui/icons';
 import { useLayoutEffect, useRef } from 'react';
-import type { FC, KeyboardEvent, ReactNode, Ref, RefObject } from 'react';
+import type {
+  ClipboardEvent,
+  FC,
+  KeyboardEvent,
+  ReactNode,
+  Ref,
+  RefObject,
+} from 'react';
 
 import type {
   ReviewTarget,
@@ -170,14 +177,35 @@ const submitOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>): void => {
   event.currentTarget.form?.requestSubmit();
 };
 
+// 文を選ぶと入力欄へフォーカスを移すので、本文の選択はそこで消える。入力欄で何も選ばずにコピーしたら、本文で選んでいた文を渡す
+const copySelectedText =
+  (selectedText: string | null) =>
+  (event: ClipboardEvent<HTMLTextAreaElement>): void => {
+    const { selectionStart, selectionEnd } = event.currentTarget;
+    if (selectedText === null || selectionStart !== selectionEnd) {
+      return;
+    }
+    event.preventDefault();
+    event.clipboardData.setData('text/plain', selectedText);
+  };
+
 const Composer: FC<{
   label: string;
   placeholder: string;
   submitLabel: string;
   onSubmit: (text: string) => Promise<unknown>;
   onCancel?: () => void;
+  onCopy?: (event: ClipboardEvent<HTMLTextAreaElement>) => void;
   inputRef?: Ref<HTMLTextAreaElement>;
-}> = ({ label, placeholder, submitLabel, onSubmit, onCancel, inputRef }) => (
+}> = ({
+  label,
+  placeholder,
+  submitLabel,
+  onSubmit,
+  onCancel,
+  onCopy,
+  inputRef,
+}) => (
   <form
     action={async (formData) => {
       const text = textOf(formData);
@@ -191,6 +219,7 @@ const Composer: FC<{
       aria-label={label}
       autoResize
       name="text"
+      onCopy={onCopy}
       onKeyDown={submitOnEnter}
       placeholder={placeholder}
       ref={inputRef ?? null}
@@ -213,15 +242,17 @@ const Composer: FC<{
 export const DraftCard: FC<{
   rootRef: RefObject<Element | null>;
   target: ReviewTarget;
+  selectedText: string | null;
   client: ReviewClient;
   inputRef: Ref<HTMLTextAreaElement>;
   onDone: () => void;
-}> = ({ rootRef, target, client, inputRef, onDone }) => (
+}> = ({ rootRef, target, selectedText, client, inputRef, onDone }) => (
   <ReviewCard label="新しいコメント" rootRef={rootRef} target={target}>
     <Composer
       inputRef={inputRef}
       label="コメント"
       onCancel={onDone}
+      onCopy={copySelectedText(selectedText)}
       onSubmit={async (text) => {
         if (await client.open(target, text)) {
           onDone();
