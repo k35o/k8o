@@ -799,6 +799,13 @@
       "when": 1796950045464,
       "tag": "0113_background_clip_border_area_article",
       "breakpoints": true
+    },
+    {
+      "idx": 114,
+      "version": "6",
+      "when": 1796995059959,
+      "tag": "0114_blocking_render_article",
+      "breakpoints": true
     }
   ]
 }
