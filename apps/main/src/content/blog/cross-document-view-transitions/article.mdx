@@ -19,7 +19,7 @@ import morphVideo from './_videos/morph.webm';
 
 `@view-transition`は、同じオリジンの別のページへ移るときに、前のページから次のページへアニメーションで切り替えるCSSのアットルールです。Firefox 162が対応して、Baseline 2026に入りました。
 
-1つのページの中でDOMを書き換えるときのアニメーションは、`document.startViewTransition()`で付けます。使い方は[View Transition APIの記事](/blog/view-transitions)で説明しました。リンクを押すたびに別のHTMLを読み込むサイトでは、`startViewTransition()`でページの切り替えにアニメーションを付けられません。前のページのJavaScriptは、次のページが表示される前に止まるからです。`@view-transition`を使うと、JavaScriptを書かなくても、ブラウザがページの切り替えをアニメーションで見せます。
+1つのページの中でDOMを書き換えるときのアニメーションは、[View Transition API](/blog/view-transitions)の`document.startViewTransition()`で付けます。リンクを押すたびに別のHTMLを読み込むサイトでは、`startViewTransition()`でページの切り替えにアニメーションを付けられません。前のページのJavaScriptは、次のページが表示される前に止まるからです。`@view-transition`を使うと、JavaScriptを書かなくても、ブラウザがページの切り替えをアニメーションで見せます。
 
 移る前と後の両方のページのCSSに、次の規則を書きます。
 
@@ -118,7 +118,7 @@ import morphVideo from './_videos/morph.webm';
 
 アニメーションは、遷移先のページが最初に描画されるときに始まります。その時点でまだパースされていない要素は、アニメーションに加わりません。遷移先のHTMLのうち、見出しと本文はすぐに、`view-transition-name`を付けた画像は2秒遅れてサーバーから送るようにしました。すると、画像が届く前に最初の描画が始まり、前のページの画像はその場で薄くなって消えました。
 
-遷移先の`<head>`に`<link rel="expect">`を書くと、指定した要素がパースされるまで最初の描画を待たせられます。
+遷移先の`<head>`に、[`blocking="render"`](/blog/blocking-render)を付けた`<link rel="expect">`を書くと、指定した要素がパースされるまで最初の描画を待たせられます。
 
 ```html title="cat.html"
 <head>
@@ -132,7 +132,7 @@ import morphVideo from './_videos/morph.webm';
 </body>
 ```
 
-`href`には、待ちたい要素の`id`を`#`に続けて書きます。同じように画像を2秒遅れて送ると、2秒待ってから画像にアニメーションが付きました。`blocking="render"`については、[blocking="render"の記事](/blog/blocking-render)で説明しました。
+`href`には、待ちたい要素の`id`を`#`に続けて書きます。`blocking="render"`が無いと待ちません。同じように画像を2秒遅れて送ると、2秒待ってから画像にアニメーションが付きました。
 
 <Video src={expectVideo} caption="画像を2秒遅れて送るcat.htmlへ、一覧から移ったときの切り替え" width={616} height={520} />
 
