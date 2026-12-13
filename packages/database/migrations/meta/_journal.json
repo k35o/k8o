@@ -806,6 +806,13 @@
       "when": 1796995059959,
       "tag": "0114_blocking_render_article",
       "breakpoints": true
+    },
+    {
+      "idx": 115,
+      "version": "6",
+      "when": 1797056636962,
+      "tag": "0115_cross_document_view_transitions_article",
+      "breakpoints": true
     }
   ]
 }

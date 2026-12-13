@@ -1,0 +1,160 @@
+---
+title: '@view-transitionでページ遷移にアニメーションを付ける'
+description: '@view-transitionは、リンクで別のページへ移るときの切り替えをアニメーションさせるCSSのアットルールです。JavaScriptを書かずに、複数ページのサイトの遷移をクロスフェードにでき、画像を次のページの位置へ移せます。'
+createdAt: 2026-12-13
+updatedAt: 2026-12-13
+featureIds:
+  - cross-document-view-transitions
+---
+
+import crossfadeVideo from './_videos/crossfade.webm';
+import expectVideo from './_videos/expect.webm';
+import morphVideo from './_videos/morph.webm';
+
+# @view-transitionでページ遷移にアニメーションを付ける
+
+<BrowserSupportStatus featureId="cross-document-view-transitions" />
+
+## はじめに
+
+`@view-transition`は、同じオリジンの別のページへ移るときに、前のページから次のページへアニメーションで切り替えるCSSのアットルールです。Firefox 162が対応して、Baseline 2026に入りました。
+
+1つのページの中でDOMを書き換えるときのアニメーションは、`document.startViewTransition()`で付けます。使い方は[View Transition APIの記事](/blog/view-transitions)で説明しました。リンクを押すたびに別のHTMLを読み込むサイトでは、`startViewTransition()`でページの切り替えにアニメーションを付けられません。前のページのJavaScriptは、次のページが表示される前に止まるからです。`@view-transition`を使うと、JavaScriptを書かなくても、ブラウザがページの切り替えをアニメーションで見せます。
+
+移る前と後の両方のページのCSSに、次の規則を書きます。
+
+```css title="style.css"
+/* [!og] */
+@view-transition {
+  /* [!hl] */
+  navigation: auto;
+}
+```
+
+```html title="index.html"
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <title>ホーム</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1>ホーム</h1>
+    <a href="about.html">このサイトについて</a>
+  </body>
+</html>
+```
+
+```html title="about.html"
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <title>このサイトについて</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1>このサイトについて</h1>
+    <a href="index.html">ホーム</a>
+  </body>
+</html>
+```
+
+`index.html`のリンクを押すと、前のページが薄くなりながら`about.html`が現れます。0.25秒かけたクロスフェードです。規則を片方のページにしか書かないと、アニメーションなしで切り替わります。
+
+<Video src={crossfadeVideo} caption="index.htmlとabout.htmlを行き来したときの切り替え" width={480} height={200} />
+
+## アニメーションが付く移り方
+
+遷移方法を変えて確かめました。アニメーションが付いたのは、次の移り方です。
+
+- リンクを押す
+- フォームを送信する（`method`が`get`でも`post`でも付く）
+- `location.href`に代入する、または`location.replace()`を呼ぶ
+- ブラウザの戻ると進むを押す、または`history.back()`と`history.forward()`を呼ぶ
+- 同じオリジンの中でリダイレクトされる
+
+次の移り方では、アニメーションは付きませんでした。
+
+- リロードする
+- 別のオリジンのページへ移る（`example.com`と`blog.example.com`のように、サブドメインだけが違うときも付かない）
+- リダイレクトの途中で別のオリジンを経由する
+
+## ページをまたいで要素を動かす
+
+両方のページで同じ`view-transition-name`を付けた要素は、前のページでの位置と大きさから、次のページでの位置と大きさへ動きます。写真の一覧から、写真のページへ移る例です。
+
+```html title="index.html"
+<ul>
+  <li>
+    <a href="cat.html">
+      <!-- [!hl] -->
+      <img src="cat.jpg" alt="窓辺の猫" width="120" height="80" style="view-transition-name: cat" />
+    </a>
+  </li>
+  <li>
+    <a href="dog.html">
+      <img src="dog.jpg" alt="芝生の犬" width="120" height="80" style="view-transition-name: dog" />
+    </a>
+  </li>
+</ul>
+```
+
+```html title="cat.html"
+<h1>窓辺の猫</h1>
+<!-- [!hl] -->
+<img src="cat.jpg" alt="窓辺の猫" width="600" height="400" style="view-transition-name: cat" />
+<a href="index.html">一覧へ戻る</a>
+```
+
+一覧で猫の画像を押すと、小さな画像が大きくなりながら、`cat.html`の画像の位置まで移動します。`cat.html`に同じ名前の要素が無い犬の画像は、その場で薄くなって消えます。戻ると、猫の画像は小さくなりながら一覧の位置へ移動します。
+
+<Video src={morphVideo} caption="一覧で猫の画像を押してcat.htmlへ移り、一覧へ戻ったときの切り替え" width={616} height={520} />
+
+アニメーションの長さを変えるCSSは、遷移先のページに書きます。遷移元のページだけに`::view-transition-group(cat) { animation-duration: 2s; }`を書いても、長さは0.25秒のままでした。遷移先のページに書くと2秒になります。`::view-transition-group()`などの擬似要素は、遷移先のページに作られるからです。
+
+## 動かしたい要素が届くまで待つ
+
+アニメーションは、遷移先のページが最初に描画されるときに始まります。その時点でまだパースされていない要素は、アニメーションに加わりません。遷移先のHTMLのうち、見出しと本文はすぐに、`view-transition-name`を付けた画像は2秒遅れてサーバーから送るようにしました。すると、画像が届く前に最初の描画が始まり、前のページの画像はその場で薄くなって消えました。
+
+遷移先の`<head>`に`<link rel="expect">`を書くと、指定した要素がパースされるまで最初の描画を待たせられます。
+
+```html title="cat.html"
+<head>
+  <link rel="stylesheet" href="style.css" />
+  <!-- [!hl] -->
+  <link rel="expect" href="#photo" blocking="render" />
+</head>
+<body>
+  <h1>窓辺の猫</h1>
+  <img id="photo" src="cat.jpg" alt="窓辺の猫" width="600" height="400" style="view-transition-name: cat" />
+</body>
+```
+
+`href`には、待ちたい要素の`id`を`#`に続けて書きます。同じように画像を2秒遅れて送ると、2秒待ってから画像にアニメーションが付きました。`blocking="render"`については、[blocking="render"の記事](/blog/blocking-render)で説明しました。
+
+<Video src={expectVideo} caption="画像を2秒遅れて送るcat.htmlへ、一覧から移ったときの切り替え" width={616} height={520} />
+
+`<link rel="expect">`を書いていても、待たせる時間が長すぎると画像にアニメーションが付きません。ChromeとSafariは、最初の描画を4.5秒待たせると、待ち終わったところでアニメーションなしで`cat.html`に切り替えました。クロスフェードも画像の移動もありませんでした。
+
+Firefoxは4.5秒待たせても画像にアニメーションを付けましたが、`<link rel="expect">`で待つのは5秒ほどまででした。猫の画像を6秒遅れて送ると、5秒たったところで、画像のない`cat.html`へのクロスフェードが始まりました。一覧の猫の画像はその場で薄くなって消え、遅れて届いた画像はアニメーションなしで現れました。
+
+## 動きを減らす設定に合わせる
+
+OSで動きを減らす設定にしていても、`@view-transition`のアニメーションは付きました。この設定の人にアニメーションを見せないようにするには、規則を`prefers-reduced-motion`のメディアクエリで包みます。
+
+```css title="style.css"
+/* [!hl] */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+```
+
+こう書くと、動きを減らす設定のときは、アニメーションなしでページが切り替わります。
+
+## おわりに
+
+`@view-transition`を両方のページのCSSに書くと、同じオリジンのページへ移るときの切り替えがクロスフェードになります。`view-transition-name`をそろえた要素は、ページをまたいで動きます。動かしたい要素が遅れて届くページでは`<link rel="expect">`で描画を待たせますが、ChromeとSafariは4.5秒待たせるとアニメーションを省きます。
