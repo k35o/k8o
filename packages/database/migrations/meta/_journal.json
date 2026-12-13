@@ -813,6 +813,13 @@
       "when": 1797056636962,
       "tag": "0115_cross_document_view_transitions_article",
       "breakpoints": true
+    },
+    {
+      "idx": 116,
+      "version": "6",
+      "when": 1797171531420,
+      "tag": "0116_link_rel_expect_tag",
+      "breakpoints": true
     }
   ]
 }
