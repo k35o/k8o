@@ -1,0 +1,233 @@
+---
+title: 'Multiple import mapsでimport mapを複数に分けて書く'
+description: 'Multiple import mapsは、1つのページに<script type="importmap">を複数書ける機能です。全ページ共通のマップとページごとのマップを分けたり、あとから読み込む部品が依存をマップに追加したりできます。'
+createdAt: 2026-12-14
+updatedAt: 2026-12-14
+featureIds:
+  - import-maps-multiple
+---
+
+# Multiple import mapsでimport mapを複数に分けて書く
+
+<BrowserSupportStatus featureId="import-maps-multiple" />
+
+## はじめに
+
+Multiple import mapsは、1つのページに`<script type="importmap">`を複数書ける機能です。ブラウザは、あとから追加したマップも含めて、すべてを1つのimport mapに統合します。Firefox 162が対応して、Baseline 2026に入りました。
+
+`<script type="importmap">`に書くimport mapは、`import`の指定子をどのURLから読み込むかをブラウザに伝えるJSONです。`{ "imports": { "lit": "/vendor/lit.js" } }`と書くと、`import { html } from 'lit'`で`/vendor/lit.js`が読み込まれます。`lit`のように`/`や`./`で始まらない指定子は、import mapに無いと`TypeError`になります。npmのパッケージ名で書いた`import`を、バンドラーを通さずにブラウザで動かすときに使います。
+
+使うライブラリを1か所で管理できるページでは、1つのマップにまとめて書きます。書く場所や時点が別々になるときは、マップを分けます。全ページ共通のマップはレイアウトのテンプレートに、そのページでしか使わないライブラリのマップは各ページのテンプレートに書けます。あとから読み込む部品が、自分の依存をマップに追加することもできます。
+
+次のページでは、1つ目が全ページ共通のマップ、2つ目がこのページのマップです。
+
+```html title="index.html"
+<!-- [!og] -->
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <title>売上</title>
+    <script type="importmap">
+      { "imports": { "lit": "/vendor/lit.js" } }
+    </script>
+    <!-- [!hl] -->
+    <script type="importmap">
+      { "imports": { "chart": "/vendor/chart.js" } }
+    </script>
+    <script type="module">
+      import { html } from 'lit';
+      import { Chart } from 'chart';
+
+      console.log(html, Chart);
+    </script>
+  </head>
+  <body>
+    <h1>売上</h1>
+  </body>
+</html>
+```
+
+このページを開くと、`/vendor/lit.js`と`/vendor/chart.js`の両方が読み込まれました。`lit`は1つ目のマップで、`chart`は2つ目のマップで解決されました。
+
+## あとから追加する
+
+マップは、ページの読み込みが進んだあとでも追加できます。次の例では、ボタンが押されたときに、地図の部品が使うライブラリをマップに追加してから`import()`しています。
+
+```js title="main.js"
+const button = document.querySelector('#show-map');
+
+button.addEventListener(
+  'click',
+  async () => {
+    const script = document.createElement('script');
+    script.type = 'importmap';
+    script.textContent = JSON.stringify({
+      imports: { leaflet: '/vendor/leaflet.js' },
+    });
+    // [!hl]
+    document.head.append(script);
+
+    const L = await import('leaflet');
+    L.map('map').setView([35.68, 139.76], 13);
+  },
+  { once: true },
+);
+```
+
+ボタンを押すと`/vendor/leaflet.js`が読み込まれました。`document.head.append()`より前に`import('leaflet')`を呼ぶと、`TypeError`で失敗します。
+
+HTMLのあとのほうに書いたマップも統合されます。サーバーのテンプレートで、部品のHTMLと一緒にその部品のマップを出力できます。
+
+```html title="index.html"
+<head>
+  <script type="importmap">
+    { "imports": { "lit": "/vendor/lit.js" } }
+  </script>
+</head>
+<body>
+  <h1>売上</h1>
+  <canvas id="sales"></canvas>
+  <!-- [!hl] -->
+  <script type="importmap">
+    { "imports": { "chart": "/vendor/chart.js" } }
+  </script>
+  <script type="module">
+    import { Chart } from 'chart';
+
+    console.log(Chart);
+  </script>
+</body>
+```
+
+2つ目のマップは`<body>`の途中にありますが、その後ろのmoduleから`chart`を読み込めました。このマップがパースされる前に`import('chart')`を呼ぶと`TypeError`になり、パースされたあとでもう一度呼ぶと読み込めます。HTMLの仕様では、解決できた指定子だけが[`resolved module set`](https://html.spec.whatwg.org/multipage/webappapis.html#resolved-module-set)に記録されます。解決に失敗した指定子は記録されないので、あとのマップのキーで解決されます。
+
+## キーが重なったとき
+
+HTMLの仕様の[import mapを統合する手順](https://html.spec.whatwg.org/multipage/webappapis.html#merge-existing-and-new-import-maps)によると、ブラウザはページ全体のimport mapを1つ持ち、新しいマップが登録されるたびにそこへ統合します。新しいマップのキーは、全体のマップに同じキーがあるときと、`resolved module set`にある指定子に関わるときに落とされます。キーを重ねて試すと、どの場合も先にあったものが残りました。
+
+同じキーを2つのマップに書くと、先のマップのURLが使われます。
+
+```html title="index.html"
+<script type="importmap">
+  { "imports": { "lit": "/vendor/lit.js" } }
+</script>
+<!-- [!hl] -->
+<script type="importmap">
+  { "imports": { "lit": "/vendor/lit-next.js" } }
+</script>
+<script type="module">
+  import 'lit';
+
+  console.log(import.meta.resolve('lit'));
+</script>
+```
+
+読み込まれたのは`/vendor/lit.js`で、`import.meta.resolve('lit')`も`/vendor/lit.js`のURLを返しました。2つ目のマップをJavaScriptで追加しても、`<body>`の途中に書いても、`lit`は1つ目のマップのURLのままでした。共通のマップにあるライブラリを、ページのマップで別の版に差し替えることはできません。
+
+マップに書いていない指定子も、一度解決すると向け直せなくなります。`/js/menu.js`のようなURLの形の指定子でも同じです。次の例では、`/js/menu.js`を読み込んだあとで、ハッシュ付きのファイル名に向けるマップを追加しています。
+
+```js title="main.js"
+await import('/js/menu.js');
+
+const script = document.createElement('script');
+script.type = 'importmap';
+script.textContent = JSON.stringify({
+  imports: {
+    '/js/menu.js': '/js/menu.8c1d.js',
+    '/js/search.js': '/js/search.41b7.js',
+  },
+});
+document.head.append(script);
+
+// [!hl]
+await import('/js/menu.js'); // /js/menu.jsのまま
+await import('/js/search.js'); // /js/search.41b7.js
+```
+
+まだ読み込んでいなかった`/js/search.js`は`/js/search.41b7.js`に解決されましたが、`/js/menu.js`は変わりませんでした。URLを別のファイルに向けるマップは、そのURLを最初に`import`するより前に登録します。
+
+末尾が`/`のキーが先のマップにあっても、その下のより詳しいキーは、あとのマップから追加できます。1つ目のマップに`"icons/": "/vendor/icons-1/"`を書き、`icons/home.js`を読み込んでから、次のマップを追加しました。
+
+```js title="main.js"
+const script = document.createElement('script');
+script.type = 'importmap';
+script.textContent = JSON.stringify({
+  imports: {
+    'icons/': '/vendor/icons-2/',
+    // [!hl]
+    'icons/search.js': '/vendor/icons-2/search.js',
+  },
+});
+document.head.append(script);
+
+await import('icons/search.js'); // /vendor/icons-2/search.js
+await import('icons/menu.js'); // /vendor/icons-1/menu.js
+```
+
+`icons/`は先のマップのものが残り、`icons/menu.js`は`/vendor/icons-1/menu.js`に解決されました。`icons/search.js`は全体のマップに無かったキーなので、あとのマップのURLが使われました。
+
+あとから読み込む部品の中でだけ、共通のマップと同じ指定子に別の版を当てるときは、`scopes`を使います。`scopes`に部品のフォルダを書くと、そのフォルダにあるmoduleの`import`にだけ別のURLが当たります。1つ目のマップに`"lit": "/vendor/lit.js"`があり、ページがすでに`lit`を読み込んでいる状態で、次のコードを動かしました。
+
+```js title="main.js"
+const script = document.createElement('script');
+script.type = 'importmap';
+script.textContent = JSON.stringify({
+  // [!hl]
+  scopes: { '/widgets/map/': { lit: '/vendor/lit-3.js' } },
+});
+document.head.append(script);
+
+await import('/widgets/map/index.js');
+await import('lit'); // /vendor/lit.jsのまま
+```
+
+```js title="widgets/map/index.js"
+import { html } from 'lit';
+
+console.log(html);
+```
+
+`/widgets/map/index.js`の中の`lit`は`/vendor/lit-3.js`に解決され、ページから呼んだ`import('lit')`は`/vendor/lit.js`のままでした。
+
+ただし、そのフォルダのmoduleがすでに`lit`を解決していた場合は、解決した時点のマップのURLが使われ続けます。`scopes`のマップを追加する前に`/widgets/map/index.js`を読み込むと、同じフォルダの`/widgets/map/other.js`の`lit`も`/vendor/lit.js`のままでした。
+
+## 静的なimportとimport()で解決される時点
+
+静的な`import`の指定子は、`<script type="module">`がパースされて依存を読み始める時点で解決されます。moduleの実行はHTMLのパースが終わってからですが、解決は実行を待ちません。そのため、マップより前に書いたmoduleの静的な`import`は、後ろのマップを使えません。
+
+```html title="index.html"
+<head>
+  <!-- [!hl] -->
+  <script type="module">
+    import { html } from 'lit';
+
+    console.log(html);
+  </script>
+  <script type="importmap">
+    { "imports": { "lit": "/vendor/lit.js" } }
+  </script>
+</head>
+```
+
+このページでは、moduleが`TypeError`で失敗し、`console.log()`は動きませんでした。同じ位置のmoduleでも、`import()`に書き換えると読み込めます。`import()`の指定子は、その行が実行される時点で解決されるからです。
+
+```html title="index.html"
+<head>
+  <script type="module">
+    // [!hl]
+    const { html } = await import('lit');
+
+    console.log(html);
+  </script>
+  <script type="importmap">
+    { "imports": { "lit": "/vendor/lit.js" } }
+  </script>
+</head>
+```
+
+静的な`import`を使うmoduleは、その指定子を持つマップより後ろに書きます。JavaScriptでマップを追加する部品では、追加したキーを使うmoduleを`import()`で読み込みます。
+
+## おわりに
+
+Multiple import mapsでは、全ページ共通のマップとページごとのマップを別々の`<script type="importmap">`に書けます。あとから読み込む部品も、JavaScriptでマップを追加してから`import()`すれば、自分の依存を使えます。キーが重なったときは先のマップが使われ、一度解決した指定子はあとのマップで向け直せません。部品の中でだけ共通のマップと同じ指定子に別の版を当てるときは、`scopes`に部品のフォルダを書きます。静的な`import`を使うmoduleは、マップより後ろに置きます。
