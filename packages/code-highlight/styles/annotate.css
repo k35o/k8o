@@ -23,6 +23,16 @@
       padding-inline-start: 1.2em;
     }
 
+    /* 注釈の行の 100% は code の幅なので、code をいちばん長い行まで広げ、
+       横にスクロールした先にも注釈の面を届かせる。ブロックにすると行の高さが
+       code の文字の大きさで決まるので、pre の行の高さを長さで渡す */
+    :scope > .shiki > code {
+      display: block;
+      inline-size: max-content;
+      min-inline-size: 100%;
+      line-height: var(--code-line-height);
+    }
+
     .code-annotate-highlight,
     .code-annotate-add,
     .code-annotate-remove,
