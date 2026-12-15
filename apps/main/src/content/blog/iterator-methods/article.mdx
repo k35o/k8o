@@ -2,9 +2,11 @@
 title: 'Iterator Helpersで配列にせずmapやfilterを使う'
 description: 'Iterator Helpersで、MapやSetのvalues()などのイテレータに、配列に変換せずmap・filter・take・reduceなどを直接使えます。遅延評価で必要な分だけ処理する動きと、各メソッドの使い方を説明します。'
 createdAt: 2025-04-21
-updatedAt: 2026-11-09
+updatedAt: 2026-12-18
 featureIds:
   - iterator-methods
+  - iterator-includes
+  - iterator-join
 ---
 
 # Iterator Helpersで配列にせずmapやfilterを使う
@@ -30,7 +32,7 @@ console.log(naturals().filter((n) => n % 3 === 0).map((n) => n * n).take(4).toAr
 
 使えるメソッドは、`map`、`filter`、`take`、`drop`、`flatMap`、`reduce`、`toArray`、`forEach`、`some`、`every`、`find`と、静的メソッドの`from`です。
 
-複数のイテラブルを1つのイテレータにつなぐ[`Iterator.concat()`](/blog/iterator-concat)は、Baseline 2026に入りました。
+値があるかを調べる`includes`と、要素をつないで文字列にする`join`は、Safari 27.3が対応して、Baseline 2026に入りました。複数のイテラブルを1つのイテレータにつなぐ[`Iterator.concat()`](/blog/iterator-concat)も、Baseline 2026に入っています。
 
 ## Iteratorオブジェクト
 
@@ -345,6 +347,78 @@ const found = counterIter.find((x) => {
   return x === 1;
 });
 console.log(found); // 0 1 1
+```
+
+#### includes
+
+<BrowserSupportStatus featureId="iterator-includes" />
+
+`includes`は、指定した値が`Iterator`オブジェクトの要素にあれば`true`を返します。`some`や`find`と違い、引数には関数ではなく探す値を渡します。
+
+```js
+const counterIter = Iterator.from(createCounter());
+console.log(counterIter.includes(1)); // true
+console.log(Iterator.from(createCounter()).includes(3)); // false
+console.log(Iterator.from(createCounter()).includes('1')); // false
+```
+
+配列の`includes`と同じ比べ方をするので、数値の`1`と文字列の`'1'`は別の値として扱い、`NaN`も見つけます。
+
+`includes`は、値が見つかった時点で取り出すのをやめます。`map`に`console.log`を入れると、`2`を取り出していないことが分かります。
+
+```js
+const counterIter = Iterator.from(createCounter()).map((x) => {
+  console.log(x);
+  return x;
+});
+console.log(counterIter.includes(1)); // 0 1 true
+```
+
+第2引数には、先頭から飛ばす要素の数を渡せます。
+
+```js
+console.log(Iterator.from(createCounter()).includes(0, 1)); // false
+console.log(Iterator.from(createCounter()).includes(1, 1)); // true
+```
+
+配列の`includes`の第2引数と違って、`1.5`のような整数でない値を渡すと`TypeError`に、負の数を渡すと`RangeError`になります。
+
+#### join
+
+<BrowserSupportStatus featureId="iterator-join" />
+
+`join`は、`Iterator`オブジェクトの要素を区切り文字でつないだ文字列を返します。区切り文字を渡さなければ`,`でつなぎます。
+
+```js
+const counterIter = Iterator.from(createCounter());
+console.log(counterIter.join()); // '0,1,2'
+console.log(Iterator.from(createCounter()).join(' / ')); // '0 / 1 / 2'
+```
+
+配列の`join`と同じように、`null`と`undefined`の要素は空文字になります。
+
+```js
+console.log(Iterator.from(['a', null, 'b']).join()); // 'a,,b'
+```
+
+`Map`のキーや`Intl.Segmenter`で分けた単語を、配列にせずに1つの文字列にできます。
+
+```js
+const map = new Map([
+  ['a', 1],
+  ['b', 2],
+]);
+console.log(map.keys().join(', ')); // 'a, b'
+
+const segments = new Intl.Segmenter('ja', { granularity: 'word' }).segment('今日は晴れ');
+const words = Iterator.from(segments).map((x) => x.segment);
+console.log(words.join('|')); // '今日|は|晴れ'
+```
+
+`join`も、全部の要素を取り出します。冒頭の`naturals()`のような終わりの無いイテレータに呼ぶと結果が返らないので、先に`take`を通します。
+
+```js
+console.log(naturals().take(4).join(' ')); // '0 1 2 3'
 ```
 
 ## おわりに
