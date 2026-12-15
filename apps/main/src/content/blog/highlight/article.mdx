@@ -2,9 +2,10 @@
 title: 'CSS Custom Highlight APIでテキストをハイライト'
 description: 'CSS Custom Highlight APIは、DOMを書き換えずにRangeで指定した文字列を::highlight()で色付けするAPIです。ページ内の検索語やスペルミスのハイライトを、markで囲まずに実装する方法を説明します。'
 createdAt: 2025-06-29
-updatedAt: 2026-11-09
+updatedAt: 2026-12-18
 featureIds:
   - highlight
+  - highlightsfrompoint
 ---
 
 # CSS Custom Highlight APIでテキストをハイライト
@@ -14,6 +15,8 @@ featureIds:
 ## はじめに
 
 `CSS Custom Highlight API`は、JavaScriptの`Range`で指定した文字列の範囲に、CSSの`::highlight()`で色を付けるAPIです。DOMに要素を足さずに、ページ内の検索語やスペルミスをハイライトできます。Firefox 149が対応して、Baseline 2026に入りました。
+
+クリックした位置にあるハイライトを調べる`CSS.highlights.highlightsFromPoint()`も、Safari 27.3が対応してBaseline 2026に入りました。
 
 決まった文字列を強調するだけなら、HTMLに`<mark>`を書けば足り、ユーザーが選んだ範囲は`::selection`で装飾できます。しかし、検索語のように実行時に決まる範囲を`<mark>`で囲むには、テキストノードを分けてDOMを書き換える必要があり、`<b>`などの要素をまたぐ範囲は1つの`<mark>`では囲めません。DOMに手を触れずに任意の範囲を装飾できるのは、このAPIだけです。
 
@@ -219,6 +222,62 @@ CSS.highlights.set('spelling', highlight);
 
 `HighlightRegistry`は、名前を付けた`Highlight`をまとめるオブジェクトで、`CSS.highlights`から使います。`Highlight`が`Set`のように振る舞うのに対して、`HighlightRegistry`は、ハイライトの名前をキー、`Highlight`を値にした`Map`のように振る舞います。`set`や`get`、`delete`のような`Map`のメソッドが使え、`set`は`HighlightRegistry`自体を返すので続けて呼べます。
 
+#### 指定した位置のハイライトを取得
+
+<BrowserSupportStatus featureId="highlightsfrompoint" />
+
+ハイライトは要素を足さないので、ハイライトした文字をクリックしても`event.target`は親の`<p>`になり、どのハイライトをクリックしたかは分かりません。`CSS.highlights.highlightsFromPoint(x, y)`は、ビューポートの座標を受け取り、その位置にあるハイライトを配列で返します。ページをスクロールしていても、座標には`event.clientX`と`event.clientY`をそのまま渡せます。
+
+```html demo="from-point"
+<p id="text">明日なら来れるし、一緒に食べれる</p>
+<p><output id="output"></output></p>
+```
+
+```css demo="from-point"
+::highlight(spelling) {
+  background-color: tomato;
+  color: black;
+}
+```
+
+```js demo="from-point" selected
+const text = document.querySelector('#text');
+const output = document.querySelector('#output');
+const textNode = text.firstChild;
+
+const fixes = new Map();
+const highlight = new Highlight();
+for (const [word, fix] of [
+  ['来れる', '来られる'],
+  ['食べれる', '食べられる'],
+]) {
+  const start = textNode.data.indexOf(word);
+  const range = new Range();
+  range.setStart(textNode, start);
+  range.setEnd(textNode, start + word.length);
+  highlight.add(range);
+  fixes.set(range, fix);
+}
+highlight.type = 'spelling-error';
+CSS.highlights.set('spelling', highlight);
+
+text.addEventListener('click', (event) => {
+  // [!hl]
+  const [hit] = CSS.highlights.highlightsFromPoint(event.clientX, event.clientY);
+  output.value = hit ? `${hit.ranges[0]} → ${fixes.get(hit.ranges[0])}` : '';
+});
+```
+
+色の付いた2つの語のどちらかをクリックすると、その語と直し方が下に出ます。色の付いていない文字をクリックすると、表示が消えます。
+
+配列の要素は、`highlight`と`ranges`を持つオブジェクトです。`highlight`は登録した`Highlight`そのもので、`ranges`には、その`Highlight`が持つ`Range`のうち、指定した位置にあるものだけが入ります。上の例の`Highlight`は`Range`を2つ持っていますが、`ranges`にはクリックした語の`Range`が1つ入ります。`ranges`の`Range`は`Highlight`に足したものと同じオブジェクトなので、`Map`のキーにして値を引いたり、`highlight.delete()`に渡して消したりできます。
+
+ハイライトが重なっている位置では、上に描かれているものから順に並びます。`priority`が大きいもの、同じなら`CSS.highlights`に後から登録したものが先に来ます。`::highlight()`でスタイルを書いていない、画面に見えないハイライトも配列に入ります。行の末尾より右の空白のようにハイライトの無い位置を渡すと、空の配列が返ります。
+
+ツールチップのような別の要素が文字の上に重なっている位置では、ブラウザで結果が分かれます。FirefoxとSafariは下にあるハイライトを返し、Chromeは空の配列を返します。重なる要素に`pointer-events: none`を付けると、Chromeでもハイライトが返ります。文字の要素自体に`pointer-events: none`が付いているときも、Chromeだけが空の配列を返します。
+
+shadow DOMの中のハイライトは、そのままでは返りません。第3引数に`{ shadowRoots: [shadowRoot] }`を渡すと返るようになり、closedのshadow rootでも参照を渡せば返ります。
+
 ## おわりに
 
-`CSS Custom Highlight API`を使うと、検索語やスペルミスのように実行時に決まる範囲を、DOMを書き換えずに装飾できます。`<mark>`で囲む方法より速く、消すときにDOMを元に戻す処理も要らないので、ページ内検索のハイライトから使ってみてください。
+`CSS Custom Highlight API`を使うと、検索語やスペルミスのように実行時に決まる範囲を、DOMを書き換えずに装飾できます。`<mark>`で囲む方法より速く、消すときにDOMを元に戻す処理も要らないので、ページ内検索のハイライトから使ってみてください。ハイライトした文字のクリックを扱うときは、`highlightsFromPoint()`でクリックした位置のハイライトを調べます。

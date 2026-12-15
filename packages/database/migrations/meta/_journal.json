@@ -841,6 +841,13 @@
       "when": 1797335328736,
       "tag": "0119_iterator_includes_join_tags",
       "breakpoints": true
+    },
+    {
+      "idx": 120,
+      "version": "6",
+      "when": 1797338792003,
+      "tag": "0120_highlights_from_point_tag",
+      "breakpoints": true
     }
   ]
 }
