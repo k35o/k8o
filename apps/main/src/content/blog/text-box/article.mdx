@@ -1,0 +1,418 @@
+---
+title: 'text-boxで文字の上下の余白を消して中央にそろえる'
+description: 'text-boxは、文字の上下に付く余白を削るCSSのプロパティです。ボタンのpaddingを見た目どおりの余白にし、文字を上下の中央にそろえられます。日本語の文字に使うときの値と、動かない場面も説明します。'
+createdAt: 2026-12-15
+updatedAt: 2026-12-15
+featureIds:
+  - text-box
+---
+
+import buttonPadding from './_images/button-padding.avif';
+import negativeMargin from './_images/negative-margin.avif';
+import textBoxEdges from './_images/text-box-edges.avif';
+
+# text-boxで文字の上下の余白を消して中央にそろえる
+
+<BrowserSupportStatus featureId="text-box" />
+
+## はじめに
+
+`text-box`は、文字の上下に付く余白を削るCSSのプロパティです。`text-box-trim`と`text-box-edge`のショートハンドで、どちら側をどの位置まで削るかを1行で書きます。Firefox 154が対応して、Baseline 2026に入りました。
+
+ボタンでは、上下と左右に同じ`padding`を書いても、上下だけが広く空きます。文字の上と下に、`line-height`で付いた余白と、フォントが持つ余白が入るためです。`padding: 12px`のボタンで、2つの余白に色を塗ると次のようになります。
+
+<Image
+  src={buttonPadding}
+  alt="上下と左右にpadding: 12pxを書いたボタンに2つの余白を塗り、ボーダーから文字までの距離を示した図"
+  width={1920}
+  height={728}
+  loading="eager"
+/>
+
+ボーダーから文字までは、左右が12pxで、上下は2つの余白が加わって約18pxになります。フォントが持つ余白が上と下で違うと、文字が上下の中央からも外れます。M PLUS 2では上が約19px、下が約17pxになり、文字が少し下に寄ります。
+
+`line-height`を小さくするか負の`margin`を書いても2つの余白は減らせますが、書く数字や残る余白がフォントと`line-height`ごとに変わります。`text-box`は削る位置を指定するだけで、フォントや`line-height`に依存しません。`trim-both cap alphabetic`と書くと、2つの余白を削り、大文字の上端からベースラインまでを残します。同じ`padding: 12px`のボタンで、何も書かないものと`text-box`を書いたものを並べます。
+
+```css demo="trim"
+/* [!og] */
+button {
+  padding: 12px;
+  border: 1px solid;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.trimmed {
+  /* [!hl] */
+  text-box: trim-both cap alphabetic;
+}
+/* [!fold] */
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+button {
+  font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+  color: light-dark(black, white);
+  background: light-dark(gainsboro, dimgray);
+}
+/* [!fold-end] */
+```
+
+```html demo="trim"
+<div class="row">
+  <button type="button">Save</button>
+  <button type="button" class="trimmed">Save</button>
+  <button type="button">保存する</button>
+  <button type="button" class="trimmed">保存する</button>
+</div>
+```
+
+2つ目と4つ目が`text-box`を書いたボタンです。Saveのボタンでは、ボーダーから文字までの距離が上下とも約18pxから12pxになり、左右と同じになります。
+
+## `text-box`が削る余白
+
+この記事でいう上と下は行から見た向きで、仕様の`over`と`under`にあたります。横書きでは画面の上と下、日本語の縦書き（`vertical-rl`）では右と左です。
+
+`text-box`は、フォントが決める位置の線まで余白を削ります。次の図は、ヒラギノ角ゴの1行（`line-height: 1.5`）にその線を重ねたものです。線の位置はフォントごとに違います。
+
+<Image
+  src={textBoxEdges}
+  alt="ヒラギノ角ゴのHxg永の1行に、フォントが決める位置の線とline-heightで付いた余白の帯を重ねた図"
+  width={1920}
+  height={895}
+/>
+
+黄色の帯は`line-height`で付いた余白で、この記事では`line-height`の余白と呼びます。灰色の帯はフォントが文字の上と下に持つ余白で、フォントの余白と呼びます。灰色の帯の上端はフォントのascent、下端はdescentの位置です。図には、線との関係が分かる4つの文字を並べました。
+
+- `H`：上端が`cap`の線に、下端が`alphabetic`の線（ベースライン）に重なる大文字です。`cap`の線は、フォントに書かれた大文字の高さの値で決まります。
+- `x`：上端が`ex`の線にほぼ重なる小文字です。`ex`の線は、フォントに書かれた小文字の高さの値で決まります。
+- `g`：ベースラインより下に出る小文字で、下の部分は`alphabetic`の線の外に出ます。
+- `永`：CSSの仕様が、漢字の字面の上下を測る字として挙げています。上も下も、`cap`と`alphabetic`の線の外に出ます。
+
+`text-box`を使わずに、`line-height: 1`と負の`margin`で2つの余白を減らし、2行の文章で比べると次のようになります。
+
+<Image
+  src={negativeMargin}
+  alt="何もしない要素、line-height: 1の要素、負のmarginを書いたヒラギノ角ゴとM PLUS 2の要素を、2行の文章で並べた図"
+  width={1920}
+  height={830}
+/>
+
+ヒラギノ角ゴでは、`line-height: 1`にすると`line-height`の余白が消えます。ただ、フォントの余白は残るので、要素の端と破線の間は無くなりません。1行目と2行目の間も詰まります。
+
+負の`margin`なら、行と行の間を変えずに2つの余白を消せます。ヒラギノ角ゴの`line-height: 1.5`では、2つの余白を合わせた幅が上は約0.36em、下は約0.37emです。文章の要素に`margin-block: -0.36em -0.37em`を書くと、要素の上端が大文字の上端に、下端がベースラインにそろいます。ただ、この数字はフォントと`line-height`ごとに違います。M PLUS 2では上が約0.45em、下が約0.32emなので、同じ`margin`では要素の上に余白が残り、下端はベースラインより上に来ます。指定したフォントが端末に無く、別のフォントで表示されたときも同じことが起きます。
+
+`text-box: trim-both cap alphabetic`なら、ヒラギノ角ゴでもM PLUS 2でも、要素の上端が大文字の上端に、下端がベースラインにそろいます。
+
+## 削る側と削る位置
+
+`text-box-trim`は、どちら側を削るかを決めます。値は次の4つです。
+
+- `none`：削らない（初期値）
+- `trim-start`：最初の行の上を削る
+- `trim-end`：最後の行の下を削る
+- `trim-both`：最初の行の上と最後の行の下を削る
+
+`text-box-trim`の値を変えた要素には、2行の文章を入れます。削る位置は、どれも`cap alphabetic`です。
+
+```css demo="sides"
+.start {
+  /* [!hl] */
+  text-box: trim-start cap alphabetic;
+}
+
+.end {
+  /* [!hl] */
+  text-box: trim-end cap alphabetic;
+}
+
+.both {
+  text-box: trim-both cap alphabetic;
+}
+/* [!fold] */
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+figure {
+  margin: 0;
+}
+
+figcaption {
+  margin-block-start: 16px;
+  font-size: 14px;
+}
+
+.box {
+  width: fit-content;
+  margin: 0;
+  font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+  font-size: 48px;
+  line-height: 1.5;
+  background: light-dark(gainsboro, dimgray);
+}
+/* [!fold-end] */
+```
+
+```html demo="sides"
+<div class="row">
+  <figure>
+    <p class="box">Hxg<br />Hxg</p>
+    <figcaption>指定なし</figcaption>
+  </figure>
+  <figure>
+    <p class="box start">Hxg<br />Hxg</p>
+    <figcaption>trim-start</figcaption>
+  </figure>
+  <figure>
+    <p class="box end">Hxg<br />Hxg</p>
+    <figcaption>trim-end</figcaption>
+  </figure>
+  <figure>
+    <p class="box both">Hxg<br />Hxg</p>
+    <figcaption>trim-both</figcaption>
+  </figure>
+</div>
+```
+
+`trim-start`は1行目の上だけを、`trim-end`は2行目の下だけを削り、1行目と2行目の間はどの要素でも変わりません。
+
+`text-box-edge`は、どの位置まで削るかを決めます。1つ目の値が上の位置、2つ目の値が下の位置です。
+
+- 上の位置：`text`、`cap`、`ex`
+- 下の位置：`text`、`alphabetic`
+
+`cap`は大文字の上端、`ex`は小文字のxの上端、`alphabetic`はベースラインです。`text`はフォントのascentとdescentの位置で、`line-height`で付いた余白だけを削ります。値を1つだけ書けるのは`text`で、初期値の`auto`は`text`と同じ結果になります。
+
+`text-box-edge`の値を変えた要素を、ベースラインをそろえて並べます。破線は、線を重ねた図と同じ位置の線です。
+
+```css demo="edges"
+.text {
+  text-box: trim-both text text;
+}
+
+.cap {
+  text-box: trim-both cap alphabetic;
+}
+
+.ex {
+  text-box: trim-both ex alphabetic;
+}
+/* [!fold] */
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+  width: max-content;
+  padding-inline-end: 80px;
+}
+
+figure {
+  margin: 0;
+}
+
+figcaption {
+  margin-block-start: 16px;
+  font-size: 14px;
+}
+
+.box {
+  width: fit-content;
+  margin: 0;
+  font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+  font-size: 64px;
+  line-height: 1.5;
+  background: light-dark(gainsboro, dimgray);
+}
+
+.text {
+  anchor-name: --text;
+}
+
+.cap {
+  anchor-name: --cap;
+}
+
+.ex {
+  anchor-name: --ex;
+}
+
+.guide {
+  position: absolute;
+  inset-inline: 0;
+  font-size: 12px;
+  line-height: 1;
+  text-align: end;
+  color: light-dark(dimgray, silver);
+}
+
+.over {
+  bottom: anchor(--text top);
+  border-block-end: 1px dashed;
+}
+
+.cap-line {
+  top: anchor(--cap top);
+  border-block-start: 1px dashed;
+}
+
+.ex-line {
+  top: anchor(--ex top);
+  border-block-start: 1px dashed;
+}
+
+.baseline {
+  bottom: anchor(--cap bottom);
+  border-block-end: 1px dashed;
+}
+
+.under {
+  top: anchor(--text bottom);
+  border-block-start: 1px dashed;
+}
+/* [!fold-end] */
+```
+
+```html demo="edges"
+<div class="row">
+  <figure>
+    <p class="box">Hxg</p>
+    <figcaption>指定なし</figcaption>
+  </figure>
+  <figure>
+    <p class="box text">Hxg</p>
+    <figcaption>text text</figcaption>
+  </figure>
+  <figure>
+    <p class="box cap">Hxg</p>
+    <figcaption>cap alphabetic</figcaption>
+  </figure>
+  <figure>
+    <p class="box ex">Hxg</p>
+    <figcaption>ex alphabetic</figcaption>
+  </figure>
+  <!-- [!fold] -->
+  <div class="guide over">text</div>
+  <div class="guide cap-line">cap</div>
+  <div class="guide ex-line">ex</div>
+  <div class="guide baseline">alphabetic</div>
+  <div class="guide under">text</div>
+  <!-- [!fold-end] -->
+</div>
+```
+
+どの要素も、上端と下端が指定した値の線にそろいます。`alphabetic`で削った要素では、`g`のベースラインより下の部分が要素の下にはみ出します。
+
+`text-box: cap alphabetic`のように`text-box-trim`を省くと、`text-box-trim`は初期値の`none`ではなく`trim-both`になります。`text-box: normal`は`text-box-trim: none`と`text-box-edge: auto`を表し、何も削りません。
+
+`text-box-edge`は継承するので、`:root`に書いておけば、要素には`text-box-trim`で削る側だけを書けます。
+
+```css
+:root {
+  text-box-edge: cap alphabetic;
+}
+
+.button {
+  /* [!hl] */
+  text-box-trim: trim-both;
+}
+```
+
+## 日本語の文字に使う
+
+`cap`と`alphabetic`は欧文の文字から決まる位置なので、漢字やかなは上と下にはみ出します。日本語の文章に`cap alphabetic`と`text text`を書いて比べます。
+
+```css demo="japanese"
+.cap {
+  /* [!hl] */
+  text-box: trim-both cap alphabetic;
+}
+
+.text {
+  /* [!hl] */
+  text-box: trim-both text text;
+}
+/* [!fold] */
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+figure {
+  margin: 0;
+}
+
+figcaption {
+  margin-block-start: 16px;
+  font-size: 14px;
+}
+
+.box {
+  width: fit-content;
+  margin: 0;
+  font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+  font-size: 48px;
+  line-height: 1.5;
+  background: light-dark(gainsboro, dimgray);
+}
+/* [!fold-end] */
+```
+
+```html demo="japanese"
+<div class="row">
+  <figure>
+    <p class="box cap">余白を削る</p>
+    <figcaption>cap alphabetic</figcaption>
+  </figure>
+  <figure>
+    <p class="box text">余白を削る</p>
+    <figcaption>text text</figcaption>
+  </figure>
+</div>
+```
+
+`cap alphabetic`の要素では、漢字が上と下に約0.07emずつはみ出しますが、見た目の中央は要素の中央にそろいます。ヒラギノ角ゴと游ゴシック、ヒラギノ明朝と游明朝、M PLUS 2で同じでした。
+
+`text text`は、フォントのascentとdescentの位置まで削るので、漢字にどこまで沿うかはフォントで変わります。ヒラギノ角ゴでは、ascentとdescentが漢字の上端と下端のすぐ外にあるので、`text text`の要素は漢字をほぼ囲みます。M PLUS 2では、ascentとdescentが漢字から大きく離れていて、`text text`を書いても48pxの文字で上と下が1pxずつしか減りません。上の離れ方が下より大きいので、漢字は要素の中央より約0.06em下に寄ります。
+
+ボタンのように文字を上下の中央に置きたいときは、試したどのフォントでも中央にそろった`cap alphabetic`を使います。背景やボーダーを漢字の上端と下端に沿わせたいときは`text text`を使い、フォントごとに結果を確かめます。
+
+## 動かないとき
+
+`text-box`は、ブロックコンテナに書いたときだけ行を削ります。中に要素が並ぶときは、最初の要素の最初の行の上と、最後の要素の最後の行の下を削ります。`<a>`に書くときは、`display: inline-block`にします。
+
+`display: flex`や`display: grid`の要素に書いても何も削らず、中へも伝わりません。アイコンと文字を並べた`inline-flex`のボタンも同じで、中のアイテムに書きます。
+
+```css
+.stack {
+  display: grid;
+  gap: 16px;
+  /* 何も削らない */
+  text-box: trim-both cap alphabetic;
+}
+
+.stack > p {
+  /* [!hl] */
+  text-box: trim-both cap alphabetic;
+}
+```
+
+中の要素に`padding`や`border`があると、親に書いた`text-box`はその中の行を削りません。Safariだけは削るので、どのブラウザでも同じ結果にするには、その要素自身に`text-box`を書きます。
+
+## おわりに
+
+`text-box`は、フォントごとの数字を書かずに文字の上下の余白を削ります。ボタンに書くと、`padding`の値がそのままボーダーから文字までの距離になります。日本語の文字を中央に置くときも`cap alphabetic`を使います。flexやgridのコンテナに書いても何も削らないので、中のアイテムに書きます。
