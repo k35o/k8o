@@ -1,29 +1,29 @@
 ---
-title: 'Import AttributesでJSONをimportする'
-description: 'importにwith { type: "json" }を付けると、JSONファイルをオブジェクトとして読み込めます。ブラウザとNode.jsで同じ書き方ができ、JSON以外は実行せずにエラーにします。Baseline 2025で使えます。'
+title: 'Import AttributesでJSONやテキストをimportする'
+description: 'importにwith { type: "json" }を付けるとJSONをオブジェクトとして、with { type: "text" }を付けるとHTMLなどのファイルを文字列として読み込めます。'
 createdAt: 2025-05-21
-updatedAt: 2026-11-09
+updatedAt: 2026-12-18
 featureIds:
   - json-modules
+  - text-modules
 ---
 
-# Import AttributesでJSONをimportする
-
-<BrowserSupportStatus featureId="json-modules"></BrowserSupportStatus>
+# Import AttributesでJSONやテキストをimportする
 
 ## はじめに
 
-JSONモジュールは、`import`に`with { type: 'json' }`を付けて、JSONファイルをJavaScriptのオブジェクトとして読み込む仕組みです。`with`以降をImport Attributesと呼びます。Firefox 138が対応して、Baseline 2025に入りました。
+Import Attributesは、`import`に`with { type: ... }`を付けて、JavaScript以外のファイルを読み込む仕組みです。`type: 'json'`ならJSONをオブジェクトとして、`type: 'text'`ならファイルの中身を文字列として読み込みます。JSONの読み込みはFirefox 138が対応してBaseline 2025に、テキストの読み込みはSafari 27.3が対応してBaseline 2026に入りました。
 
-読むたびにサーバーから最新の内容を取り直すときは、`fetch()`と`response.json()`を使います。JSONモジュールは、同じURLを何度インポートしても最初に読んだオブジェクトを返します。設定や辞書のように、コードと一緒に読み込んで`await`なしで使いたいJSONを、ブラウザでもNode.jsでも同じ`import`文で読めるのがJSONモジュールです。
+読むたびにサーバーから最新の内容を取り直すときは、`fetch()`と`response.json()`や`response.text()`を使います。Import Attributesは、同じURLを何度インポートしても最初に読んだ値を返します。設定や辞書、HTMLの断片のように、コードと一緒に読み込んで`await`なしで使いたいファイルに使います。
 
 ## Import Attributesの書き方
 
 ```js title="main.mjs"
 // [!og]
 import data from './data.json' with { type: 'json' };
+import text from './hello.txt' with { type: 'text' };
 console.log(data); // { name: 'k8o', tags: [ 'css', 'js' ] }
-console.log(data.name); // k8o
+console.log(text); // こんにちは
 
 const { default: sameData } = await import('./data.json', { with: { type: 'json' } });
 console.log(sameData === data); // true
@@ -33,20 +33,92 @@ console.log(sameData === data); // true
 { "name": "k8o", "tags": ["css", "js"] }
 ```
 
-Node.jsで動かすと、コメントのとおりに出ます。`data`は、data.jsonの中身をそのまま持つオブジェクトです。動的な`import()`では、第2引数の`with`に同じ属性を書きます。2回目に読み込んでも、最初に読んだのと同じオブジェクトが返ります。
+```txt title="hello.txt"
+こんにちは
+```
 
-`with { type: 'json' }`を外すと、ブラウザでもNode.jsでも読み込みは失敗します。Node.jsは`ERR_IMPORT_ATTRIBUTE_MISSING`のエラーを出します。ブラウザはJavaScriptのモジュールとして読み込もうとするので、Chromeのコンソールには`Expected a JavaScript-or-Wasm module script but the server responded with a MIME type of "application/json"`と出ます。
+ブラウザで動かすと、コメントのとおりに出ます。動的な`import()`では、第2引数の`with`に同じ属性を書きます。
 
-読み込めるのは`default`だけで、`import { name } from './data.json' with { type: 'json' }`のように名前を指定すると`SyntaxError`になります。返るオブジェクトは凍結されていないので、書き換えると、同じJSONをインポートしたほかの場所からも書き換えた値が見えます。以前の書き方の`assert { type: 'json' }`は、今は`SyntaxError`になります。
+2回目に読み込むと、サーバーには取りに行かず、JSONは最初と同じオブジェクトが、テキストは最初に読んだ内容がそのまま返ります。クエリを変えたURLは、別のURLとして新しく読み込まれます。同じURLでも、`type: 'json'`と`type: 'text'`では別々に読み込まれ、オブジェクトと文字列がそれぞれ返ります。
 
-## JSON以外が返ったとき
+読み込めるのは`default`だけで、`import { name } from './data.json' with { type: 'json' }`のように名前を指定すると`SyntaxError`になります。以前の書き方の`assert { type: 'json' }`は、今は`SyntaxError`になります。
 
-`with { type: 'json' }`を付けると、ブラウザはレスポンスのMIMEタイプがJSONのものかを確かめます。Chromeで`text/html`を返すURLを読み込むと、コンソールに次のエラーが出ます。
+## JSONを読み込む
+
+<BrowserSupportStatus featureId="json-modules" />
+
+`with { type: 'json' }`を付けると、JSONファイルがJavaScriptのオブジェクトとして返ります。main.mjsの`data`は、data.jsonの中身をそのまま持つオブジェクトです。
+
+`with { type: 'json' }`を外すと、ブラウザでもNode.jsでも読み込みは失敗します。Node.jsは`ERR_IMPORT_ATTRIBUTE_MISSING`のエラーを出します。ブラウザはJavaScriptのモジュールとして読み込もうとするので、どのブラウザでもMIMEタイプが合わないというエラーになります。Chromeのコンソールには`Expected a JavaScript-or-Wasm module script but the server responded with a MIME type of "application/json"`と出ます。
+
+返るオブジェクトは凍結されていないので、書き換えると、同じJSONをインポートしたほかの場所からも書き換えた値が見えます。
+
+### JSON以外が返ったとき
+
+`with { type: 'json' }`を付けると、ブラウザはレスポンスのMIMEタイプがJSONのものかを確かめます。`text/html`を返すURLを読み込むと、どのブラウザでもMIMEタイプが合わないというエラーで読み込みが失敗します。Chromeのコンソールには、次のエラーが出ます。
 
 > Failed to load module script: Expected a JSON module script but the server responded with a MIME type of "text/html". Strict MIME type checking is enforced for module scripts per HTML spec.
 
 `text/javascript`を返すURLを読み込んでも、どのブラウザでも読み込みは失敗し、中のコードは実行されません。属性を付けずに読み込めば、返ってきたJavaScriptはモジュールとして実行されます。JSONを返すはずのURLがJavaScriptを返しても、属性があればそのコードはページで動きません。
 
+## テキストを文字列として読み込む
+
+<BrowserSupportStatus featureId="text-modules" />
+
+`with { type: 'text' }`を付けると、ファイルの中身が文字列として返ります。main.mjsの`text`は、hello.txtの中身の文字列です。
+
+`type: 'json'`と違い、レスポンスのMIMEタイプは確かめません。`text/plain`のほか、`text/html`や`image/svg+xml`、`application/octet-stream`、`Content-Type`の無いレスポンスも文字列として読み込めます。`text/javascript`を返すURLを読み込んでも、中のコードは実行されず、ソースが文字列で返ります。
+
+文字コードは常にUTF-8とみなします。`Content-Type`に`charset=shift_jis`を付けてShift_JISのバイト列を返しても、`charset`は見ないので文字化けします。先頭のBOMは取り除かれます。
+
+別のオリジンのURLは、レスポンスに`Access-Control-Allow-Origin`が無いと読み込めません。
+
+### HTMLの断片を読み込む
+
+HTMLの断片を読み込んで`<template>`に入れると、次のようになります。
+
+```js title="card.js"
+import card from './card.html' with { type: 'text' };
+
+const template = document.createElement('template');
+template.innerHTML = card;
+document.body.append(template.content);
+```
+
+```html title="card.html"
+<article>
+  <h2>k8o</h2>
+  <p>Import Attributesで読み込んだカードです。</p>
+</article>
+```
+
+ページの末尾に、card.htmlの見出しと段落が表示されます。
+
+読み込んだHTMLを`innerHTML`に渡すと、ファイルの中の属性に書いたスクリプトが動きます。card.htmlが次の中身だと、ページにアラートが出ます。
+
+```html title="card.html"
+<article>
+  <h2>k8o</h2>
+  <img src="missing.png" onerror="alert('card.htmlのスクリプトが動きました')" />
+</article>
+```
+
+`<template>`の`innerHTML`に渡した時点では動かず、`template.content`をページに足したときに動きます。`<template>`を使わずに、ページにある要素の`innerHTML`へ直接渡しても動きます。`<script>`要素の中身は、どちらの渡し方でも動きません。
+
+別のオリジンのファイルや、ユーザーが書いた文字を含むファイルを`innerHTML`に渡しても、ブラウザは止めずに中のスクリプトを動かします。`innerHTML`には、自分で用意して中身を確かめたファイルだけを渡しましょう。HTMLではなく文字として見せるときは、`textContent`に入れます。
+
+```js title="source.js"
+import card from './card.html' with { type: 'text' };
+
+const pre = document.createElement('pre');
+pre.textContent = card;
+document.body.append(pre);
+```
+
+タグも文字のまま表示され、スクリプトは動きません。サイト全体で`innerHTML`に生の文字列を代入できないようにするときは、[Trusted Types](/blog/trusted-types)を使います。
+
 ## おわりに
 
 設定や辞書のように取り直す必要の無いJSONは、`with { type: 'json' }`を付けた`import`で読み込めます。ブラウザでもNode.jsでも同じ書き方ができ、JSON以外が返っても実行されません。
+
+HTMLの断片のように文字列として扱いたいファイルは、`with { type: 'text' }`を付けて読み込めます。MIMEタイプを問わず文字列になり、JavaScriptが返っても実行されません。読み込んだHTMLを`innerHTML`に渡すと、属性に書いたスクリプトは動くので、中身を確かめたファイルだけを渡しましょう。
