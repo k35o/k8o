@@ -4,6 +4,7 @@ import {
   addOwnerMessage,
   answerThread,
   changesOf,
+  confirmThreads,
   openThread,
   parseReview,
   parseReviewReply,
@@ -172,6 +173,35 @@ describe('removeThread', () => {
       expect(() => removeThread(reviewWithOpenThread(), 'missing')).toThrow(
         new ReviewError('not-found', 'missing'),
       );
+    });
+  });
+});
+
+describe('confirmThreads', () => {
+  describe('正常系', () => {
+    it('指した反映済みのスレッドだけを消し、反映待ちのスレッドは指しても残す', () => {
+      const threeThreads = openThread(
+        openThread(reviewWithOpenThread(), {
+          id: 'thread-2',
+          target,
+          text: '例を足してほしい',
+          now,
+        }),
+        { id: 'thread-3', target, text: '短くしてほしい', now },
+      );
+      const review = answered(answered(threeThreads, 'thread-1'), 'thread-3');
+
+      expect(
+        confirmThreads(review, ['thread-1', 'thread-2']).threads.map(
+          ({ id }) => id,
+        ),
+      ).toStrictEqual(['thread-2', 'thread-3']);
+    });
+
+    it('ほかのタブで確認済みにして無くなったスレッドを指しても、失敗させない', () => {
+      const review = answered(reviewWithOpenThread(), 'thread-1');
+
+      expect(confirmThreads(review, ['missing'])).toStrictEqual(review);
     });
   });
 });

@@ -45,6 +45,10 @@ export const writeReviewFile = async (
   await rename(`${path}.tmp`, path);
 };
 
+export const removeReviewFile = async (slug: string): Promise<void> => {
+  await rm(reviewFilePath(slug), { force: true });
+};
+
 const acquire = async (lock: string, deadline: number): Promise<void> => {
   try {
     await writeFile(lock, '', { flag: 'wx' });

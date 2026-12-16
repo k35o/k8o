@@ -1,6 +1,7 @@
 export {
   addReviewMessage,
   answerReviewThread,
+  confirmReviewThreads,
   openReviewThread,
   readReview,
   removeReviewThread,

@@ -175,6 +175,16 @@ export const removeThread = (review: Review, threadId: string): Review => {
   return { threads: review.threads.filter(({ id }) => id !== threadId) };
 };
 
+/** 反映済みを見届けたスレッドを消す。ほかのタブで先に消えたスレッドと、追記で反映待ちに戻ったスレッドは残す */
+export const confirmThreads = (
+  review: Review,
+  threadIds: readonly string[],
+): Review => ({
+  threads: review.threads.filter(
+    ({ id, status }) => status !== 'answered' || !threadIds.includes(id),
+  ),
+});
+
 /** スレッドの Claude の返事が直した所を、古い順に */
 export const changesOf = (thread: ReviewThread): ReviewChange[] =>
   thread.messages.flatMap((message) =>

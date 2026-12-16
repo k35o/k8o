@@ -18,6 +18,7 @@ export type ReviewClient = {
   open: (target: ReviewTarget, text: string) => Promise<boolean>;
   addMessage: (threadId: string, text: string) => Promise<boolean>;
   remove: (threadId: string) => Promise<boolean>;
+  confirm: (threadIds: readonly string[]) => Promise<boolean>;
 };
 
 export const INITIAL_SNAPSHOT: ReviewSnapshot = { review: null, error: null };
@@ -102,5 +103,10 @@ export const createReviewClient = (slug: string): ReviewClient => {
         body: JSON.stringify({ text }),
       }),
     remove: (threadId) => request(`/threads/${threadId}`, { method: 'DELETE' }),
+    confirm: (threadIds) =>
+      request('/confirm', {
+        method: 'POST',
+        body: JSON.stringify({ threadIds }),
+      }),
   };
 };
