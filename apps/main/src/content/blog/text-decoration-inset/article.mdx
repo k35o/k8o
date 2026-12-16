@@ -1,0 +1,289 @@
+---
+title: 'text-decoration-insetで下線の長さを変える'
+description: 'text-decoration-insetは、下線の両端を縮めたり文字の外へ伸ばしたりするCSSプロパティです。隣り合うリンクの下線を分ける、見出しの線を文字より長く引く、ホバーで線を伸ばすコードを、ブラウザごとの違いと合わせて説明します。'
+createdAt: 2026-12-17
+updatedAt: 2026-12-17
+featureIds:
+  - text-decoration-inset
+---
+
+import adjacentLinks025em from './_images/adjacent-links-025em.avif';
+
+# text-decoration-insetで下線の長さを変える
+
+<BrowserSupportStatus featureId="text-decoration-inset" />
+
+## はじめに
+
+`text-decoration-inset`は、`text-decoration`で引いた下線や取り消し線の両端を、内側へ縮めたり外側へ伸ばしたりするCSSプロパティです。正の値で線が短くなり、負の値で文字の外まで伸びます。Safari 27.3が対応して、Baseline 2026に入りました。
+
+文字の幅と違う長さの線は、`::after`疑似要素を絶対配置するか、`background-image`のグラデーションで描いてきました。`::after`疑似要素の線は、ボタンやタブのように余白を含めた要素の幅に引くときに使います。文中のリンクが折り返すと、3つの書き方で線は次のように変わります。
+
+```html demo="wrap"
+<p class="label">::after疑似要素</p>
+<p class="after">文中の<a href="#">2行に折り返す長いリンク</a>です。</p>
+<p class="label">background-image</p>
+<p class="bg">文中の<a href="#">2行に折り返す長いリンク</a>です。</p>
+<p class="label">text-decoration-inset</p>
+<p class="inset">文中の<a href="#">2行に折り返す長いリンク</a>です。</p>
+```
+
+```css demo="wrap" selected
+/* [!fold] */
+body {
+  font-size: 1.25rem;
+}
+
+p {
+  width: 10em;
+  margin: 0 0 0.5em;
+}
+
+.label {
+  font-size: 0.875rem;
+  color: light-dark(#52525b, #a1a1aa);
+}
+/* [!fold-end] */
+
+a {
+  --line: light-dark(#0891b2, #22d3ee);
+  color: light-dark(#18181b, #fafafa);
+  text-decoration: none;
+}
+
+.after a {
+  position: relative;
+}
+
+.after a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -0.15em;
+  width: 100%;
+  height: 2px;
+  background: var(--line);
+}
+
+.bg a {
+  background: linear-gradient(var(--line), var(--line)) 0 100% / 100% 2px no-repeat;
+}
+
+.inset a {
+  text-decoration: underline 2px var(--line);
+  text-underline-offset: 0.3em;
+  /* [!hl] */
+  text-decoration-inset: 0.5em;
+}
+```
+
+`::after`疑似要素は、リンクが折り返しても1つしか作られません。絶対配置したときの`width: 100%`は、1行目でリンクが始まる位置から、最後の行でリンクが終わる位置までの横の距離になります。この例では、1行目の「2」の左端から2行目の「ク」の右端まで、2文字ぶんの幅しかありません。そのうえ`bottom`は最後の行を基準にするので、線は2行目の「ンク」の下にだけ引かれ、1行目には出ません。
+
+`background-image`の線は行ごとに付きますが、背景なので`text-underline-offset`や[`text-decoration-skip-ink`](/blog/text-decoration-skip-ink-all)が効きません。`text-decoration-inset`は本物の下線の端を動かすので、線の位置や太さ、文字を避ける切れ方をそのまま使えます。折り返したリンクでは、値は1行目の始まりと最後の行の終わりにだけかかります。
+
+```css
+/* [!og] */
+a {
+  text-decoration: underline;
+  /* 始まりと終わりを0.5emずつ縮める */
+  text-decoration-inset: 0.5em;
+}
+```
+
+```html demo="values"
+<label>
+  text-decoration-inset
+  <select id="value">
+    <option>0</option>
+    <option selected>0.5em</option>
+    <option>-0.5em</option>
+    <option>0 2em</option>
+    <option>25%</option>
+  </select>
+</label>
+<p id="sample">CSSで<a href="#">下線の長さ</a>を変えます。</p>
+```
+
+```css demo="values" selected
+#sample {
+  font-size: 1.5rem;
+}
+
+a {
+  color: light-dark(#18181b, #fafafa);
+  text-decoration: underline 2px light-dark(#0891b2, #22d3ee);
+  text-underline-offset: 0.3em;
+  /* [!hl] */
+  text-decoration-inset: 0.5em;
+}
+```
+
+```js demo="values"
+const select = document.querySelector('#value');
+const link = document.querySelector('#sample a');
+
+select.addEventListener('change', () => {
+  link.style.textDecorationInset = select.value;
+});
+```
+
+セレクトボックスで値を切り替えると、リンクの下線の長さが変わります。値を1つ書くと始まりと終わりの両方に、`0 2em`のように2つ書くと1つ目が始まりに、2つ目が終わりにかかります。`-0.5em`では、リンクの前後にある文字の下まで線が伸びます。
+
+`25%`は要素の幅に対する割合で、ChromeとSafariでは線が左右から4分の1ずつ短くなります。Firefoxは初期の設定ではパーセントを受け付けず、宣言ごと無視するので、`25%`を選んでも線は変わりません。`about:config`で`layout.css.text-decoration-inset-percentage.enabled`を`true`にすると、FirefoxでもChromeやSafariと同じ長さの線になります。
+
+`text-decoration`ショートハンドがまとめるロングハンドは`text-decoration-line`と`text-decoration-thickness`、`text-decoration-style`、`text-decoration-color`の4つで、`text-decoration-inset`は含まれません。そのため、あとから`text-decoration`を書いても`text-decoration-inset`は初期値の`0`に戻りません。
+
+## 隣り合うリンクの下線をautoで分ける
+
+住所やタグのようにリンクが続けて並ぶと、下線がつながって、どこまでが1つのリンクかが分からなくなります。`auto`を指定すると、ブラウザが線の両端を少しだけ縮め、隣の線との間にすき間を作ります。
+
+```html demo="adjacent"
+<label>
+  text-decoration-inset
+  <select id="value">
+    <option>0</option>
+    <option selected>auto</option>
+    <option>0.25em</option>
+  </select>
+</label>
+<p id="sample"><a href="#">東京都</a><a href="#">千代田区</a><a href="#">丸の内</a></p>
+```
+
+```css demo="adjacent" selected
+#sample {
+  font-size: 1.5rem;
+}
+
+a {
+  color: light-dark(#18181b, #fafafa);
+  text-decoration: underline 2px light-dark(#0891b2, #22d3ee);
+  text-underline-offset: 0.3em;
+  /* [!hl] */
+  text-decoration-inset: auto;
+}
+```
+
+```js demo="adjacent"
+const select = document.querySelector('#value');
+const links = document.querySelectorAll('#sample a');
+
+select.addEventListener('change', () => {
+  for (const link of links) {
+    link.style.textDecorationInset = select.value;
+  }
+});
+```
+
+間に空白を置かずに並べた3つのリンクです。`auto`では下線が3本に分かれ、`0`を選ぶと1本につながります。
+
+`auto`で空く幅はブラウザによって違います。Chromeは文字の大きさによらず、左右とも2〜3pxです。FirefoxとSafariのすき間は文字の大きさに比例し、本文の大きさではChromeと変わりませんが、見出しのように大きな文字ではChromeより広くなります。
+
+`0.25em`を選んだときは、Chromeだけ結果が異なります。
+
+<Image
+  src={adjacentLinks025em}
+  alt="隣り合う3つのリンクにtext-decoration-inset: 0.25emを指定した下線を、Chrome、Firefox、Safariで並べた図。Chromeだけ線が1本につながっている"
+  width={1920}
+  height={264}
+/>
+
+FirefoxとSafariはリンクごとに両端を縮めるので、線の間が0.5emずつ空きます。Chromeは、色と`text-decoration-inset`の値がそろった線が隣り合うと1本の線として扱い、全体の両端だけを縮めるので、3本の線はつながったままです。仕様は、値を要素ごとの線にかけるFirefoxとSafariの動きを期待しています。隣り合う下線を分けるときは、長さではなく`auto`を使います。
+
+## 見出しに文字の幅と違う長さの下線を引く
+
+負の値を指定すると、線が文字の両側へはみ出します。正の値を大きくすると、文字の中央にだけ短い線が残ります。
+
+```html demo="heading"
+<h2 class="long">お知らせ</h2>
+<h2 class="short">お知らせ</h2>
+```
+
+```css demo="heading" selected
+/* [!fold] */
+h2 {
+  margin: 0.5em 0 1em;
+  font-size: 1.75rem;
+  color: light-dark(#18181b, #fafafa);
+}
+/* [!fold-end] */
+
+h2 {
+  text-align: center;
+  text-decoration: underline 0.15em light-dark(#0891b2, #22d3ee);
+  text-underline-offset: 0.4em;
+}
+
+.long {
+  /* [!hl] */
+  text-decoration-inset: -1em;
+}
+
+.short {
+  /* [!hl] */
+  text-decoration-inset: 1em;
+}
+```
+
+1つ目の見出しでは線が左右に1文字ぶんずつ伸び、2つ目では4文字のうち中央の2文字ぶんにだけ線が引かれます。
+
+縮める長さの合計が文字の幅以上になると、線は消えます。この例で`.short`の値を`2em`にすると、左右の2emずつで4文字ぶんの幅をちょうど使い切り、線が出ません。文字数が変わる見出しで線を短くするときは、いちばん短い文言でも線が残る値にします。
+
+## ホバーで下線を伸ばす
+
+長さの値どうしはアニメーションできます。`transition`に`text-decoration-inset`を指定すると、ホバーで線が伸び縮みします。
+
+```html demo="hover"
+<nav>
+  <a href="#">ブログ</a>
+  <a href="#">スライド</a>
+  <a href="#">お問い合わせ</a>
+</nav>
+```
+
+```css demo="hover" selected
+/* [!fold] */
+nav {
+  display: flex;
+  gap: 2em;
+  padding: 1em;
+}
+/* [!fold-end] */
+
+a {
+  color: light-dark(#18181b, #fafafa);
+  text-decoration: underline 2px light-dark(#0891b2, #22d3ee);
+  text-underline-offset: 0.4em;
+  /* [!hl] */
+  text-decoration-inset: 0.5em;
+  /* [!hl] */
+  transition: text-decoration-inset 0.2s;
+}
+
+a:hover,
+a:focus-visible {
+  /* [!hl] */
+  text-decoration-inset: -0.25em;
+}
+```
+
+リンクにポインターを重ねるか、Tabキーでフォーカスを移すと、文字より短かった線が文字の外まで伸びます。`em`で書いているので、リンクの文字数が違っても同じ動きになります。
+
+線が無い状態から端まで伸ばす演出は、パーセントで書きます。
+
+```css
+a {
+  text-decoration: underline;
+  text-decoration-inset: 0 100%;
+  transition: text-decoration-inset 0.2s;
+}
+
+a:hover {
+  text-decoration-inset: 0;
+}
+```
+
+ホバーすると、線が左から右へ伸びます。
+
+## おわりに
+
+`text-decoration-inset`を使うと、隣り合うリンクの下線を`auto`で分けたり、線を文字より長くも短くも引いたりできます。長さの値はアニメーションできるので、ホバーで線を伸ばす演出も下線のまま書けます。パーセントは初期の設定のFirefoxでは無視されるので、どのブラウザでも同じ見た目にしたいときは`em`などの長さで書きます。
