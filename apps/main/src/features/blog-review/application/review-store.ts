@@ -16,6 +16,8 @@ import {
 } from './review.ts';
 import type { Review, ReviewReply, ReviewTarget } from './review.ts';
 
+export { isReviewFile } from '../infrastructure/review-file.ts';
+
 export const readReview = async (slug: string): Promise<Review> => {
   const value = await readReviewFile(slug);
   return value === null ? { threads: [] } : parseReview(value);

@@ -1,5 +1,5 @@
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { cwd } from 'node:process';
 import { setTimeout } from 'node:timers/promises';
 
@@ -48,6 +48,10 @@ export const writeReviewFile = async (
 export const removeReviewFile = async (slug: string): Promise<void> => {
   await rm(reviewFilePath(slug), { force: true });
 };
+
+/** 記事のコメントのファイルかどうか。書きかけの別名や錠のファイルは含めない */
+export const isReviewFile = (path: string): boolean =>
+  dirname(path) === REVIEW_DIR && path.endsWith('.json');
 
 const acquire = async (lock: string, deadline: number): Promise<void> => {
   try {

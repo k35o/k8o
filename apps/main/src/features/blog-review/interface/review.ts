@@ -3,6 +3,7 @@ export {
   parseReview,
   parseReviewReply,
   REVIEW_API_PATH,
+  REVIEW_UPDATE_EVENT,
   ReviewError,
   reviewMessageTextSchema,
   reviewTargetSchema,

@@ -6,12 +6,14 @@ import * as z from 'zod/mini';
 import {
   addReviewMessage,
   confirmReviewThreads,
+  isReviewFile,
   openReviewThread,
   readReview,
   removeReviewThread,
 } from '../features/blog-review/interface/review-store.ts';
 import {
   REVIEW_API_PATH,
+  REVIEW_UPDATE_EVENT,
   ReviewError,
   reviewMessageTextSchema,
   reviewTargetSchema,
@@ -218,6 +220,12 @@ export const blogReviewApi: Plugin = {
   configureServer(server) {
     server.middlewares.use(REVIEW_API_PATH, (request, response) => {
       void respond(request, response);
+    });
+    // Claude Code の返事はスクリプトがファイルに書くので、開いたままのレビュワーにも読み直させる
+    server.watcher.on('all', (_event, path) => {
+      if (isReviewFile(path)) {
+        server.ws.send({ type: 'custom', event: REVIEW_UPDATE_EVENT });
+      }
     });
   },
 };

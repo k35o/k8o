@@ -2,6 +2,9 @@ import * as z from 'zod/mini';
 
 export const REVIEW_API_PATH = '/__blog-review';
 
+/** 記事のコメントのファイルが変わったときに、dev サーバーが開いているページへ送る HMR の知らせ */
+export const REVIEW_UPDATE_EVENT = 'k8o:blog-review-update';
+
 const textOf = (max: number): z.ZodMiniString =>
   z.string().check(z.minLength(1), z.maxLength(max));
 

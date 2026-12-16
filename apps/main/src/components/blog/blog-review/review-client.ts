@@ -1,6 +1,7 @@
 import {
   parseReview,
   REVIEW_API_PATH,
+  REVIEW_UPDATE_EVENT,
 } from '@/features/blog-review/interface/review';
 import type {
   Review,
@@ -82,12 +83,14 @@ export const createReviewClient = (slug: string): ReviewClient => {
         reload();
         window.addEventListener('focus', reload);
         document.addEventListener('visibilitychange', reload);
+        import.meta.hot?.on(REVIEW_UPDATE_EVENT, reload);
       }
       return () => {
         listeners.delete(listener);
         if (listeners.size === 0) {
           window.removeEventListener('focus', reload);
           document.removeEventListener('visibilitychange', reload);
+          import.meta.hot?.off(REVIEW_UPDATE_EVENT, reload);
         }
       };
     },
