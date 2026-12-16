@@ -23,6 +23,10 @@ export const blockOf = (node: Node, root: Element): Element | null => {
   while (current !== null && current.parentNode !== root) {
     current = current.parentNode;
   }
+  // 本文の直下には、ブロックのあいだの改行が文字として並ぶ。段落の先頭から選ぶと、範囲はこの改行の終わりから始まるので、続くブロックに含める
+  if (current instanceof Text) {
+    return current.nextElementSibling;
+  }
   return current instanceof Element ? current : null;
 };
 
@@ -108,13 +112,7 @@ export const blockTargetOf = (block: Element): ReviewTarget => {
       clues.length === 0 ? tag : `${tag}（${clues.join('、')}）`,
       500,
     ),
-    text: excerpt(
-      block instanceof HTMLElement
-        ? // oxlint-disable-next-line unicorn/prefer-dom-node-text-content -- 部品の中の要素の境目で語を区切りたいので、見た目どおりに改行を入れる innerText を使う
-          block.innerText
-        : block.textContent,
-      EXCERPT_CHARS,
-    ),
+    text: excerpt(block.textContent, EXCERPT_CHARS),
     heading: headingBefore(block),
   };
 };

@@ -1,21 +1,40 @@
 import { HttpResponse, http } from 'msw/http';
-import { expect, screen } from 'storybook/test';
+import type { FC, ReactElement } from 'react';
+import { expect, screen, waitFor } from 'storybook/test';
 
-import { REVIEW_API_PATH } from '@/features/blog-review/interface/review';
+import {
+  parseReview,
+  REVIEW_API_PATH,
+} from '@/features/blog-review/interface/review';
+import type { Review } from '@/features/blog-review/interface/review';
 
 import preview from '../../../../.storybook/preview';
+import { WritingModeContent } from '../blog-layout/writing-mode/writing-mode-content';
+import { WritingModeProvider } from '../blog-layout/writing-mode/writing-mode-context';
+import { WritingModeSwitcher } from '../blog-layout/writing-mode/writing-mode-switcher';
 import { BlogReview } from './blog-review';
 
 const SENTENCE = 'レビュワーは本文の文を選んでコメントを残すための道具です。';
+const NEXT_SENTENCE =
+  '残したコメントは、Claude Code がまとめて記事に反映します。';
+const SHOWN_TAB = 'html のコード';
+const HIDDEN_TAB = 'css のコード';
+const COMMENT = 'デモの文言を変えたい';
 
 const meta = preview.meta({
   component: BlogReview,
   args: {
     slug: 'sample',
+    // MDX は本文のブロックのあいだに改行の文字を置く
     children: (
       <>
+        {'\n'}
         <h2>はじめに</h2>
+        {'\n'}
         <p>{SENTENCE}</p>
+        {'\n'}
+        <p>{NEXT_SENTENCE}</p>
+        {'\n'}
       </>
     ),
   },
@@ -71,6 +90,104 @@ export const CopySelectedText = meta.story({
   },
 });
 
+// 正常系: 段落の先頭から選んでも、入力欄はその段落のすぐ下に出す
+export const SelectFromParagraphStart = meta.story({
+  parameters: { vrt: { skip: true } },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'レビュー' }),
+    );
+    const paragraph = canvas.getByText(NEXT_SENTENCE);
+    await userEvent.pointer([
+      { keys: '[MouseLeft>]', target: paragraph, offset: 0 },
+      { offset: 5 },
+      { keys: '[/MouseLeft]' },
+    ]);
+
+    const card = await screen.findByRole('region', { name: '新しいコメント' });
+    await expect(
+      card.getBoundingClientRect().top -
+        paragraph.getBoundingClientRect().bottom,
+    ).toBe(8);
+  },
+});
+
+// 正常系: 文を選んで本文の外で離しても、下書きを開く
+export const ReleaseOutsideArticle = meta.story({
+  parameters: { vrt: { skip: true } },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'レビュー' }),
+    );
+    const paragraph = canvas.getByText(NEXT_SENTENCE);
+    document.getSelection()?.setBaseAndExtent(paragraph, 0, paragraph, 1);
+    // 押した所と離した所が違う要素だと、click はその2つを包む要素に届く
+    canvasElement.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true }),
+    );
+
+    await expect(
+      await screen.findByRole('textbox', { name: 'コメント' }),
+    ).toHaveFocus();
+  },
+});
+
+// 正常系: 書きかけのコメントがあるあいだに本文の文を選ぶと、下書きを残し、選んだ文をコピーできるよう選択も残す
+export const KeepUnsentDraft = meta.story({
+  parameters: { vrt: { skip: true } },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'レビュー' }),
+    );
+    await userEvent.pointer([
+      { keys: '[MouseLeft>]', target: canvas.getByText(SENTENCE), offset: 0 },
+      { offset: 5 },
+      { keys: '[/MouseLeft]' },
+    ]);
+    await screen.findByRole('textbox', { name: 'コメント' });
+    await userEvent.keyboard('言い換えたい');
+    await userEvent.pointer([
+      {
+        keys: '[MouseLeft>]',
+        target: canvas.getByText(NEXT_SENTENCE),
+        offset: 0,
+      },
+      { offset: 4 },
+      { keys: '[/MouseLeft]' },
+    ]);
+
+    await expect(screen.getByRole('textbox', { name: 'コメント' })).toHaveValue(
+      '言い換えたい',
+    );
+    await expect(document.getSelection()?.toString()).toBe('残したコ');
+  },
+});
+
+// 正常系: 変換を取り消す Esc では書きかけのコメントを閉じず、続けて書ける
+export const KeepDraftOnCompositionEscape = meta.story({
+  parameters: { vrt: { skip: true } },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'レビュー' }),
+    );
+    await userEvent.click(canvas.getByText(SENTENCE));
+    const input = await screen.findByRole('textbox', { name: 'コメント' });
+    await userEvent.keyboard('言い換えたい');
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        isComposing: true,
+      }),
+    );
+    await userEvent.keyboard('と思う');
+
+    await expect(screen.getByRole('textbox', { name: 'コメント' })).toHaveValue(
+      '言い換えたいと思う',
+    );
+  },
+});
+
 // 正常系: 入力欄で文字を選んでいれば、その文字のコピーはブラウザに任せる
 export const CopyInputSelection = meta.story({
   parameters: { vrt: { skip: true } },
@@ -107,5 +224,166 @@ export const CopyInBlockDraft = meta.story({
     const input = await screen.findByRole('textbox', { name: 'コメント' });
     await expect(input).toHaveFocus();
     await expect(copyFrom(input)).toEqual({ copied: '', canceled: false });
+  },
+});
+
+// 正常系: タブのように中の見え方が変わる部品でも、切り替えたあとで残したコメントを開く
+export const ReopenBlockCommentAfterSwitch = meta.story({
+  parameters: { vrt: { skip: true } },
+  args: {
+    children: (
+      <>
+        {'\n'}
+        <h2>はじめに</h2>
+        {'\n'}
+        <div>
+          <p>{SHOWN_TAB}</p>
+          <p hidden>{HIDDEN_TAB}</p>
+        </div>
+        {'\n'}
+      </>
+    ),
+  },
+  beforeEach: ({ msw }) => {
+    let review: Review = { threads: [] };
+    msw.use(
+      http.get(`${REVIEW_API_PATH}/:slug`, () => HttpResponse.json(review)),
+      http.post(`${REVIEW_API_PATH}/:slug/threads`, async ({ request }) => {
+        const body: unknown = await request.json();
+        review = parseReview({
+          threads: [
+            {
+              id: 'thread-1',
+              target:
+                typeof body === 'object' && body !== null && 'target' in body
+                  ? body.target
+                  : null,
+              status: 'open',
+              messages: [
+                {
+                  author: 'owner',
+                  text: COMMENT,
+                  createdAt: '2026-12-16T00:00:00.000Z',
+                },
+              ],
+            },
+          ],
+        });
+        return HttpResponse.json(review);
+      }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'レビュー' }),
+    );
+    await userEvent.click(canvas.getByText(SHOWN_TAB));
+    await userEvent.keyboard(`${COMMENT}{Enter}`);
+    await screen.findByText('反映待ち 1');
+    await userEvent.click(screen.getByRole('button', { name: '終える' }));
+    canvas.getByText(SHOWN_TAB).toggleAttribute('hidden', true);
+    canvas.getByText(HIDDEN_TAB).toggleAttribute('hidden', false);
+
+    await userEvent.click(screen.getByRole('button', { name: /^レビュー/u }));
+    await userEvent.click(canvas.getByText(HIDDEN_TAB));
+    await expect(
+      await screen.findByRole('region', { name: 'コメント' }),
+    ).toHaveTextContent(COMMENT);
+  },
+});
+
+const LONG_PARAGRAPH = '横にスクロールするための長い段落。'.repeat(200);
+
+const inVerticalWriting = (Story: FC): ReactElement => (
+  <WritingModeProvider>
+    <WritingModeSwitcher />
+    <WritingModeContent>
+      <Story />
+    </WritingModeContent>
+  </WritingModeProvider>
+);
+
+// 正常系: 縦書きでは、入力欄を選んだ段落の左に出し、本文を横にスクロールしても段落の左に付いていく
+export const VerticalWriting = meta.story({
+  parameters: { vrt: { skip: true } },
+  decorators: [inVerticalWriting],
+  args: {
+    children: (
+      <>
+        {'\n'}
+        <p>{SENTENCE}</p>
+        {'\n'}
+        <p>{LONG_PARAGRAPH}</p>
+        {'\n'}
+      </>
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '縦書きで読む' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'レビュー' }),
+    );
+    const paragraph = canvas.getByText(SENTENCE);
+    await userEvent.pointer([
+      { keys: '[MouseLeft>]', target: paragraph, offset: 0 },
+      { offset: 5 },
+      { keys: '[/MouseLeft]' },
+    ]);
+    const card = await screen.findByRole('region', { name: '新しいコメント' });
+
+    await expect(
+      paragraph.getBoundingClientRect().left -
+        card.getBoundingClientRect().right,
+    ).toBe(8);
+
+    const region = canvas.getByRole('region', { name: '縦書き本文' });
+    region.scrollBy({ left: -100 });
+    await expect(region.scrollLeft).toBe(-100);
+    await waitFor(async () => {
+      await expect(
+        paragraph.getBoundingClientRect().left -
+          card.getBoundingClientRect().right,
+      ).toBe(8);
+    });
+  },
+});
+
+// 正常系: 縦書きで左の端の段落を選んでも、入力欄が見えるところまで本文を送る
+export const VerticalWritingAtLeftEnd = meta.story({
+  parameters: { vrt: { skip: true } },
+  decorators: [inVerticalWriting],
+  args: {
+    children: (
+      <>
+        {'\n'}
+        <p>{LONG_PARAGRAPH}</p>
+        {'\n'}
+        <p>{SENTENCE}</p>
+        {'\n'}
+      </>
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '縦書きで読む' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'レビュー' }),
+    );
+    const region = canvas.getByRole('region', { name: '縦書き本文' });
+    region.scrollLeft = region.clientWidth - region.scrollWidth;
+    const paragraph = canvas.getByText(SENTENCE);
+    await userEvent.pointer([
+      { keys: '[MouseLeft>]', target: paragraph, offset: 0 },
+      { offset: 5 },
+      { keys: '[/MouseLeft]' },
+    ]);
+    const card = await screen.findByRole('region', { name: '新しいコメント' });
+
+    await expect(card.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      region.getBoundingClientRect().left,
+    );
+    await expect(
+      paragraph.getBoundingClientRect().left -
+        card.getBoundingClientRect().right,
+    ).toBe(8);
   },
 });

@@ -6,8 +6,14 @@ import {
   ChevronRightIcon,
   MessageCircleIcon,
 } from '@k8ordo/ui/icons';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import type { FC, MouseEvent, PointerEvent, ReactNode, RefObject } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import type { FC, PointerEvent, ReactNode, RefObject } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 
 import type {
@@ -16,6 +22,7 @@ import type {
   ReviewThread,
 } from '@/features/blog-review/interface/review';
 
+import { isComposing } from './composition';
 import { DraftCard, ThreadCard } from './review-card';
 import { createReviewClient, INITIAL_SNAPSHOT } from './review-client';
 import { blockOf, blockTargetOf, placeOf, textTargetOf } from './review-target';
@@ -154,7 +161,7 @@ export const BlogReview: FC<{ slug: string; children: ReactNode }> = ({
   );
   const rootRef = useRef<HTMLDivElement>(null);
   const hoveredRef = useRef<Element | null>(null);
-  const draftInputRef = useRef<HTMLTextAreaElement>(null);
+  const composerRef = useRef<HTMLTextAreaElement>(null);
   const [reviewing, setReviewing] = useState(false);
   const [active, setActive] = useState<Active | null>(null);
   useThreadMarks(rootRef, snapshot.review, reviewing);
@@ -164,7 +171,7 @@ export const BlogReview: FC<{ slug: string; children: ReactNode }> = ({
       return undefined;
     }
     const close = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !isComposing(event)) {
         setActive(null);
       }
     };
@@ -192,7 +199,7 @@ export const BlogReview: FC<{ slug: string; children: ReactNode }> = ({
         selectedText,
       });
     });
-    draftInputRef.current?.focus();
+    composerRef.current?.focus();
   };
 
   const finishReview = (): void => {
@@ -208,28 +215,43 @@ export const BlogReview: FC<{ slug: string; children: ReactNode }> = ({
     }
   };
 
-  const pick = (event: MouseEvent<HTMLDivElement>): void => {
+  const pick = useEffectEvent((event: MouseEvent): void => {
     const root = rootRef.current;
-    if (!reviewing || root === null || !(event.target instanceof Node)) {
+    const { target } = event;
+    if (root === null || !(target instanceof Node)) {
+      return;
+    }
+    const selection = document.getSelection();
+    const selected =
+      selection !== null && !selection.isCollapsed && selection.rangeCount > 0
+        ? selection
+        : null;
+    // 文を選んで本文の外で離すと、click は押した所と離した所を包む、本文の外の祖先に届く
+    if (
+      !root.contains(target) &&
+      (selected === null || !target.contains(root))
+    ) {
       return;
     }
     event.preventDefault();
     event.stopPropagation();
-    const selection = document.getSelection();
+    // 書きかけのコメントへ本文の文をコピーできるよう、送っていない文があれば選択もカードもそのままにする
     if (
-      selection !== null &&
-      !selection.isCollapsed &&
-      selection.rangeCount > 0
+      composerRef.current !== null &&
+      composerRef.current.value.trim() !== ''
     ) {
-      const target = textTargetOf(selection.getRangeAt(0), root);
-      if (target !== null) {
-        const selectedText = selection.toString();
-        selection.removeAllRanges();
-        startDraft(target, selectedText);
+      return;
+    }
+    if (selected !== null) {
+      const textTarget = textTargetOf(selected.getRangeAt(0), root);
+      if (textTarget !== null) {
+        const selectedText = selected.toString();
+        selected.removeAllRanges();
+        startDraft(textTarget, selectedText);
       }
       return;
     }
-    const block = blockOf(event.target, root);
+    const block = blockOf(target, root);
     const placed = placedThreads(root, snapshot.review).filter(
       ({ place }) => place.found,
     );
@@ -247,7 +269,20 @@ export const BlogReview: FC<{ slug: string; children: ReactNode }> = ({
     } else if (block !== null) {
       startDraft(blockTargetOf(block), null);
     }
-  };
+  });
+
+  useEffect(() => {
+    if (!reviewing) {
+      return undefined;
+    }
+    const listener = (event: MouseEvent): void => {
+      pick(event);
+    };
+    document.addEventListener('click', listener, true);
+    return () => {
+      document.removeEventListener('click', listener, true);
+    };
+  }, [reviewing]);
 
   const step = (delta: 1 | -1): void => {
     const root = rootRef.current;
@@ -292,7 +327,6 @@ export const BlogReview: FC<{ slug: string; children: ReactNode }> = ({
       <div
         className={styles.scope}
         data-reviewing={reviewing}
-        onClickCapture={pick}
         onPointerLeave={() => {
           hover(null);
         }}
@@ -308,7 +342,7 @@ export const BlogReview: FC<{ slug: string; children: ReactNode }> = ({
             {reviewing && active?.kind === 'draft' && (
               <DraftCard
                 client={client}
-                inputRef={draftInputRef}
+                inputRef={composerRef}
                 key={active.key}
                 onDone={() => {
                   setActive(null);
@@ -321,6 +355,7 @@ export const BlogReview: FC<{ slug: string; children: ReactNode }> = ({
             {reviewing && activeThread !== undefined && (
               <ThreadCard
                 client={client}
+                inputRef={composerRef}
                 key={activeThread.id}
                 onClose={() => {
                   setActive(null);

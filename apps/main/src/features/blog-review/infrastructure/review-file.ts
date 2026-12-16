@@ -1,11 +1,15 @@
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { cwd } from 'node:process';
+import { setTimeout } from 'node:timers/promises';
 
 // blog の path.ts と同じく、slug に `../` などを入れてディレクトリの外を指させない
 const SLUG_RE = /^[a-z0-9-]+$/u;
 
 const REVIEW_DIR = join(cwd(), '.blog-review');
+
+const LOCK_RETRY_MS = 10;
+const LOCK_TIMEOUT_MS = 2000;
 
 export const reviewFilePath = (slug: string): string => {
   if (!SLUG_RE.test(slug)) {
@@ -14,8 +18,8 @@ export const reviewFilePath = (slug: string): string => {
   return join(REVIEW_DIR, `${slug}.json`);
 };
 
-const isNotFound = (error: unknown): boolean =>
-  error instanceof Error && 'code' in error && error.code === 'ENOENT';
+const hasCode = (error: unknown, code: string): boolean =>
+  error instanceof Error && 'code' in error && error.code === code;
 
 export const readReviewFile = async (slug: string): Promise<unknown> => {
   try {
@@ -23,7 +27,7 @@ export const readReviewFile = async (slug: string): Promise<unknown> => {
     const value: unknown = JSON.parse(text);
     return value;
   } catch (error) {
-    if (isNotFound(error)) {
+    if (hasCode(error, 'ENOENT')) {
       return null;
     }
     throw error;
@@ -39,4 +43,40 @@ export const writeReviewFile = async (
   await mkdir(REVIEW_DIR, { recursive: true });
   await writeFile(`${path}.tmp`, `${JSON.stringify(value, null, 2)}\n`);
   await rename(`${path}.tmp`, path);
+};
+
+const acquire = async (lock: string, deadline: number): Promise<void> => {
+  try {
+    await writeFile(lock, '', { flag: 'wx' });
+  } catch (error) {
+    if (!hasCode(error, 'EEXIST')) {
+      throw error;
+    }
+    if (Date.now() > deadline) {
+      throw new Error(
+        `${lock} が残っています。ほかに書き込んでいなければ消してください`,
+        { cause: error },
+      );
+    }
+    await setTimeout(LOCK_RETRY_MS);
+    await acquire(lock, deadline);
+  }
+};
+
+/**
+ * 記事のコメントを読んでから書き戻すまでを、ほかの書き込みと重ならないように1つずつ回す。
+ * dev の口とスクリプトは別のプロセスなので、ファイルを錠にする
+ */
+export const withReviewLock = async <T>(
+  slug: string,
+  task: () => Promise<T>,
+): Promise<T> => {
+  const lock = `${reviewFilePath(slug)}.lock`;
+  await mkdir(REVIEW_DIR, { recursive: true });
+  await acquire(lock, Date.now() + LOCK_TIMEOUT_MS);
+  try {
+    return await task();
+  } finally {
+    await rm(lock, { force: true });
+  }
 };
