@@ -1,6 +1,6 @@
 'use client';
 
-import { Alert, Badge, Button, IconButton } from '@k8ordo/ui';
+import { Alert, Badge, Button, CopyButton, IconButton } from '@k8ordo/ui';
 import {
   CheckIcon,
   ChevronLeftIcon,
@@ -398,11 +398,19 @@ export const BlogReview: FC<{ slug: string; children: ReactNode }> = ({
                       文を選ぶか、部品を押してコメント
                     </p>
                     {openCount > 0 && (
-                      <Badge
-                        label={`反映待ち ${openCount}`}
-                        size="sm"
-                        tone="warning"
-                      />
+                      <>
+                        <Badge
+                          label={`反映待ち ${openCount}`}
+                          size="sm"
+                          tone="warning"
+                        />
+                        <CopyButton
+                          iconOnly
+                          label="反映を頼むコマンドをコピー"
+                          size="sm"
+                          value={`/blog-apply-review ${slug}`}
+                        />
+                      </>
                     )}
                     {answeredIds.length > 0 && (
                       <>

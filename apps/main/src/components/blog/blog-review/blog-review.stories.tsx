@@ -1,7 +1,7 @@
 import { HttpResponse, http } from 'msw/http';
 import type { HttpHandler } from 'msw/http';
 import type { FC, ReactElement } from 'react';
-import { expect, fn, screen, waitFor } from 'storybook/test';
+import { expect, fn, screen, spyOn, waitFor } from 'storybook/test';
 
 import {
   parseReview,
@@ -592,5 +592,31 @@ export const ConfirmAllAnswered = meta.story({
       threadIds: ['thread-answered'],
     });
     await expect(screen.getByText('反映待ち 1')).toBeVisible();
+  },
+});
+
+// 正常系: 反映待ちがあれば、反映を頼むコマンドをコピーできる
+export const CopyApplyCommand = meta.story({
+  parameters: { vrt: { skip: true } },
+  beforeEach: ({ msw }) => {
+    msw.use(...reviewApiWith([OPEN_THREAD]));
+  },
+  play: async ({ userEvent }) => {
+    const copied: string[] = [];
+    spyOn(navigator.clipboard, 'write').mockImplementation(async (items) => {
+      for (const item of items) {
+        copied.push(await (await item.getType('text/plain')).text());
+      }
+    });
+    await userEvent.click(
+      await screen.findByRole('button', { name: /^レビュー/u }),
+    );
+    await userEvent.click(
+      await screen.findByRole('button', { name: '反映を頼むコマンドをコピー' }),
+    );
+
+    await waitFor(async () => {
+      await expect(copied).toStrictEqual(['/blog-apply-review sample']);
+    });
   },
 });
