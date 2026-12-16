@@ -101,6 +101,26 @@ export const SelectFromParagraphStart = meta.story({
   },
 });
 
+// 正常系: 文を選んで本文の外で離しても、下書きを開く
+export const ReleaseOutsideArticle = meta.story({
+  parameters: { vrt: { skip: true } },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'レビュー' }),
+    );
+    const paragraph = canvas.getByText(NEXT_SENTENCE);
+    document.getSelection()?.setBaseAndExtent(paragraph, 0, paragraph, 1);
+    // 押した所と離した所が違う要素だと、click はその2つを包む要素に届く
+    canvasElement.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true }),
+    );
+
+    await expect(
+      await screen.findByRole('textbox', { name: 'コメント' }),
+    ).toHaveFocus();
+  },
+});
+
 // 正常系: 書きかけのコメントがあるあいだに本文の文を選ぶと、下書きを残し、選んだ文をコピーできるよう選択も残す
 export const KeepUnsentDraft = meta.story({
   parameters: { vrt: { skip: true } },
