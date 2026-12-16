@@ -23,6 +23,10 @@ export const blockOf = (node: Node, root: Element): Element | null => {
   while (current !== null && current.parentNode !== root) {
     current = current.parentNode;
   }
+  // 本文の直下には、ブロックのあいだの改行が文字として並ぶ。段落の先頭から選ぶと、範囲はこの改行の終わりから始まるので、続くブロックに含める
+  if (current instanceof Text) {
+    return current.nextElementSibling;
+  }
   return current instanceof Element ? current : null;
 };
 

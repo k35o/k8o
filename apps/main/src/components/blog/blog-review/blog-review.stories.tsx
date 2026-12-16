@@ -7,15 +7,23 @@ import preview from '../../../../.storybook/preview';
 import { BlogReview } from './blog-review';
 
 const SENTENCE = 'レビュワーは本文の文を選んでコメントを残すための道具です。';
+const NEXT_SENTENCE =
+  '残したコメントは、Claude Code がまとめて記事に反映します。';
 
 const meta = preview.meta({
   component: BlogReview,
   args: {
     slug: 'sample',
+    // MDX は本文のブロックのあいだに改行の文字を置く
     children: (
       <>
+        {'\n'}
         <h2>はじめに</h2>
+        {'\n'}
         <p>{SENTENCE}</p>
+        {'\n'}
+        <p>{NEXT_SENTENCE}</p>
+        {'\n'}
       </>
     ),
   },
@@ -68,6 +76,28 @@ export const CopySelectedText = meta.story({
       copied: 'レビュワー',
       canceled: true,
     });
+  },
+});
+
+// 正常系: 段落の先頭から選んでも、入力欄はその段落のすぐ下に出す
+export const SelectFromParagraphStart = meta.story({
+  parameters: { vrt: { skip: true } },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'レビュー' }),
+    );
+    const paragraph = canvas.getByText(NEXT_SENTENCE);
+    await userEvent.pointer([
+      { keys: '[MouseLeft>]', target: paragraph, offset: 0 },
+      { offset: 5 },
+      { keys: '[/MouseLeft]' },
+    ]);
+
+    const card = await screen.findByRole('region', { name: '新しいコメント' });
+    await expect(
+      card.getBoundingClientRect().top -
+        paragraph.getBoundingClientRect().bottom,
+    ).toBe(8);
   },
 });
 
