@@ -1,0 +1,138 @@
+---
+title: 'hyphenate-limit-charsで短い単語をハイフンで分けない'
+description: 'hyphenate-limit-charsは、hyphens: autoが分ける単語の最小の文字数と、ハイフンの前後に残す最小の文字数を決めるCSSプロパティです。値の書き方と、ブラウザで分かれる句読点の数え方を説明します。'
+createdAt: 2026-12-17
+updatedAt: 2026-12-17
+featureIds:
+  - hyphenate-limit-chars
+---
+
+# hyphenate-limit-charsで短い単語をハイフンで分けない
+
+<BrowserSupportStatus featureId="hyphenate-limit-chars" />
+
+## はじめに
+
+`hyphenate-limit-chars`は、`hyphens: auto`でブラウザがハイフンを自動で入れるときに、分ける単語の最小の文字数と、ハイフンの前後に残す最小の文字数を決めるCSSプロパティです。ChromeとEdgeは109から、Firefoxは137から使えて、Safari 27.3が対応したことでBaseline 2026に入りました。
+
+`hyphens: auto`だけを書くと、ブラウザは短い単語も分け、行末に2文字だけを残すことがあります。分ける位置を単語ごとに自分で決めるときは、`hyphens: manual`のまま単語に`&shy;`を書きます。`hyphenate-limit-chars`は、自動のハイフネーションを使ったまま、分けるときの文字数の下限を決めます。
+
+```html demo="basic"
+<div class="columns">
+  <div>
+    <p class="label">hyphens: auto</p>
+    <p lang="en">Readers notice uneven spacing in a justified paragraph, so designers enable hyphenation and then limit where words may break.</p>
+  </div>
+  <div>
+    <p class="label">hyphenate-limit-chars: 6 3 3</p>
+    <p lang="en" class="limited">Readers notice uneven spacing in a justified paragraph, so designers enable hyphenation and then limit where words may break.</p>
+  </div>
+</div>
+```
+
+```css demo="basic" selected
+/* [!og] */
+/* [!fold] */
+.columns {
+  display: flex;
+  gap: 2em;
+}
+
+.label {
+  margin: 0 0 0.5em;
+  font-size: 0.875rem;
+  color: light-dark(#52525b, #a1a1aa);
+}
+/* [!fold-end] */
+
+p[lang] {
+  width: 9em;
+  margin: 0;
+  border-inline-end: 2px solid light-dark(#d4d4d8, #3f3f46);
+  hyphens: auto;
+}
+
+.limited {
+  /* [!hl] */
+  hyphenate-limit-chars: 6 3 3;
+}
+```
+
+左の段落はハイフンの前に2文字だけを残し、unevenを「un-even」、enableを「en-able」と分けます。右の段落は、6文字以上の単語を前後に3文字以上が残る位置でだけ分けます。この文ではどの単語も分かれません。右端のボーダーは段落の幅を示しています。
+
+例では`p`に`lang="en"`を書いています。例の文書は`<html lang="ja">`で、段落の`lang`が`ja`のままだと、`hyphens: auto`を書いても英単語がまったく分かれませんでした。日本語のページに英文を載せるときは、英文の要素に`lang="en"`を書きます。
+
+## 値の書き方
+
+値には、`auto`か0以上の整数を1つから3つ並べて書きます。3つ書くと、順に単語の文字数、ハイフンの前の文字数、ハイフンの後ろの文字数になります。3つ目を省くと2つ目と同じ値になり、2つ目も省くとハイフンの前後は`auto`になります。`auto`は、文字数をブラウザに任せる値です。仕様は、ブラウザがよりよい値を決められないときの目安として、単語に5文字、前後に2文字を挙げています。
+
+```html demo="values"
+<label>
+  hyphenate-limit-chars
+  <select id="value">
+    <option>auto</option>
+    <option selected>6 3 3</option>
+    <option>10</option>
+    <option>auto 3</option>
+    <option>auto auto 4</option>
+  </select>
+</label>
+<p lang="en" id="sample">Uneven spacing in a narrow column distracts readers, so designers enable hyphenation and then limit where words may break.</p>
+```
+
+```css demo="values" selected
+#sample {
+  width: 8em;
+  border-inline-end: 2px solid light-dark(#d4d4d8, #3f3f46);
+  hyphens: auto;
+  /* [!hl] */
+  hyphenate-limit-chars: 6 3 3;
+}
+```
+
+```js demo="values"
+const select = document.querySelector('#value');
+const sample = document.querySelector('#sample');
+
+select.addEventListener('change', () => {
+  sample.style.hyphenateLimitChars = select.value;
+});
+```
+
+`auto`では、columnを「col-umn」、designersを「de-signers」と分けます。`6 3 3`と`auto 3`では、前に2文字しか残らない「de-signers」がなくなります。`10`では、6文字のcolumnも9文字のdesignersも分けません。`auto auto 4`では、後ろに3文字しか残らない「col-umn」がなくなります。
+
+## ソフトハイフンで入れた分け目
+
+`hyphenate-limit-chars`の値が当てはまるのは、ブラウザが自動で見つけた分け目だけです。単語に`&shy;`（ソフトハイフン）を書いて入れた分け目では、`hyphenate-limit-chars`で決めた文字数より短い単語でも分かれます。
+
+```html
+<p lang="en">accessi&shy;bility</p>
+```
+
+```css
+p {
+  width: 5em;
+  hyphens: auto;
+  hyphenate-limit-chars: 14;
+}
+```
+
+13文字のaccessibilityは、`14`では自動で分かれずに段落の幅からはみ出しますが、`&shy;`を書いた位置では分かれます。`hyphens`が`manual`でも結果は同じです。値を大きくしてはみ出すようになった長い単語には、`&shy;`を書いて分け目を足します。
+
+## 単語に続く句読点の数え方
+
+仕様では、単語の中の句読点と結合文字は文字数に数えません。単語のすぐ後に続くカンマやピリオドをハイフンの後ろの文字数に数えるかどうかは、ブラウザで結果が分かれました。
+
+```css
+p {
+  width: 5em;
+  hyphens: auto;
+  hyphenate-limit-chars: auto auto 4;
+}
+```
+
+ハイフンの後ろに4文字以上を残す指定です。ハイフンで分けられる位置は単語ごとに決まっていて、typographyならty、typog、typograの後ろの3か所です。幅の狭い段落では、句読点の続かないtypographyを、どのブラウザも後ろに5文字を残して「typog-raphy」と分けました。`typography,`や`typography.`のように句読点が続くと、ChromeとSafariは句読点も1文字に数え、後ろに英字が3文字だけ残る「typogra-phy,」と分けました。Firefoxは句読点を数えず、「typog-raphy,」と分けました。
+
+## おわりに
+
+`hyphenate-limit-chars`を使うと、自動のハイフネーションで分ける単語の長さと、ハイフンの前後に残す文字数に下限を設けられます。短い単語が分かれないように`hyphens: auto`を書かずにいた英文の段落でも、`hyphenate-limit-chars`を足せば自動のハイフネーションを使えます。
