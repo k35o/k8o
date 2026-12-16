@@ -1,7 +1,11 @@
 import { HttpResponse, http } from 'msw/http';
 import { expect, screen } from 'storybook/test';
 
-import { REVIEW_API_PATH } from '@/features/blog-review/interface/review';
+import {
+  parseReview,
+  REVIEW_API_PATH,
+} from '@/features/blog-review/interface/review';
+import type { Review } from '@/features/blog-review/interface/review';
 
 import preview from '../../../../.storybook/preview';
 import { BlogReview } from './blog-review';
@@ -9,6 +13,9 @@ import { BlogReview } from './blog-review';
 const SENTENCE = 'レビュワーは本文の文を選んでコメントを残すための道具です。';
 const NEXT_SENTENCE =
   '残したコメントは、Claude Code がまとめて記事に反映します。';
+const SHOWN_TAB = 'html のコード';
+const HIDDEN_TAB = 'css のコード';
+const COMMENT = 'デモの文言を変えたい';
 
 const meta = preview.meta({
   component: BlogReview,
@@ -188,5 +195,70 @@ export const CopyInBlockDraft = meta.story({
     const input = await screen.findByRole('textbox', { name: 'コメント' });
     await expect(input).toHaveFocus();
     await expect(copyFrom(input)).toEqual({ copied: '', canceled: false });
+  },
+});
+
+// 正常系: タブのように中の見え方が変わる部品でも、切り替えたあとで残したコメントを開く
+export const ReopenBlockCommentAfterSwitch = meta.story({
+  parameters: { vrt: { skip: true } },
+  args: {
+    children: (
+      <>
+        {'\n'}
+        <h2>はじめに</h2>
+        {'\n'}
+        <div>
+          <p>{SHOWN_TAB}</p>
+          <p hidden>{HIDDEN_TAB}</p>
+        </div>
+        {'\n'}
+      </>
+    ),
+  },
+  beforeEach: ({ msw }) => {
+    let review: Review = { threads: [] };
+    msw.use(
+      http.get(`${REVIEW_API_PATH}/:slug`, () => HttpResponse.json(review)),
+      http.post(`${REVIEW_API_PATH}/:slug/threads`, async ({ request }) => {
+        const body: unknown = await request.json();
+        review = parseReview({
+          threads: [
+            {
+              id: 'thread-1',
+              target:
+                typeof body === 'object' && body !== null && 'target' in body
+                  ? body.target
+                  : null,
+              status: 'open',
+              messages: [
+                {
+                  author: 'owner',
+                  text: COMMENT,
+                  createdAt: '2026-12-16T00:00:00.000Z',
+                },
+              ],
+            },
+          ],
+        });
+        return HttpResponse.json(review);
+      }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'レビュー' }),
+    );
+    await userEvent.click(canvas.getByText(SHOWN_TAB));
+    await userEvent.keyboard(`${COMMENT}{Enter}`);
+    await screen.findByText('反映待ち 1');
+    await userEvent.click(screen.getByRole('button', { name: '終える' }));
+    canvas.getByText(SHOWN_TAB).toggleAttribute('hidden', true);
+    canvas.getByText(HIDDEN_TAB).toggleAttribute('hidden', false);
+
+    await userEvent.click(screen.getByRole('button', { name: /^レビュー/u }));
+    await userEvent.click(canvas.getByText(HIDDEN_TAB));
+    await expect(
+      await screen.findByRole('region', { name: 'コメント' }),
+    ).toHaveTextContent(COMMENT);
   },
 });

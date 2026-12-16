@@ -112,13 +112,7 @@ export const blockTargetOf = (block: Element): ReviewTarget => {
       clues.length === 0 ? tag : `${tag}（${clues.join('、')}）`,
       500,
     ),
-    text: excerpt(
-      block instanceof HTMLElement
-        ? // oxlint-disable-next-line unicorn/prefer-dom-node-text-content -- 部品の中の要素の境目で語を区切りたいので、見た目どおりに改行を入れる innerText を使う
-          block.innerText
-        : block.textContent,
-      EXCERPT_CHARS,
-    ),
+    text: excerpt(block.textContent, EXCERPT_CHARS),
     heading: headingBefore(block),
   };
 };

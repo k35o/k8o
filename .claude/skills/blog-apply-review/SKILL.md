@@ -22,7 +22,7 @@ main の dev（`pnpm run dev --filter=main`）で記事を開き、右下の「�
 `target` は描画された記事から取った値で、MDX の書き方とは食い違う。
 
 - `kind: "text"`: 選んだ文字列。`quote` の前後が `prefix`・`suffix`、`heading` が直前の見出し。MDX ではバッククォート・リンク・改行が間に入るので、そのまま grep して当たらなければ記法を外した形で探す。`context` が `code` ならコードフェンスの中、`heading` なら見出しの行
-- `kind: "block"`: 本文の直下の1ブロック（部品・段落・コード・図）。`label` はタグと手がかりの属性（img の src・alt、iframe の title・src、a の href）、`text` は表示された文字の抜粋。部品はこの文字から MDX のどの部品かを当てる
+- `kind: "block"`: 本文の直下の1ブロック（部品・段落・コード・図）。`label` はタグと手がかりの属性（img の src・alt、iframe の title・src、a の href）、`text` は中の文字をそのままつないだ抜粋で、隠れたタブやボタンの説明の文字も入り、要素の境目に空白は入らない。部品はこの文字から MDX のどの部品かを当てる
 - 同じスレッドに `owner` のメッセージが複数あるときは、反映したあとに追記で戻されたもの。最後の `owner` のメッセージに応える
 
 ## 直さないとき
