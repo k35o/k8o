@@ -36,9 +36,9 @@ export const siteEntries: readonly SiteEntry[] = [
     description: '色からHexコードを当てたり、Hexコードから色を選ぶクイズです。',
   },
   {
-    title: 'fluida',
-    link: 'https://fluida.k8o.me',
+    title: 'matière',
+    link: 'https://matiere.k8o.me',
     description:
-      '絵の具を流して模様を描く、フルイドアートのお絵かきWebアプリです。',
+      'へらで絵の具をのせて描く、油絵のようなお絵かきWebアプリです。',
   },
 ];

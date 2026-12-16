@@ -37,9 +37,9 @@ export const LAB = [
     external: false,
   },
   {
-    label: 'fluida',
-    path: 'https://fluida.k8o.me',
-    description: '絵の具を流して模様を描く。',
+    label: 'matière',
+    path: 'https://matiere.k8o.me',
+    description: 'へらで絵の具をのせて描く。',
     icon: <PaletteIcon size="md" />,
     external: true,
   },
