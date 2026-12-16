@@ -162,4 +162,4 @@ dialog.addEventListener('close', () => {
 
 ## おわりに
 
-`closedby="any"`を書いたダイアログは、JavaScriptがなくても外側のクリックで閉じ、余白をクリックしても閉じません。入力中に閉じるのを止めるときは`cancel`イベントで`preventDefault`メソッドを呼び、必ずボタンから選ばせるダイアログには`closedby="none"`を書きます。
+`closedby="any"`を書いたダイアログは、JavaScriptがなくても外側のクリックで閉じます。`event.target`で外側のクリックを判定していたコードは、この属性1つに置き換えられます。
