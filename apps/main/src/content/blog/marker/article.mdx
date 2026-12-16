@@ -1,0 +1,242 @@
+---
+title: '::markerでリストの記号や番号の色と文字を変える'
+description: '::markerは、リストの記号や番号の色とフォントを変え、記号を別の文字に差し替えるCSSの疑似要素です。チェックマークのリスト、第1章のような番号、detailsの三角の差し替えを、記号がはみ出すときの直し方と合わせて説明します。'
+createdAt: 2026-12-17
+updatedAt: 2026-12-17
+featureIds:
+  - marker
+---
+
+# ::markerでリストの記号や番号の色と文字を変える
+
+<BrowserSupportStatus featureId="marker" />
+
+## はじめに
+
+`::marker`は、`li`の先頭に付く黒丸や番号を選ぶCSSの疑似要素です。記号の色とフォントを変えたり、`content`で記号を別の文字に差し替えたりできます。Safariはこれまで、`::marker`に書いた`color`と`font-size`しか反映しませんでした。Safari 27.3で`content`やほかのフォントのプロパティも反映されるようになり、Baseline 2026に入りました。
+
+```html demo="basic"
+<ul>
+  <li>牛乳</li>
+  <li>卵</li>
+  <li>食パン</li>
+</ul>
+<ol>
+  <li>材料を切る</li>
+  <li>鍋で煮る</li>
+  <li>皿に盛る</li>
+</ol>
+```
+
+```css demo="basic" selected
+/* [!og] */
+ul li::marker {
+  /* [!hl] */
+  content: '✓ ';
+  color: light-dark(#15803d, #4ade80);
+}
+
+ol li::marker {
+  /* [!hl] */
+  color: light-dark(#0891b2, #22d3ee);
+}
+```
+
+箇条書きの黒丸が緑のチェックマークに変わり、番号付きリストは番号とピリオドだけが青緑になります。`content`に書いた文字と項目の文字の間にはすき間が入らないので、チェックマークの後ろに空白を書いています。
+
+どの項目の記号も同じ文字にするなら、`list-style-type`に文字列を書いても同じ見た目にできます。色は`::marker`で指定します。
+
+```css
+ul {
+  list-style-type: '→ ';
+}
+
+li::marker {
+  color: light-dark(#c2410c, #fb923c);
+}
+```
+
+## ::markerに書けるプロパティ
+
+`::marker`に書いて反映されるプロパティは、次のものだけです。
+
+- `content`
+- `color`
+- `font-size`や`font-family`、`font-weight`、`font-variant-numeric`などのフォントのプロパティ
+- `white-space`
+- `direction`と`unicode-bidi`
+- `text-combine-upright`
+- アニメーションとトランジションのプロパティ
+
+```html demo="properties"
+<ol start="8">
+  <li>受付</li>
+  <li>開会</li>
+  <li>発表</li>
+  <li>懇親会</li>
+</ol>
+```
+
+```css demo="properties" selected
+li::marker {
+  /* [!hl] */
+  font-family: ui-monospace, monospace;
+  /* [!hl] */
+  font-size: 1.25em;
+  color: light-dark(#0891b2, #22d3ee);
+  /* 次の3つは反映されない */
+  background: light-dark(#fef08a, #854d0e);
+  padding: 0 0.5em;
+  margin-right: 1em;
+}
+```
+
+番号は等幅フォントになり、項目の文字より大きく表示されます。`background`と`padding`、`margin`は無視されるので、番号に背景は付かず、番号と項目の間隔も変わりません。記号に背景や余白を付けるときは、`list-style: none`で記号を消して`li::before`で描きます。
+
+## 番号の前後に文字を足す
+
+`ol`の番号は`list-item`という名前のカウンターに入っています。`content`の中に`counter(list-item)`を書くと、番号の前後に文字を足せます。
+
+```html demo="chapter"
+<label>
+  はみ出しの直し方
+  <select id="fix">
+    <option value="">何もしない</option>
+    <option value="padding" selected>padding-inline-start: 4em</option>
+    <option value="inside">list-style-position: inside</option>
+  </select>
+</label>
+<ol class="padding">
+  <li>はじめに</li>
+  <li>インストール</li>
+  <li>使い方</li>
+</ol>
+```
+
+```css demo="chapter" selected
+/* [!fold] */
+ol {
+  font-size: 1.5rem;
+}
+/* [!fold-end] */
+
+li::marker {
+  /* [!hl] */
+  content: '第' counter(list-item) '章 ';
+  font-weight: 700;
+  color: light-dark(#0891b2, #22d3ee);
+}
+
+.padding {
+  /* [!hl] */
+  padding-inline-start: 4em;
+}
+
+.inside {
+  /* [!hl] */
+  list-style-position: inside;
+}
+```
+
+```js demo="chapter"
+const select = document.querySelector('#fix');
+const list = document.querySelector('ol');
+
+select.addEventListener('change', () => {
+  list.className = select.value;
+});
+```
+
+番号が「第1章」「第2章」「第3章」になります。
+
+セレクトボックスで「何もしない」を選ぶと、「第」の字が左端で切れます。`list-style-position`の初期値は`outside`です。このとき記号は項目の左の外側に置かれ、`ol`の`padding`に重なります。ブラウザが`ol`に付ける`padding-inline-start`は40pxです。`content`を長くして記号の幅が40pxを超えると、記号は`ol`の左へはみ出し、画面の端やスクロールする要素の端で切れます。`ol`の`padding-inline-start`を記号の幅より広くするか、`list-style-position: inside`で記号を項目の中に入れると、記号が切れずに見えます。`inside`では、項目が折り返したときに2行目が記号の下から始まります。
+
+入れ子のリストで親の番号もつなげるときは、`counters()`を使います。
+
+```html demo="nested"
+<ol>
+  <li>
+    準備
+    <ol>
+      <li>材料をそろえる</li>
+      <li>
+        下ごしらえ
+        <ol>
+          <li>野菜を切る</li>
+          <li>肉に下味を付ける</li>
+        </ol>
+      </li>
+    </ol>
+  </li>
+  <li>調理</li>
+</ol>
+```
+
+```css demo="nested" selected
+ol {
+  padding-inline-start: 3.5em;
+}
+
+li::marker {
+  /* [!hl] */
+  content: counters(list-item, '-') '. ';
+  font-variant-numeric: tabular-nums;
+  color: light-dark(#0891b2, #22d3ee);
+}
+```
+
+上から順に「1.」「1-1.」「1-2.」「1-2-1.」「1-2-2.」「2.」と番号が付きます。`counters()`の2つ目の引数は、階層の間に挟む文字です。
+
+## detailsの三角を別の文字にする
+
+`details`要素の`summary`に付く三角も`::marker`で選べます。
+
+```html demo="details"
+<details>
+  <summary>送料はいくらですか</summary>
+  <p>全国一律で500円です。</p>
+</details>
+<details open>
+  <summary>返品はできますか</summary>
+  <p>到着から7日以内であれば返品できます。</p>
+</details>
+```
+
+```css demo="details" selected
+summary::marker {
+  /* [!hl] */
+  content: '＋ ';
+  color: light-dark(#0891b2, #22d3ee);
+}
+
+details[open] > summary::marker {
+  /* [!hl] */
+  content: '－ ';
+}
+
+/* [!fold] */
+summary {
+  cursor: pointer;
+}
+
+p {
+  margin: 0.5em 0 1em 1.5em;
+}
+/* [!fold-end] */
+```
+
+閉じた`details`の三角が「＋」に、開いた`details`の三角が「－」になり、`summary`を押すたびに入れ替わります。
+
+三角を消すときは、`summary`に`list-style: none`を書きます。
+
+```css
+summary {
+  list-style: none;
+}
+```
+
+## おわりに
+
+`::marker`を使うと、リストの記号や番号の色とフォントを変え、`content`で別の文字に差し替えられます。`counter(list-item)`で番号の前後に文字を足すときは、記号が切れないように`ol`の`padding-inline-start`を広げます。
+
+Safariでも`content`が効くようになったので、`list-style: none`と`li::before`で描き直していた記号のうち、背景や余白を付けないものは`::marker`だけで書けます。
