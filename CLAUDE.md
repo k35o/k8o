@@ -15,10 +15,6 @@ k8o の個人サイトの Turborepo モノレポ。app・package に固有の決
 - Story を書く・変える前に `pnpm exec storybook skills write-stories` を実行して従い、UI を変えたあとは `pnpm exec storybook tools test run --changed` で確かめる。変えた部品を見せてと頼まれたら `storybook skills ui-review` に従う
 - ブラウザの挙動は `/agent-browser` スキルで確かめる
 
-## PR
-
-bot（k8o-bot などの自動レビュアー）の inline コメントには返信せず、修正の push だけで応える。返信するとさらに自動レビューが走る。人間のレビュアーには通常どおり返信する。
-
 ## 秘密（fnox）
 
 k8o でしか使わない秘密は、ルートの `fnox.toml` の bot の profile に age で暗号化してコミットする（平文や `default` の混入は CI が落とす）。
