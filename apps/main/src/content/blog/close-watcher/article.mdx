@@ -1,0 +1,280 @@
+---
+title: 'CloseWatcherでドロワーをEscキーと戻るボタンで閉じる'
+description: 'CloseWatcherは、dialogやpopoverで作っていない自作のUIを、EscキーやAndroidの戻る操作で閉じるAPIです。keydownとpopstateで書いていた処理を置き換えます。閉じるのを止める方法も説明します。'
+createdAt: 2026-12-16
+updatedAt: 2026-12-16
+featureIds:
+  - closewatcher
+---
+
+# CloseWatcherでドロワーをEscキーと戻るボタンで閉じる
+
+<BrowserSupportStatus featureId="closewatcher" />
+
+## はじめに
+
+`CloseWatcher`は、Escキーのようなユーザーの閉じる操作を受け取るAPIです。`<dialog>`要素やpopoverで作っていないドロワーや編集モードも、ダイアログと同じ操作で閉じられます。Safari 27.3が対応して、Baseline 2026に入りました。
+
+閉じる操作はOSによって異なり、仕様はデスクトップのEscキーのほかにAndroidの戻る操作も挙げています。`<dialog>`要素と[popover](/blog/popover)は、OSごとの閉じる操作をブラウザが受け取って閉じます。`CloseWatcher`は、`<div>`で組んであるドロワーや、編集モードのようにダイアログとして開くものが無いUIに使います。こうしたUIでは、Escキーを`keydown`イベントで拾い、戻る操作を`history.pushState`メソッドと`popstate`イベントで横取りしてきました。
+
+```js
+function openDrawer() {
+  drawer.hidden = false;
+  // 戻る操作で閉じるために履歴を1つ足す
+  history.pushState(null, '');
+}
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !drawer.hidden) history.back();
+});
+window.addEventListener('popstate', () => {
+  drawer.hidden = true;
+});
+```
+
+この書き方では、ドロワーを開くたびに履歴が増えるので、閉じたあとにブラウザの進むボタンが押せるようになります。ドロワーの上にダイアログを開いてEscキーを押すと、ダイアログとドロワーが一度に閉じます。
+
+`CloseWatcher`は、Escキーも戻る操作も同じ`close`イベントで受け取り、履歴には触りません。
+
+```html demo="drawer"
+<button id="open">メニューを開く</button>
+
+<aside id="drawer" hidden>
+  <p>Escキーを押すと閉じます。</p>
+  <button id="close">閉じる</button>
+</aside>
+```
+
+```css demo="drawer"
+/* [!fold] */
+#drawer {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: 12rem;
+  padding: 1rem;
+  background: light-dark(#f4f4f5, #27272a);
+  border-inline-start: 1px solid light-dark(#d4d4d8, #52525b);
+}
+/* [!fold-end] */
+
+/* 開いたドロワーが収まる高さを取る */
+body {
+  min-height: 10rem;
+}
+```
+
+```js demo="drawer" selected
+// [!og]
+const drawer = document.getElementById('drawer');
+let watcher;
+
+document.getElementById('open').addEventListener('click', () => {
+  if (!drawer.hidden) return;
+  drawer.hidden = false;
+  // [!hl]
+  watcher = new CloseWatcher();
+  // [!hl]
+  watcher.addEventListener('close', () => {
+    drawer.hidden = true;
+  });
+});
+
+document.getElementById('close').addEventListener('click', () => {
+  watcher.close();
+});
+```
+
+メニューを開くボタンを押すと右からドロワーが出て、Escキーを押すと閉じます。閉じるボタンが呼ぶ`close`メソッドもEscキーと同じ`close`イベントを通るので、ドロワーを隠す処理は1か所に書けます。
+
+Escキーを押すと、まだ閉じていない`CloseWatcher`のうち、最後に作ったものが閉じます。ブラウザは、どの`CloseWatcher`がどのUIのものかを知りません。閉じるボタンで`close`メソッドを呼ばずにドロワーだけを隠すと、`CloseWatcher`は閉じないまま残ります。そのあとドロワーを開き直すと`CloseWatcher`が2つ重なり、1回目のEscキーでドロワーが閉じたあと、2回目のEscキーは画面を何も変えずに古い`CloseWatcher`を閉じます。
+
+そのため、閉じるボタンのようにEscキー以外の方法でUIを閉じるときは、必ず`close`メソッドを呼んで`CloseWatcher`も閉じます。上の例のように、UIを隠す処理は`close`イベントのリスナーにだけ書き、閉じる操作はどれも`close`メソッドを呼ぶだけにすると、UIと`CloseWatcher`の状態がずれません。
+
+ドロワーが開いているときにメニューを開くボタンをもう一度押して`CloseWatcher`を2つ作ったときも、同じように古い`CloseWatcher`が残ります。そのため、この例では`if (!drawer.hidden) return;`の行で、ドロワーが開いているときは`CloseWatcher`を作らずに終えています。
+
+一度閉じた`CloseWatcher`は使えなくなるので、UIを開くたびに作り直す必要があります。
+
+## cancelイベントで閉じるのを止める
+
+Escキーを押すと、[`requestClose`メソッド](/blog/requestclose)を呼んだときと同じく、`close`イベントの前に`cancel`イベントが発火します。`cancel`イベントで`preventDefault`メソッドを呼ぶと、閉じるのを止められます。次の例は名前の編集モードで、保存していない変更があるときは、1回目のEscキーでは閉じません。
+
+```html demo="edit"
+<p id="view">
+  名前：<span id="name">k8o</span>
+  <button id="edit">編集</button>
+</p>
+
+<form id="form" hidden>
+  <label>名前：<input id="input" /></label>
+  <button>保存</button>
+</form>
+<p id="note" hidden>保存していない変更があります。もう一度Escキーを押すと破棄します。</p>
+```
+
+```css demo="edit"
+/* 編集モードの2行が収まる高さを取る */
+body {
+  min-height: 6rem;
+}
+```
+
+```js demo="edit" selected
+// [!fold]
+const view = document.getElementById('view');
+const name = document.getElementById('name');
+const form = document.getElementById('form');
+const input = document.getElementById('input');
+const note = document.getElementById('note');
+// [!fold-end]
+let watcher;
+
+document.getElementById('edit').addEventListener('click', () => {
+  view.hidden = true;
+  form.hidden = false;
+  input.value = name.textContent;
+  input.focus();
+
+  watcher = new CloseWatcher();
+  watcher.addEventListener('cancel', (event) => {
+    // 変更があるときは閉じずに知らせる
+    if (input.value !== name.textContent) {
+      // [!hl]
+      event.preventDefault();
+      note.hidden = false;
+    }
+  });
+  watcher.addEventListener('close', () => {
+    view.hidden = false;
+    form.hidden = true;
+    note.hidden = true;
+  });
+});
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  name.textContent = input.value;
+  // [!hl]
+  watcher.close();
+});
+```
+
+編集を押して名前を書き換えてからEscキーを押すと、編集モードのまま、変更を保存していないという注意が下に出ます。もう一度Escキーを押すと、`cancel`イベントは発火しますが、`cancelable`プロパティが`false`になっていて`preventDefault`メソッドが効かず、変更を破棄して編集モードを抜けます。保存ボタンが呼ぶ`close`メソッドは`cancel`イベントを通らないので、変更があってもそのまま閉じます。
+
+スクリプトから呼ぶ`requestClose`メソッドとEscキーの違いは、この動きにあります。`requestClose`メソッドは何度呼んでも`cancelable`プロパティが`true`なので止められますが、Escキーは続けて押すと`false`になり、止められません。間にクリックや文字の入力を挟んでも、止められる回数には上限があります。
+
+## dialogやpopoverと同じ順に閉じる
+
+`CloseWatcher`は、モーダルで開いたダイアログやpopoverと連携し、Escキーを押すたびに、開いた順と逆の順で1つずつ閉じます。次の例では、ドロワーの中のボタンからダイアログを開きます。
+
+```html demo="stack"
+<button id="open">メニューを開く</button>
+
+<aside id="drawer" hidden>
+  <button commandfor="dialog" command="show-modal">設定を開く</button>
+</aside>
+
+<dialog id="dialog">
+  <p>Escキーを押すと、設定だけが閉じます。</p>
+  <button commandfor="dialog" command="close">閉じる</button>
+</dialog>
+```
+
+```css demo="stack"
+/* [!fold] */
+#drawer {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: 12rem;
+  padding: 1rem;
+  background: light-dark(#f4f4f5, #27272a);
+  border-inline-start: 1px solid light-dark(#d4d4d8, #52525b);
+}
+/* [!fold-end] */
+
+/* 開いたドロワーとダイアログが収まる高さを取る */
+body {
+  min-height: 12rem;
+}
+```
+
+```js demo="stack"
+const drawer = document.getElementById('drawer');
+
+document.getElementById('open').addEventListener('click', () => {
+  if (!drawer.hidden) return;
+  drawer.hidden = false;
+  const watcher = new CloseWatcher();
+  watcher.addEventListener('close', () => {
+    drawer.hidden = true;
+  });
+});
+```
+
+メニューを開く、設定を開くの順に押してからEscキーを押すと、ダイアログだけが閉じてドロワーは残り、もう一度押すとドロワーが閉じます。
+
+## ページを操作する前に作るとまとめて閉じる
+
+クリックなどのユーザーの操作を受けて作った`CloseWatcher`は、Escキーを1回押すごとに1つずつ閉じます。ページを読み込んだ直後のタイマーのように、ユーザーがまだ何も操作していないうちに2つ作ると、その2つは1組にまとめられます。
+
+```js
+// どちらもユーザーの操作を受けずに作る
+setTimeout(() => {
+  const banner = new CloseWatcher();
+  banner.addEventListener('close', () => console.log('バナーを閉じる'));
+
+  const guide = new CloseWatcher();
+  guide.addEventListener('close', () => console.log('ガイドを閉じる'));
+}, 1000);
+```
+
+この状態でEscキーを1回押すと、`guide`と`banner`が同じ組として続けて閉じ、「ガイドを閉じる」「バナーを閉じる」の順に2つのログが出ます。組を分けられるのは、`CloseWatcher`を作ったあとにユーザーが操作したときだけです。`banner`を作ったあとにページを1回クリックしてから`guide`を作ると、2つは別の組になり、Escキーを押すたびに1つずつ閉じます。ページが戻る操作を何度も受け取って、ユーザーをページに閉じ込めないための仕組みです。
+
+`cancel`イベントで止められるかどうかも、ユーザーが操作したかどうかで変わります。ページを一度も操作していないと、ChromeとFirefoxでは1回目のEscキーから`cancelable`プロパティが`false`になり、止められずに閉じます。Safariでは1回目は止められ、2回目で閉じます。
+
+## 閉じずに監視をやめる
+
+画面の遷移やコンポーネントの破棄でUIそのものが無くなるときは、`destroy`メソッドを呼びます。`close`イベントは発火せず、それ以降はEscキーを押しても何も起きません。
+
+```js
+const watcher = new CloseWatcher();
+watcher.addEventListener('close', closeDrawer);
+
+// 画面を移ってドロワーごと無くなるとき
+watcher.destroy();
+```
+
+`CloseWatcher`を作るときに`signal`オプションへ`AbortSignal`を渡すと、`abort`メソッドで`destroy`メソッドを呼んだのと同じ状態にできます。イベントリスナーにも同じ`AbortSignal`を渡せば、後片付けを1行にまとめられます。
+
+```js
+const controller = new AbortController();
+const { signal } = controller;
+
+const watcher = new CloseWatcher({ signal });
+watcher.addEventListener('close', closeViewer, { signal });
+viewer.addEventListener('click', closeViewer, { signal });
+
+// ビューアーを取り除くとき
+controller.abort();
+```
+
+## Escキーのkeydownを止めていると閉じない
+
+`CloseWatcher`の`cancel`イベントと`close`イベントは、Escキーの`keydown`イベントのあとに発火します。そのため、`keydown`イベントで`preventDefault`メソッドを呼ぶと、`CloseWatcher`は閉じません。
+
+```js
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    // この1行があると、CloseWatcherは閉じない
+    event.preventDefault();
+    closeMenu();
+  }
+});
+```
+
+Escキーを`keydown`イベントで拾ってきたコードを`CloseWatcher`に置き換えた場合、こうした`preventDefault`メソッドの呼び出しが残っていることがあります。別のUIのために書いたリスナーでも、ページのどこかで呼んでいれば`CloseWatcher`は働きません。Escキーを拾っているリスナーが無いか確認しましょう。
+
+## おわりに
+
+`CloseWatcher`を作って`close`イベントに閉じる処理を書くと、`<div>`で組んだドロワーや編集モードも、Escキーなどの閉じる操作でダイアログと同じ順に閉じます。`cancel`イベントで閉じるのを止められますが、Escキーを続けて押すと止められません。
