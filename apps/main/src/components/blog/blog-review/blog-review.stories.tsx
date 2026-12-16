@@ -101,6 +101,37 @@ export const SelectFromParagraphStart = meta.story({
   },
 });
 
+// 正常系: 書きかけのコメントがあるあいだに本文の文を選ぶと、下書きを残し、選んだ文をコピーできるよう選択も残す
+export const KeepUnsentDraft = meta.story({
+  parameters: { vrt: { skip: true } },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'レビュー' }),
+    );
+    await userEvent.pointer([
+      { keys: '[MouseLeft>]', target: canvas.getByText(SENTENCE), offset: 0 },
+      { offset: 5 },
+      { keys: '[/MouseLeft]' },
+    ]);
+    await screen.findByRole('textbox', { name: 'コメント' });
+    await userEvent.keyboard('言い換えたい');
+    await userEvent.pointer([
+      {
+        keys: '[MouseLeft>]',
+        target: canvas.getByText(NEXT_SENTENCE),
+        offset: 0,
+      },
+      { offset: 4 },
+      { keys: '[/MouseLeft]' },
+    ]);
+
+    await expect(screen.getByRole('textbox', { name: 'コメント' })).toHaveValue(
+      '言い換えたい',
+    );
+    await expect(document.getSelection()?.toString()).toBe('残したコ');
+  },
+});
+
 // 正常系: 入力欄で文字を選んでいれば、その文字のコピーはブラウザに任せる
 export const CopyInputSelection = meta.story({
   parameters: { vrt: { skip: true } },

@@ -154,7 +154,7 @@ export const BlogReview: FC<{ slug: string; children: ReactNode }> = ({
   );
   const rootRef = useRef<HTMLDivElement>(null);
   const hoveredRef = useRef<Element | null>(null);
-  const draftInputRef = useRef<HTMLTextAreaElement>(null);
+  const composerRef = useRef<HTMLTextAreaElement>(null);
   const [reviewing, setReviewing] = useState(false);
   const [active, setActive] = useState<Active | null>(null);
   useThreadMarks(rootRef, snapshot.review, reviewing);
@@ -192,7 +192,7 @@ export const BlogReview: FC<{ slug: string; children: ReactNode }> = ({
         selectedText,
       });
     });
-    draftInputRef.current?.focus();
+    composerRef.current?.focus();
   };
 
   const finishReview = (): void => {
@@ -215,6 +215,13 @@ export const BlogReview: FC<{ slug: string; children: ReactNode }> = ({
     }
     event.preventDefault();
     event.stopPropagation();
+    // 書きかけのコメントへ本文の文をコピーできるよう、送っていない文があれば選択もカードもそのままにする
+    if (
+      composerRef.current !== null &&
+      composerRef.current.value.trim() !== ''
+    ) {
+      return;
+    }
     const selection = document.getSelection();
     if (
       selection !== null &&
@@ -308,7 +315,7 @@ export const BlogReview: FC<{ slug: string; children: ReactNode }> = ({
             {reviewing && active?.kind === 'draft' && (
               <DraftCard
                 client={client}
-                inputRef={draftInputRef}
+                inputRef={composerRef}
                 key={active.key}
                 onDone={() => {
                   setActive(null);
@@ -321,6 +328,7 @@ export const BlogReview: FC<{ slug: string; children: ReactNode }> = ({
             {reviewing && activeThread !== undefined && (
               <ThreadCard
                 client={client}
+                inputRef={composerRef}
                 key={activeThread.id}
                 onClose={() => {
                   setActive(null);

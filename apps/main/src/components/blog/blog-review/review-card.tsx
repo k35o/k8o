@@ -196,7 +196,7 @@ const Composer: FC<{
   onSubmit: (text: string) => Promise<unknown>;
   onCancel?: () => void;
   onCopy?: (event: ClipboardEvent<HTMLTextAreaElement>) => void;
-  inputRef?: Ref<HTMLTextAreaElement>;
+  inputRef: Ref<HTMLTextAreaElement>;
 }> = ({
   label,
   placeholder,
@@ -222,7 +222,7 @@ const Composer: FC<{
       onCopy={onCopy}
       onKeyDown={submitOnEnter}
       placeholder={placeholder}
-      ref={inputRef ?? null}
+      ref={inputRef}
       required
       rows={2}
     />
@@ -268,8 +268,9 @@ export const ThreadCard: FC<{
   rootRef: RefObject<Element | null>;
   thread: ReviewThread;
   client: ReviewClient;
+  inputRef: Ref<HTMLTextAreaElement>;
   onClose: () => void;
-}> = ({ rootRef, thread, client, onClose }) => (
+}> = ({ rootRef, thread, client, inputRef, onClose }) => (
   <ReviewCard label="コメント" rootRef={rootRef} target={thread.target}>
     <div className={styles.head}>
       {thread.status === 'open' ? (
@@ -308,6 +309,7 @@ export const ThreadCard: FC<{
       ))}
     </ol>
     <Composer
+      inputRef={inputRef}
       label="追記"
       onSubmit={(text) => client.addMessage(thread.id, text)}
       placeholder={
