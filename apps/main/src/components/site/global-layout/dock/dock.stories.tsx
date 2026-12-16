@@ -34,7 +34,7 @@ export const OpensLab = meta.story({
       .map((link) => link.getAttribute('href'));
     await expect(links).toStrictEqual([
       '/hex-sense',
-      'https://fluida.k8o.me',
+      'https://matiere.k8o.me',
       '/browser-support',
     ]);
   },
