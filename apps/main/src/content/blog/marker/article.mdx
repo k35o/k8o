@@ -237,6 +237,4 @@ summary {
 
 ## おわりに
 
-`::marker`を使うと、リストの記号や番号の色とフォントを変え、`content`で別の文字に差し替えられます。`counter(list-item)`で番号の前後に文字を足すときは、記号が切れないように`ol`の`padding-inline-start`を広げます。
-
-Safariでも`content`が効くようになったので、`list-style: none`と`li::before`で描き直していた記号のうち、背景や余白を付けないものは`::marker`だけで書けます。
+`::marker`を使うと、リストの記号や番号の色とフォントを変え、`content`で別の文字に差し替えられます。`li::before`で描き直していた記号も、背景や余白を付けないものは`::marker`に戻せます。
