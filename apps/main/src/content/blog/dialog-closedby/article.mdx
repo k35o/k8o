@@ -1,0 +1,165 @@
+---
+title: 'closedbyでdialogを外側のクリックで閉じる'
+description: 'closedby属性は、dialogを外側のクリックやEscapeキーで閉じるかどうかを決める属性です。closedby="any"と書くと、JavaScriptなしで外側のクリックで閉じます。3つの値と閉じるのを止める方法も説明します。'
+createdAt: 2026-12-16
+updatedAt: 2026-12-16
+featureIds:
+  - dialog-closedby
+---
+
+# closedbyでdialogを外側のクリックで閉じる
+
+<BrowserSupportStatus featureId="dialog-closedby" />
+
+## はじめに
+
+`closedby`属性は、`<dialog>`要素をユーザーのどの操作で閉じるかを決める属性です。`closedby="any"`と書いたダイアログは、外側をクリックしたときと`Escape`キーを押したときに閉じます。Safari 27.3が対応して、Baseline 2026に入りました。
+
+`showModal`メソッドで開いたダイアログは、`Escape`キーを押すと閉じますが、外側をクリックしても閉じません。外側のクリックで閉じるダイアログは、`click`イベントの`event.target`を調べるJavaScriptで書いてきました。
+
+```js
+dialog.addEventListener('click', (event) => {
+  if (event.target === dialog) dialog.close();
+});
+```
+
+モーダルで開いたダイアログの外側は`::backdrop`疑似要素が覆っていて、そこをクリックしたときの`event.target`は`<dialog>`要素自身になります。中の文やボタンをクリックしたときは、その要素が`event.target`になるので閉じません。ただし、`<dialog>`要素の`padding`をクリックしたときも`event.target`は`<dialog>`要素自身になり、ダイアログが閉じます。余白のクリックで閉じないように、今までは中身を包む要素を作り、`<dialog>`要素の`padding`を0にしていました。
+
+`closedby="any"`を書くと、JavaScriptを書かなくても外側のクリックで閉じます。`padding`をクリックしても閉じないので、`<dialog>`要素の`padding`をそのまま使えます。
+
+```html demo="any"
+<!-- [!og] -->
+<button commandfor="dialog" command="show-modal">ダイアログを開く</button>
+
+<!-- [!hl] -->
+<dialog id="dialog" closedby="any">
+  <p>外側をクリックすると閉じます。</p>
+  <button commandfor="dialog" command="close">閉じる</button>
+</dialog>
+```
+
+```css demo="any"
+/* 開いたダイアログが収まる高さを取る */
+body {
+  min-height: 10rem;
+}
+```
+
+ダイアログを開くを押すとモーダルで開き、外側をクリックするか`Escape`キーを押すと閉じます。ボタンは[Invoker Commands API](/blog/invoker-commands)の`commandfor`属性と`command`属性でダイアログの開閉を実装しており、この例はHTMLだけで実現しています。
+
+## closedbyの3つの値
+
+`closedby`属性には、次の3つの値を書けます。
+
+- `any`：`Escape`キーなどの閉じる操作でも、外側のクリックでも閉じます
+- `closerequest`：`Escape`キーなどの閉じる操作では閉じ、外側のクリックでは閉じません
+- `none`：どちらの操作でも閉じず、`cancel`イベントも発火しません
+
+属性を書かないときと、3つのどれでもない値を書いたときは、`showModal`メソッドで開くと`closerequest`、`show`メソッドで開くと`none`として動きます。そのため、`closedby`属性を書いていない今までのダイアログの動きは変わりません。
+
+いまどの値で動いているかは、`closedBy`プロパティで読めます。
+
+```js
+const dialog = document.createElement('dialog');
+document.body.append(dialog);
+
+console.log(dialog.closedBy); // "none"
+dialog.showModal();
+console.log(dialog.closedBy); // "closerequest"
+dialog.close();
+
+dialog.setAttribute('closedby', 'ANY');
+console.log(dialog.closedBy); // "any"
+```
+
+## 入力中は外側のクリックで閉じない
+
+外側のクリックで閉じるのを止めるときは、`cancel`イベントで`preventDefault`メソッドを呼びます。`Escape`キーを押したときと同じく、外側をクリックしたときも閉じる前に`cancel`イベントが発火するためです。次の例では、コメントの入力欄に文字があるあいだは外側をクリックしても閉じません。
+
+```html demo="confirm"
+<button commandfor="dialog" command="show-modal">コメントを書く</button>
+
+<dialog id="dialog" closedby="any">
+  <form method="dialog">
+    <label>コメント <input id="comment" /></label>
+    <button>送信</button>
+  </form>
+  <p id="note" hidden>入力中のコメントがあるので閉じませんでした。</p>
+</dialog>
+```
+
+```css demo="confirm"
+/* 開いたダイアログが収まる高さを取る */
+body {
+  min-height: 12rem;
+}
+```
+
+```js demo="confirm" selected
+const dialog = document.getElementById('dialog');
+const comment = document.getElementById('comment');
+const note = document.getElementById('note');
+
+dialog.addEventListener('cancel', (event) => {
+  // 入力中なら閉じない
+  if (comment.value !== '') {
+    // [!hl]
+    event.preventDefault();
+    note.hidden = false;
+  }
+});
+// [!fold]
+dialog.addEventListener('close', () => {
+  comment.value = '';
+  note.hidden = true;
+});
+// [!fold-end]
+```
+
+コメントを入れてから外側をクリックすると、ダイアログは開いたままで、閉じなかった理由が入力欄の下に出ます。コメントを消してからクリックすると閉じます。送信ボタンを押したときは`cancel`イベントを通らずに閉じるので、入力中でも止まりません。
+
+ダイアログに閉じるボタンを置くときは、`command="request-close"`を書いたボタンにします。このボタンは[`requestClose`メソッド](/blog/requestclose)を呼び、外側をクリックしたときと同じく`cancel`イベントを経て閉じるので、入力中なら止められます。`command="close"`を書いたボタンは`cancel`イベントを通らずに閉じるので、入力中でも閉じます。
+
+## noneで必ずボタンから選ばせる
+
+削除の確認のように押したボタンで処理を分けるダイアログでは、`close`イベントで`returnValue`プロパティを読みます。`returnValue`には、閉じるときに押したボタンの`value`属性が入ります。
+
+このダイアログに`closedby="any"`を書いて外側のクリックで閉じると、`returnValue`は書き換わらず、前に閉じたときの値が残ります。削除するを押して閉じたダイアログを開き直し、外側をクリックして閉じても、`returnValue`は`delete`のままです。`close`イベントで`returnValue`を見て削除するコードは、削除するを押していないのに記事を削除してしまいます。`Escape`キーで閉じたときは、Chromeでは空文字列になり、FirefoxとSafariでは前の値が残ります。
+
+こうしたダイアログには`closedby="none"`を書き、どちらかのボタンを必ず押してもらいます。
+
+```html demo="none"
+<button commandfor="dialog" command="show-modal">記事を削除する</button>
+<output id="result"></output>
+
+<!-- [!hl] -->
+<dialog id="dialog" closedby="none">
+  <p>この記事を削除しますか？</p>
+  <button commandfor="dialog" command="close" value="cancel">キャンセル</button>
+  <button commandfor="dialog" command="close" value="delete">削除する</button>
+</dialog>
+```
+
+```css demo="none"
+/* 開いたダイアログが収まる高さを取る */
+body {
+  min-height: 12rem;
+}
+```
+
+```js demo="none"
+const dialog = document.getElementById('dialog');
+const result = document.getElementById('result');
+
+dialog.addEventListener('close', () => {
+  result.textContent = `returnValue: ${dialog.returnValue}`;
+});
+```
+
+このダイアログは、外側をクリックしても`Escape`キーを押しても閉じません。キャンセルか削除するを押すと閉じ、押したボタンの`value`属性が開くボタンの横に出ます。
+
+`none`が止めるのはユーザーの操作だけです。`closedby="none"`のダイアログも、`close`メソッドや`requestClose`メソッドを呼べば閉じられます。
+
+## おわりに
+
+`closedby="any"`を書いたダイアログは、JavaScriptがなくても外側のクリックで閉じ、余白をクリックしても閉じません。入力中に閉じるのを止めるときは`cancel`イベントで`preventDefault`メソッドを呼び、必ずボタンから選ばせるダイアログには`closedby="none"`を書きます。
