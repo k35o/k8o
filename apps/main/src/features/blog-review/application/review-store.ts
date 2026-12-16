@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import {
   readReviewFile,
+  withReviewLock,
   writeReviewFile,
 } from '../infrastructure/review-file.ts';
 import {
@@ -21,11 +22,12 @@ export const readReview = async (slug: string): Promise<Review> => {
 const updateReview = async (
   slug: string,
   update: (review: Review) => Review,
-): Promise<Review> => {
-  const review = update(await readReview(slug));
-  await writeReviewFile(slug, review);
-  return review;
-};
+): Promise<Review> =>
+  withReviewLock(slug, async () => {
+    const review = update(await readReview(slug));
+    await writeReviewFile(slug, review);
+    return review;
+  });
 
 export const openReviewThread = (
   slug: string,
