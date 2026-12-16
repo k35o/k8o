@@ -1,6 +1,6 @@
 ---
 title: '::details-contentでdetailsの開閉アニメーション'
-description: '::details-contentは、details要素のsummary以外の中身を選ぶ擬似要素です。opacityのtransitionで開閉をアニメーションさせる書き方と、中身の枠や背景をCSSで装飾する方法を説明します。'
+description: '::details-contentは、details要素のsummary以外の中身を選ぶ擬似要素です。opacityのtransitionで開閉をアニメーションさせる書き方と、中身のボーダーや背景をCSSで装飾する方法を説明します。'
 createdAt: 2025-10-26
 updatedAt: 2026-11-09
 featureIds:
@@ -15,7 +15,7 @@ import detailsSlot from './_images/details-slot.avif';
 
 ## はじめに
 
-`::details-content`は、`details`要素のうち`summary`以外の中身、つまり開閉する部分を選ぶCSSの擬似要素です。中身全体に枠や背景を付けたり、開閉にアニメーションを付けたりできます。
+`::details-content`は、`details`要素のうち`summary`以外の中身、つまり開閉する部分を選ぶCSSの擬似要素です。中身全体にボーダーや背景を付けたり、開閉にアニメーションを付けたりできます。
 
 中身の子要素を1つずつ装飾したり、開くときにアニメーションを付けたりするのは、`details > :not(summary)`のようなセレクターと`@keyframes`でできます。子要素に手を入れずに中身全体を1つの箱として装飾することはできず、閉じるときは中身がすぐに消えるのでアニメーションも付けられません。この2つは、`::details-content`でしかできません。
 
@@ -93,7 +93,7 @@ details::details-content {
 
 ### 開いているときだけ装飾する
 
-後者のケースは`slot`要素に対するスタイルなので、閉じている時にも装飾が行われます。上の2pxの枠を付けると、閉じた`details`でも`summary`の下に枠の線が残りました。
+後者のケースは`slot`要素に対するスタイルなので、閉じている時にも装飾が行われます。上の2pxのボーダーを付けると、閉じた`details`でも`summary`の下にボーダーが残りました。
 展開中の時のみスタイルを付与したいときは`[open]`を利用して以下のように書きます。背景も同じように付けられます。
 
 ```css
@@ -104,7 +104,7 @@ details[open]::details-content {
 }
 ```
 
-こう書くと、閉じた`details`には枠の線が出なくなります。
+こう書くと、閉じた`details`にはボーダーが出なくなります。
 
 ## 開閉にアニメーションを付ける
 
