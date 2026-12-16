@@ -44,9 +44,9 @@ export const AboutIndex: FC = () => (
           <li>
             Lab：色を見てHexコードを当てる
             <Anchor href={href('/hex-sense')}>Hex Sense</Anchor>
-            、絵の具を流して模様を描く
-            <Anchor href="https://fluida.k8o.me" openInNewTab>
-              fluida
+            、へらで絵の具をのせて描く
+            <Anchor href="https://matiere.k8o.me" openInNewTab>
+              matière
             </Anchor>
             、Webの機能のブラウザ対応を追う
             <Anchor href={href('/browser-support')}>Browser Support</Anchor>
