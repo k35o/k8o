@@ -4,6 +4,7 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   reactCompiler: true,
   poweredByHeader: false,
+  agentRules: false,
   allowedDevOrigins: ['ai.k8o.localhost', '*.ai.k8o.localhost'],
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production' && {
@@ -21,6 +22,7 @@ const nextConfig: NextConfig = {
     typedEnv: true,
     useOffline: true,
     turbopackRustReactCompiler: true,
+    agentUpgrade: false,
   },
 };
 

@@ -38,7 +38,7 @@ catalog:
   drizzle-orm: 0.45.4
   hono: 4.13.23
   katex: 0.19.1
-  next: 16.4.6
+  next: 16.5.2
   oxc-transform-react: 0.158.0
   react: 19.3.1
   react-dom: 19.3.1
@@ -60,6 +60,18 @@ minimumReleaseAgeExclude:
   - storybook-addon-vrt
   - storybook-addon-mock-date
   - storybook-addon-determinism
+  # next 16.5.2 の一式（2026-12-15 公開）は脆弱性の修正なので、minimumReleaseAge の 7 日を待たずに入れる。
+  # 最後に公開された next@16.5.2 が 2026-12-22 18:55（UTC）に成熟したら消す
+  - '@next/env@16.5.2'
+  - '@next/swc-darwin-arm64@16.5.2'
+  - '@next/swc-darwin-x64@16.5.2'
+  - '@next/swc-linux-arm64-gnu@16.5.2'
+  - '@next/swc-linux-arm64-musl@16.5.2'
+  - '@next/swc-linux-x64-gnu@16.5.2'
+  - '@next/swc-linux-x64-musl@16.5.2'
+  - '@next/swc-win32-arm64-msvc@16.5.2'
+  - '@next/swc-win32-x64-msvc@16.5.2'
+  - 'next@16.5.2'
 
 # drizzle-kit 0.31.11 は @esbuild-kit/esm-loader を依存に持つが、bundle のどこからも読み込まない。
 # これが脆弱な esbuild 0.18 を固定して audit に残るので、依存ごと外す。drizzle-kit を上げたら要否を見直す
