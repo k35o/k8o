@@ -163,6 +163,31 @@ export const KeepUnsentDraft = meta.story({
   },
 });
 
+// 正常系: 変換を取り消す Esc では書きかけのコメントを閉じず、続けて書ける
+export const KeepDraftOnCompositionEscape = meta.story({
+  parameters: { vrt: { skip: true } },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'レビュー' }),
+    );
+    await userEvent.click(canvas.getByText(SENTENCE));
+    const input = await screen.findByRole('textbox', { name: 'コメント' });
+    await userEvent.keyboard('言い換えたい');
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        isComposing: true,
+      }),
+    );
+    await userEvent.keyboard('と思う');
+
+    await expect(screen.getByRole('textbox', { name: 'コメント' })).toHaveValue(
+      '言い換えたいと思う',
+    );
+  },
+});
+
 // 正常系: 入力欄で文字を選んでいれば、その文字のコピーはブラウザに任せる
 export const CopyInputSelection = meta.story({
   parameters: { vrt: { skip: true } },

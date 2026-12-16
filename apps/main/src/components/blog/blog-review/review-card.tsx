@@ -17,6 +17,7 @@ import type {
   ReviewThread,
 } from '@/features/blog-review/interface/review';
 
+import { isComposing } from './composition';
 import type { ReviewClient } from './review-client';
 import { placeOf } from './review-target';
 
@@ -207,8 +208,7 @@ const submitOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>): void => {
   if (event.key !== 'Enter' || event.shiftKey) {
     return;
   }
-  // oxlint-disable-next-line typescript/no-deprecated -- 変換を確定する Enter で送らない。Safari は確定の keydown より先に compositionend を届けて isComposing を下ろすので、keyCode の 229 でも見る
-  if (event.nativeEvent.isComposing || event.keyCode === 229) {
+  if (isComposing(event.nativeEvent)) {
     return;
   }
   event.preventDefault();

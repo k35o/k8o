@@ -22,6 +22,7 @@ import type {
   ReviewThread,
 } from '@/features/blog-review/interface/review';
 
+import { isComposing } from './composition';
 import { DraftCard, ThreadCard } from './review-card';
 import { createReviewClient, INITIAL_SNAPSHOT } from './review-client';
 import { blockOf, blockTargetOf, placeOf, textTargetOf } from './review-target';
@@ -170,7 +171,7 @@ export const BlogReview: FC<{ slug: string; children: ReactNode }> = ({
       return undefined;
     }
     const close = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !isComposing(event)) {
         setActive(null);
       }
     };
