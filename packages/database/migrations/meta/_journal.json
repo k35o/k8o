@@ -883,6 +883,13 @@
       "when": 1797429410079,
       "tag": "0125_text_decoration_inset_article",
       "breakpoints": true
+    },
+    {
+      "idx": 126,
+      "version": "6",
+      "when": 1797433686401,
+      "tag": "0126_marker_article",
+      "breakpoints": true
     }
   ]
 }
