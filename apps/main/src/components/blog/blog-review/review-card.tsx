@@ -34,10 +34,17 @@ const AUTHOR_LABEL = {
   claude: 'Claude',
 } satisfies Record<ReviewThread['messages'][number]['author'], string>;
 
-type Anchored = { element: HTMLElement; margin: string; baseMargin: number };
+type Side = 'bottom' | 'left';
+
+type Anchored = {
+  element: HTMLElement;
+  side: Side;
+  margin: string;
+  baseMargin: number;
+};
 
 // 記事の中に要素を差し込むと、記事の CSS が当たり、React が持つ DOM も崩れる。
-// そこでカードは top layer に重ねて置き、対象の下の余白をカードの高さだけ広げて場所を空ける
+// そこでカードは top layer に重ねて置き、本文の流れで対象のあと（縦書きでは左）の余白をカードの大きさだけ広げて場所を空ける
 const useAnchoredCard = (
   cardRef: RefObject<HTMLElement | null>,
   rootRef: RefObject<Element | null>,
@@ -55,7 +62,10 @@ const useAnchoredCard = (
 
     const release = (): void => {
       if (anchored !== null) {
-        anchored.element.style.marginBottom = anchored.margin;
+        anchored.element.style.setProperty(
+          `margin-${anchored.side}`,
+          anchored.margin,
+        );
         anchored.element.removeAttribute(ACTIVE_ATTRIBUTE);
         anchored = null;
       }
@@ -68,13 +78,20 @@ const useAnchoredCard = (
         release();
         return;
       }
-      if (anchored?.element !== place.anchor) {
+      const side: Side =
+        getComputedStyle(root).writingMode === 'vertical-rl'
+          ? 'left'
+          : 'bottom';
+      let opening = false;
+      if (anchored?.element !== place.anchor || anchored.side !== side) {
+        opening = true;
         release();
         anchored = {
           element: place.anchor,
-          margin: place.anchor.style.marginBottom,
+          side,
+          margin: place.anchor.style.getPropertyValue(`margin-${side}`),
           baseMargin: Number.parseFloat(
-            getComputedStyle(place.anchor).marginBottom,
+            getComputedStyle(place.anchor).getPropertyValue(`margin-${side}`),
           ),
         };
       }
@@ -90,8 +107,24 @@ const useAnchoredCard = (
       }
       card.toggleAttribute(LOST_ATTRIBUTE, !place.found);
 
-      const rect = element.getBoundingClientRect();
       const viewport = document.documentElement.clientWidth;
+      if (side === 'left') {
+        const width = Math.min(MIN_WIDTH_PX, viewport - EDGE_PX * 2);
+        element.style.marginLeft = `${baseMargin + width + GAP_PX * 2}px`;
+        if (opening) {
+          // カードは本文を横にスクロールする容器の外にあるので、入力欄にフォーカスしても容器は送られない
+          const { scrollMarginLeft } = element.style;
+          element.style.scrollMarginLeft = `${GAP_PX + width + EDGE_PX}px`;
+          element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          element.style.scrollMarginLeft = scrollMarginLeft;
+        }
+        const rect = element.getBoundingClientRect();
+        card.style.top = `${rect.top + window.scrollY}px`;
+        card.style.left = `${rect.left + window.scrollX - GAP_PX - width}px`;
+        card.style.width = `${width}px`;
+        return;
+      }
+      const rect = element.getBoundingClientRect();
       const width = Math.min(
         Math.max(rect.width, MIN_WIDTH_PX),
         viewport - EDGE_PX * 2,
@@ -123,11 +156,16 @@ const useAnchoredCard = (
       characterData: true,
     });
     window.addEventListener('resize', schedule);
+    document.addEventListener('scroll', schedule, {
+      capture: true,
+      passive: true,
+    });
     return () => {
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();
       mutationObserver.disconnect();
       window.removeEventListener('resize', schedule);
+      document.removeEventListener('scroll', schedule, { capture: true });
       release();
       if (card.matches(':popover-open')) {
         card.hidePopover();

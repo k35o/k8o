@@ -1,5 +1,6 @@
 import { HttpResponse, http } from 'msw/http';
-import { expect, screen } from 'storybook/test';
+import type { FC, ReactElement } from 'react';
+import { expect, screen, waitFor } from 'storybook/test';
 
 import {
   parseReview,
@@ -8,6 +9,9 @@ import {
 import type { Review } from '@/features/blog-review/interface/review';
 
 import preview from '../../../../.storybook/preview';
+import { WritingModeContent } from '../blog-layout/writing-mode/writing-mode-content';
+import { WritingModeProvider } from '../blog-layout/writing-mode/writing-mode-context';
+import { WritingModeSwitcher } from '../blog-layout/writing-mode/writing-mode-switcher';
 import { BlogReview } from './blog-review';
 
 const SENTENCE = 'レビュワーは本文の文を選んでコメントを残すための道具です。';
@@ -260,5 +264,101 @@ export const ReopenBlockCommentAfterSwitch = meta.story({
     await expect(
       await screen.findByRole('region', { name: 'コメント' }),
     ).toHaveTextContent(COMMENT);
+  },
+});
+
+const LONG_PARAGRAPH = '横にスクロールするための長い段落。'.repeat(200);
+
+const inVerticalWriting = (Story: FC): ReactElement => (
+  <WritingModeProvider>
+    <WritingModeSwitcher />
+    <WritingModeContent>
+      <Story />
+    </WritingModeContent>
+  </WritingModeProvider>
+);
+
+// 正常系: 縦書きでは、入力欄を選んだ段落の左に出し、本文を横にスクロールしても段落の左に付いていく
+export const VerticalWriting = meta.story({
+  parameters: { vrt: { skip: true } },
+  decorators: [inVerticalWriting],
+  args: {
+    children: (
+      <>
+        {'\n'}
+        <p>{SENTENCE}</p>
+        {'\n'}
+        <p>{LONG_PARAGRAPH}</p>
+        {'\n'}
+      </>
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '縦書きで読む' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'レビュー' }),
+    );
+    const paragraph = canvas.getByText(SENTENCE);
+    await userEvent.pointer([
+      { keys: '[MouseLeft>]', target: paragraph, offset: 0 },
+      { offset: 5 },
+      { keys: '[/MouseLeft]' },
+    ]);
+    const card = await screen.findByRole('region', { name: '新しいコメント' });
+
+    await expect(
+      paragraph.getBoundingClientRect().left -
+        card.getBoundingClientRect().right,
+    ).toBe(8);
+
+    const region = canvas.getByRole('region', { name: '縦書き本文' });
+    region.scrollBy({ left: -100 });
+    await expect(region.scrollLeft).toBe(-100);
+    await waitFor(async () => {
+      await expect(
+        paragraph.getBoundingClientRect().left -
+          card.getBoundingClientRect().right,
+      ).toBe(8);
+    });
+  },
+});
+
+// 正常系: 縦書きで左の端の段落を選んでも、入力欄が見えるところまで本文を送る
+export const VerticalWritingAtLeftEnd = meta.story({
+  parameters: { vrt: { skip: true } },
+  decorators: [inVerticalWriting],
+  args: {
+    children: (
+      <>
+        {'\n'}
+        <p>{LONG_PARAGRAPH}</p>
+        {'\n'}
+        <p>{SENTENCE}</p>
+        {'\n'}
+      </>
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '縦書きで読む' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'レビュー' }),
+    );
+    const region = canvas.getByRole('region', { name: '縦書き本文' });
+    region.scrollLeft = region.clientWidth - region.scrollWidth;
+    const paragraph = canvas.getByText(SENTENCE);
+    await userEvent.pointer([
+      { keys: '[MouseLeft>]', target: paragraph, offset: 0 },
+      { offset: 5 },
+      { keys: '[/MouseLeft]' },
+    ]);
+    const card = await screen.findByRole('region', { name: '新しいコメント' });
+
+    await expect(card.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      region.getBoundingClientRect().left,
+    );
+    await expect(
+      paragraph.getBoundingClientRect().left -
+        card.getBoundingClientRect().right,
+    ).toBe(8);
   },
 });
