@@ -190,4 +190,4 @@ p:not(:first-child) {
 
 ## おわりに
 
-`background-clip: border-area`を使うと、角丸や破線のボーダーに、内側を透明にしたままグラデーションを付けられます。一括指定を使わずに書くときは`background-origin`を`border-box`にそろえ、内側を塗るときは一括指定の最後に色と`padding-box`を足します。
+`background-clip: border-area`を使うと、角丸や破線のボーダーに、内側を透明にしたままグラデーションを付けられます。`border-image`や背景の重ね塗りで描いていたボーダーは、この値で書き直せます。

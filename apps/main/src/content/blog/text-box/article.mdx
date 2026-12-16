@@ -415,4 +415,4 @@ figcaption {
 
 ## おわりに
 
-`text-box`は、フォントごとの数字を書かずに文字の上下の余白を削ります。ボタンに書くと、`padding`の値がそのままボーダーから文字までの距離になります。日本語の文字を中央に置くときも`cap alphabetic`を使います。flexやgridのコンテナに書いても何も削らないので、中のアイテムに書きます。
+`text-box`は、フォントごとの数字を書かずに文字の上下の余白を削ります。`line-height`や負の`margin`で調整していたボタンも、`text-box: trim-both cap alphabetic`を指定すると、上下と左右の`padding`をそろえられます。
