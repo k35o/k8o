@@ -13,6 +13,7 @@ import type {
 } from 'react';
 
 import type {
+  ReviewChange,
   ReviewTarget,
   ReviewThread,
 } from '@/features/blog-review/interface/review';
@@ -20,6 +21,8 @@ import type {
 import { isComposing } from './composition';
 import type { ReviewClient } from './review-client';
 import { placeOf } from './review-target';
+import { wordDiffOf } from './word-diff';
+import type { DiffPart } from './word-diff';
 
 import styles from './review-card.module.css';
 
@@ -199,6 +202,35 @@ const ReviewCard: FC<{
   );
 };
 
+const DiffPartView: FC<{ part: DiffPart }> = ({ part }) => {
+  switch (part.kind) {
+    case 'removed':
+      return <del className={styles.removed}>{part.text}</del>;
+    case 'added':
+      return <ins className={styles.added}>{part.text}</ins>;
+    case 'same':
+      return part.text;
+    default: {
+      const unexpected: never = part.kind;
+      throw new Error(`未対応の差分: ${String(unexpected)}`);
+    }
+  }
+};
+
+const ChangeList: FC<{ changes: readonly ReviewChange[] }> = ({ changes }) => (
+  <ol aria-label="直した所" className={styles.changes}>
+    {changes.map((change, index) => (
+      // oxlint-disable-next-line react/no-array-index-key -- 返事の直した所は並べ替わらず、同じ組が2つ並ぶこともあるので、順番で見分ける
+      <li className={styles.change} key={index}>
+        {wordDiffOf(change.before, change.after).map((part, partIndex) => (
+          // oxlint-disable-next-line react/no-array-index-key -- 差分の切れ目は直す前と後の文から決まり、並べ替わらない
+          <DiffPartView key={partIndex} part={part} />
+        ))}
+      </li>
+    ))}
+  </ol>
+);
+
 const textOf = (formData: FormData): string => {
   const value = formData.get('text');
   return typeof value === 'string' ? value.trim() : '';
@@ -343,6 +375,9 @@ export const ThreadCard: FC<{
         >
           <span className={styles.author}>{AUTHOR_LABEL[message.author]}</span>
           <p className={styles.messageText}>{message.text}</p>
+          {message.author === 'claude' && message.changes.length > 0 && (
+            <ChangeList changes={message.changes} />
+          )}
         </li>
       ))}
     </ol>

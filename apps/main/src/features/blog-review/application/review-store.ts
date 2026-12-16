@@ -12,7 +12,7 @@ import {
   parseReview,
   removeThread,
 } from './review.ts';
-import type { Review, ReviewTarget } from './review.ts';
+import type { Review, ReviewReply, ReviewTarget } from './review.ts';
 
 export const readReview = async (slug: string): Promise<Review> => {
   const value = await readReviewFile(slug);
@@ -49,10 +49,10 @@ export const addReviewMessage = (
 
 export const answerReviewThread = (
   slug: string,
-  { threadId, text }: MessageInput,
+  { threadId, text, changes }: MessageInput & ReviewReply,
 ): Promise<Review> =>
   updateReview(slug, (review) =>
-    answerThread(review, { threadId, text, now: new Date() }),
+    answerThread(review, { threadId, text, changes, now: new Date() }),
   );
 
 export const removeReviewThread = (
