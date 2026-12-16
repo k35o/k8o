@@ -22,11 +22,11 @@ catalog:
   '@k8ordo/state': 4.0.0
   '@k8ordo/ui': 4.0.0
   '@libsql/client': 0.18.0
-  '@storybook/addon-a11y': 11.0.0
-  '@storybook/addon-docs': 11.0.0
-  '@storybook/addon-vitest': 11.0.0
-  '@storybook/nextjs-vite': 11.0.0
-  '@storybook/react-vite': 11.0.0
+  '@storybook/addon-a11y': 11.0.3
+  '@storybook/addon-docs': 11.0.3
+  '@storybook/addon-vitest': 11.0.3
+  '@storybook/nextjs-vite': 11.0.3
+  '@storybook/react-vite': 11.0.3
   '@types/react': 19.3.3
   '@types/react-dom': 19.3.0
   '@typescript/typescript6': 6.0.2
@@ -42,7 +42,7 @@ catalog:
   oxc-transform-react: 0.158.0
   react: 19.3.1
   react-dom: 19.3.1
-  storybook: 11.0.0
+  storybook: 11.0.3
   storybook-addon-determinism: 0.3.0
   storybook-addon-mock-date: 4.0.0
   storybook-addon-vrt: 0.5.0
