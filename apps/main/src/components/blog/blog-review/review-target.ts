@@ -1,4 +1,9 @@
-import type { ReviewTarget } from '@/features/blog-review/interface/review';
+import type {
+  ReviewChange,
+  ReviewTarget,
+} from '@/features/blog-review/interface/review';
+
+import { renderedLinesOf } from './mdx-text';
 
 const CONTEXT_CHARS = 40;
 const EXCERPT_CHARS = 120;
@@ -142,6 +147,22 @@ const boundaryAt = (
   return null;
 };
 
+const rangeOf = (
+  nodes: readonly Text[],
+  start: number,
+  length: number,
+): Range | null => {
+  const from = boundaryAt(nodes, start);
+  const to = boundaryAt(nodes, start + length);
+  if (from === null || to === null) {
+    return null;
+  }
+  const range = document.createRange();
+  range.setStart(from.node, from.offset);
+  range.setEnd(to.node, to.offset);
+  return range;
+};
+
 const findTextRange = (
   root: Element,
   target: Extract<ReviewTarget, { kind: 'text' }>,
@@ -154,19 +175,9 @@ const findTextRange = (
     withContext === -1
       ? text.indexOf(target.quote)
       : withContext + target.prefix.length;
-  if (start === -1) {
-    return null;
-  }
-  const nodes = textNodesOf(root);
-  const from = boundaryAt(nodes, start);
-  const to = boundaryAt(nodes, start + target.quote.length);
-  if (from === null || to === null) {
-    return null;
-  }
-  const range = document.createRange();
-  range.setStart(from.node, from.offset);
-  range.setEnd(to.node, to.offset);
-  return range;
+  return start === -1
+    ? null
+    : rangeOf(textNodesOf(root), start, target.quote.length);
 };
 
 const findBlock = (
@@ -187,36 +198,69 @@ const headingNamed = (root: Element, heading: string): Element | null =>
     (element) => squash(element.textContent) === heading,
   ) ?? null;
 
+// 同じ文が記事に何度か出てくるときは、コメントした所の見出しより後を先に探す
+const findChangedRanges = (
+  root: Element,
+  heading: string | null,
+  changes: readonly ReviewChange[],
+): Range[] => {
+  const text = root.textContent;
+  const nodes = textNodesOf(root);
+  const headingElement = heading === null ? null : headingNamed(root, heading);
+  const from = headingElement === null ? 0 : offsetOf(root, headingElement, 0);
+  const startOf = (candidate: string): number => {
+    const near = text.indexOf(candidate, from);
+    return near === -1 ? text.indexOf(candidate) : near;
+  };
+  return changes.flatMap(({ after }) =>
+    renderedLinesOf(after).flatMap((line) => {
+      const start = startOf(line);
+      const range = start === -1 ? null : rangeOf(nodes, start, line.length);
+      return range === null ? [] : [range];
+    }),
+  );
+};
+
 export type ReviewPlace = {
   /** コメントを出す位置の目印にする、記事のブロックの要素 */
   anchor: Element;
-  /** 文へのコメントなら、選んだ文字列の範囲 */
+  /** 文へのコメントなら選んだ文字列の範囲。元の場所が直されて無くなったら、直したあとの文の範囲 */
   range: Range | null;
-  /** false なら直したあとで元の場所が見つからず、近くの見出しか冒頭を指している */
+  /** false なら直したあとで元の場所も直したあとの文も見つからず、近くの見出しか冒頭を指している */
   found: boolean;
+  /** Claude が直したあとの文のうち、今の本文で見つかった範囲 */
+  changed: Range[];
 };
 
-/** コメントの対象が今の本文のどこにあるか */
+/** コメントの対象が今の本文のどこにあるか。元の場所が直されて無くなったら、直したあとの文の所にする */
 export const placeOf = (
   root: Element,
   target: ReviewTarget,
+  changes: readonly ReviewChange[],
 ): ReviewPlace | null => {
+  const changed = findChangedRanges(root, target.heading, changes);
   if (target.kind === 'text') {
     const range = findTextRange(root, target);
     const anchor = range === null ? null : anchorOf(range.startContainer, root);
     if (range !== null && anchor !== null) {
-      return { anchor, range, found: true };
+      return { anchor, range, found: true, changed };
     }
   } else {
     const block = findBlock(root, target);
     if (block !== null) {
-      return { anchor: block, range: null, found: true };
+      return { anchor: block, range: null, found: true, changed };
     }
+  }
+  const last = changed.at(-1);
+  const anchor =
+    last === undefined ? null : anchorOf(last.startContainer, root);
+  if (last !== undefined && anchor !== null) {
+    return { anchor, range: last, found: true, changed };
   }
   const fallback =
     (target.heading === null ? null : headingNamed(root, target.heading)) ??
     root.firstElementChild;
   return fallback === null
     ? null
-    : { anchor: fallback, range: null, found: false };
+    : { anchor: fallback, range: null, found: false, changed };
 };

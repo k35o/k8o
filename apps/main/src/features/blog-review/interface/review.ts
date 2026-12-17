@@ -1,4 +1,5 @@
 export {
+  changesOf,
   parseReview,
   parseReviewReply,
   REVIEW_API_PATH,

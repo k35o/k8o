@@ -50,6 +50,12 @@
 }
 
 /* better-css-modules-disable-next-line pure/global -- CSS.highlights に JS から登録する名前と合わせる。Lightning CSS は ::highlight() の名前にもハッシュを付け、その名前を styles に出さない */
+:global(::highlight(blog-review-changed)) {
+  background-color: var(--color-bg-info);
+  text-decoration: underline var(--color-fg-info);
+}
+
+/* better-css-modules-disable-next-line pure/global -- CSS.highlights に JS から登録する名前と合わせる。Lightning CSS は ::highlight() の名前にもハッシュを付け、その名前を styles に出さない */
 :global(::highlight(blog-review-focus)) {
   background-color: var(--color-primary-bg-subtle);
   text-decoration: underline var(--color-primary-fg);

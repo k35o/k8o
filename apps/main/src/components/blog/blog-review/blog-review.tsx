@@ -16,6 +16,7 @@ import {
 import type { FC, PointerEvent, ReactNode, RefObject } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 
+import { changesOf } from '@/features/blog-review/interface/review';
 import type {
   Review,
   ReviewTarget,
@@ -34,6 +35,7 @@ const HIGHLIGHT = {
   open: 'blog-review-open',
   answered: 'blog-review-answered',
 } satisfies Record<ReviewThread['status'], string>;
+const CHANGED_HIGHLIGHT = 'blog-review-changed';
 const HOVER_ATTRIBUTE = 'data-review-hover';
 const THREAD_ATTRIBUTE = 'data-review-thread';
 
@@ -63,9 +65,14 @@ const showPopover = (element: HTMLElement | null): (() => void) | undefined => {
 
 const placedThreads = (root: Element, review: Review | null): Placed[] =>
   (review?.threads ?? []).flatMap((thread) => {
-    const place = placeOf(root, thread.target);
+    const place = placeOf(root, thread.target, changesOf(thread));
     return place === null ? [] : [{ thread, place }];
   });
+
+const markedRangesOf = ({ thread, place }: Placed): Range[] => [
+  ...(place.range === null ? [] : [place.range]),
+  ...(thread.status === 'answered' ? place.changed : []),
+];
 
 const inDocumentOrder = (a: Placed, b: Placed): number => {
   if (a.place.anchor === b.place.anchor) {
@@ -120,6 +127,14 @@ const useThreadMarks = (
           ),
         );
       }
+      const changed = new Highlight(
+        ...placed.flatMap(({ thread, place }) =>
+          thread.status === 'answered' ? place.changed : [],
+        ),
+      );
+      // 直したあとの文に元のコメントの範囲が重なったら、直したあとの色を見せる
+      changed.priority = 1;
+      CSS.highlights.set(CHANGED_HIGHLIGHT, changed);
       marked = placed.flatMap(({ thread, place }) => {
         if (place.range !== null) {
           return [];
@@ -140,6 +155,7 @@ const useThreadMarks = (
       unmark();
       CSS.highlights.delete(HIGHLIGHT.open);
       CSS.highlights.delete(HIGHLIGHT.answered);
+      CSS.highlights.delete(CHANGED_HIGHLIGHT);
     };
   }, [rootRef, review, reviewing]);
 };
@@ -256,10 +272,10 @@ export const BlogReview: FC<{ slug: string; children: ReactNode }> = ({
       ({ place }) => place.found,
     );
     const hit =
-      placed.find(
-        ({ place }) =>
-          place.range !== null &&
-          covers(place.range, event.clientX, event.clientY),
+      placed.find((item) =>
+        markedRangesOf(item).some((range) =>
+          covers(range, event.clientX, event.clientY),
+        ),
       ) ??
       placed.find(
         ({ place }) => place.range === null && place.anchor === block,
