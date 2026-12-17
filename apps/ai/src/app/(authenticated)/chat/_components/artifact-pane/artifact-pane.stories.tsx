@@ -158,7 +158,9 @@ export const SwitchesVersion = meta.story({
     await userEvent.click(canvas.getByRole('button', { name: '版 2' }));
     await userEvent.click(canvas.getByRole('menuitemradio', { name: '版 3' }));
     // 見出しは作り直さないので、選んだあともトリガーにフォーカスが戻る
-    await expect(canvas.getByRole('button', { name: '版 3' })).toHaveFocus();
+    await expect(
+      await canvas.findByRole('button', { name: '版 3' }),
+    ).toHaveFocus();
     // 別の版へ移ると、本体を作り直して生成 UI の入力を持ち越さない
     await expect(canvas.getByLabelText('キーワード')).toHaveValue('');
     await expect(
