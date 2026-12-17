@@ -103,7 +103,7 @@ const components: Components = {
   code: function MarkdownCode({ children }) {
     const inCodeBlock = use(InCodeBlockContext);
     return !inCodeBlock && typeof children === 'string' ? (
-      <Code>{children}</Code>
+      <Code previewColors>{children}</Code>
     ) : (
       <code>{children}</code>
     );
