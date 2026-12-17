@@ -22,6 +22,7 @@
     "@json-render/core": "0.23.2",
     "@json-render/react": "0.23.2",
     "@k8ordo/color-scheme": "catalog:",
+    "@k8ordo/field": "catalog:",
     "@k8ordo/i18n": "catalog:",
     "@k8ordo/state": "catalog:",
     "@k8ordo/ui": "catalog:",
