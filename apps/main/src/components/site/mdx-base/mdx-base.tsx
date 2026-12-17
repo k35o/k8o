@@ -92,7 +92,9 @@ const mdxBaseComponents: MDXComponents = {
           {children}
         </Anchor>
       ) : (
-        <Anchor href={href}>{children}</Anchor>
+        <Anchor href={href} openInNewTab>
+          {children}
+        </Anchor>
       )
     ) : (
       <p>{children}</p>
@@ -100,7 +102,7 @@ const mdxBaseComponents: MDXComponents = {
   p: ({ children }) => <p className={styles.paragraph}>{children}</p>,
   code: ({ children, ...props }) => {
     if (typeof children === 'string') {
-      return <Code>{children}</Code>;
+      return <Code previewColors>{children}</Code>;
     }
     return (
       <code {...props} className={styles.code}>

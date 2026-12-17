@@ -30,7 +30,7 @@ export const DemoResult: FC<Props> = ({
   actions,
   ref,
 }) => {
-  const { scheme } = useColorScheme();
+  const [{ scheme }] = useColorScheme();
   const [height, setHeight] = useState<number>();
   const [runCount, setRunCount] = useState(0);
 

@@ -31,7 +31,6 @@ export const SignInForm: FC = () => {
     <Button
       color="base"
       disabled={isPending}
-      fullWidth
       onClick={handleSignIn}
       startIcon={
         isPending ? (
@@ -41,6 +40,7 @@ export const SignInForm: FC = () => {
         )
       }
       variant="solid"
+      width="full"
     >
       {isPending ? 'ログイン中…' : 'GitHubでログイン'}
     </Button>

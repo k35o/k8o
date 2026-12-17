@@ -9,8 +9,16 @@
   /* better-css-modules-disable-next-line pure/important -- shiki が pre の style に書くテーマの背景より、スライドの面を勝たせる */
   background-color: var(--color-bg-subtle) !important;
 
-  :root[class~='dark'] & {
-    /* better-css-modules-disable-next-line pure/important -- dark では .dark .shiki がテーマの背景を !important で書くので、詳細度で勝つ */
+  /* dark では annotate.css の .shiki の規則がテーマの背景を !important で書くので、詳細度で勝つ */
+  :root[data-color-scheme='dark'] & {
+    /* better-css-modules-disable-next-line pure/important -- 上の理由で !important を重ねる */
     background-color: var(--color-bg-subtle) !important;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-color-scheme]) & {
+      /* better-css-modules-disable-next-line pure/important -- 上の理由で !important を重ねる */
+      background-color: var(--color-bg-subtle) !important;
+    }
   }
 }

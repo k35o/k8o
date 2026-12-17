@@ -10,7 +10,7 @@ const meta = preview.meta({
 export const Primary = meta.story({
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByRole('link', { name: 'RSSフィード' }),
+      canvas.getByRole('link', { name: 'RSSフィード 新しいタブで開きます' }),
     ).toHaveAttribute('href', '/blog/feed');
   },
 });

@@ -44,14 +44,11 @@ type ToolFrameProps = {
 
 export const ToolFrame: FC<ToolFrameProps> = ({ sidebar, children }) => {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [drawerKey, setDrawerKey] = useState(0);
-  // 枠ごと Activity で隠れると Modal の effect が止まって dialog を閉じないので、隠れるときに Drawer を作り直し、
-  // 開いた dialog を文書から外して inert のまま残さない。ふだんの開け閉めは Modal に close() させ、
-  // 閉じるアニメーションとメニューのボタンへのフォーカスの戻りを残す
+  // 枠ごと Activity で隠れたあと表示に戻ったとき、メニューを開いたまま出さない。ふだんの開け閉めは
+  // Modal に close() させ、閉じるアニメーションとメニューのボタンへのフォーカスの戻りを残す
   useLayoutEffect(
     () => () => {
       setMenuOpen(false);
-      setDrawerKey((key) => key + 1);
     },
     [],
   );
@@ -78,8 +75,7 @@ export const ToolFrame: FC<ToolFrameProps> = ({ sidebar, children }) => {
 
         <Drawer
           isOpen={menuOpen}
-          key={drawerKey}
-          onClose={menu.close}
+          onChange={setMenuOpen}
           side="left"
           title="k8o AI Studio"
         >

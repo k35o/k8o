@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronIcon } from '@k8ordo/ui/icons';
+import { ChevronDownIcon, ChevronRightIcon } from '@k8ordo/ui/icons';
 import { formatDate } from '@repo/helpers/date/format';
 import { useEffect, useEffectEvent, useId, useState } from 'react';
 import type { FC } from 'react';
@@ -47,7 +47,11 @@ const TopicItem: FC<{
         type="button"
       >
         <span className={styles.chevron}>
-          <ChevronIcon direction={isOpen ? 'down' : 'right'} size="sm" />
+          {isOpen ? (
+            <ChevronDownIcon size="sm" />
+          ) : (
+            <ChevronRightIcon size="sm" />
+          )}
         </span>
         <span className={styles.heading}>
           <span className={styles.headline}>

@@ -73,7 +73,9 @@ export const TalkCard: FC<{
             )}
           </Title>
           <p className={styles.event}>
-            <Anchor href={eventUrl}>{eventName}</Anchor>
+            <Anchor href={eventUrl} openInNewTab>
+              {eventName}
+            </Anchor>
           </p>
         </div>
         <div className={styles.details}>

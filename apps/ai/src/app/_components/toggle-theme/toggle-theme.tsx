@@ -8,13 +8,13 @@ import type { FC } from 'react';
 import styles from './toggle-theme.module.css';
 
 export const ToggleTheme: FC = () => {
-  const { scheme, setPreference } = useColorScheme();
+  const [{ scheme }, update] = useColorScheme();
 
   return (
     <IconButton
       label="テーマを切り替える"
       onClick={() => {
-        setPreference(scheme === 'dark' ? 'light' : 'dark');
+        update({ preference: scheme === 'dark' ? 'light' : 'dark' });
       }}
     >
       <span className={styles.moon}>

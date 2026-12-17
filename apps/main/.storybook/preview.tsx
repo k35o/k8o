@@ -1,6 +1,6 @@
-import { ColorSchemeProvider, colorSchemeState } from '@k8ordo/color-scheme';
+import { ColorSchemeProvider, defineColorScheme } from '@k8ordo/color-scheme';
 import type { ColorScheme } from '@k8ordo/color-scheme';
-import { resetStateRegistry } from '@k8ordo/state/testing';
+import { resetColorScheme } from '@k8ordo/color-scheme/testing';
 import { ToastProvider } from '@k8ordo/ui';
 import addonA11y from '@storybook/addon-a11y';
 // root entry ('@storybook/addon-docs') は 'mdx/types' への module augmentation で
@@ -43,10 +43,10 @@ export default definePreview({
 
   // Story は同じページで続けて実行されるため、前の Story で更新した @k8ordo/state の
   // 状態と、差し替えで読んだ api の値が残らないよう Story ごとに初期化する。テーマは
-  // localStorage に保存されるので、その行も消して toolbar と parameters のテーマから始める
+  // localStorage に保存されるので、resetColorScheme() でその行と <html> の印も消し、
+  // toolbar と parameters のテーマから始める。resetColorScheme() は @k8ordo/state の状態も空にする
   beforeEach: () => {
-    localStorage.removeItem(colorSchemeState.storageKey);
-    resetStateRegistry();
+    resetColorScheme();
     resetLiveSnapshots();
   },
 
@@ -92,7 +92,9 @@ export default definePreview({
 
       return (
         // 何も保存していないときは defaultPreference のテーマで描く
-        <ColorSchemeProvider defaultPreference={theme}>
+        <ColorSchemeProvider
+          scheme={defineColorScheme({ defaultPreference: theme })}
+        >
           <ToastProvider>
             <div className="story-canvas">
               <Background />

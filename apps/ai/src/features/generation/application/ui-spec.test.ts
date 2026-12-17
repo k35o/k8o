@@ -140,7 +140,7 @@ describe('settleUiSpec', () => {
           `${JSON.stringify(broken, null, 2)}\n\`\`\`\n\nUSER REQUEST: The generated UI spec is invalid.`,
         ),
         reason:
-          '[b0] Button: Unknown prop "bogus". Allowed props: label, variant, color, size, fullWidth, href.',
+          '[b0] Button: Unknown prop "bogus". Allowed props: label, variant, color, size, width, href.',
       });
     });
   });
@@ -164,7 +164,7 @@ describe('settleUiSpec', () => {
 
     it('検証の指摘は先頭の3件だけを理由に載せる', () => {
       const unknownProp = (key: string): string =>
-        `[${key}] Button: Unknown prop "bogus". Allowed props: label, variant, color, size, fullWidth, href.`;
+        `[${key}] Button: Unknown prop "bogus". Allowed props: label, variant, color, size, width, href.`;
 
       expect(
         settleUiSpec({

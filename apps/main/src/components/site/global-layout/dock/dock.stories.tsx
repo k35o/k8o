@@ -61,6 +61,6 @@ export const ClosesLabOnNavigate = meta.story({
       event.preventDefault();
     });
     await userEvent.click(link);
-    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(link).not.toBeVisible();
   },
 });

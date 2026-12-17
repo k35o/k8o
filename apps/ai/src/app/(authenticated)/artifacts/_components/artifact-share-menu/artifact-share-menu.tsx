@@ -154,7 +154,7 @@ export const ArtifactShareMenu: FC<ArtifactShareMenuProps> = ({
   return (
     <>
       <DropdownMenu.Root placement="bottom-end">
-        <DropdownMenu.IconTrigger
+        <DropdownMenu.Trigger
           icon={
             busy ? (
               <Spinner label="処理中" size="sm" />
@@ -164,6 +164,7 @@ export const ArtifactShareMenu: FC<ArtifactShareMenuProps> = ({
               <LockOpenIcon size="sm" />
             )
           }
+          iconOnly
           label={
             share === null
               ? '共有（非公開）'
@@ -188,7 +189,7 @@ export const ArtifactShareMenu: FC<ArtifactShareMenuProps> = ({
           </p>
         }
         isOpen={confirming}
-        onClose={closeConfirm}
+        onChange={setConfirming}
         title="非公開にしますか"
       >
         <div className={styles.confirmActions}>

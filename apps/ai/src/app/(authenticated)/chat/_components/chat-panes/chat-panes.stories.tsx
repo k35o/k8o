@@ -292,7 +292,7 @@ export const KeepsScrollAcrossTabs = meta.story({
     // 開いた直後は、中身の大きさが変わるたびに会話の底まで送られる。底を離れたと Conversation が
     // 気づくまで途中へ戻し直す。気づく前に隠すと、戻ったときに底へ送られる
     await waitFor(async () => {
-      log.scrollTo({ top: 100, behavior: 'instant' });
+      log.scrollTo({ top: -100, behavior: 'instant' });
       await expect(
         canvas.getByRole('button', { name: '最新のメッセージへ移動' }),
       ).toBeInTheDocument();
@@ -301,7 +301,7 @@ export const KeepsScrollAcrossTabs = meta.story({
     await expect(log).not.toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'チャット' }));
     await expect(log).toBeVisible();
-    await expect(log.scrollTop).toBe(100);
+    await expect(log.scrollTop).toBe(-100);
   },
 });
 

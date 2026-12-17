@@ -1,14 +1,14 @@
+import { field } from '@k8ordo/field';
 import { definePageState } from '@k8ordo/state';
-import * as z from 'zod/mini';
 
 // 表示する枚は fragment の #<番号>（1 始まり）。番号でない fragment と #0 も受けられるよう文字列のまま持ち、
 // slideIndexOf が読むときに解く
 export const slideDeckState = definePageState('slide-deck', {
-  url: z.object({
-    mode: z._default(z.enum(['viewer', 'presenter']), 'viewer'),
-    session: z._default(z.string(), ''),
-  }),
-  hash: z._default(z.string(), ''),
+  url: {
+    mode: field.enum(['viewer', 'presenter'], { default: 'viewer' }),
+    session: field.string(),
+  },
+  hash: field.string(),
 });
 
 const SLIDE_HASH = /^\d+$/u;

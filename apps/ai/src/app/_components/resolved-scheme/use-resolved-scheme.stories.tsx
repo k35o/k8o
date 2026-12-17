@@ -4,6 +4,8 @@ import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { expect, waitFor } from 'storybook/test';
 
+import { colorScheme } from '@/color-scheme';
+
 import preview from '../../../../.storybook/preview';
 import { useResolvedScheme } from './use-resolved-scheme';
 
@@ -26,11 +28,14 @@ export const NeverLightForDarkVisitor = meta.story({
   parameters: { theme: 'dark', vrt: { skip: true } },
   play: async ({ canvasElement }) => {
     await waitFor(async () => {
-      await expect(document.documentElement).toHaveClass('dark');
+      await expect(document.documentElement).toHaveAttribute(
+        'data-color-scheme',
+        'dark',
+      );
     });
     const rendered: Array<string | null> = [];
     const tree = (
-      <ColorSchemeProvider>
+      <ColorSchemeProvider scheme={colorScheme}>
         <Probe
           onRender={(scheme) => {
             rendered.push(scheme);

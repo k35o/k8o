@@ -1,17 +1,17 @@
+import { field } from '@k8ordo/field';
 import { definePageState } from '@k8ordo/state';
-import * as z from 'zod/mini';
 
-// 絞り込みの真偽値は文字列のまま持ち、readFlag で読む。z.stringbool は ?widely=1 を真に、
-// ?widely=abc を既定の真に読み、外に貼られたリンクでチェックの向きが変わる
+// 絞り込みの真偽値は文字列のまま持ち、readFlag で読む。field.boolean は ?widely=abc を既定の真に読み、
+// 外に貼られたリンクでチェックの向きが変わる
 export const browserSupportListState = definePageState('browser-support', {
-  url: z.object({
-    q: z._default(z.string(), ''),
-    widely: z._default(z.string(), 'true'),
-    newly: z._default(z.string(), 'true'),
-    limited: z._default(z.string(), 'true'),
-    recent: z._default(z.string(), 'false'),
-    year: z._default(z.string(), ''),
-  }),
+  url: {
+    q: field.string(),
+    widely: field.string({ default: 'true' }),
+    newly: field.string({ default: 'true' }),
+    limited: field.string({ default: 'true' }),
+    recent: field.string({ default: 'false' }),
+    year: field.string(),
+  },
 });
 
 export const readFlag = (value: string): boolean => value === 'true';

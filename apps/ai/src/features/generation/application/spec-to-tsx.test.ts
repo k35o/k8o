@@ -120,6 +120,7 @@ const FIELD_PROP_SAMPLES: Record<string, unknown> = {
   label: 'ラベル',
   helpText: '補足',
   disabled: true,
+  required: true,
   placeholder: '例',
   invalid: true,
   readOnly: true,
@@ -145,7 +146,7 @@ const FIELD_WIRING = {
   'aria-labelledby': 'field-label',
   disabled: true,
   invalid: false,
-  required: false,
+  required: true,
 };
 
 const renderedInputOf = (control: Rendered): Rendered => {
@@ -366,26 +367,6 @@ export default function Preview() {
       };
       expect(specToTsx(spec)).toContain(
         '<Switch label="同意する" name="agree" required />',
-      );
-    });
-
-    it('ListBox は label と options を持つ 1 つのタグにする', () => {
-      const spec: Spec = {
-        root: 'l',
-        elements: {
-          l: {
-            type: 'ListBox',
-            props: {
-              name: 'fruit',
-              label: '果物',
-              options: [{ value: 'apple', label: 'りんご' }],
-              defaultValue: 'apple',
-            },
-          },
-        },
-      };
-      expect(specToTsx(spec)).toContain(
-        '<ListBox label="果物" options={[{"value":"apple","label":"りんご"}]} defaultValue="apple" />',
       );
     });
 

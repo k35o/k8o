@@ -5,7 +5,7 @@ import { COLOR_REPLACEMENTS } from './theme.ts';
 import { annotateTransformer } from './transformer.ts';
 
 // ライトは one-light、ダークは従来の plastic。インラインstyleにはライト色を出し、
-// ダーク側は annotate.css の .dark ルールが --shiki-dark 変数で上書きする
+// ダーク側は annotate.css のダークの規則が --shiki-dark 変数で上書きする
 const rehypeCodeHighlight: typeof rehypeShiki = function () {
   const highlight = rehypeShiki.call(this, {
     themes: {

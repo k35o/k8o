@@ -21,7 +21,13 @@ export const BrowserSupportNoticeModal: FC<{
   onClose: () => void;
   minVersions: BrowserMinVersions;
 }> = ({ isOpen, onClose, minVersions }) => (
-  <Dialog isOpen={isOpen} onClose={onClose} title="対応ブラウザについて">
+  <Dialog
+    isOpen={isOpen}
+    onChange={(open) => {
+      if (!open) onClose();
+    }}
+    title="対応ブラウザについて"
+  >
     <div className={styles.root}>
       <p>
         このサイトは、Baseline（主要なブラウザで使える機能）に入った新しい機能を積極的に使っています。お使いのブラウザはその一部に対応していないため、表示が崩れたり、一部の機能が正しく動作しないことがあります。最新版に更新するか、推奨バージョン以降のブラウザをご利用ください。

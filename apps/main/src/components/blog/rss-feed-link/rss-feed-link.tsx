@@ -9,8 +9,7 @@ export const RssFeedLink: FC = () => (
     color="base"
     href="/blog/feed"
     label="RSSフィード"
-    rel="noopener noreferrer"
-    target="_blank"
+    openInNewTab
     variant="solid"
   >
     <RssIcon />

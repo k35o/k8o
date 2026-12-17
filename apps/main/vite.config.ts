@@ -4,7 +4,6 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import betterCssModules from '@better-css-modules/vite';
-import { colorSchemeScriptHash } from '@k8ordo/color-scheme';
 import { vercel } from '@k8ordo/framework/vercel';
 import { framework } from '@k8ordo/framework/vite';
 import mdx from '@mdx-js/rollup';
@@ -17,7 +16,6 @@ import type { Plugin, UserConfigFnPromise } from 'vite';
 import type * as demoDocument from './src/features/blog/application/demo-document.ts';
 import type * as demos from './src/features/blog/application/demos.ts';
 import floor from './src/features/browser-support/infrastructure/browser-min-versions.json' with { type: 'json' };
-import { COLOR_SCHEME_SCRIPT_OPTIONS } from './src/shared/site/color-scheme-script.ts';
 import { SITE_URL } from './src/shared/site/site-url.ts';
 import { blogDemoScripts, demoBundler } from './src/site/blog-demo-scripts.ts';
 import type { TsxDemo } from './src/site/blog-demo-scripts.ts';
@@ -113,10 +111,6 @@ const readDemoScriptHashes = async (): Promise<string[]> => {
   );
   return [...new Set(documents.flatMap(inlineScriptHashes))];
 };
-
-const colorSchemeHash = await colorSchemeScriptHash(
-  COLOR_SCHEME_SCRIPT_OPTIONS,
-);
 
 let pdfDecks: Promise<void> | undefined;
 
@@ -217,13 +211,12 @@ const config: UserConfigFnPromise = async ({ command, isPreview }) => ({
       // dev の HTML は <meta> の CSP を持たないので、例を束ねてハッシュを取るのはビルドのときだけ
       csp: pagePolicy(
         deployTarget,
-        colorSchemeHash,
         command === 'build' ? await readDemoScriptHashes() : [],
       ),
-    }),
-    vercel({
-      beforeFiles: BEFORE_FILES,
-      beforeNotFound: BEFORE_NOT_FOUND,
+      deploy: vercel({
+        beforeFiles: BEFORE_FILES,
+        beforeNotFound: BEFORE_NOT_FOUND,
+      }),
     }),
     betterCssModules(),
     blogDemoScripts(readTsxDemos, bundleTsxDemo),

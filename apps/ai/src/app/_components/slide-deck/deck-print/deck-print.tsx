@@ -13,25 +13,20 @@ import styles from './deck-print.module.css';
 
 // @page と body 直下の規則は文書全体に効くので、CSS Modules に置かず、印刷用のスライドを
 // 表示しているあいだだけ有効にする。hidden の Activity の中で描かれると ref が付かないので、
-// 切った状態（not all）で描き、ref が付いてから有効にする
+// 切った状態（not all）で描き、ref が付いてから有効にする。@k8ordo/ui は印刷でライトに戻すので、
+// スライドを画面の配色のまま刷るよう color-scheme の規則を画面と同じに書き直す
 const PRINT_RULES = `
 @page { size: 1280px 720px; margin: 0; }
 body > *:not([data-slide-print]) { display: none !important; }
+:root { color-scheme: light dark; }
+[data-color-scheme='light'] { color-scheme: light; }
+[data-color-scheme='dark'] { color-scheme: dark; }
 `;
 
 const enablePrintRules = (style: HTMLStyleElement): (() => void) => {
   style.media = 'print';
   return () => {
     style.media = 'not all';
-  };
-};
-
-// print-as-shown は、それを含む .dark（<html>）の印刷の色を文書全体で dark のまま残す。
-// 隠れた画面のポータルも body に残るので、印刷の規則と同じく ref が付いているあいだだけ付ける
-const markPrintAsShown = (root: HTMLDivElement): (() => void) => {
-  root.classList.add('print-as-shown');
-  return () => {
-    root.classList.remove('print-as-shown');
   };
 };
 
@@ -47,11 +42,7 @@ const DeckPrintPortal: FC<DeckPrintProps> = ({ slides }) => {
       <style media="not all" ref={enablePrintRules}>
         {PRINT_RULES}
       </style>
-      <div
-        className={styles.root}
-        data-slide-print="true"
-        ref={markPrintAsShown}
-      >
+      <div className={styles.root} data-slide-print="true">
         {slides.map((slide, index) => (
           // スライドは並び替わらないため index を key に使う
           <div className={styles.page} key={index}>

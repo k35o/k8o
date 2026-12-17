@@ -91,12 +91,12 @@ const EmptyState: FC<EmptyStateProps> = ({
           </p>
           <RadioCard
             aria-labelledby={modelLabelId}
-            name="model"
-            onChange={(value) => {
+            changeAction={(value) => {
               if (isGenerationModel(value)) {
                 onSelectModel(value);
               }
             }}
+            name="model"
             options={MODEL_OPTIONS}
             value={model}
           />
