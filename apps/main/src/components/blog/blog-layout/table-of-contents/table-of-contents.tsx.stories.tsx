@@ -98,7 +98,7 @@ export const ClosesOnNavigate = meta.story({
     // vitest のブラウザの殻は <base target="_parent"> を置き、リンクが親の枠を移して試験が切れる
     link.setAttribute('target', '_self');
     await userEvent.click(link);
-    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(link).not.toBeVisible();
   },
 });
 

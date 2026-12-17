@@ -124,6 +124,15 @@ const ChatViewWithDraft: FC<ComponentProps<typeof ChatView>> = ({
   );
 };
 
+// Reasoning と ToolInvocation の見出しは <summary> で、名前の文字はその中の要素にあるので、見出しまで辿る
+const summaryOf = (element: HTMLElement): HTMLElement => {
+  const summary = element.closest('summary');
+  if (summary === null) {
+    throw new Error('見出しの外の文字です');
+  }
+  return summary;
+};
+
 const meta = preview.meta({
   component: ChatView,
   render: (args) => <ChatViewWithDraft {...args} />,
@@ -182,15 +191,9 @@ export const Conversation = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText('a11y の記事を教えて')).toBeInTheDocument();
-    await expect(
-      canvas.getByRole('button', { name: '思考の過程' }),
-    ).toBeInTheDocument();
-    await expect(
-      canvas.getByRole('button', { name: /list_blogs/u }),
-    ).toBeInTheDocument();
-    await expect(
-      canvas.getByRole('button', { name: /read_blog/u }),
-    ).toBeInTheDocument();
+    await expect(canvas.getByText('思考の過程')).toBeInTheDocument();
+    await expect(summaryOf(canvas.getByText('list_blogs'))).toBeInTheDocument();
+    await expect(summaryOf(canvas.getByText('read_blog'))).toBeInTheDocument();
     await expect(canvas.getByText('ariaNotify()').tagName).toBe('STRONG');
     await expect(canvas.queryByRole('radio')).not.toBeInTheDocument();
   },
@@ -200,7 +203,7 @@ export const Streaming = meta.story({
   args: { messages: [question, streamingAnswer], status: 'streaming' },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const tool = canvas.getByRole('button', { name: /read_blog/u });
+    const tool = summaryOf(canvas.getByText('read_blog'));
     await expect(within(tool).getByRole('status')).toBeInTheDocument();
     await userEvent.click(canvas.getByRole('button', { name: '停止' }));
     await expect(args.onStop).toHaveBeenCalledOnce();
@@ -266,7 +269,7 @@ export const ServerRunningAfterPartialReply = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     // 受信は切れても、サーバーで続いている tool の呼び出しは止まったように描かない
-    const tool = canvas.getByRole('button', { name: /read_blog/u });
+    const tool = summaryOf(canvas.getByText('read_blog'));
     await expect(within(tool).getByRole('status')).toBeInTheDocument();
     await expect(
       canvas.getByRole('status', {
@@ -308,9 +311,7 @@ export const Stopping = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     // 途中までの返答は残し、その下でサーバーの生成が止まるのを待つ
-    await expect(
-      canvas.getByRole('button', { name: /read_blog/u }),
-    ).toBeInTheDocument();
+    await expect(summaryOf(canvas.getByText('read_blog'))).toBeInTheDocument();
     await expect(
       canvas.getByRole('status', { name: '停止しています…' }),
     ).toBeInTheDocument();

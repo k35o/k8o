@@ -401,6 +401,15 @@ const artifactsOf = (
     ]),
   );
 
+// Reasoning と ToolInvocation の見出しは <summary> で、名前の文字はその中の要素にあるので、見出しまで辿る
+const summaryOf = (element: HTMLElement): HTMLElement => {
+  const summary = element.closest('summary');
+  if (summary === null) {
+    throw new Error('見出しの外の文字です');
+  }
+  return summary;
+};
+
 const meta = preview.meta({
   component: AgentMessage,
   // propより狭い型（null）のままargsを推論させると meta.storyの型推論が壊れるため、
@@ -433,13 +442,9 @@ export const Answer = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     // 中身が空の reasoning は描かない
-    await expect(
-      canvas.getAllByRole('button', { name: '思考の過程' }),
-    ).toHaveLength(1);
-    await expect(
-      canvas.getByRole('button', { name: /list_blogs/u }),
-    ).toBeInTheDocument();
-    await userEvent.click(canvas.getByRole('button', { name: /read_blog/u }));
+    await expect(canvas.getAllByText('思考の過程')).toHaveLength(1);
+    await expect(summaryOf(canvas.getByText('list_blogs'))).toBeInTheDocument();
+    await userEvent.click(summaryOf(canvas.getByText('read_blog')));
     await expect(
       canvas.getByText('記事が見つかりません: missing'),
     ).toBeVisible();
@@ -475,10 +480,8 @@ export const Streaming = meta.story({
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole('button', { name: '思考中…' }),
-    ).toBeInTheDocument();
-    const tool = canvas.getByRole('button', { name: /read_blog/u });
+    await expect(canvas.getByText('思考中…')).toBeInTheDocument();
+    const tool = summaryOf(canvas.getByText('read_blog'));
     await expect(within(tool).getByRole('status')).toBeInTheDocument();
   },
 });
@@ -496,10 +499,8 @@ export const Stopped = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     // 受信していない返答は、保存された state が streaming のままでも思考中にしない
-    await expect(
-      canvas.getByRole('button', { name: '思考の過程' }),
-    ).toBeInTheDocument();
-    const tool = canvas.getByRole('button', { name: /read_blog/u });
+    await expect(canvas.getByText('思考の過程')).toBeInTheDocument();
+    const tool = summaryOf(canvas.getByText('read_blog'));
     await expect(within(tool).queryByRole('status')).not.toBeInTheDocument();
     await userEvent.click(tool);
     await expect(canvas.getByText('完了する前に止まりました')).toBeVisible();
@@ -515,10 +516,8 @@ export const ServerRunning = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     // 受信していないので思考中にはしないが、サーバーで続いている tool の呼び出しは進行中にする
-    await expect(
-      canvas.getByRole('button', { name: '思考の過程' }),
-    ).toBeInTheDocument();
-    const tool = canvas.getByRole('button', { name: /read_blog/u });
+    await expect(canvas.getByText('思考の過程')).toBeInTheDocument();
+    const tool = summaryOf(canvas.getByText('read_blog'));
     await expect(within(tool).getByRole('status')).toBeInTheDocument();
     await userEvent.click(tool);
     await expect(
@@ -660,9 +659,7 @@ export const WithheldGithubOutput = meta.story({
   args: { message: withheldGithubAnswer },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole('button', { name: /read_github_file/u }),
-    );
+    await userEvent.click(summaryOf(canvas.getByText('read_github_file')));
     // 出力は保存した決まった文になるが、何を読んだか（入力）は残る
     await expect(canvas.getByText(WITHHELD_OUTPUT_TEXT)).toBeVisible();
     await expect(canvas.getByText(/apps\/ai\/src\/proxy\.ts/u)).toBeVisible();
@@ -676,12 +673,12 @@ export const LiveWebOutputs = meta.story({
   args: { message: liveWebAnswer },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const [search, failedSearch] = canvas.getAllByRole('button', {
-      name: /web_search/u,
-    });
-    const [fetched, fetchedPdf] = canvas.getAllByRole('button', {
-      name: /web_fetch/u,
-    });
+    const [search, failedSearch] = canvas
+      .getAllByText('web_search')
+      .map(summaryOf);
+    const [fetched, fetchedPdf] = canvas
+      .getAllByText('web_fetch')
+      .map(summaryOf);
     if (
       search === undefined ||
       failedSearch === undefined ||
@@ -722,8 +719,8 @@ export const WithheldWebCalls = meta.story({
   args: { message: withheldWebAnswer },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const search = canvas.getByRole('button', { name: /web_search/u });
-    const fetched = canvas.getByRole('button', { name: /web_fetch/u });
+    const search = summaryOf(canvas.getByText('web_search'));
+    const fetched = summaryOf(canvas.getByText('web_fetch'));
     // 呼び出しだけのパーツも、止まって待っている表示にせず、保存していないことを出す
     await expect(within(search).queryByRole('status')).not.toBeInTheDocument();
     await userEvent.click(search);
@@ -750,7 +747,7 @@ export const RunningWebCall = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     // 受信している途中の呼び出しは、結果を待っている表示にする
-    const search = canvas.getByRole('button', { name: /web_search/u });
+    const search = summaryOf(canvas.getByText('web_search'));
     await expect(within(search).getByRole('status')).toBeInTheDocument();
     await userEvent.click(search);
     await expect(
