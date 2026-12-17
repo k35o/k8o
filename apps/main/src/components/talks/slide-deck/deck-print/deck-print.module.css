@@ -13,7 +13,7 @@
 
   .root {
     display: block;
-    /* スライドの背景も刷る。dark の色のまま刷れるのは root の print-as-shown による（deck-print.tsx）。
+    /* スライドの背景も刷る。dark の色のまま刷れるのは deck-print.tsx の <style> が color-scheme を書き直すことによる。
        Chrome/Edge/Opera は v136 未満だと無印プロパティ未対応なので -webkit- も併記する。 */
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;

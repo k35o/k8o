@@ -18,11 +18,17 @@ export const ClickToggle = meta.story({
     const toggleButton = canvas.getByRole('button', {
       name: 'テーマを切り替える',
     });
-    await expect(document.documentElement).not.toHaveClass('dark');
+    await expect(document.documentElement).toHaveAttribute(
+      'data-color-scheme',
+      'light',
+    );
     await userEvent.click(toggleButton);
 
     await waitFor(async () => {
-      await expect(document.documentElement).toHaveClass('dark');
+      await expect(document.documentElement).toHaveAttribute(
+        'data-color-scheme',
+        'dark',
+      );
     });
   },
 });
@@ -30,13 +36,19 @@ export const ClickToggle = meta.story({
 export const ClickToggleFromDark = meta.story({
   parameters: { theme: 'dark' },
   play: async ({ canvas, userEvent }) => {
-    await expect(document.documentElement).toHaveClass('dark');
+    await expect(document.documentElement).toHaveAttribute(
+      'data-color-scheme',
+      'dark',
+    );
     await userEvent.click(
       canvas.getByRole('button', { name: 'テーマを切り替える' }),
     );
 
     await waitFor(async () => {
-      await expect(document.documentElement).not.toHaveClass('dark');
+      await expect(document.documentElement).toHaveAttribute(
+        'data-color-scheme',
+        'light',
+      );
     });
   },
 });

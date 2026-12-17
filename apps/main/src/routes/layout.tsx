@@ -1,7 +1,6 @@
 import '@fontsource-variable/m-plus-2';
 import '@/styles/globals.css';
 import mPlus2LatinUrl from '@fontsource-variable/m-plus-2/files/m-plus-2-latin-wght-normal.woff2?url';
-import { ColorSchemeProvider, ColorSchemeScript } from '@k8ordo/color-scheme';
 import type { LayoutProps } from '@k8ordo/framework';
 import { ToastProvider } from '@k8ordo/ui';
 import type { ReactNode } from 'react';
@@ -13,7 +12,6 @@ import { OfflineNotice } from '@/components/site/offline-notice/offline-notice';
 import { RootErrorBoundary } from '@/components/site/root-error-boundary/root-error-boundary';
 import { ServiceWorkerRegister } from '@/components/site/service-worker-register/service-worker-register';
 import { getBrowserMinVersions } from '@/features/browser-support/interface/queries';
-import { COLOR_SCHEME_SCRIPT_OPTIONS } from '@/shared/site/color-scheme-script';
 
 // CSS Modules の型は __generated__ を rootDirs で重ねて引くので、@/ ではなく相対で import する
 import styles from '../components/site/root-layout.module.css';
@@ -32,12 +30,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>): ReactNode {
   });
 
   return (
-    // ColorSchemeScript が hydrate の前に dark のクラスを付けるので、html の
-    // 属性だけはサーバーの出力と一致しない
-    <html lang="ja" suppressHydrationWarning>
+    <html lang="ja">
       <head>
         <meta charSet="utf-8" />
-        <ColorSchemeScript {...COLOR_SCHEME_SCRIPT_OPTIONS} />
         <meta content="width=device-width, initial-scale=1" name="viewport" />
         <meta content="k8o" name="application-name" />
         <meta content="k8o" name="author" />
@@ -68,15 +63,13 @@ export default function RootLayout({ children }: LayoutProps<'/'>): ReactNode {
       </head>
       <body className={styles.body}>
         <RootErrorBoundary>
-          <ColorSchemeProvider>
-            <ToastProvider>
-              <GlobalLayout minVersions={getBrowserMinVersions()}>
-                {/* ページを移っても縦書きの切り替えを保つため、/blog の layout ではなくルートに置く */}
-                <WritingModeProvider>{children}</WritingModeProvider>
-              </GlobalLayout>
-              <OfflineNotice />
-            </ToastProvider>
-          </ColorSchemeProvider>
+          <ToastProvider>
+            <GlobalLayout minVersions={getBrowserMinVersions()}>
+              {/* ページを移っても縦書きの切り替えを保つため、/blog の layout ではなくルートに置く */}
+              <WritingModeProvider>{children}</WritingModeProvider>
+            </GlobalLayout>
+            <OfflineNotice />
+          </ToastProvider>
           <ServiceWorkerRegister />
         </RootErrorBoundary>
         {/* /_vercel/speed-insights/script.js は Vercel だけが配るので、vite dev では読まない */}

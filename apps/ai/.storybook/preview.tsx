@@ -15,14 +15,14 @@ import './preview.css';
 
 const ApplyThemeByStorybook: FC<{ theme: string }> = memo(
   function ApplyThemeByStorybook({ theme }) {
-    const { preference, setPreference } = useColorScheme();
+    const [{ preference }, update] = useColorScheme();
     const wanted = theme === 'dark' ? 'dark' : 'light';
 
     useEffect(() => {
       if (preference !== wanted) {
-        setPreference(wanted);
+        update({ preference: wanted });
       }
-    }, [wanted, preference, setPreference]);
+    }, [wanted, preference, update]);
 
     return null;
   },

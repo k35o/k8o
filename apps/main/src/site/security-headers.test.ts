@@ -139,29 +139,18 @@ describe('DEMO_META_CONTENT_SECURITY_POLICY', () => {
 });
 
 describe('pagePolicy', () => {
-  const themeHash = "'sha256-theme'";
-
   describe('正常系', () => {
-    it('inline の script は、テーマのハッシュでだけ許し、外は GA のスクリプトだけを読む', () => {
-      expect(pagePolicy('production', themeHash, [])).toStrictEqual({
-        'script-src': [
-          "'self'",
-          "'sha256-theme'",
-          'https://www.googletagmanager.com',
-        ],
+    it('外は GA のスクリプトだけを読む', () => {
+      expect(pagePolicy('production', [])).toStrictEqual({
+        'script-src': ['https://www.googletagmanager.com'],
       });
     });
 
-    it('記事の動く例の文書の inline の script も、ハッシュで許す', () => {
+    it('記事の動く例の文書の inline の script は、ハッシュで許す', () => {
       expect(
-        pagePolicy('production', themeHash, [
-          "'sha256-bridge'",
-          "'sha256-demo'",
-        ]),
+        pagePolicy('production', ["'sha256-bridge'", "'sha256-demo'"]),
       ).toStrictEqual({
         'script-src': [
-          "'self'",
-          "'sha256-theme'",
           "'sha256-bridge'",
           "'sha256-demo'",
           'https://www.googletagmanager.com',
@@ -170,10 +159,8 @@ describe('pagePolicy', () => {
     });
 
     it('preview は、Vercel が差し込む Toolbar のスクリプトも許す', () => {
-      expect(pagePolicy('preview', themeHash, [])).toStrictEqual({
+      expect(pagePolicy('preview', [])).toStrictEqual({
         'script-src': [
-          "'self'",
-          "'sha256-theme'",
           'https://www.googletagmanager.com',
           'https://vercel.live',
         ],

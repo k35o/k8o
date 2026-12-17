@@ -1,5 +1,5 @@
 /* 月と太陽を重ねて置き、テーマに応じて回転しながら入れ替える。
-   CSS Modules は .dark をローカル化するので、テーマを持つ html の class 属性で見る */
+   配色を固定していないときは OS の設定に従うので、固定の印と prefers-color-scheme の両方で見る */
 .moon {
   width: calc(var(--spacing) * 8);
   height: calc(var(--spacing) * 8);
@@ -11,9 +11,16 @@
     transition-property: none;
   }
 
-  :root[class~='dark'] & {
+  :root[data-color-scheme='dark'] & {
     scale: 0;
     rotate: 90deg;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-color-scheme]) & {
+      scale: 0;
+      rotate: 90deg;
+    }
   }
 }
 
@@ -31,8 +38,15 @@
     transition-property: none;
   }
 
-  :root[class~='dark'] & {
+  :root[data-color-scheme='dark'] & {
     scale: 1;
     rotate: 0deg;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-color-scheme]) & {
+      scale: 1;
+      rotate: 0deg;
+    }
   }
 }

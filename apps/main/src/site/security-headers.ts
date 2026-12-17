@@ -79,19 +79,13 @@ export const DEMO_META_CONTENT_SECURITY_POLICY = toHeaderValue([
   "form-action 'none'",
 ]);
 
-// framework() が書き出す各ページの <meta> の CSP。framework は payload と React の inline の script の
-// ハッシュを足すので、ここにはアプリの inline の script（テーマ）のハッシュを渡す。記事の動く例の文書は
-// iframe の srcdoc で記事の CSP を引き継ぐので、例の文書の inline の script のハッシュも渡す。router は
-// ページを読み直さずに移り、最初に読んだページの <meta> が残るので、例の無いページにも同じものを書く
+// framework() が書き出す各ページの <meta> の CSP。framework は自分の書く inline の script のハッシュを足すので、
+// ここには記事の動く例の文書の inline の script のハッシュを渡す。例の文書は iframe の srcdoc で記事の CSP を
+// 引き継ぐ。router はページを読み直さずに移り、最初に読んだページの <meta> が残るので、例の無いページにも
+// 同じものを書く
 export const pagePolicy = (
   environment: DeployTarget,
-  colorSchemeScriptHash: string,
   demoScriptHashes: readonly string[],
 ): Readonly<Record<string, readonly string[]>> => ({
-  'script-src': [
-    "'self'",
-    colorSchemeScriptHash,
-    ...demoScriptHashes,
-    ...scriptHostsOf(environment),
-  ],
+  'script-src': [...demoScriptHashes, ...scriptHostsOf(environment)],
 });

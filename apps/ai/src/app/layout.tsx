@@ -3,6 +3,8 @@ import { cn } from '@repo/helpers/cn';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
+import { colorScheme } from '@/color-scheme';
+
 import { AppProvider } from './_providers/app';
 
 import '@/i18n';
@@ -32,7 +34,7 @@ export default function RootLayout({
   return (
     <html lang="ja" suppressHydrationWarning>
       <head>
-        <ColorSchemeScript />
+        <ColorSchemeScript scheme={colorScheme} />
       </head>
       <body className={cn(mPlus2.variable, notoSansJp.variable, styles.body)}>
         <AppProvider>{children}</AppProvider>

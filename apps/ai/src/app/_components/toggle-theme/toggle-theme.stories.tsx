@@ -20,13 +20,13 @@ export const Default = meta.story({
   },
 });
 
-// color-scheme は inline では書かれず、@k8ordo/ui の CSS が class から決める
+// color-scheme は inline では書かれず、@k8ordo/ui の CSS が data-color-scheme から決める
 export const Dark = meta.story({
   parameters: { theme: 'dark' },
   play: async () => {
     const root = document.documentElement;
     await waitFor(async () => {
-      await expect(root).toHaveClass('dark');
+      await expect(root).toHaveAttribute('data-color-scheme', 'dark');
     });
     await expect(root.style.colorScheme).toBe('');
     await expect(getComputedStyle(root).colorScheme).toBe('dark');
