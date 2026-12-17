@@ -213,10 +213,10 @@ const config: UserConfigFnPromise = async ({ command, isPreview }) => ({
         deployTarget,
         command === 'build' ? await readDemoScriptHashes() : [],
       ),
-    }),
-    vercel({
-      beforeFiles: BEFORE_FILES,
-      beforeNotFound: BEFORE_NOT_FOUND,
+      deploy: vercel({
+        beforeFiles: BEFORE_FILES,
+        beforeNotFound: BEFORE_NOT_FOUND,
+      }),
     }),
     betterCssModules(),
     blogDemoScripts(readTsxDemos, bundleTsxDemo),
