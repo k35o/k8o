@@ -37,6 +37,7 @@ export const FORM_CONTROL_PROPS: ReadonlySet<string> = new Set([
   'label',
   'helpText',
   'disabled',
+  'required',
 ]);
 
 // renderers が FormControl の renderInput で描く入力欄。値はその入力欄が自分でグループになるか
@@ -48,7 +49,6 @@ export const FORM_CONTROL_FIELDS = {
   NumberField: false,
   Slider: false,
   Select: false,
-  Autocomplete: false,
   Radio: true,
   RadioCard: true,
   CheckboxCard: true,
@@ -63,6 +63,7 @@ const TEXT_INPUT_PROPS = [
   'placeholder',
   'defaultValue',
   'invalid',
+  'required',
 ] as const;
 const NUMBER_INPUT_PROPS = [
   'label',
@@ -83,6 +84,7 @@ const OPTION_INPUT_PROPS = [
   'options',
   'defaultValue',
   'invalid',
+  'required',
 ] as const;
 
 // emitElement が attrs() でそのまま JSX 属性へ変換する prop。
@@ -91,7 +93,7 @@ export const CONVERTED_PROPS = {
   Stack: ['direction', 'gap', 'padding', 'align', 'justify'],
   Grid: ['cols', 'minItemSize', 'gap'],
   Card: ['variant', 'width', 'href'],
-  Button: ['color', 'variant', 'size', 'fullWidth', 'href'],
+  Button: ['color', 'variant', 'size', 'width', 'href'],
   Heading: ['level', 'lineClamp'],
   Badge: ['label', 'tone', 'variant', 'size'],
   Alert: ['tone', 'message'],
@@ -101,15 +103,22 @@ export const CONVERTED_PROPS = {
   Progress: ['value', 'max', 'min', 'label'],
   Avatar: ['name', 'src', 'alt', 'fallback', 'size'],
   Anchor: ['href', 'openInNewTab'],
-  Code: [],
+  Code: ['previewColors'],
   Icon: ['size'],
   IconButton: ['label', 'color', 'size', 'variant'],
   TextField: [...TEXT_INPUT_PROPS, 'readOnly', 'type'],
   Textarea: [...TEXT_INPUT_PROPS, 'readOnly', 'rows', 'autoResize'],
   PasswordInput: TEXT_INPUT_PROPS,
-  NumberField: NUMBER_INPUT_PROPS,
+  NumberField: [...NUMBER_INPUT_PROPS, 'required'],
   Slider: NUMBER_INPUT_PROPS,
-  Checkbox: ['label', 'name', 'defaultChecked', 'disabled', 'helpText'],
+  Checkbox: [
+    'label',
+    'name',
+    'defaultChecked',
+    'disabled',
+    'helpText',
+    'required',
+  ],
   Switch: [
     'label',
     'name',
@@ -119,13 +128,26 @@ export const CONVERTED_PROPS = {
     'required',
     'helpText',
   ],
-  Radio: ['label', 'helpText', 'disabled', 'name', 'options', 'defaultValue'],
+  Radio: [
+    'label',
+    'helpText',
+    'disabled',
+    'name',
+    'options',
+    'defaultValue',
+    'required',
+  ],
   RadioCard: OPTION_INPUT_PROPS,
   CheckboxCard: OPTION_INPUT_PROPS,
-  CheckboxGroup: ['label', 'helpText', 'name', 'options', 'defaultValue'],
-  Select: OPTION_INPUT_PROPS,
-  Autocomplete: OPTION_INPUT_PROPS,
-  ListBox: ['label', 'options', 'defaultValue'],
+  CheckboxGroup: [
+    'label',
+    'helpText',
+    'name',
+    'options',
+    'defaultValue',
+    'required',
+  ],
+  Select: [...OPTION_INPUT_PROPS, 'placeholder'],
   Form: [],
 } as const satisfies Record<string, readonly string[]>;
 
@@ -144,8 +166,6 @@ export const EXCLUDED_PROPS = {
   // アイコンコンポーネント名へ（iconComponentOf）
   Icon: ['name'],
   IconButton: ['icon'],
-  // 実 ListBox に name が無く renderers も渡していない
-  ListBox: ['name'],
 } as const satisfies Partial<
   Record<keyof typeof CONVERTED_PROPS, readonly string[]>
 >;
@@ -350,8 +370,7 @@ const emitElement = (el: UIElement, ctx: Ctx): string[] => {
     case 'Progress':
     case 'Avatar':
     case 'Checkbox':
-    case 'Switch':
-    case 'ListBox': {
+    case 'Switch': {
       ctx.imports.add(el.type);
       return [`<${el.type}${attrs(el, CONVERTED_PROPS[el.type], ctx)} />`];
     }
@@ -363,7 +382,9 @@ const emitElement = (el: UIElement, ctx: Ctx): string[] => {
     }
     case 'Code': {
       ctx.imports.add('Code');
-      return [`<Code>{${JSON.stringify(textProp(el, 'code', ctx))}}</Code>`];
+      return [
+        `<Code${attrs(el, CONVERTED_PROPS.Code, ctx)}>{${JSON.stringify(textProp(el, 'code', ctx))}}</Code>`,
+      ];
     }
     case 'Icon': {
       const name = textProp(el, 'name', ctx);

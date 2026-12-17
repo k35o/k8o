@@ -105,7 +105,7 @@ const RECOMMENDED: Spec = {
       props: {
         label: '手順',
         steps: [{ label: '入力' }, { label: '確認' }],
-        current: 0,
+        value: 0,
         orientation: 'vertical',
       },
     },
