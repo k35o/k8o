@@ -6,7 +6,10 @@ import {
   parseReview,
   REVIEW_API_PATH,
 } from '@/features/blog-review/interface/review';
-import type { Review } from '@/features/blog-review/interface/review';
+import type {
+  Review,
+  ReviewThread,
+} from '@/features/blog-review/interface/review';
 
 import preview from '../../../../.storybook/preview';
 import { WritingModeContent } from '../blog-layout/writing-mode/writing-mode-content';
@@ -385,5 +388,104 @@ export const VerticalWritingAtLeftEnd = meta.story({
       paragraph.getBoundingClientRect().left -
         card.getBoundingClientRect().right,
     ).toBe(8);
+  },
+});
+
+const CHANGED_PARAGRAPH = (
+  <p>
+    外側のクリックで閉じたいときは、<code>click</code>
+    イベントを調べて書きます。
+  </p>
+);
+
+const ANSWERED_THREAD: ReviewThread = {
+  id: 'thread-answered',
+  target: {
+    kind: 'text',
+    context: 'prose',
+    quote: '閉じるダイアログは',
+    prefix: '外側のクリックで',
+    suffix: '、clickイベントを調べて書きます。',
+    heading: 'はじめに',
+  },
+  status: 'answered',
+  messages: [
+    {
+      author: 'owner',
+      text: '主語を短くしたい',
+      createdAt: '2026-12-16T00:00:00.000Z',
+    },
+    {
+      author: 'claude',
+      text: '主語を「閉じたいときは」に縮めました。',
+      createdAt: '2026-12-16T00:01:00.000Z',
+      changes: [
+        {
+          before:
+            '外側のクリックで閉じるダイアログは、`click`イベントを調べて書きます。',
+          after:
+            '外側のクリックで閉じたいときは、`click`イベントを調べて書きます。',
+        },
+      ],
+    },
+  ],
+};
+
+// 光らせた文に当たったかは押した位置で見るので、座標を 0 のまま送る userEvent.click ではなく、真ん中を押す
+const centerOf = (element: Element): { clientX: number; clientY: number } => {
+  const { left, top, width, height } = element.getBoundingClientRect();
+  return { clientX: left + width / 2, clientY: top + height / 2 };
+};
+
+const answeredArticle = {
+  children: (
+    <>
+      {'\n'}
+      <h2>はじめに</h2>
+      {'\n'}
+      {CHANGED_PARAGRAPH}
+      {'\n'}
+      <p>{NEXT_SENTENCE}</p>
+      {'\n'}
+    </>
+  ),
+};
+
+// 正常系: 反映済みのスレッドは直したあとの文を光らせ、押すとその文の下に、直した所を語の単位で示す
+export const ShowChangesOfAnswered = meta.story({
+  parameters: { vrt: { skip: true } },
+  args: answeredArticle,
+  beforeEach: ({ msw }) => {
+    msw.use(
+      http.get(`${REVIEW_API_PATH}/:slug`, () =>
+        HttpResponse.json({ threads: [ANSWERED_THREAD] }),
+      ),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await screen.findByRole('button', { name: /^レビュー/u }),
+    );
+    await waitFor(async () => {
+      await expect(CSS.highlights.get('blog-review-changed')?.size).toBe(1);
+    });
+    await userEvent.pointer({
+      keys: '[MouseLeft]',
+      target: canvas.getByText('click'),
+      coords: centerOf(canvas.getByText('click')),
+    });
+
+    const card = await screen.findByRole('region', { name: 'コメント' });
+    await expect(card).not.toHaveAttribute('data-lost');
+    await expect(
+      card.getBoundingClientRect().top -
+        canvas.getByText(/閉じたいときは/u).getBoundingClientRect().bottom,
+    ).toBe(8);
+    await expect(screen.getByRole('deletion')).toHaveTextContent(
+      '閉じるダイアログ',
+    );
+    await expect(screen.getByRole('insertion')).toHaveTextContent(
+      '閉じたいとき',
+    );
   },
 });

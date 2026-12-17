@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addOwnerMessage,
   answerThread,
+  changesOf,
   openThread,
   parseReview,
   parseReviewReply,
@@ -171,6 +172,33 @@ describe('removeThread', () => {
       expect(() => removeThread(reviewWithOpenThread(), 'missing')).toThrow(
         new ReviewError('not-found', 'missing'),
       );
+    });
+  });
+});
+
+describe('changesOf', () => {
+  describe('正常系', () => {
+    it('Claude の返事が直した所を、古い返事から順につなぐ', () => {
+      const second = { before: 'アルゴリズムです。', after: '方式です。' };
+      const first = answerThread(reviewWithOpenThread(), {
+        threadId: 'thread-1',
+        text: '言い切った',
+        changes: [change],
+        now: later,
+      });
+      const reopened = addOwnerMessage(first, {
+        threadId: 'thread-1',
+        text: '語も変えて',
+        now: later,
+      });
+      const review = answerThread(reopened, {
+        threadId: 'thread-1',
+        text: '語も変えた',
+        changes: [second],
+        now: later,
+      });
+
+      expect(review.threads.map(changesOf)).toStrictEqual([[change, second]]);
     });
   });
 });

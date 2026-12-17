@@ -12,6 +12,7 @@ import type {
   RefObject,
 } from 'react';
 
+import { changesOf } from '@/features/blog-review/interface/review';
 import type {
   ReviewChange,
   ReviewTarget,
@@ -32,6 +33,7 @@ const LOST_ATTRIBUTE = 'data-lost';
 const GAP_PX = 8;
 const EDGE_PX = 16;
 const MIN_WIDTH_PX = 320;
+const NO_CHANGES: readonly ReviewChange[] = [];
 
 const AUTHOR_LABEL = {
   owner: 'あなた',
@@ -53,6 +55,7 @@ const useAnchoredCard = (
   cardRef: RefObject<HTMLElement | null>,
   rootRef: RefObject<Element | null>,
   target: ReviewTarget,
+  changes: readonly ReviewChange[],
 ): void => {
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -77,7 +80,7 @@ const useAnchoredCard = (
     };
 
     const update = (): void => {
-      const place = placeOf(root, target);
+      const place = placeOf(root, target, changes);
       if (place === null || !(place.anchor instanceof HTMLElement)) {
         release();
         return;
@@ -175,17 +178,18 @@ const useAnchoredCard = (
         card.hidePopover();
       }
     };
-  }, [cardRef, rootRef, target]);
+  }, [cardRef, rootRef, target, changes]);
 };
 
 const ReviewCard: FC<{
   label: string;
   rootRef: RefObject<Element | null>;
   target: ReviewTarget;
+  changes: readonly ReviewChange[];
   children: ReactNode;
-}> = ({ label, rootRef, target, children }) => {
+}> = ({ label, rootRef, target, changes, children }) => {
   const cardRef = useRef<HTMLElement>(null);
-  useAnchoredCard(cardRef, rootRef, target);
+  useAnchoredCard(cardRef, rootRef, target, changes);
 
   return (
     <section
@@ -195,7 +199,7 @@ const ReviewCard: FC<{
       ref={cardRef}
     >
       <p className={styles.lost}>
-        直したあとで元の場所が見つからないので、近くの見出しの下に出しています
+        直したあとで元の場所も直したあとの文も見つからないので、近くの見出しの下に出しています
       </p>
       {children}
     </section>
@@ -317,7 +321,12 @@ export const DraftCard: FC<{
   inputRef: Ref<HTMLTextAreaElement>;
   onDone: () => void;
 }> = ({ rootRef, target, selectedText, client, inputRef, onDone }) => (
-  <ReviewCard label="新しいコメント" rootRef={rootRef} target={target}>
+  <ReviewCard
+    changes={NO_CHANGES}
+    label="新しいコメント"
+    rootRef={rootRef}
+    target={target}
+  >
     <Composer
       inputRef={inputRef}
       label="コメント"
@@ -341,7 +350,12 @@ export const ThreadCard: FC<{
   inputRef: Ref<HTMLTextAreaElement>;
   onClose: () => void;
 }> = ({ rootRef, thread, client, inputRef, onClose }) => (
-  <ReviewCard label="コメント" rootRef={rootRef} target={thread.target}>
+  <ReviewCard
+    changes={changesOf(thread)}
+    label="コメント"
+    rootRef={rootRef}
+    target={thread.target}
+  >
     <div className={styles.head}>
       {thread.status === 'open' ? (
         <Badge label="反映待ち" size="sm" tone="warning" />

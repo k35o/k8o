@@ -174,3 +174,9 @@ export const removeThread = (review: Review, threadId: string): Review => {
   }
   return { threads: review.threads.filter(({ id }) => id !== threadId) };
 };
+
+/** スレッドの Claude の返事が直した所を、古い順に */
+export const changesOf = (thread: ReviewThread): ReviewChange[] =>
+  thread.messages.flatMap((message) =>
+    message.author === 'claude' ? message.changes : [],
+  );
