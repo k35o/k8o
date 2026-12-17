@@ -1,0 +1,120 @@
+---
+title: '@supports at-rule()でアットルールに対応しているかを調べる'
+description: 'at-rule()は、@scopeや@starting-styleなどのアットルールにブラウザが対応しているかを@supportsで調べるCSSの関数です。真になるアットルールと、at-rule()を知らないブラウザでの書き方を説明します。'
+createdAt: 2026-12-17
+updatedAt: 2026-12-17
+featureIds:
+  - supports-at-rule
+---
+
+# @supports at-rule()でアットルールに対応しているかを調べる
+
+<BrowserSupportStatus featureId="supports-at-rule" />
+
+## はじめに
+
+`at-rule()`は`@supports`の条件に書く関数で、引数のアットルールにブラウザが対応していれば真になります。ChromeとEdgeは148、Firefoxは157、Safariは27.3から、`@supports`でもJavaScriptの`CSS.supports()`でも使えます。どのブラウザも2026年に対応した新しい関数で、Baseline 2026に入っています。
+
+`@supports`は、`@supports (display: grid)`のように宣言を書いて、ページを開いているブラウザがプロパティや値に対応しているかを調べます。`@scope`や`@starting-style`のようなアットルールはプロパティを伴わないので、`at-rule()`を使って調べます。
+
+```html demo="check"
+<ul class="results">
+  <li class="scope">@scope</li>
+  <li class="starting-style">@starting-style</li>
+  <li class="function">@function</li>
+  <li class="top-left">@top-left</li>
+  <li class="moz-keyframes">@-moz-keyframes</li>
+</ul>
+```
+
+```css demo="check" selected
+.results {
+  margin: 0;
+  font-family: ui-monospace, monospace;
+}
+
+li::after {
+  content: '：使えません';
+}
+
+/* [!hl] */
+@supports at-rule(@scope) {
+  .scope::after {
+    content: '：使えます';
+  }
+}
+
+@supports at-rule(@starting-style) {
+  .starting-style::after {
+    content: '：使えます';
+  }
+}
+
+@supports at-rule(@function) {
+  .function::after {
+    content: '：使えます';
+  }
+}
+
+@supports at-rule(@top-left) {
+  .top-left::after {
+    content: '：使えます';
+  }
+}
+
+@supports at-rule(@-moz-keyframes) {
+  .moz-keyframes::after {
+    content: '：使えます';
+  }
+}
+```
+
+ブラウザが対応しているアットルールには「：使えます」が、対応していないアットルールには「：使えません」が表示されます。
+
+## at-rule()の引数
+
+引数には、`@`で始まるアットルールの名前を1つ書きます。`at-rule(media)`のように`@`を省いたり、`at-rule(@counter-style; system: fixed)`のように記述子まで書いたりすると偽になります。記述子に対応しているかは、`at-rule()`では調べられません。
+
+結果は、ブラウザがそのアットルールを使えるかどうかで決まり、書ける場所には左右されません。`@import`のようにスタイルシートの先頭にしか書けないものや、`@swash`のように`@font-feature-values`の中にしか書けないものも真になります。例外は`@charset`で、どのブラウザでも偽になりました。仕様は`@charset`をアットルールではなく、スタイルシートの文字コードを示す印として扱います。
+
+`at-rule()`は`at-rule(@media) and (display: grid)`のように、宣言の条件と`and`、`or`、`not`で組み合わせられます。
+
+## JavaScriptで調べる
+
+JavaScriptでは、`at-rule()`を含む条件の文字列を、1つの引数として`CSS.supports()`に渡します。
+
+```js
+CSS.supports('at-rule(@scope)'); // true
+CSS.supports('at-rule', '@scope'); // false
+```
+
+関数の名前とアットルールを2つの引数に分けて渡すと、`false`が返ります。
+
+## at-rule()を知らないブラウザ
+
+仕様では、`@supports`の条件に知らない関数を書くとその条件は偽になります。`unknown-fn(@media)`という存在しない関数で試すと、どのブラウザでも`@supports unknown-fn(@media)`の中のスタイルは適用されず、`@supports not unknown-fn(@media)`の中のスタイルは適用されました。
+
+`at-rule()`を知らない古いブラウザでは、`@supports at-rule(…)`の中のスタイルは適用されず、`@supports not at-rule(…)`の中のスタイルが適用されます。`@starting-style`はChrome 117から使えますが、117から147までのChromeは`at-rule()`を知らないので、`@supports at-rule(@starting-style)`の中のスタイルは適用されません。
+
+そのため、アットルールを使えないときの見た目を`@supports`の外に、使えるときのスタイルを`@supports at-rule(…)`の中に書きます。
+
+```css
+/* @starting-styleを使えないときは、アニメーションなしで表示する */
+.toast {
+  opacity: 1;
+}
+
+@supports at-rule(@starting-style) {
+  .toast {
+    transition: opacity 0.3s;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+```
+
+## おわりに
+
+`at-rule()`を使うと、プロパティを伴わないアットルールにブラウザが対応しているかを、`@supports`と`CSS.supports()`で調べられます。`@starting-style`を使うスタイルを、使えないブラウザでの見た目と分けて書くときに使います。
