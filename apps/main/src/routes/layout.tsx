@@ -2,7 +2,6 @@ import '@fontsource-variable/m-plus-2';
 import '@/styles/globals.css';
 import mPlus2LatinUrl from '@fontsource-variable/m-plus-2/files/m-plus-2-latin-wght-normal.woff2?url';
 import type { LayoutProps } from '@k8ordo/framework';
-import { ToastProvider } from '@k8ordo/ui';
 import type { ReactNode } from 'react';
 import { preload } from 'react-dom';
 
@@ -63,13 +62,11 @@ export default function RootLayout({ children }: LayoutProps<'/'>): ReactNode {
       </head>
       <body className={styles.body}>
         <RootErrorBoundary>
-          <ToastProvider>
-            <GlobalLayout minVersions={getBrowserMinVersions()}>
-              {/* ページを移っても縦書きの切り替えを保つため、/blog の layout ではなくルートに置く */}
-              <WritingModeProvider>{children}</WritingModeProvider>
-            </GlobalLayout>
-            <OfflineNotice />
-          </ToastProvider>
+          <GlobalLayout minVersions={getBrowserMinVersions()}>
+            {/* ページを移っても縦書きの切り替えを保つため、/blog の layout ではなくルートに置く */}
+            <WritingModeProvider>{children}</WritingModeProvider>
+          </GlobalLayout>
+          <OfflineNotice />
           <ServiceWorkerRegister />
         </RootErrorBoundary>
         {/* /_vercel/speed-insights/script.js は Vercel だけが配るので、vite dev では読まない */}
