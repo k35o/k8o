@@ -187,30 +187,30 @@ export const BrowserSupportFeatureList: FC<{
           <div className={styles.statusToggles}>
             <Checkbox
               label="Widely"
-              onChange={() => {
-                update({ widely: String(!widely) });
+              changeAction={(checked) => {
+                update({ widely: String(checked) });
               }}
               checked={widely}
             />
             <Checkbox
               label="Newly"
-              onChange={() => {
-                update({ newly: String(!newly) });
+              changeAction={(checked) => {
+                update({ newly: String(checked) });
               }}
               checked={newly}
             />
             <Checkbox
               label="Limited（先取り）"
-              onChange={() => {
-                update({ limited: String(!limited) });
+              changeAction={(checked) => {
+                update({ limited: String(checked) });
               }}
               checked={limited}
             />
           </div>
           <Checkbox
             label="直近1週間の更新のみ"
-            onChange={() => {
-              update({ recent: String(!recentOnly) });
+            changeAction={(checked) => {
+              update({ recent: String(checked) });
             }}
             checked={recentOnly}
           />
@@ -219,7 +219,7 @@ export const BrowserSupportFeatureList: FC<{
 
       {selectedYear !== undefined && (
         <Tabs.Root
-          onChange={(id) => {
+          changeAction={(id) => {
             update({ year: id === defaultYear ? '' : id });
           }}
           selectedId={selectedYear}
