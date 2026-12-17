@@ -109,7 +109,7 @@ const ContactToMeModal: FC<{
           からのお問い合わせもお待ちしております。
         </p>
         <div className={styles.submit}>
-          <Button disabled={pending} fullWidth type="submit">
+          <Button disabled={pending} type="submit" width="full">
             送信
           </Button>
         </div>
