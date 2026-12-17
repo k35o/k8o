@@ -1,4 +1,4 @@
-import { NavigationGeneration } from '@k8ordo/router';
+import { HostProvider } from '@k8ordo/router/host';
 import { HttpResponse, http } from 'msw/http';
 import { useState } from 'react';
 import type { ComponentProps, FC, ReactNode } from 'react';
@@ -20,12 +20,16 @@ const Shell: FC = () => {
   return <p>ヘッダー</p>;
 };
 
-// k8ordo の router が新しいページの木を当てるたびに替える値を、ボタンで替える
+// k8ordo の host が新しいページの木を当てるたびに替える値を、ボタンで替える
 const Navigation: FC<{ children: ReactNode }> = ({ children }) => {
   const [generation, setGeneration] = useState(0);
 
   return (
-    <NavigationGeneration value={generation}>
+    <HostProvider
+      navigation={{ generation, shown: { id: generation, page: null } }}
+      pathname="/"
+      treePathname="/"
+    >
       <button
         onClick={() => {
           setGeneration((current) => current + 1);
@@ -35,7 +39,7 @@ const Navigation: FC<{ children: ReactNode }> = ({ children }) => {
         別のページへ移る
       </button>
       {children}
-    </NavigationGeneration>
+    </HostProvider>
   );
 };
 

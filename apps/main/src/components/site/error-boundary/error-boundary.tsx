@@ -1,7 +1,7 @@
 'use client';
 
-import { NavigationGeneration } from '@k8ordo/router';
-import { Component, use } from 'react';
+import { useNavigationGeneration } from '@k8ordo/router/host';
+import { Component } from 'react';
 import type { FC, ReactNode } from 'react';
 
 type Props = {
@@ -51,5 +51,5 @@ class Catch extends Component<CatchProps, State> {
 }
 
 export const ErrorBoundary: FC<Props> = (props) => (
-  <Catch generation={use(NavigationGeneration)} {...props} />
+  <Catch generation={useNavigationGeneration()} {...props} />
 );
