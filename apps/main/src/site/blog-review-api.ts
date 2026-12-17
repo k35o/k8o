@@ -5,12 +5,15 @@ import * as z from 'zod/mini';
 
 import {
   addReviewMessage,
+  confirmReviewThreads,
+  isReviewFile,
   openReviewThread,
   readReview,
   removeReviewThread,
 } from '../features/blog-review/interface/review-store.ts';
 import {
   REVIEW_API_PATH,
+  REVIEW_UPDATE_EVENT,
   ReviewError,
   reviewMessageTextSchema,
   reviewTargetSchema,
@@ -31,6 +34,7 @@ export type ReviewStore = {
     input: { threadId: string; text: string },
   ) => Promise<Review>;
   remove: (slug: string, threadId: string) => Promise<Review>;
+  confirm: (slug: string, threadIds: string[]) => Promise<Review>;
 };
 
 type ReviewRequest = {
@@ -51,7 +55,15 @@ const messageBodySchema = z.object({ text: reviewMessageTextSchema });
 
 const SLUG = '([a-z0-9-]+)';
 const THREAD_ID = '([0-9a-f-]+)';
+
+const confirmBodySchema = z.object({
+  threadIds: z.array(
+    z.string().check(z.regex(new RegExp(`^${THREAD_ID}$`, 'u'))),
+  ),
+});
+
 const REVIEW_ROUTE = new RegExp(`^/${SLUG}$`, 'u');
+const CONFIRM_ROUTE = new RegExp(`^/${SLUG}/confirm$`, 'u');
 const THREADS_ROUTE = new RegExp(`^/${SLUG}/threads$`, 'u');
 const THREAD_ROUTE = new RegExp(`^/${SLUG}/threads/${THREAD_ID}$`, 'u');
 const MESSAGES_ROUTE = new RegExp(
@@ -77,6 +89,17 @@ const route = async (
     return method === 'GET'
       ? { status: 200, body: await store.read(slug) }
       : methodNotAllowed(method);
+  }
+  const confirm = CONFIRM_ROUTE.exec(path);
+  if (confirm !== null) {
+    const [, slug = ''] = confirm;
+    if (method !== 'POST') {
+      return methodNotAllowed(method);
+    }
+    const input = z.safeParse(confirmBodySchema, body);
+    return input.success
+      ? { status: 200, body: await store.confirm(slug, input.data.threadIds) }
+      : errorOf(400, '確認済みにするスレッドの形が違います');
   }
   const threads = THREADS_ROUTE.exec(path);
   if (threads !== null) {
@@ -159,6 +182,7 @@ const fileStore: ReviewStore = {
   open: openReviewThread,
   addMessage: addReviewMessage,
   remove: removeReviewThread,
+  confirm: confirmReviewThreads,
 };
 
 const responseOf = async (
@@ -196,6 +220,12 @@ export const blogReviewApi: Plugin = {
   configureServer(server) {
     server.middlewares.use(REVIEW_API_PATH, (request, response) => {
       void respond(request, response);
+    });
+    // Claude Code の返事はスクリプトがファイルに書くので、開いたままのレビュワーにも読み直させる
+    server.watcher.on('all', (_event, path) => {
+      if (isReviewFile(path)) {
+        server.ws.send({ type: 'custom', event: REVIEW_UPDATE_EVENT });
+      }
     });
   },
 };

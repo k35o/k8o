@@ -55,6 +55,7 @@ const recordingStore = (): { store: ReviewStore; calls: Call[] } => {
       open: record('open'),
       addMessage: record('addMessage'),
       remove: record('remove'),
+      confirm: record('confirm'),
     },
   };
 };
@@ -122,9 +123,42 @@ describe('handleReviewRequest', () => {
 
       expect(calls).toStrictEqual([['remove', 'zstd', THREAD_ID]]);
     });
+
+    it('POST /<slug>/confirm は指した反映済みのスレッドを確認済みにする', async () => {
+      const { store, calls } = recordingStore();
+
+      await handleReviewRequest(
+        {
+          method: 'POST',
+          path: '/zstd/confirm',
+          secFetchSite: 'same-origin',
+          body: { threadIds: [THREAD_ID] },
+        },
+        store,
+      );
+
+      expect(calls).toStrictEqual([['confirm', 'zstd', [THREAD_ID]]]);
+    });
   });
 
   describe('異常系', () => {
+    it('確認済みにするスレッドが id の並びでない要求は 400 で断る', async () => {
+      const { store, calls } = recordingStore();
+
+      const response = await handleReviewRequest(
+        {
+          method: 'POST',
+          path: '/zstd/confirm',
+          secFetchSite: 'same-origin',
+          body: { threadIds: THREAD_ID },
+        },
+        store,
+      );
+
+      expect(response.status).toBe(400);
+      expect(calls).toStrictEqual([]);
+    });
+
     it('ほかのサイトから届いた要求は、読み書きせずに 403 で断る', async () => {
       const { store, calls } = recordingStore();
 

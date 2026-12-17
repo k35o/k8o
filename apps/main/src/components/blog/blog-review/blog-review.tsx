@@ -1,7 +1,8 @@
 'use client';
 
-import { Alert, Badge, Button, IconButton } from '@k8ordo/ui';
+import { Alert, Badge, Button, CopyButton, IconButton } from '@k8ordo/ui';
 import {
+  CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   MessageCircleIcon,
@@ -90,8 +91,13 @@ const covers = (range: Range, x: number, y: number): boolean =>
       rect.left <= x && x <= rect.right && rect.top <= y && y <= rect.bottom,
   );
 
-const openThreadCount = (review: Review | null): number =>
-  review?.threads.filter(({ status }) => status === 'open').length ?? 0;
+const threadIdsIn = (
+  review: Review | null,
+  status: ReviewThread['status'],
+): string[] =>
+  (review?.threads ?? []).flatMap((thread) =>
+    thread.status === status ? [thread.id] : [],
+  );
 
 const useThreadMarks = (
   rootRef: RefObject<HTMLDivElement | null>,
@@ -335,7 +341,8 @@ export const BlogReview: FC<{ slug: string; children: ReactNode }> = ({
     active?.kind === 'thread'
       ? threads.find(({ id }) => id === active.id)
       : undefined;
-  const openCount = openThreadCount(snapshot.review);
+  const openCount = threadIdsIn(snapshot.review, 'open').length;
+  const answeredIds = threadIdsIn(snapshot.review, 'answered');
   const loaded = snapshot.review !== null || snapshot.error !== null;
 
   return (
@@ -391,11 +398,38 @@ export const BlogReview: FC<{ slug: string; children: ReactNode }> = ({
                       文を選ぶか、部品を押してコメント
                     </p>
                     {openCount > 0 && (
-                      <Badge
-                        label={`反映待ち ${openCount}`}
-                        size="sm"
-                        tone="warning"
-                      />
+                      <>
+                        <Badge
+                          label={`反映待ち ${openCount}`}
+                          size="sm"
+                          tone="warning"
+                        />
+                        <CopyButton
+                          iconOnly
+                          label="反映を頼むコマンドをコピー"
+                          size="sm"
+                          value={`/blog-apply-review ${slug}`}
+                        />
+                      </>
+                    )}
+                    {answeredIds.length > 0 && (
+                      <>
+                        <Badge
+                          label={`反映済み ${answeredIds.length}`}
+                          size="sm"
+                          tone="success"
+                        />
+                        <IconButton
+                          action={async () => {
+                            await client.confirm(answeredIds);
+                          }}
+                          color="base"
+                          label="反映済みをすべて確認済みにする"
+                          size="sm"
+                        >
+                          <CheckIcon size="sm" />
+                        </IconButton>
+                      </>
                     )}
                     <IconButton
                       color="base"
@@ -443,6 +477,13 @@ export const BlogReview: FC<{ slug: string; children: ReactNode }> = ({
                         label={`反映待ち ${openCount}`}
                         size="sm"
                         tone="warning"
+                      />
+                    )}
+                    {answeredIds.length > 0 && (
+                      <Badge
+                        label={`反映済み ${answeredIds.length}`}
+                        size="sm"
+                        tone="success"
                       />
                     )}
                   </Button>

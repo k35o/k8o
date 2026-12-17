@@ -2,17 +2,21 @@ import { randomUUID } from 'node:crypto';
 
 import {
   readReviewFile,
+  removeReviewFile,
   withReviewLock,
   writeReviewFile,
 } from '../infrastructure/review-file.ts';
 import {
   addOwnerMessage,
   answerThread,
+  confirmThreads,
   openThread,
   parseReview,
   removeThread,
 } from './review.ts';
 import type { Review, ReviewReply, ReviewTarget } from './review.ts';
+
+export { isReviewFile } from '../infrastructure/review-file.ts';
 
 export const readReview = async (slug: string): Promise<Review> => {
   const value = await readReviewFile(slug);
@@ -25,7 +29,9 @@ const updateReview = async (
 ): Promise<Review> =>
   withReviewLock(slug, async () => {
     const review = update(await readReview(slug));
-    await writeReviewFile(slug, review);
+    await (review.threads.length === 0
+      ? removeReviewFile(slug)
+      : writeReviewFile(slug, review));
     return review;
   });
 
@@ -60,3 +66,9 @@ export const removeReviewThread = (
   threadId: string,
 ): Promise<Review> =>
   updateReview(slug, (review) => removeThread(review, threadId));
+
+export const confirmReviewThreads = (
+  slug: string,
+  threadIds: readonly string[],
+): Promise<Review> =>
+  updateReview(slug, (review) => confirmThreads(review, threadIds));

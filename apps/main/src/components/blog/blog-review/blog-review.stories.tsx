@@ -1,6 +1,7 @@
 import { HttpResponse, http } from 'msw/http';
+import type { HttpHandler } from 'msw/http';
 import type { FC, ReactElement } from 'react';
-import { expect, screen, waitFor } from 'storybook/test';
+import { expect, fn, screen, spyOn, waitFor } from 'storybook/test';
 
 import {
   parseReview,
@@ -431,6 +432,28 @@ const ANSWERED_THREAD: ReviewThread = {
   ],
 };
 
+const OPEN_THREAD: ReviewThread = {
+  id: 'thread-open',
+  target: {
+    kind: 'text',
+    context: 'prose',
+    quote: 'Claude Code',
+    prefix: '残したコメントは、',
+    suffix: 'がまとめて記事に反映します。',
+    heading: 'はじめに',
+  },
+  status: 'open',
+  messages: [
+    {
+      author: 'owner',
+      text: '道具の名前を本文で先に出したい',
+      createdAt: '2026-12-16T00:02:00.000Z',
+    },
+  ],
+};
+
+const confirmRequest = fn();
+
 // 光らせた文に当たったかは押した位置で見るので、座標を 0 のまま送る userEvent.click ではなく、真ん中を押す
 const centerOf = (element: Element): { clientX: number; clientY: number } => {
   const { left, top, width, height } = element.getBoundingClientRect();
@@ -451,16 +474,38 @@ const answeredArticle = {
   ),
 };
 
+// 確認済みにした反映済みのスレッドを消して返す、dev の口の代わり
+const reviewApiWith = (threads: ReviewThread[]): HttpHandler[] => {
+  let review: Review = { threads };
+  confirmRequest.mockClear();
+  return [
+    http.get(`${REVIEW_API_PATH}/:slug`, () => HttpResponse.json(review)),
+    http.post(`${REVIEW_API_PATH}/:slug/confirm`, async ({ request }) => {
+      const body: unknown = await request.json();
+      confirmRequest(body);
+      const ids: unknown[] =
+        typeof body === 'object' &&
+        body !== null &&
+        'threadIds' in body &&
+        Array.isArray(body.threadIds)
+          ? body.threadIds
+          : [];
+      review = {
+        threads: review.threads.filter(
+          ({ id, status }) => status !== 'answered' || !ids.includes(id),
+        ),
+      };
+      return HttpResponse.json(review);
+    }),
+  ];
+};
+
 // 正常系: 反映済みのスレッドは直したあとの文を光らせ、押すとその文の下に、直した所を語の単位で示す
 export const ShowChangesOfAnswered = meta.story({
   parameters: { vrt: { skip: true } },
   args: answeredArticle,
   beforeEach: ({ msw }) => {
-    msw.use(
-      http.get(`${REVIEW_API_PATH}/:slug`, () =>
-        HttpResponse.json({ threads: [ANSWERED_THREAD] }),
-      ),
-    );
+    msw.use(...reviewApiWith([ANSWERED_THREAD]));
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(
@@ -487,5 +532,91 @@ export const ShowChangesOfAnswered = meta.story({
     await expect(screen.getByRole('insertion')).toHaveTextContent(
       '閉じたいとき',
     );
+  },
+});
+
+// 正常系: カードで確認済みにすると、スレッドを消してカードを閉じる
+export const ConfirmAnswered = meta.story({
+  parameters: { vrt: { skip: true } },
+  args: answeredArticle,
+  beforeEach: ({ msw }) => {
+    msw.use(...reviewApiWith([ANSWERED_THREAD]));
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await screen.findByRole('button', { name: /^レビュー/u }),
+    );
+    await screen.findByText('反映済み 1');
+    await userEvent.pointer({
+      keys: '[MouseLeft]',
+      target: canvas.getByText('click'),
+      coords: centerOf(canvas.getByText('click')),
+    });
+    await userEvent.click(
+      await screen.findByRole('button', { name: '確認済みにする' }),
+    );
+
+    await waitFor(async () => {
+      await expect(screen.queryByRole('region', { name: 'コメント' })).toBe(
+        null,
+      );
+    });
+    await expect(confirmRequest).toHaveBeenCalledWith({
+      threadIds: ['thread-answered'],
+    });
+    await expect(screen.queryByText('反映済み 1')).toBe(null);
+  },
+});
+
+// 正常系: バーからは、いま見えている反映済みのスレッドだけをまとめて確認済みにし、反映待ちは残す
+export const ConfirmAllAnswered = meta.story({
+  parameters: { vrt: { skip: true } },
+  args: answeredArticle,
+  beforeEach: ({ msw }) => {
+    msw.use(...reviewApiWith([ANSWERED_THREAD, OPEN_THREAD]));
+  },
+  play: async ({ userEvent }) => {
+    await userEvent.click(
+      await screen.findByRole('button', { name: /^レビュー/u }),
+    );
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: '反映済みをすべて確認済みにする',
+      }),
+    );
+
+    await waitFor(async () => {
+      await expect(screen.queryByText('反映済み 1')).toBe(null);
+    });
+    await expect(confirmRequest).toHaveBeenCalledWith({
+      threadIds: ['thread-answered'],
+    });
+    await expect(screen.getByText('反映待ち 1')).toBeVisible();
+  },
+});
+
+// 正常系: 反映待ちがあれば、反映を頼むコマンドをコピーできる
+export const CopyApplyCommand = meta.story({
+  parameters: { vrt: { skip: true } },
+  beforeEach: ({ msw }) => {
+    msw.use(...reviewApiWith([OPEN_THREAD]));
+  },
+  play: async ({ userEvent }) => {
+    const copied: string[] = [];
+    spyOn(navigator.clipboard, 'write').mockImplementation(async (items) => {
+      for (const item of items) {
+        copied.push(await (await item.getType('text/plain')).text());
+      }
+    });
+    await userEvent.click(
+      await screen.findByRole('button', { name: /^レビュー/u }),
+    );
+    await userEvent.click(
+      await screen.findByRole('button', { name: '反映を頼むコマンドをコピー' }),
+    );
+
+    await waitFor(async () => {
+      await expect(copied).toStrictEqual(['/blog-apply-review sample']);
+    });
   },
 });

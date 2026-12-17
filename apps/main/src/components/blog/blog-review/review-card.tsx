@@ -1,7 +1,7 @@
 'use client';
 
 import { Badge, Button, IconButton, Textarea } from '@k8ordo/ui';
-import { TrashIcon, XIcon } from '@k8ordo/ui/icons';
+import { CheckIcon, TrashIcon, XIcon } from '@k8ordo/ui/icons';
 import { useLayoutEffect, useRef } from 'react';
 import type {
   ClipboardEvent,
@@ -363,18 +363,34 @@ export const ThreadCard: FC<{
         <Badge label="反映済み" size="sm" tone="success" />
       )}
       <div className={styles.actions}>
-        <IconButton
-          action={async () => {
-            if (await client.remove(thread.id)) {
-              onClose();
-            }
-          }}
-          color="base"
-          label="スレッドを消す"
-          size="sm"
-        >
-          <TrashIcon size="sm" />
-        </IconButton>
+        {thread.status === 'open' ? (
+          <IconButton
+            action={async () => {
+              if (await client.remove(thread.id)) {
+                onClose();
+              }
+            }}
+            color="base"
+            label="スレッドを消す"
+            size="sm"
+          >
+            <TrashIcon size="sm" />
+          </IconButton>
+        ) : (
+          <Button
+            action={async () => {
+              if (await client.confirm([thread.id])) {
+                onClose();
+              }
+            }}
+            color="base"
+            size="sm"
+            startIcon={<CheckIcon size="sm" />}
+            variant="outline"
+          >
+            確認済みにする
+          </Button>
+        )}
         <IconButton color="base" label="閉じる" onClick={onClose} size="sm">
           <XIcon size="sm" />
         </IconButton>
