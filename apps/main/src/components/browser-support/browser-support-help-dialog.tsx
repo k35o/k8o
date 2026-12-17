@@ -2,16 +2,13 @@
 
 import { Badge, Dialog, IconButton, Stack } from '@k8ordo/ui';
 import { AlertIcon } from '@k8ordo/ui/icons';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import type { FC } from 'react';
 
 import styles from './browser-support-help-dialog.module.css';
 
 export const BrowserSupportHelpDialog: FC = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const onClose = useCallback(() => {
-    setIsOpen(false);
-  }, []);
 
   return (
     <>
@@ -24,7 +21,7 @@ export const BrowserSupportHelpDialog: FC = () => {
       >
         <AlertIcon size="sm" status="info" />
       </IconButton>
-      <Dialog isOpen={isOpen} onClose={onClose} title="ステータスについて">
+      <Dialog isOpen={isOpen} onChange={setIsOpen} title="ステータスについて">
         <Stack gap="lg">
           <p className={styles.lead}>
             このページでは、Webプラットフォーム機能が主要ブラウザでどれだけ使えるようになっているかを一覧します。すべての対象ブラウザで安定して使える機能に加えて、まだ一部のブラウザだけが対応している新しい機能（先取り）も表示します。

@@ -86,7 +86,13 @@ const ContactToMeModal: FC<{
   const { message } = form.fields;
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="お問い合わせ">
+    <Dialog
+      isOpen={isOpen}
+      onChange={(open) => {
+        if (!open) onClose();
+      }}
+      title="お問い合わせ"
+    >
       <form {...form.props} action={formAction} className={styles.form}>
         <FormControl
           errorText={message.error}

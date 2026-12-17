@@ -103,7 +103,9 @@ export const CodeDemoView: FC<Props> = ({
           <Dialog
             isOpen={isDetailOpen}
             label="動く例を広げて表示"
-            onClose={closeDetail}
+            onChange={(open) => {
+              if (!open) closeDetail();
+            }}
             side="bottom"
           >
             <div className={styles.detailBar}>
