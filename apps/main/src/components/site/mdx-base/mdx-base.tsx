@@ -92,7 +92,9 @@ const mdxBaseComponents: MDXComponents = {
           {children}
         </Anchor>
       ) : (
-        <Anchor href={href}>{children}</Anchor>
+        <Anchor href={href} openInNewTab>
+          {children}
+        </Anchor>
       )
     ) : (
       <p>{children}</p>

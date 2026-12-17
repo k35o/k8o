@@ -35,8 +35,12 @@ const MarkdownLink: FC<{ href: string; children: ReactNode }> = ({
   if (external === null) {
     return <Anchor href={href}>{children}</Anchor>;
   }
-  // Anchor は http で始まる href だけを外として描くので、//host も外に見えるよう解いた URL を渡す
-  const link = <Anchor href={external.href}>{children}</Anchor>;
+  // //host も https の URL として、国際化ドメインは punycode のホストで href に書くよう、解いた URL を渡す
+  const link = (
+    <Anchor href={external.href} openInNewTab>
+      {children}
+    </Anchor>
+  );
   // 文字が URL そのものでも、国際化ドメインは Unicode のまま出て、userinfo は別のホストを先に見せるので、
   // 文字が行き先のオリジン（punycode のホスト）から始まるときだけ、ホストは見えているとして添えない
   return typeof children === 'string' &&

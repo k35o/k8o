@@ -8,19 +8,13 @@ import { TwitterIcon } from '@/components/site/brand-icons/twitter-icon';
 
 export const SocialIcons: FC = () => (
   <>
-    <IconButton
-      href="https://x.com/k8ome"
-      label="Xのアカウント"
-      rel="noopener noreferrer"
-      target="_blank"
-    >
+    <IconButton href="https://x.com/k8ome" label="Xのアカウント" openInNewTab>
       <TwitterIcon />
     </IconButton>
     <IconButton
       href="https://github.com/k35o"
       label="GitHubのアカウント"
-      rel="noopener noreferrer"
-      target="_blank"
+      openInNewTab
     >
       <GitHubIcon />
     </IconButton>

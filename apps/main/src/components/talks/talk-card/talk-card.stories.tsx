@@ -98,14 +98,14 @@ export const DisplaysTags = meta.story({
   },
 });
 
-export const HasSlideLink = meta.story({
+export const EventLink = meta.story({
   args: {
     title: 'テスト発表',
     eventUrl: 'https://example.com',
     eventName: 'Event',
     eventDate: '2024-01-01',
     eventLocation: null,
-    slidesHref: 'https://slides.example.com/my-slides',
+    slidesHref: null,
     cover: null,
     blog: { id: 1, slug: 'test' },
     tags: [],
@@ -113,14 +113,11 @@ export const HasSlideLink = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const slideLink = canvas.getByRole('link', {
-      name: 'テスト発表 新しいタブで開きます',
+    const eventLink = canvas.getByRole('link', {
+      name: 'Event 新しいタブで開きます',
     });
-    await expect(slideLink).toHaveAttribute(
-      'href',
-      'https://slides.example.com/my-slides',
-    );
-    await expect(slideLink).toHaveAttribute('target', '_blank');
+    await expect(eventLink).toHaveAttribute('href', 'https://example.com');
+    await expect(eventLink).toHaveAttribute('target', '_blank');
   },
 });
 

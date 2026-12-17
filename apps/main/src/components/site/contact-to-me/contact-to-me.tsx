@@ -103,7 +103,7 @@ const ContactToMeModal: FC<{
           )}
         />
         <p className={styles.issueNote}>
-          <Anchor href="https://github.com/k35o/k8o/issues/new">
+          <Anchor href="https://github.com/k35o/k8o/issues/new" openInNewTab>
             GitHub&nbsp;Issue
           </Anchor>
           からのお問い合わせもお待ちしております。
