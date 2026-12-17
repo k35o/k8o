@@ -29,7 +29,7 @@ export const BrowserSupportHelpDialog: FC = () => {
           <div className={styles.status}>
             <div className={styles.statusHeader}>
               <Badge size="sm" label="Widely" tone="success" />
-              <span className={styles.statusName}>Widely Available</span>
+              <span className={styles.statusName}>Widely available</span>
             </div>
             <p className={styles.statusDescription}>
               十分に定着し、多くのデバイスとブラウザで動作する機能です。少なくとも2年半（30ヶ月）以上ブラウザ間で利用可能な状態が続いています。日付はWidely到達日を表します。
@@ -38,7 +38,7 @@ export const BrowserSupportHelpDialog: FC = () => {
           <div className={styles.status}>
             <div className={styles.statusHeader}>
               <Badge size="sm" label="Newly" tone="info" />
-              <span className={styles.statusName}>Newly Available</span>
+              <span className={styles.statusName}>Newly available</span>
             </div>
             <p className={styles.statusDescription}>
               最新のデバイスとブラウザで動作する機能です。古いデバイスやブラウザでは動作しない可能性があります。日付は全対象ブラウザで対応した日を表します。

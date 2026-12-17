@@ -167,17 +167,16 @@ const findTextRange = (
   root: Element,
   target: Extract<ReviewTarget, { kind: 'text' }>,
 ): Range | null => {
-  const text = root.textContent;
-  const withContext = text.indexOf(
+  const start = root.textContent.indexOf(
     `${target.prefix}${target.quote}${target.suffix}`,
   );
-  const start =
-    withContext === -1
-      ? text.indexOf(target.quote)
-      : withContext + target.prefix.length;
   return start === -1
     ? null
-    : rangeOf(textNodesOf(root), start, target.quote.length);
+    : rangeOf(
+        textNodesOf(root),
+        start + target.prefix.length,
+        target.quote.length,
+      );
 };
 
 const findBlock = (
