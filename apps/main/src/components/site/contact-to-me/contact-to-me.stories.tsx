@@ -2,7 +2,7 @@ import { HttpResponse, http } from 'msw/http';
 import { expect, fn, screen, waitFor } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
-import { contactFields } from './contact-fields';
+import { preparedContactForm } from './contact-fields';
 import { ContactToMe } from './contact-to-me';
 
 const INQUIRIES_URL = 'https://api.k8o.me/public/inquiries';
@@ -15,7 +15,7 @@ const receivedInquiry = fn();
 const meta = preview.meta({
   title: 'app/globals/contact-to-me',
   component: ContactToMe,
-  args: { fields: contactFields },
+  args: { prepared: preparedContactForm },
   // 送信中はボタンが無効になってフォーカスを失うことがあり、応答の速さでフォーカスの枠が
   // 出たり出なかったりする。VRT の撮影をそろえるため、最後にフォーカスを外す
   afterEach: () => {

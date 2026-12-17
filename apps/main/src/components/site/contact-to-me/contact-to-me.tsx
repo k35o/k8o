@@ -17,14 +17,16 @@ import type { FC } from 'react';
 
 import { publicApi } from '@/shared/api/public-api';
 
-import type { ContactFields } from './contact-fields';
+import type { PreparedContactForm } from './contact-fields';
 
 import styles from './contact-to-me.module.css';
 
 const FAILED_MESSAGE =
   'お問い合わせの送信に失敗しました。しばらくしてから再度お試しください。';
 
-export const ContactToMe: FC<{ fields: ContactFields }> = ({ fields }) => {
+export const ContactToMe: FC<{ prepared: PreparedContactForm }> = ({
+  prepared,
+}) => {
   const [isOpen, setIsOpen] = useState(false);
 
   const onOpen = useCallback(() => {
@@ -40,16 +42,16 @@ export const ContactToMe: FC<{ fields: ContactFields }> = ({ fields }) => {
       <IconButton label="お問い合わせ" onClick={onOpen}>
         <SendIcon size="lg" />
       </IconButton>
-      <ContactToMeModal fields={fields} isOpen={isOpen} onClose={onClose} />
+      <ContactToMeModal isOpen={isOpen} onClose={onClose} prepared={prepared} />
     </>
   );
 };
 
 const ContactToMeModal: FC<{
-  fields: ContactFields;
+  prepared: PreparedContactForm;
   isOpen: boolean;
   onClose: () => void;
-}> = ({ fields, isOpen, onClose }) => {
+}> = ({ prepared, isOpen, onClose }) => {
   const { open: onToastOpen } = useToast();
 
   // static mode には Server Action が無いので、送信はブラウザから api を呼ぶ。入力の検証は useForm が
@@ -80,8 +82,8 @@ const ContactToMeModal: FC<{
   );
 
   const [state, formAction, pending] = useActionState(handleAction, {});
-  const form = useForm(fields, state);
-  const message = form.field('message');
+  const form = useForm(prepared, { state });
+  const { message } = form.fields;
 
   return (
     <Dialog isOpen={isOpen} onClose={onClose} title="お問い合わせ">
@@ -91,7 +93,7 @@ const ContactToMeModal: FC<{
           helpText="255文字以内で入力してください"
           label="不具合やご要望をご記入ください"
           renderInput={(props) => (
-            <Textarea {...props} {...message.input} rows={5} />
+            <Textarea {...props} {...message.props} rows={5} />
           )}
         />
         <p className={styles.issueNote}>
