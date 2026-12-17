@@ -101,7 +101,7 @@ export const Done = meta.story({
     await expect(open).toBeVisible();
     // 版が1つなら、選ぶ口を出さずにバッジで示す
     await expect(
-      within(pane).queryByRole('combobox', { name: /表示する版/u }),
+      within(pane).queryByRole('button', { name: '版 2' }),
     ).not.toBeInTheDocument();
     await expect(
       within(pane).getByRole('heading', { name: 'お問い合わせ' }),
@@ -155,14 +155,10 @@ export const SwitchesVersion = meta.story({
     const canvas = within(canvasElement);
     await userEvent.type(canvas.getByLabelText('キーワード'), '料金');
     await expect(canvas.getByLabelText('キーワード')).toHaveValue('料金');
-    await userEvent.click(
-      canvas.getByRole('combobox', { name: '表示する版 版 2' }),
-    );
-    await userEvent.click(canvas.getByRole('option', { name: '版 3' }));
+    await userEvent.click(canvas.getByRole('button', { name: '版 2' }));
+    await userEvent.click(canvas.getByRole('menuitemradio', { name: '版 3' }));
     // 見出しは作り直さないので、選んだあともトリガーにフォーカスが戻る
-    await expect(
-      canvas.getByRole('combobox', { name: '表示する版 版 3' }),
-    ).toHaveFocus();
+    await expect(canvas.getByRole('button', { name: '版 3' })).toHaveFocus();
     // 別の版へ移ると、本体を作り直して生成 UI の入力を持ち越さない
     await expect(canvas.getByLabelText('キーワード')).toHaveValue('');
     await expect(
@@ -177,16 +173,12 @@ export const ReselectsCurrentVersion = meta.story({
   args: { artifact: { ...DONE, toolCallId: 'ui-v2' }, versions: VERSIONS },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole('combobox', { name: '表示する版 版 2' }),
-    );
-    await userEvent.click(canvas.getByRole('option', { name: '版 2' }));
+    await userEvent.click(canvas.getByRole('button', { name: '版 2' }));
+    await userEvent.click(canvas.getByRole('menuitemradio', { name: '版 2' }));
     // 今出している版を選び直しても、選んだことにしない
     await expect(args.onSelectVersion).not.toHaveBeenCalled();
-    await userEvent.click(
-      canvas.getByRole('combobox', { name: '表示する版 版 2' }),
-    );
-    await userEvent.click(canvas.getByRole('option', { name: '版 3' }));
+    await userEvent.click(canvas.getByRole('button', { name: '版 2' }));
+    await userEvent.click(canvas.getByRole('menuitemradio', { name: '版 3' }));
     await expect(args.onSelectVersion).toHaveBeenCalledOnce();
     await expect(args.onSelectVersion).toHaveBeenCalledWith('ui-v3');
   },
@@ -633,10 +625,8 @@ export const SlidesSwitchesVersion = meta.story({
     await expect(
       await canvas.findByRole('heading', { level: 2, name: '型とは' }),
     ).toBeInTheDocument();
-    await userEvent.click(
-      canvas.getByRole('combobox', { name: '表示する版 版 2' }),
-    );
-    await userEvent.click(canvas.getByRole('option', { name: '版 1' }));
+    await userEvent.click(canvas.getByRole('button', { name: '版 2' }));
+    await userEvent.click(canvas.getByRole('menuitemradio', { name: '版 1' }));
     // 別の版へ移ると、デッキを作り直して表紙から出す
     await expect(
       await canvas.findByRole('heading', {

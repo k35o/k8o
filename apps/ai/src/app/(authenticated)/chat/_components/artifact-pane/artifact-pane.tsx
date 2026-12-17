@@ -1,6 +1,6 @@
 'use client';
 
-import { Alert, Badge, IconButton, ListBox } from '@k8ordo/ui';
+import { Alert, Badge, DropdownMenu, IconButton } from '@k8ordo/ui';
 import { MaximizeIcon, PackageIcon, XIcon } from '@k8ordo/ui/icons';
 import type { FC, Ref } from 'react';
 
@@ -73,23 +73,29 @@ export const ArtifactPane: FC<ArtifactPaneProps> = ({
         <h2 className={styles.title} ref={headingRef} tabIndex={-1}>
           {artifact.title}
         </h2>
-        {versions.length >= 2 ? (
+        {artifact.state === 'done' && versions.length >= 2 ? (
           <div className={styles.versions}>
-            <ListBox
-              label="表示する版"
-              // ListBox は今の値を選び直しても onChange を呼ぶ。追従中に今の版を選び直したとき、見た目の変わらない記録を history に積まないよう、版が変わるときだけ伝える
-              onChange={(toolCallId) => {
-                if (toolCallId !== artifact.toolCallId) {
-                  onSelectVersion(toolCallId);
-                }
-              }}
-              options={versions.map((version) => ({
-                value: version.toolCallId,
-                label: `版 ${version.version.toString()}`,
-              }))}
-              size="sm"
-              value={artifact.toolCallId}
-            />
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger
+                label={`版 ${artifact.version.toString()}`}
+                size="sm"
+              />
+              <DropdownMenu.Content>
+                <DropdownMenu.RadioGroup
+                  changeAction={onSelectVersion}
+                  label="表示する版"
+                  value={artifact.toolCallId}
+                >
+                  {versions.map((version) => (
+                    <DropdownMenu.RadioItem
+                      key={version.toolCallId}
+                      label={`版 ${version.version.toString()}`}
+                      value={version.toolCallId}
+                    />
+                  ))}
+                </DropdownMenu.RadioGroup>
+              </DropdownMenu.Content>
+            </DropdownMenu.Root>
           </div>
         ) : artifact.state === 'done' ? (
           <Badge label={`版 ${artifact.version.toString()}`} size="sm" />
