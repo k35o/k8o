@@ -535,6 +535,110 @@ export const ShowChangesOfAnswered = meta.story({
   },
 });
 
+const SHORT_QUOTE_HEADING = '理解が追いつかない部分は型とCIに任せる';
+const REVISED_SENTENCE =
+  '規約に反する書き方は、私が気づかなくても検査で落ちます。';
+
+const SHORT_QUOTE_THREAD: ReviewThread = {
+  id: 'thread-short-quote',
+  target: {
+    kind: 'text',
+    context: 'prose',
+    quote: '前',
+    prefix: '規約に反する書き方は、私が気づかなくても',
+    suffix: 'の章の検査で落ちます。\n',
+    heading: SHORT_QUOTE_HEADING,
+  },
+  status: 'answered',
+  messages: [
+    {
+      author: 'owner',
+      text: '前の章って不要かな',
+      createdAt: '2026-12-16T00:00:00.000Z',
+    },
+    {
+      author: 'claude',
+      text: '「前の章の」を消しました。',
+      createdAt: '2026-12-16T00:01:00.000Z',
+      changes: [
+        {
+          before:
+            '規約に反する書き方は、私が気づかなくても前の章の検査で落ちます。',
+          after: REVISED_SENTENCE,
+        },
+      ],
+    },
+  ],
+};
+
+const shortQuoteArticle = (
+  lastSentence: string,
+): { children: ReactElement } => ({
+  children: (
+    <>
+      {'\n'}
+      <h2>ライブラリ群にした理由</h2>
+      {'\n'}
+      <p>単体で使えるライブラリを1つの名前のもとにまとめます。</p>
+      {'\n'}
+      <h2>{SHORT_QUOTE_HEADING}</h2>
+      {'\n'}
+      <p>{lastSentence}</p>
+      {'\n'}
+    </>
+  ),
+});
+
+// 正常系: 選んだ文字が短くても、元の場所が直されたら、ほかの段落にある同じ文字ではなく直したあとの文の下に出す
+export const ShowShortQuoteAtChangedSentence = meta.story({
+  parameters: { vrt: { skip: true } },
+  args: shortQuoteArticle(REVISED_SENTENCE),
+  beforeEach: ({ msw }) => {
+    msw.use(...reviewApiWith([SHORT_QUOTE_THREAD]));
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await screen.findByRole('button', { name: /^レビュー/u }),
+    );
+    await userEvent.click(
+      await screen.findByRole('button', { name: '次のコメント' }),
+    );
+
+    const card = await screen.findByRole('region', { name: 'コメント' });
+    await expect(card).not.toHaveAttribute('data-lost');
+    await expect(
+      card.getBoundingClientRect().top -
+        canvas.getByText(REVISED_SENTENCE).getBoundingClientRect().bottom,
+    ).toBe(8);
+  },
+});
+
+// 異常系: 元の場所も直したあとの文も無ければ、ほかの段落にある同じ文字ではなく、見出しの下に見失った印を付けて出す
+export const ShowLostShortQuoteAtHeading = meta.story({
+  parameters: { vrt: { skip: true } },
+  args: shortQuoteArticle('規約に反する書き方は検査で落ちます。'),
+  beforeEach: ({ msw }) => {
+    msw.use(...reviewApiWith([SHORT_QUOTE_THREAD]));
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await screen.findByRole('button', { name: /^レビュー/u }),
+    );
+    await userEvent.click(
+      await screen.findByRole('button', { name: '次のコメント' }),
+    );
+
+    const card = await screen.findByRole('region', { name: 'コメント' });
+    await expect(card).toHaveAttribute('data-lost');
+    await expect(
+      card.getBoundingClientRect().top -
+        canvas
+          .getByRole('heading', { name: SHORT_QUOTE_HEADING })
+          .getBoundingClientRect().bottom,
+    ).toBe(8);
+  },
+});
+
 // 正常系: カードで確認済みにすると、スレッドを消してカードを閉じる
 export const ConfirmAnswered = meta.story({
   parameters: { vrt: { skip: true } },
