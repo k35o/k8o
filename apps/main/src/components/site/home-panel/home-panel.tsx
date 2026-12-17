@@ -1,5 +1,5 @@
 import { Card } from '@k8ordo/ui';
-import { ChevronIcon } from '@k8ordo/ui/icons';
+import { ChevronRightIcon } from '@k8ordo/ui/icons';
 import type { FC, ReactNode } from 'react';
 
 import styles from './home-panel.module.css';
@@ -38,7 +38,7 @@ export const HomePanel: FC<
       {children}
       <a className={styles.more} href={more.href}>
         {more.label}
-        <ChevronIcon direction="right" size="sm" />
+        <ChevronRightIcon size="sm" />
       </a>
     </section>
   </Card>

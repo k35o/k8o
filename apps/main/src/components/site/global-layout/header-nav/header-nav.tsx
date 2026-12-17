@@ -2,7 +2,7 @@
 
 import { usePathname } from '@k8ordo/framework';
 import { Popover } from '@k8ordo/ui';
-import { ChevronIcon } from '@k8ordo/ui/icons';
+import { ChevronDownIcon } from '@k8ordo/ui/icons';
 import { useState } from 'react';
 import type { FC } from 'react';
 
@@ -45,7 +45,7 @@ export const HeaderNav: FC = () => {
                   type="button"
                 >
                   Lab
-                  <ChevronIcon direction="down" size="sm" />
+                  <ChevronDownIcon size="sm" />
                 </button>
               )}
             />

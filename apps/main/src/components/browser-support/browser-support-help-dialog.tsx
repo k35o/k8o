@@ -1,7 +1,7 @@
 'use client';
 
 import { Badge, Dialog, IconButton, Stack } from '@k8ordo/ui';
-import { AlertIcon } from '@k8ordo/ui/icons';
+import { InfoIcon } from '@k8ordo/ui/icons';
 import { useState } from 'react';
 import type { FC } from 'react';
 
@@ -19,7 +19,7 @@ export const BrowserSupportHelpDialog: FC = () => {
         }}
         size="sm"
       >
-        <AlertIcon size="sm" status="info" />
+        <InfoIcon size="sm" />
       </IconButton>
       <Dialog isOpen={isOpen} onChange={setIsOpen} title="ステータスについて">
         <Stack gap="lg">
