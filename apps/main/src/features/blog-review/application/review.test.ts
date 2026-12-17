@@ -5,6 +5,7 @@ import {
   answerThread,
   openThread,
   parseReview,
+  parseReviewReply,
   removeThread,
   ReviewError,
 } from './review';
@@ -22,11 +23,19 @@ const target: ReviewTarget = {
 const now = new Date('2026-12-10T08:00:00.000Z');
 const later = new Date('2026-12-10T09:00:00.000Z');
 
+const change = {
+  before: 'Metaが開発した可逆圧縮のアルゴリズムだ。',
+  after: 'Metaが開発した可逆圧縮のアルゴリズムです。',
+};
+
 const reviewWithOpenThread = (): Review =>
   openThread(
     { threads: [] },
     { id: 'thread-1', target, text: '言い切りにしてほしい', now },
   );
+
+const answered = (review: Review, threadId: string): Review =>
+  answerThread(review, { threadId, text: '直した', changes: [], now: later });
 
 describe('openThread', () => {
   describe('正常系', () => {
@@ -53,10 +62,11 @@ describe('openThread', () => {
 
 describe('answerThread', () => {
   describe('正常系', () => {
-    it('反映待ちのスレッドに Claude の返事を足し、返事済みにする', () => {
+    it('反映待ちのスレッドに、直した所を添えた Claude の返事を足し、返事済みにする', () => {
       const review = answerThread(reviewWithOpenThread(), {
         threadId: 'thread-1',
         text: '「〜です」で言い切った',
+        changes: [change],
         now: later,
       });
 
@@ -74,6 +84,7 @@ describe('answerThread', () => {
             author: 'claude',
             text: '「〜です」で言い切った',
             createdAt: '2026-12-10T09:00:00.000Z',
+            changes: [change],
           },
         ],
       });
@@ -82,14 +93,13 @@ describe('answerThread', () => {
 
   describe('異常系', () => {
     it('返事済みのスレッドには、続けて返事をしない', () => {
-      const answered = answerThread(reviewWithOpenThread(), {
-        threadId: 'thread-1',
-        text: '直した',
-        now: later,
-      });
-
       expect(() =>
-        answerThread(answered, { threadId: 'thread-1', text: '再び', now }),
+        answerThread(answered(reviewWithOpenThread(), 'thread-1'), {
+          threadId: 'thread-1',
+          text: '再び',
+          changes: [],
+          now,
+        }),
       ).toThrow(new ReviewError('not-open', 'thread-1'));
     });
 
@@ -98,6 +108,7 @@ describe('answerThread', () => {
         answerThread(reviewWithOpenThread(), {
           threadId: 'missing',
           text: '直した',
+          changes: [],
           now,
         }),
       ).toThrow(new ReviewError('not-found', 'missing'));
@@ -108,17 +119,14 @@ describe('answerThread', () => {
 describe('addOwnerMessage', () => {
   describe('正常系', () => {
     it('返事済みのスレッドに k8o が追記すると、反映待ちに戻す', () => {
-      const answered = answerThread(reviewWithOpenThread(), {
-        threadId: 'thread-1',
-        text: '直した',
-        now: later,
-      });
-
-      const reopened = addOwnerMessage(answered, {
-        threadId: 'thread-1',
-        text: 'もっと短く',
-        now: later,
-      });
+      const reopened = addOwnerMessage(
+        answered(reviewWithOpenThread(), 'thread-1'),
+        {
+          threadId: 'thread-1',
+          text: 'もっと短く',
+          now: later,
+        },
+      );
 
       expect(reopened.threads[0]?.status).toBe('open');
       expect(reopened.threads[0]?.messages.at(-1)).toStrictEqual({
@@ -167,12 +175,67 @@ describe('removeThread', () => {
   });
 });
 
+describe('parseReviewReply', () => {
+  describe('正常系', () => {
+    it('返事の前後の空白を落として読む', () => {
+      expect(
+        parseReviewReply({ text: '  直した\n', changes: [change] }),
+      ).toStrictEqual({ text: '直した', changes: [change] });
+    });
+  });
+
+  describe('異常系', () => {
+    it('空白だけの返事は読まない', () => {
+      expect(() => parseReviewReply({ text: '  ', changes: [] })).toThrow(
+        /"text"/u,
+      );
+    });
+
+    it('直した所の無い返事も changes を書かせる', () => {
+      expect(() => parseReviewReply({ text: '直さなかった' })).toThrow(
+        /"changes"/u,
+      );
+    });
+  });
+});
+
 describe('parseReview', () => {
   describe('正常系', () => {
     it('保存した形のまま読む', () => {
       const review = reviewWithOpenThread();
 
       expect(parseReview(structuredClone(review))).toStrictEqual(review);
+    });
+
+    it('直した所を持たない Claude の返事は、直した所が無いものとして読む', () => {
+      const review = parseReview({
+        threads: [
+          {
+            id: 'thread-1',
+            target,
+            status: 'answered',
+            messages: [
+              {
+                author: 'owner',
+                text: '言い切りにしてほしい',
+                createdAt: '2026-12-10T08:00:00.000Z',
+              },
+              {
+                author: 'claude',
+                text: '直さなかった',
+                createdAt: '2026-12-10T09:00:00.000Z',
+              },
+            ],
+          },
+        ],
+      });
+
+      expect(review.threads[0]?.messages[1]).toStrictEqual({
+        author: 'claude',
+        text: '直さなかった',
+        createdAt: '2026-12-10T09:00:00.000Z',
+        changes: [],
+      });
     });
   });
 

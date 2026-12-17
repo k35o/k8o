@@ -28,13 +28,44 @@ export type ReviewTarget = z.infer<typeof reviewTargetSchema>;
 
 export const reviewMessageTextSchema = textOf(4000);
 
-const messageSchema = z.object({
-  author: z.enum(['owner', 'claude']),
+const changeSchema = z.object({
+  before: z.string().check(z.maxLength(5000)),
+  after: z.string().check(z.maxLength(5000)),
+});
+
+/** Claude が直した1か所。直す前と直したあとの MDX の抜粋 */
+export type ReviewChange = z.infer<typeof changeSchema>;
+
+const ownerMessageSchema = z.object({
+  author: z.literal('owner'),
   text: reviewMessageTextSchema,
   createdAt: z.iso.datetime(),
 });
 
-type ReviewMessage = z.infer<typeof messageSchema>;
+const claudeMessageSchema = z.object({
+  author: z.literal('claude'),
+  text: reviewMessageTextSchema,
+  createdAt: z.iso.datetime(),
+  changes: z._default(z.array(changeSchema), []),
+});
+
+const messageSchema = z.discriminatedUnion('author', [
+  ownerMessageSchema,
+  claudeMessageSchema,
+]);
+
+type OwnerMessage = z.infer<typeof ownerMessageSchema>;
+type ClaudeMessage = z.infer<typeof claudeMessageSchema>;
+
+const replySchema = z.object({
+  text: z.string().check(z.trim(), z.minLength(1), z.maxLength(4000)),
+  changes: z.array(changeSchema),
+});
+
+export type ReviewReply = z.infer<typeof replySchema>;
+
+export const parseReviewReply = (value: unknown): ReviewReply =>
+  z.parse(replySchema, value);
 
 const threadSchema = z.object({
   id: z.string().check(z.minLength(1)),
@@ -66,11 +97,11 @@ export class ReviewError extends Error {
   }
 }
 
-const messageOf = (
-  author: ReviewMessage['author'],
-  text: string,
-  now: Date,
-): ReviewMessage => ({ author, text, createdAt: now.toISOString() });
+const ownerMessageOf = (text: string, now: Date): OwnerMessage => ({
+  author: 'owner',
+  text,
+  createdAt: now.toISOString(),
+});
 
 const updateThread = (
   review: Review,
@@ -98,7 +129,7 @@ export const openThread = (
 ): Review => ({
   threads: [
     ...review.threads,
-    { id, target, status: 'open', messages: [messageOf('owner', text, now)] },
+    { id, target, status: 'open', messages: [ownerMessageOf(text, now)] },
   ],
 });
 
@@ -111,12 +142,12 @@ export const addOwnerMessage = (
   updateThread(review, threadId, (thread) => ({
     ...thread,
     status: 'open',
-    messages: [...thread.messages, messageOf('owner', text, now)],
+    messages: [...thread.messages, ownerMessageOf(text, now)],
   }));
 
 export const answerThread = (
   review: Review,
-  { threadId, text, now }: MessageInput,
+  { threadId, text, changes, now }: MessageInput & ReviewReply,
 ): Review =>
   updateThread(review, threadId, (thread) => {
     if (thread.status !== 'open') {
@@ -125,7 +156,15 @@ export const answerThread = (
     return {
       ...thread,
       status: 'answered',
-      messages: [...thread.messages, messageOf('claude', text, now)],
+      messages: [
+        ...thread.messages,
+        {
+          author: 'claude',
+          text,
+          createdAt: now.toISOString(),
+          changes,
+        } satisfies ClaudeMessage,
+      ],
     };
   });
 

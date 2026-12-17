@@ -33,6 +33,7 @@
     "@repo/talk-deck": "workspace:*",
     "@resvg/resvg-js": "2.6.2",
     "budoux": "0.10.4",
+    "diff": "9.0.0",
     "hono": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
