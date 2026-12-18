@@ -11,7 +11,7 @@ import type * as buildData from '@repo/api/build-data';
 import rehypePreset from '@repo/mdx-preset/rehype';
 import remarkPreset from '@repo/mdx-preset/remark';
 import { defineConfig, runnerImport } from 'vite';
-import type { Plugin, UserConfigFnPromise } from 'vite';
+import type { ConfigEnv, Plugin, UserConfigFnPromise } from 'vite';
 
 import type * as demoDocument from './src/features/blog/application/demo-document.ts';
 import type * as demos from './src/features/blog/application/demos.ts';
@@ -22,6 +22,7 @@ import type { TsxDemo } from './src/site/blog-demo-scripts.ts';
 import { blogReviewApi } from './src/site/blog-review-api.ts';
 import { browserTargets } from './src/site/browser-targets.ts';
 import { demoAssetsCors } from './src/site/demo-assets.ts';
+import { restartOnNewDemoScripts } from './src/site/demo-script-restart.ts';
 import { inlineScriptHashes } from './src/site/inline-script-hashes.ts';
 import {
   blobStore,
@@ -90,7 +91,7 @@ const bundleTsxDemo = demoBundler({
   target: targets.build,
 });
 
-// 記事の動く例の文書の inline の script を、どのページの <meta> の CSP でも許すハッシュ（pagePolicy）。
+// 記事の動く例の文書の inline の script を、どのページの CSP でも許すハッシュ（pagePolicy）。
 // 文書は route.ts と同じ関数で組み立て、tsx は route.ts が読む JS と同じ束ねた結果を使う
 const readDemoScriptHashes = async (): Promise<string[]> => {
   const { buildDemoDocument } = await importWithAlias<typeof demoDocument>(
@@ -110,6 +111,20 @@ const readDemoScriptHashes = async (): Promise<string[]> => {
     ),
   );
   return [...new Set(documents.flatMap(inlineScriptHashes))];
+};
+
+// dev は書きかけの記事で例を読めなくても立ち上げ、どの例の script も許さずに始める。記事を直して保存すると
+// restartOnNewDemoScripts が立て直し、ここで取り直す
+const readAllowedDemoScriptHashes = async (
+  command: ConfigEnv['command'],
+): Promise<string[]> => {
+  try {
+    return await readDemoScriptHashes();
+  } catch (error) {
+    if (command === 'build') throw error;
+    console.warn('記事の動く例の script のハッシュを取れなかった', error);
+    return [];
+  }
 };
 
 let pdfDecks: Promise<void> | undefined;
@@ -175,63 +190,67 @@ const pdfDeckSync: Plugin = {
   buildStart: syncPdfDecksOfTalks,
 };
 
-const config: UserConfigFnPromise = async ({ command, isPreview }) => ({
-  resolve: { alias },
-  // @repo/helpers は in-source のテストを持つ。置き換えないとテストの本体が client のバンドルに残る
-  define: { 'import.meta.vitest': 'undefined' },
-  server: {
-    port: Number(process.env['PORT']) || 5173,
-    // vercel() の中継は Vercel だけが当てるので、dev ではここで中継する
-    proxy: {
-      '^/reading-list/feed(?:\\?|$)': {
-        target: 'https://api.k8o.me',
-        changeOrigin: true,
-        rewrite: (path) =>
-          path.replace(/^\/reading-list\/feed/u, '/public/reading-list/feed'),
+const config: UserConfigFnPromise = async ({ command, isPreview }) => {
+  const demoScriptHashes = await readAllowedDemoScriptHashes(command);
+  return {
+    resolve: { alias },
+    // @repo/helpers は in-source のテストを持つ。置き換えないとテストの本体が client のバンドルに残る
+    define: { 'import.meta.vitest': 'undefined' },
+    server: {
+      port: Number(process.env['PORT']) || 5173,
+      // vercel() の中継は Vercel だけが当てるので、dev ではここで中継する
+      proxy: {
+        '^/reading-list/feed(?:\\?|$)': {
+          target: 'https://api.k8o.me',
+          changeOrigin: true,
+          rewrite: (path) =>
+            path.replace(/^\/reading-list\/feed/u, '/public/reading-list/feed'),
+        },
       },
     },
-  },
-  plugins: [
-    pdfDeckSync,
-    // framework() の React と plugin-rsc より先に、MDX を JSX にする
-    {
-      enforce: 'pre',
-      ...mdx({ remarkPlugins: [remarkPreset], rehypePlugins: [rehypePreset] }),
-    },
-    framework({
-      mode: 'static',
-      site: SITE_URL,
-      reactCompiler: true,
-      // vite dev だけ dev の値にする。vite preview はビルドと同じ値を送る
-      headers: securityHeaders(
-        command === 'serve' && isPreview !== true
-          ? 'development'
-          : deployTarget,
-      ),
-      // dev の HTML は <meta> の CSP を持たないので、例を束ねてハッシュを取るのはビルドのときだけ
-      csp: pagePolicy(
-        deployTarget,
-        command === 'build' ? await readDemoScriptHashes() : [],
-      ),
-      deploy: vercel({
-        beforeFiles: BEFORE_FILES,
-        beforeNotFound: BEFORE_NOT_FOUND,
+    plugins: [
+      pdfDeckSync,
+      // framework() の React と plugin-rsc より先に、MDX を JSX にする
+      {
+        enforce: 'pre',
+        ...mdx({
+          remarkPlugins: [remarkPreset],
+          rehypePlugins: [rehypePreset],
+        }),
+      },
+      framework({
+        mode: 'static',
+        site: SITE_URL,
+        reactCompiler: true,
+        // vite dev だけ dev の値にする。vite preview はビルドと同じ値を送る
+        headers: securityHeaders(
+          command === 'serve' && isPreview !== true
+            ? 'development'
+            : deployTarget,
+        ),
+        csp: pagePolicy(deployTarget, demoScriptHashes),
+        deploy: vercel({
+          beforeFiles: BEFORE_FILES,
+          beforeNotFound: BEFORE_NOT_FOUND,
+        }),
       }),
-    }),
-    betterCssModules(),
-    blogDemoScripts(readTsxDemos, bundleTsxDemo),
-    blogReviewApi,
-    demoAssetsCors,
-  ],
-  css: {
-    transformer: 'lightningcss',
-    lightningcss: { targets: targets.lightningcss },
-  },
-  build: {
-    target: targets.build,
-    // CSP の font-src は 'self' だけなので、小さなフォントも data: URI に埋め込まずファイルで配る
-    assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
-  },
-});
+      betterCssModules(),
+      blogDemoScripts(readTsxDemos, bundleTsxDemo),
+      restartOnNewDemoScripts(demoScriptHashes, readDemoScriptHashes),
+      blogReviewApi,
+      demoAssetsCors,
+    ],
+    css: {
+      transformer: 'lightningcss',
+      lightningcss: { targets: targets.lightningcss },
+    },
+    build: {
+      target: targets.build,
+      // CSP の font-src は 'self' だけなので、小さなフォントも data: URI に埋め込まずファイルで配る
+      assetsInlineLimit: (file) =>
+        file.endsWith('.woff2') ? false : undefined,
+    },
+  };
+};
 
 export default defineConfig(config);
