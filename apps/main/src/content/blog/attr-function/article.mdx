@@ -1,0 +1,171 @@
+---
+title: 'attr()でdata属性の値をCSSの幅や色に使う'
+description: 'attr()は、HTMLの属性の値をCSSのプロパティの値として使う関数です。data属性に書いた数値や色を、型を指定して幅や背景色に使えます。値が型に合わないときの代わりの値と、URLには使えないことも説明します。'
+createdAt: 2026-12-18
+updatedAt: 2026-12-18
+featureIds:
+  - attr
+---
+
+# attr()でdata属性の値をCSSの幅や色に使う
+
+<BrowserSupportStatus featureId="attr" />
+
+## はじめに
+
+`attr()`は、HTMLの属性の値をCSSのプロパティの値として使う関数です。以前は、`content`プロパティで文字列として表示するときにしか使えませんでした。ChromeとEdgeは133、Firefoxは155、Safariは27.3から、型を指定してどのプロパティでも使えます。Safari 27.3の対応でBaseline 2026に入りました。
+
+要素ごとに違う幅や色を当てるとき、これまではstyle属性に`--value: 72%`のようなカスタムプロパティを書いて渡し、画面に出す数字は別に書いていました。`attr()`を使うと、1つのdata属性の値を、表示する文字と幅の両方に使えます。
+
+```html demo="bars"
+<ul class="bars">
+  <li data-value="72" data-color="#fdba74">国語</li>
+  <li data-value="45" data-color="#93c5fd">数学</li>
+  <li data-value="88" data-color="#86efac">英語</li>
+</ul>
+<button type="button">点数を変える</button>
+```
+
+```css demo="bars" selected
+/* [!og] */
+/* [!fold] */
+.bars {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+/* [!fold-end] */
+
+.bars li {
+  padding: 8px 12px;
+  color: #333;
+  white-space: nowrap;
+  /* [!hl] */
+  width: attr(data-value %);
+  /* [!hl] */
+  background-color: attr(data-color type(<color>), gray);
+  transition: width 0.5s;
+}
+
+.bars li::after {
+  content: ' ' attr(data-value) '点';
+}
+```
+
+```js demo="bars"
+document.querySelector('button').addEventListener('click', () => {
+  for (const bar of document.querySelectorAll('.bars li')) {
+    bar.dataset.value = String(20 + Math.floor(Math.random() * 81));
+  }
+});
+```
+
+それぞれの`li`の`data-value`を棒の長さに、`data-color`を色に使っています。棒の中の72点のような数字にも、同じ`data-value`を使っています。「点数を変える」を押すと`data-value`が書き換わり、棒が新しい長さまで伸び縮みします。`attr()`で決めた幅にも`transition`が効きます。
+
+## 型の指定
+
+型は属性名の後ろに書きます。`%`や`px`、`deg`などの単位を書くと、属性の数値にその単位が付きます。`type()`に`<color>`や`<length>`などを書くと、その型の値として扱われます。`number`と書いた場合は数値になります。
+
+```css
+/* data-angle="15" → 15deg */
+.icon {
+  rotate: attr(data-angle deg, 0deg);
+}
+
+/* data-opacity="0.5" → 0.5 */
+.overlay {
+  opacity: attr(data-opacity number, 1);
+}
+
+/* data-span="3" → 3列ぶん */
+.card {
+  grid-column: span attr(data-span type(<integer>), 1);
+}
+
+/* data-width="320px" も data-width="50%" も使える */
+.panel {
+  width: attr(data-width type(<length> | <percentage>), 100%);
+}
+
+/* id="photo-1" → view-transition-name: photo-1 */
+.photo {
+  view-transition-name: attr(id type(<custom-ident>), none);
+}
+```
+
+型を指定しないと、`attr()`は属性の値をCSSの文字列にします。`data-w="100px"`なら、`width: "100px"`のように引用符で囲んだのと同じで、宣言が無効になります。`width`に使うときは、属性の値の形に合わせて型を指定します。属性の値が`100`のような数値だけなら、`attr(data-w px)`のように単位を指定します。`100px`のように単位も含むなら、`attr(data-w type(<length>))`のように`type()`で指定します。単位を指定したときに属性の値が`100px`だと、数値ではないので値として使えません。
+
+型に`number`や単位を指定したとき、属性の値の前後に空白があると、ブラウザによって結果が違います。`px`を指定して`" 24 "`を渡すと、ChromeとFirefoxでは値として使えず、Safariでは24pxになります。`number`を指定したときに使えないのは、Chromeだけです。`type()`を指定したときは、空白があってもすべてのブラウザで使えます。属性の値の前後には空白を入れないようにします。
+
+## 代わりの値
+
+カンマの後ろには、属性の値が使えないときの代わりの値を書きます。属性が無いときや、属性の値が指定した型に合わないときに、この値が使われます。
+
+代わりの値を書いていないと、属性の値が使えなかったときに宣言が無効になります。同じルールの中で先に書いた宣言も使われず、そのプロパティを書かなかったときと同じ扱いです。背景色なら透明になります。`var()`と同じく、ブラウザはスタイルシートを解析する時点ではこの宣言を有効として扱い、先に書いた宣言を上書きします。値が使えるかどうかは、そのあと要素ごとに属性の値を取り出してから分かります。
+
+```html demo="fallback"
+<ul class="swatches">
+  <li data-color="tomato">tomato</li>
+  <li data-color="とまと">とまと</li>
+  <li class="no-fallback" data-color="とまと">とまと</li>
+</ul>
+```
+
+```css demo="fallback" selected
+/* [!fold] */
+.swatches {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swatches li {
+  padding: 16px;
+  border: 2px solid currentColor;
+}
+/* [!fold-end] */
+
+.swatches li {
+  background-color: attr(data-color type(<color>), gray);
+}
+
+.swatches .no-fallback {
+  background-color: red;
+  /* [!hl] */
+  background-color: attr(data-color type(<color>));
+}
+```
+
+1つ目の背景は`tomato`の色です。2つ目は`とまと`が色ではないため、代わりの`gray`になります。3つ目は代わりの値が無いので背景が透明になり、先に書いた`red`も使われません。
+
+## URLに使うとき
+
+`url(attr(data-src))`と書いても、画像は表示されません。`attr()`で取り出した値からはURLを作れないようになっています。型に`type(<image>)`を指定した場合も、属性に`url(…)`を書くと画像にならず、代わりの値も使われません。属性に`linear-gradient(…)`などのグラデーションを書いたときは、画像として使えます。
+
+属性には、スクリプトが使うトークンのように、スタイルに使うつもりのない値が入っていることもあります。`attr()`でURLを作れると、CSSを書き込める人がそうした値を外のサーバーへ送れてしまいます。
+
+```css
+/* どちらも画像にならない */
+.avatar {
+  background-image: url(attr(data-src));
+}
+
+.avatar {
+  /* data-image="url(avatar.png)" */
+  background-image: attr(data-image type(<image>), none);
+}
+
+/* グラデーションは使える */
+.banner {
+  /* data-image="linear-gradient(tomato, gold)" */
+  background-image: attr(data-image type(<image>), none);
+}
+```
+
+## おわりに
+
+`attr()`に型を指定すると、HTMLの属性の値をどのプロパティでも使えます。値が使えないときに備えて、代わりの値を書いておきます。style属性でカスタムプロパティとして渡していた値は、data属性からCSSで直接取り出せます。
