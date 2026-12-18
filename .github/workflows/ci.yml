@@ -39,6 +39,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: zizmor .
 
+      - name: Check peer dependencies
+        run: |
+          if ! pnpm peers check; then
+            echo "::error::peer の範囲の外の版が入っている。上の Wanted に入る版を catalog に書く"
+            exit 1
+          fi
+
       - name: Run check
         run: pnpm run check
 
