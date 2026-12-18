@@ -557,9 +557,6 @@ importers:
       '@shikijs/rehype':
         specifier: 4.6.1
         version: 4.6.1
-      '@shikijs/themes':
-        specifier: 4.6.1
-        version: 4.6.1
       shiki:
         specifier: 4.6.1
         version: 4.6.1
@@ -567,6 +564,9 @@ importers:
       '@repo/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
+      '@shikijs/themes':
+        specifier: 4.6.1
+        version: 4.6.1
       '@shikijs/types':
         specifier: 4.6.1
         version: 4.6.1
