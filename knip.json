@@ -18,10 +18,6 @@
         "src/routes/**/paths.ts"
       ]
     },
-    "apps/ai": {
-      "ignoreDependencies": ["@typescript/typescript6"],
-      "entry": ["better-css-modules.config.ts"]
-    },
     "packages/oxlint-plugin": {
       "ignore": ["tests/fixtures/**"]
     },
