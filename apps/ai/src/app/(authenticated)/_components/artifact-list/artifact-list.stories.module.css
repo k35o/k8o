@@ -1,4 +1,0 @@
-.frame {
-  width: calc(var(--spacing) * 60);
-  background-color: var(--color-bg-subtle);
-}

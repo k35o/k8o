@@ -8,10 +8,10 @@ k8o の個人サイトの Turborepo モノレポ。app・package に固有の決
 - コメントとテストの題は日本語で書く
 - features の application で DB を読むのは小さな読み取りだけにし、外への接続は infrastructure に置く
 
-## UI（apps/main・apps/ai）
+## UI（apps/main）
 
 - ダークは色トークン（必要なら `light-dark()`）で表し、色以外の変形だけを `:root[data-color-scheme='dark'] &` と、固定していないときの `@media (prefers-color-scheme: dark) { :root:not([data-color-scheme]) & }` の両方で書く。縦書きは `@container style(--writing: vertical)` で書く
-- Storybook は各 app にある。部品や props を選ぶ前に、その app で `pnpm exec storybook skills component-docs` を実行して従う。どこにも無い props は推測で使わずユーザーに聞く
+- Storybook は apps/main にある。部品や props を選ぶ前に、そこで `pnpm exec storybook skills component-docs` を実行して従う。どこにも無い props は推測で使わずユーザーに聞く
 - Story を書く・変える前に `pnpm exec storybook skills write-stories` を実行して従い、UI を変えたあとは `pnpm exec storybook tools test run --changed` で確かめる。変えた部品を見せてと頼まれたら `storybook skills ui-review` に従う
 - ブラウザの挙動は `/agent-browser` スキルで確かめる
 

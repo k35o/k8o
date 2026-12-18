@@ -25,7 +25,6 @@ on:
         options:
           - main
           - api
-          - ai
         default: main
 
 permissions: {}
@@ -67,7 +66,7 @@ jobs:
             BASE="$PUSH_BEFORE"
             # force push 等で before が辿れないと判定不能なので、安全側で全 app をデプロイする
             if ! git rev-parse --verify "$BASE^{commit}" > /dev/null 2>&1; then
-              echo 'apps=["main","api","ai"]' >> "$GITHUB_OUTPUT"
+              echo 'apps=["main","api"]' >> "$GITHUB_OUTPUT"
               exit 0
             fi
           else
@@ -78,20 +77,19 @@ jobs:
 
           # ビルド判定の基盤やルート依存が変わったら全 app を安全側でデプロイする
           if echo "$CHANGED" | grep -qE '^(turbo\.json|mise\.toml|package\.json|pnpm-workspace\.yaml|pnpm-lock\.yaml|\.github/workflows/vercel-prebuilt\.yml|\.github/vercel-cli/.+)$'; then
-            echo 'apps=["main","api","ai"]' >> "$GITHUB_OUTPUT"
+            echo 'apps=["main","api"]' >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
           # 判定不能時は安全側で全 app をデプロイする
           if ! AFFECTED=$(pnpm turbo query affected --packages --base "$BASE"); then
-            echo 'apps=["main","api","ai"]' >> "$GITHUB_OUTPUT"
+            echo 'apps=["main","api"]' >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
           apps=()
           echo "$AFFECTED" | grep -q '"name": "main"' && apps+=(main)
           echo "$AFFECTED" | grep -q '"name": "@repo/api"' && apps+=(api)
-          echo "$AFFECTED" | grep -q '"name": "@repo/ai"' && apps+=(ai)
 
           if [ "${#apps[@]}" -eq 0 ]; then
             echo 'apps=[]' >> "$GITHUB_OUTPUT"
@@ -181,12 +179,6 @@ jobs:
           K8O_TURSO_AUTH_TOKEN: ${{ secrets.K8O_TURSO_AUTH_TOKEN }}
         run: pnpm -F @repo/database migrate
 
-      - name: Migrate ai DB
-        env:
-          AI_TURSO_DATABASE_URL: ${{ secrets.AI_TURSO_DATABASE_URL }}
-          AI_TURSO_AUTH_TOKEN: ${{ secrets.AI_TURSO_AUTH_TOKEN }}
-        run: pnpm -F @repo/ai-database migrate
-
   deploy:
     needs: [detect, due-decks, migrate]
     # preview では migrate がスキップされる。状態を見る関数が無いと暗黙の success() が付き、
@@ -213,7 +205,7 @@ jobs:
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       # プロジェクト ID は秘密情報ではないため、app との対応を workflow に直書きして自己文書化する
-      VERCEL_PROJECT_ID: ${{ fromJSON('{"main":"prj_OrrQ8Nnl4sJJii9kpjOAtb6EeIjD","api":"prj_aehv1FNgGlp0nGIZPyPFHShRqlAW","ai":"prj_Iz1SHi1C6rgwFz2YngTzeiRdsFE8"}')[matrix.app] }}
+      VERCEL_PROJECT_ID: ${{ fromJSON('{"main":"prj_OrrQ8Nnl4sJJii9kpjOAtb6EeIjD","api":"prj_aehv1FNgGlp0nGIZPyPFHShRqlAW"}')[matrix.app] }}
       DEPLOY_TARGET: ${{ (github.event_name == 'push' || github.event_name == 'schedule') && 'production' || 'preview' }}
     steps:
       - name: Checkout branch
@@ -235,7 +227,7 @@ jobs:
         run: pnpm exec vercel pull --cwd "$GITHUB_WORKSPACE" --yes --environment="$DEPLOY_TARGET"
 
       # preview は承認が要る Environment なので、承認を1回で済ませるよう migrate を別ジョブにせず
-      # deploy の中で流す（k8o の DB は main、ai の DB は ai）。preview では、ほかのアプリが先に出ることがある
+      # deploy の中で流す（k8o の DB は main のデプロイで流す）。preview では、ほかのアプリが先に出ることがある
       - name: Migrate preview k8o DB
         if: ${{ env.DEPLOY_TARGET == 'preview' && matrix.app == 'main' }}
         env:
@@ -243,17 +235,10 @@ jobs:
           K8O_TURSO_AUTH_TOKEN: ${{ secrets.K8O_TURSO_AUTH_TOKEN }}
         run: pnpm -F @repo/database migrate
 
-      - name: Migrate preview ai DB
-        if: ${{ env.DEPLOY_TARGET == 'preview' && matrix.app == 'ai' }}
-        env:
-          AI_TURSO_DATABASE_URL: ${{ secrets.AI_TURSO_DATABASE_URL }}
-          AI_TURSO_AUTH_TOKEN: ${{ secrets.AI_TURSO_AUTH_TOKEN }}
-        run: pnpm -F @repo/ai-database migrate
-
       # DB の接続情報は Vercel から pull せず、Environment の secrets から渡す（ambient な環境変数は
       # pull された .env より優先される）。本番のトークンは sensitive で pull できず、main は実行時に DB を
       # 読まないので Vercel に置いていない。ビルドは依存のコードも動かすので、アプリがビルドで読む DB の
-      # 分だけを渡す。main は k8o の DB を読み（本番は読み取り専用のトークン）、ai は ai の DB を読み、
+      # 分だけを渡す。main は k8o の DB を読み（本番は読み取り専用のトークン）、
       # api はビルドで DB を読まない
       - name: Build preview
         if: ${{ env.DEPLOY_TARGET == 'preview' }}
@@ -261,8 +246,6 @@ jobs:
         env:
           K8O_TURSO_DATABASE_URL: ${{ matrix.app == 'main' && secrets.K8O_TURSO_DATABASE_URL || '' }}
           K8O_TURSO_AUTH_TOKEN: ${{ matrix.app == 'main' && secrets.K8O_TURSO_AUTH_TOKEN || '' }}
-          AI_TURSO_DATABASE_URL: ${{ matrix.app == 'ai' && secrets.AI_TURSO_DATABASE_URL || '' }}
-          AI_TURSO_AUTH_TOKEN: ${{ matrix.app == 'ai' && secrets.AI_TURSO_AUTH_TOKEN || '' }}
         run: pnpm exec vercel build --cwd "$GITHUB_WORKSPACE"
 
       - name: Build production
@@ -271,8 +254,6 @@ jobs:
         env:
           K8O_TURSO_DATABASE_URL: ${{ matrix.app == 'main' && secrets.K8O_TURSO_DATABASE_URL || '' }}
           K8O_TURSO_AUTH_TOKEN: ${{ matrix.app == 'main' && secrets.K8O_TURSO_READONLY_AUTH_TOKEN || '' }}
-          AI_TURSO_DATABASE_URL: ${{ matrix.app == 'ai' && secrets.AI_TURSO_DATABASE_URL || '' }}
-          AI_TURSO_AUTH_TOKEN: ${{ matrix.app == 'ai' && secrets.AI_TURSO_AUTH_TOKEN || '' }}
           # PDF から作ったデッキのストア。未公開のデッキも読めるので、preview には渡さない
           BLOB_READ_WRITE_TOKEN: ${{ matrix.app == 'main' && secrets.BLOB_READ_WRITE_TOKEN || '' }}
         run: pnpm exec vercel build --cwd "$GITHUB_WORKSPACE" --prod

@@ -19,7 +19,7 @@ pnpm portless trust
 # 永続化したい場合は ~/.zshrc などに追記する
 export NODE_EXTRA_CA_CERTS=$HOME/.portless/ca.pem
 
-# 開発サーバー起動（proxy + main/ai/api + DB。DB は未起動なら起動・起動済みなら再利用）
+# 開発サーバー起動（proxy + main/api + DB。DB は未起動なら起動・起動済みなら再利用）
 pnpm run dev
 
 # マイグレーション（pnpm dev 実行中に別ターミナルで実行。ローカルの DB の値は fnox の main の profile から読む）
@@ -44,22 +44,19 @@ pnpm -F @repo/database db:status   # 稼働状況の確認
 **Turborepo Monorepo**:
 
 - `apps/main` - k8o.me（自作の React フレームワーク k8ordo の static で書き出す）
-- `apps/ai` - Next.js AI ツール群 (Better Auth + GitHub OAuth)
 - `apps/api` - Hono の API（api.k8o.me。Vercel Cron の同期など）
 - `packages/database` - k8o の DB（Drizzle ORM + Turso (libSQL)）
-- `packages/ai-database` - ai の DB（認証と ai_*。Drizzle ORM + Turso (libSQL)）
 - `packages/helpers` - ユーティリティ関数
 - `@k8ordo/ui` - UIコンポーネント ([npm](https://www.npmjs.com/package/@k8ordo/ui))
 
-**apps/main / apps/ai の配置方針**:
+**apps/main の配置方針**:
 
 - main の `routes/` - k8ordo の route ファイル（`page.tsx`・`layout.tsx`・`route.ts` など）。部品は `components/<area>/`、記事とスライドは `content/`
-- ai の `app/` - App RouterのentryとUI。UIコンポーネントは `app/**/_components`
 - `features/` - 機能単位の非UIロジック。`interface` / `application` / `infrastructure` に分ける
 - `shared/` - アプリ内で横断利用する非UI共通処理
 - `packages/helpers` - アプリ非依存の純粋helper。`cn` もここに置く
 
-DB のパッケージ（`@repo/database`・`@repo/ai-database`）を import できるのは `features/*/infrastructure` と、小さな読み取りに限り `features/*/application` です。route と部品（main の `routes`・`components`、ai の `app`）や `features/*/interface` からは直接読みません。例外は ai の `shared/auth` から `@repo/ai-database/auth` を読む場合だけです。この境界は oxc のカスタムルール `k8o/database-import-boundary` で強制しています。
+DB のパッケージ（`@repo/database`）を import できるのは `features/*/infrastructure` と、小さな読み取りに限り `features/*/application` です。route と部品（main の `routes`・`components`）や `features/*/interface` からは直接読みません。この境界は oxc のカスタムルール `k8o/database-import-boundary` で強制しています。
 
 ## 本番環境
 
