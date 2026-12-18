@@ -65,6 +65,7 @@ vi.mock('./public', async () => {
 });
 
 const MCP_TOKEN = 'mcp-token';
+const MCP_TOKEN_CLAUDE_AI = 'mcp-token-claude-ai';
 const CRON_SECRET = 'cron-secret';
 // フォーマッタがエスケープを実際の不可視文字に戻してしまうため、コードポイントで組み立てる
 const ZERO_WIDTH_SPACE = String.fromCodePoint(0x20_0b);
@@ -79,6 +80,7 @@ const READ_ONLY = {
 // Claude Code と同じく SDK のクライアントで接続し、HTTP 層まで含めて検証する
 const connect = async (
   mode: VersionNegotiationMode = 'legacy',
+  token = MCP_TOKEN,
 ): Promise<Client> => {
   const client = new Client(
     { name: 'test', version: '0.0.0' },
@@ -88,7 +90,7 @@ const connect = async (
     new StreamableHTTPClientTransport(new URL('http://localhost/mcp'), {
       fetch: (url, init) => {
         const request = new Request(url, init);
-        request.headers.set('Authorization', `Bearer ${MCP_TOKEN}`);
+        request.headers.set('Authorization', `Bearer ${token}`);
         return Promise.resolve(app.fetch(request));
       },
     }),
@@ -122,6 +124,18 @@ afterEach(() => {
 });
 
 describe('/mcp の認可', () => {
+  describe('正常系', () => {
+    it('claude.ai 用の MCP_TOKEN_CLAUDE_AI でも tool を呼べる', async () => {
+      vi.stubEnv('MCP_TOKEN_CLAUDE_AI', MCP_TOKEN_CLAUDE_AI);
+      const client = await connect('legacy', MCP_TOKEN_CLAUDE_AI);
+
+      const { tools } = await client.listTools();
+      await client.close();
+
+      expect(tools.map(({ name }) => name)).toContain('get_overview');
+    });
+  });
+
   describe('異常系', () => {
     it('Bearer トークンが無ければ 401 を返す', async () => {
       const res = await mcpPost({});
