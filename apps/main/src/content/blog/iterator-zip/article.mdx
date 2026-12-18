@@ -1,0 +1,222 @@
+---
+title: 'Iterator.zipで複数の配列を同時にループする'
+description: 'Iterator.zipは、複数の配列やイテレータから同じ位置の値を取り出して組にする静的メソッドです。インデックスを使わずに複数の配列を同時にループできます。長さが違うときの扱いとIterator.zipKeyedも説明します。'
+createdAt: 2026-12-18
+updatedAt: 2026-12-18
+featureIds:
+  - iterator-zip-zipkeyed
+---
+
+# Iterator.zipで複数の配列を同時にループする
+
+<BrowserSupportStatus featureId="iterator-zip-zipkeyed" />
+
+## はじめに
+
+`Iterator.zip()`は、複数のIterableの同じ位置の値を配列にして返すイテレータを作る静的メソッドです。ChromeとEdgeは153、Firefoxは148から使えます。Safariも27.3で対応し、Baseline 2026に入りました。
+
+2つの配列を同時にループするとき、これまでは`map`や`for`でインデックスを使い、`scores[i]`のようにもう一方の配列から値を引いていました。どちらも配列ならこのままでも書けますが、`Set`や`Map`の`values()`、ジェネレータはインデックスで引けません。こうしたIterableを組にするときや、長さが違うときの扱いを決めたいときは、`Iterator.zip()`を使います。
+
+```js
+// [!og]
+const names = ['あおい', 'はると', 'ゆい'];
+const scores = [82, 95, 77];
+
+for (const [name, score] of Iterator.zip([names, scores])) {
+  console.log(`${name}: ${score}点`);
+}
+// あおい: 82点
+// はると: 95点
+// ゆい: 77点
+```
+
+`names`と`scores`の同じ位置の値が、1つの配列になって順に返ります。
+
+`Iterator.zip()`はイテレータを返すので、[Iterator Helpers](/blog/iterator-methods)の`filter`や`map`をそのままつなげます。
+
+```js
+Iterator.zip([names, scores])
+  .filter(([, score]) => score >= 80)
+  .map(([name]) => name)
+  .toArray();
+// ['あおい', 'はると']
+```
+
+[`Iterator.concat()`](/blog/iterator-concat)と違い、組にするIterableは1つの配列にまとめて最初の引数に渡し、2つ目の引数には設定のオブジェクトを渡します。
+
+```js
+// Iterator.concat()は並べて渡す
+Iterator.concat(names, scores).toArray();
+// ['あおい', 'はると', 'ゆい', 82, 95, 77]
+
+// Iterator.zip()は組にするIterableを1つの配列にまとめて渡す
+Iterator.zip([names, scores]).toArray();
+// [['あおい', 82], ['はると', 95], ['ゆい', 77]]
+
+// 2つ目の引数は設定なので、配列を並べて渡すとnamesの文字列を組にしようとしてTypeErrorになる
+Iterator.zip(names, scores); // TypeError
+```
+
+## 長さが違うとき
+
+Iterableの長さが違うときの扱いは、2つ目の引数の`mode`で選びます。`mode`を変えて書くと、次のようになります。
+
+```js
+const numbers = [1, 2, 3];
+const letters = ['a', 'b'];
+
+Iterator.zip([numbers, letters]).toArray();
+// [[1, 'a'], [2, 'b']]
+
+Iterator.zip([numbers, letters], { mode: 'longest' }).toArray();
+// [[1, 'a'], [2, 'b'], [3, undefined]]
+
+Iterator.zip([numbers, letters], { mode: 'longest', padding: [0, '-'] }).toArray();
+// [[1, 'a'], [2, 'b'], [3, '-']]
+
+Iterator.zip([[1], letters], { mode: 'longest', padding: [0, '-'] }).toArray();
+// [[1, 'a'], [0, 'b']]
+
+for (const pair of Iterator.zip([numbers, letters], { mode: 'strict' })) {
+  console.log(pair);
+}
+// [1, 'a']
+// [2, 'b']
+// TypeError
+```
+
+- `shortest`は既定の値で、いちばん短いIterableが終わったところで止まります。
+- `longest`は、いちばん長いIterableが終わるまで続けます。先に終わったIterableの値は`undefined`になります。`padding`にIterableを渡すと、`undefined`の代わりに入れる値をIterableごとに決められます。
+- `strict`では、長さがそろっていないと、短い方が終わったところで`TypeError`になります。それまでの組は取り出せます。
+
+終わりの無いジェネレータと組にするときは、既定の`shortest`を使います。番号を返し続けるジェネレータと組にすると、値の数だけ番号が振られます。`longest`にすると、ジェネレータが終わらないので`toArray()`も終わりません。
+
+```js
+function* naturals() {
+  let i = 0;
+  while (true) {
+    yield i++;
+  }
+}
+
+const fruits = new Set(['りんご', 'みかん', 'ぶどう']);
+
+Iterator.zip([naturals(), fruits]).toArray();
+// [[0, 'りんご'], [1, 'みかん'], [2, 'ぶどう']]
+```
+
+先週と今週の順位のように、2つのリストを並べて見比べるときは`longest`を使います。`shortest`のままだと、今週のリストが2人で終わるので、先週3位のゆいが消えます。
+
+```js
+const lastWeek = ['あおい', 'はると', 'ゆい'];
+const thisWeek = ['はると', 'あおい'];
+
+const ranks = Iterator.zip([lastWeek, thisWeek], {
+  mode: 'longest',
+  padding: ['-', '-'],
+});
+for (const [last, now] of ranks) {
+  console.log(`${last} → ${now}`);
+}
+// あおい → はると
+// はると → あおい
+// ゆい → -
+```
+
+CSVの見出しと値のように、数がそろうはずのものを組にするときは`strict`を使います。列が足りない行を`shortest`で組にすると、その列の無いオブジェクトができてしまいます。`strict`ならその行で`TypeError`になるので、壊れた行に気付けます。
+
+```js
+const headers = ['name', 'score'];
+
+const toRecord = (line) =>
+  Object.fromEntries(Iterator.zip([headers, line.split(',')], { mode: 'strict' }));
+
+toRecord('あおい,82');
+// { name: 'あおい', score: '82' }
+
+toRecord('はると'); // TypeError
+```
+
+## Iterator.zipKeyed()
+
+`Iterator.zipKeyed()`は、値がIterableのオブジェクトを受け取り、同じキーを持つオブジェクトを順に返すイテレータを作ります。配列の何番目かではなく、名前で値を取り出せます。
+
+```js
+for (const { name, score } of Iterator.zipKeyed({ name: names, score: scores })) {
+  console.log(`${name}: ${score}点`);
+}
+// あおい: 82点
+// はると: 95点
+// ゆい: 77点
+```
+
+`mode`は`Iterator.zip()`と同じように選べます。`longest`の`padding`には、キーごとの値をオブジェクトで渡します。
+
+```js
+Iterator.zipKeyed(
+  { name: ['あおい', 'はると', 'ゆい'], score: [82, 95] },
+  { mode: 'longest', padding: { score: 0 } },
+).toArray();
+// [
+//   { name: 'あおい', score: 82 },
+//   { name: 'はると', score: 95 },
+//   { name: 'ゆい', score: 0 },
+// ]
+```
+
+返るオブジェクトで`hasOwnProperty`などのメソッドを呼んだり、テンプレートリテラルに入れたりすると、`TypeError`になります。このオブジェクトがプロトタイプを持たないためです。キーがあるかは`Object.hasOwn()`で調べます。分割代入やスプレッド構文、`JSON.stringify()`はそのまま使えます。
+
+`Map`を渡すと、何も返りません。`Iterator.zipKeyed()`は渡したオブジェクト自身の列挙できるプロパティを組にするので、`Map`は`Object.fromEntries()`でオブジェクトにしてから渡します。
+
+```js
+const [first] = Iterator.zipKeyed({ name: ['あおい'], score: [82] }).toArray();
+
+first.hasOwnProperty('name'); // TypeError（プロトタイプが無い）
+Object.hasOwn(first, 'name'); // true
+JSON.stringify(first); // '{"name":"あおい","score":82}'
+
+// Mapを渡しても何も返らない
+const map = new Map([['name', ['あおい']], ['score', [82]]]);
+Iterator.zipKeyed(map).toArray(); // []
+Iterator.zipKeyed(Object.fromEntries(map)).toArray();
+// [{ name: 'あおい', score: 82 }]
+```
+
+## 組にしたイテレータの続き
+
+`Iterator.zip()`に渡したイテレータを、組にしたあとで続きから使うと、値が1つ消えていることがあります。
+
+```js
+const queue = ['あおい', 'はると', 'ゆい', 'そうた'].values();
+const seats = ['A', 'B'];
+
+Iterator.zip([queue, seats]).toArray();
+// [['あおい', 'A'], ['はると', 'B']]
+
+[...queue];
+// ['そうた']
+```
+
+`Iterator.zip()`は、渡した順にそれぞれから値を1つずつ取り出して組にします。3回目は`queue`からゆいを取り出したあとで`seats`が終わるので、取り出したゆいは捨てられます。`Iterator.zip([seats, queue])`のように短い方を先に渡せば、ゆいは取り出されずに`queue`に残ります。
+
+`queue`がジェネレータのときは、短い方を先に渡しても続きが残りません。
+
+```js
+function* lineUp() {
+  yield* ['あおい', 'はると', 'ゆい', 'そうた'];
+}
+
+const queue = lineUp();
+
+Iterator.zip([seats, queue]).toArray();
+// [['A', 'あおい'], ['B', 'はると']]
+
+[...queue];
+// []
+```
+
+`Iterator.zip()`は、終わるときにほかのイテレータの`return()`を呼びます。`return()`は、値を最後まで取り出さずにやめることをイテレータに伝えるメソッドで、呼ばれたジェネレータはそれ以上値を返しません。
+
+## おわりに
+
+`Iterator.zip()`は、複数のIterableの同じ位置の値を、インデックスを使わずに組にします。長さが違うときの扱いは`mode`で選び、名前で受け取るときは`Iterator.zipKeyed()`を使います。これまでインデックスで別の配列から値を引いていたループは、`Iterator.zip()`に置き換えられます。
