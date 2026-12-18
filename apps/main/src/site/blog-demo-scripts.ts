@@ -110,7 +110,7 @@ export const demoBundler = (options: BundleOptions): DemoBundler => {
 
 const VIRTUAL_ID = 'virtual:blog-demo-scripts';
 const RESOLVED_VIRTUAL_ID = `\0${VIRTUAL_ID}`;
-const ARTICLE_FILE = /\/content\/blog\/[^/]+\/article\.mdx$/u;
+export const ARTICLE_FILE = /\/content\/blog\/[^/]+\/article\.mdx$/u;
 
 // 記事の tsx の例を束ねた JS を、route.ts が読む virtual:blog-demo-scripts にする
 export const blogDemoScripts = (
