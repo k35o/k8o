@@ -40,14 +40,6 @@ export const FlameIcon: FC<IconProps> = ({ size = 'md' }) => (
   </LineIcon>
 );
 
-export const ClipboardCheckIcon: FC<IconProps> = ({ size = 'md' }) => (
-  <LineIcon size={size}>
-    <rect height="2.5" rx="0.75" width="4.5" x="5.75" y="1.75" />
-    <path d="M10.25 3h1.25A1.5 1.5 0 0 1 13 4.5v8.25a1.5 1.5 0 0 1-1.5 1.5h-7a1.5 1.5 0 0 1-1.5-1.5V4.5A1.5 1.5 0 0 1 4.5 3h1.25" />
-    <path d="m6 9.5 1.5 1.5 2.75-3.25" />
-  </LineIcon>
-);
-
 export const PullRequestIcon: FC<IconProps> = ({ size = 'md' }) => (
   <LineIcon size={size}>
     <circle cx="4.25" cy="4" r="1.75" />

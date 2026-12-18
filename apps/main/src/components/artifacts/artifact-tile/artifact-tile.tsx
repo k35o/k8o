@@ -17,7 +17,6 @@ import { GitHubIcon } from '@/components/site/brand-icons/github-icon';
 import type { LatestRelease } from '@/features/activity/interface/queries';
 
 import {
-  ClipboardCheckIcon,
   DiceIcon,
   FlameIcon,
   JellyfishIcon,
@@ -39,7 +38,6 @@ const ICON: Record<ArtifactIcon, FC<Partial<BaseIconProps>>> = {
   refresh: RefreshIcon,
   monitor: MonitorIcon,
   pullRequest: PullRequestIcon,
-  clipboardCheck: ClipboardCheckIcon,
   eye: EyeIcon,
 };
 
