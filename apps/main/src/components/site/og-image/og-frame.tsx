@@ -13,8 +13,10 @@ export const mPlus2Font = (): SatoriOptions['fonts'][number] => ({
 });
 
 const TITLE_LINE_HEIGHT = 1.35;
+const ASCII_WIDTH = 0.55;
 
-// 題の字の大きさ。幅に 4 行までで、高さに収まる大きさを sizes の大きいほうから選び、どれも収まらなければ min
+// 題の字の大きさ。幅に 4 行までで、高さに収まる大きさを sizes の大きいほうから選び、どれも収まらなければ min。
+// 折り返せない英単語が 1 行に収まらない大きさなら、収まるまで下げる
 export const ogTitleFontSize = (
   title: string,
   {
@@ -26,15 +28,23 @@ export const ogTitleFontSize = (
 ): number => {
   let units = 0;
   for (const char of title) {
-    units += (char.codePointAt(0) ?? 0) < 128 ? 0.55 : 1;
+    units += (char.codePointAt(0) ?? 0) < 128 ? ASCII_WIDTH : 1;
   }
-  for (const size of sizes) {
-    const lines = Math.ceil((units * 1.3 * size) / width);
-    if (lines <= 4 && lines * size * TITLE_LINE_HEIGHT <= maxHeight) {
-      return size;
-    }
-  }
-  return min;
+  const fitted =
+    sizes.find((size) => {
+      const lines = Math.ceil((units * 1.3 * size) / width);
+      return lines <= 4 && lines * size * TITLE_LINE_HEIGHT <= maxHeight;
+    }) ?? min;
+  // satori はハイフンでは折り返すので、ハイフンで区切った英数字の並びを 1 語と見る
+  const longestWord = Math.max(
+    0,
+    ...(title.match(/[\x21-\x2C\x2E-\x7E]+/gu) ?? []).map(
+      (word) => word.length,
+    ),
+  );
+  return longestWord === 0
+    ? fitted
+    : Math.min(fitted, Math.floor(width / (longestWord * ASCII_WIDTH)));
 };
 
 // satori は配列を返す関数コンポーネントを描けないので、呼び出して要素の並びを置く
