@@ -1,0 +1,262 @@
+---
+title: 'random()でCSSだけで色や大きさをランダムにする'
+description: 'random()は、最小値と最大値の間からランダムな値を選ぶCSSの関数です。JavaScriptなしで、要素ごとに色や大きさ、傾きを変えられます。値を要素やプロパティで共有する書き方と、値が決まるタイミングも説明します。'
+createdAt: 2026-12-18
+updatedAt: 2026-12-18
+featureIds:
+  - random-function
+---
+
+# random()でCSSだけで色や大きさをランダムにする
+
+<BrowserSupportStatus featureId="random-function" />
+
+## はじめに
+
+`random()`は、最小値と最大値の間からランダムな値を選ぶCSSの関数です。ChromeとEdgeは156、Firefoxは161、Safariは26.2から使えます。Safari 27.3が値を共有する範囲を決める`property-scoped`と`property-index-scoped`に対応し、`random()`はBaseline 2026に入りました。
+
+要素ごとに色や傾きを変えるとき、これまではJavaScriptで`Math.random()`の値をstyle属性やカスタムプロパティに書き込んでいました。`random()`を使うと、ブラウザが要素ごとに値を選ぶので、CSSだけで書けます。
+
+```html demo="notes"
+<ul class="notes">
+  <li>買い物</li>
+  <li>洗濯</li>
+  <li>読書</li>
+  <li>散歩</li>
+  <li>料理</li>
+  <li>掃除</li>
+</ul>
+```
+
+```css demo="notes" selected
+/* [!og] */
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0;
+  padding: 16px;
+  list-style: none;
+}
+
+.notes li {
+  padding: 24px 16px;
+  color: #333;
+  /* [!hl] */
+  background-color: hsl(random(0, 360) 80% 85%);
+  /* [!hl] */
+  rotate: random(-8deg, 8deg);
+}
+```
+
+付箋の色と傾きが1枚ずつ違います。結果の右上の「やり直す」を押すと例が読み込み直され、別の色と傾きになります。
+
+## 値の範囲と刻み幅
+
+`random(最小値, 最大値)`は、最小値と最大値を含む範囲から値を選びます。`random(100px, 200px)`は100pxにも200pxにもなり、134.5pxのような間の値にもなります。
+
+最小値と最大値は同じ種類の値にします。`random(50px, 180deg)`のように長さと角度を混ぜると、宣言ごと無効になります。最大値が最小値より小さいときは最小値になり、`random(200px, 100px)`は200pxです。
+
+3つ目の引数には、最小値と同じ種類の値で刻み幅を書きます。`random(100px, 200px, 50px)`は100px、150px、200pxのどれかになります。刻み幅で範囲を割り切れないときは、最大値になりません。`random(100px, 200px, 30px)`は100px、130px、160px、190pxのどれかです。`random(1, 10, 1)`は1から10までの整数になり、`order`などの整数の値に使えます。
+
+```css
+.star {
+  /* 0%から100%のどこか */
+  left: random(0%, 100%);
+  /* 100、200、…、900のどれか */
+  font-weight: random(100, 900, 100);
+}
+```
+
+仕様の古い版では刻み幅を`by 30px`と書いていましたが、今のブラウザはこの書き方を受け付けず、宣言が無効になります。
+
+## 値を共有する範囲
+
+最初の引数に書くキーワードで、どの`random()`どうしが同じ値を使うかを決めます。省いたときは`auto`で、要素ごと、プロパティごと、同じ宣言の中の`random()`ごとに別の値になります。
+
+```html demo="keys"
+<p>auto</p>
+<div class="row auto"><i></i><i></i><i></i><i></i></div>
+<p>--size</p>
+<div class="row named"><i></i><i></i><i></i><i></i></div>
+<p>element-scoped</p>
+<div class="row element"><i></i><i></i><i></i><i></i></div>
+<p>property-scoped</p>
+<div class="row property"><i></i><i></i><i></i><i></i></div>
+```
+
+```css demo="keys" selected
+/* [!fold] */
+p {
+  margin: 8px 0 4px;
+  font-family: ui-monospace, monospace;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.row i {
+  border: 2px solid currentColor;
+}
+/* [!fold-end] */
+
+.auto i {
+  width: random(16px, 64px);
+  height: random(16px, 64px);
+}
+
+.named i {
+  width: random(--size, 16px, 64px);
+  height: random(--size, 16px, 64px);
+}
+
+.element i {
+  width: random(element-scoped, 16px, 64px);
+  height: random(element-scoped, 16px, 64px);
+}
+
+.property i {
+  width: random(property-scoped, 16px, 64px);
+  height: random(property-scoped, 16px, 64px);
+}
+```
+
+- `auto`の行は、幅と高さが別の値で要素ごとにも違うので、ばらばらの長方形が並びます
+- `--size`の行は、同じ名前の`random()`がすべて同じ値を使うので、同じ大きさの正方形が並びます
+- `element-scoped`の行は、同じ要素の中では同じ値を使い、要素ごとに値が変わるので、大きさの違う正方形が並びます
+- `property-scoped`の行は、同じプロパティなら要素をまたいで同じ値を使うので、同じ形の長方形が並びます
+
+名前とキーワードは組み合わせられます。`random(--size element-scoped, 16px, 64px)`と書くと、同じ要素の中で`--size`を付けた`random()`どうしが同じ値を使います。
+
+共有されるのは結果の値ではなく、0から1のあいだの乱数です。それぞれの`random()`は、この乱数を自分の範囲に当てはめて値を決めます。`width: random(--a, 100px, 200px)`と`height: random(--a, 0px, 100px)`を並べると、乱数が0.395のとき、幅は139.5px、高さは39.5pxになります。
+
+## 値が決まるタイミング
+
+`random()`の乱数は、ページを開き直すまで変わりません。ほかのスタイルが変わっても、同じ要素を取り外して入れ直しても同じ乱数のままです。JavaScriptで新しく足した要素には、新しい乱数が選ばれます。
+
+ホバーなどで別の`random()`に切り替えても、プロパティが同じで、値の中で何番目の`random()`かも同じなら、同じ乱数を使います。そのため、ホバーで色を選び直そうとして同じ範囲の`random()`を書いても、色は変わりません。選び直すときは名前を付けて区別します。名前だけだとホバーしたどの要素も同じ色になるので、`element-scoped`も付けて要素ごとに別の値にします。
+
+```html demo="timing"
+<p>同じ乱数を使う</p>
+<ul class="notes same">
+  <li>買い物</li>
+  <li>洗濯</li>
+  <li>読書</li>
+</ul>
+<p>名前を付けた乱数を使う</p>
+<ul class="notes named">
+  <li>散歩</li>
+  <li>料理</li>
+  <li>掃除</li>
+</ul>
+<button type="button">付箋を足す</button>
+```
+
+```css demo="timing" selected
+/* [!fold] */
+p {
+  margin: 8px 0 4px;
+}
+
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0 0 8px;
+  padding: 8px 16px;
+  list-style: none;
+}
+/* [!fold-end] */
+
+.notes li {
+  padding: 16px;
+  color: #333;
+  background-color: hsl(random(0, 360) 80% 85%);
+  rotate: random(-8deg, 8deg);
+}
+
+.same li:hover {
+  /* [!hl] */
+  background-color: hsl(random(0, 360) 80% 85%);
+}
+
+.named li:hover {
+  /* [!hl] */
+  background-color: hsl(random(--hover element-scoped, 0, 360) 80% 85%);
+}
+```
+
+```js demo="timing"
+document.querySelector('button').addEventListener('click', () => {
+  for (const list of document.querySelectorAll('.notes')) {
+    const note = document.createElement('li');
+    note.textContent = '追加';
+    list.append(note);
+  }
+});
+```
+
+上の行の付箋は、ホバーしても色が変わりません。下の行の付箋は名前を付けた別の乱数を使うので、ホバーすると別の色になります。「付箋を足す」を押すと、足した付箋だけが新しい色と傾きで並び、もとの付箋は変わりません。
+
+## カスタムプロパティに入れるとき
+
+親の要素でカスタムプロパティに`random()`を入れて子の要素で`var()`を使うと、カスタムプロパティを登録しているかどうかで結果が変わります。登録していないカスタムプロパティでは`random()`が子の要素ごとに選ばれ、子ごとに違う値になります。
+
+親で一度だけ値を選んで子で同じ値を使うときは、`@property`でカスタムプロパティを登録します。登録したカスタムプロパティは親で値が決まり、その値が子に継承されます。
+
+```html demo="custom-property"
+<p>登録していないカスタムプロパティ</p>
+<div class="group plain"><i></i><i></i><i></i><i></i></div>
+<p>@propertyで登録したカスタムプロパティ</p>
+<div class="group registered"><i></i><i></i><i></i><i></i></div>
+```
+
+```css demo="custom-property" selected
+/* [!hl] */
+@property --hue {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.plain {
+  --plain-hue: random(0, 360);
+}
+
+.registered {
+  --hue: random(0, 360);
+}
+
+.plain i {
+  background-color: hsl(var(--plain-hue) 80% 70%);
+}
+
+.registered i {
+  background-color: hsl(var(--hue) 80% 70%);
+}
+
+/* [!fold] */
+p {
+  margin: 8px 0 4px;
+}
+
+.group {
+  display: flex;
+  gap: 8px;
+}
+
+.group i {
+  width: 48px;
+  height: 48px;
+}
+/* [!fold-end] */
+```
+
+上の行は四角の色が1つずつ違い、下の行は4つとも同じ色になります。
+
+## おわりに
+
+`random()`で、要素ごとに範囲の中から値を選べます。最初の引数で、値を要素やプロパティのあいだで共有するかを決めます。JavaScriptで`Math.random()`の値を書き込んでいた飾りの色や傾きは、CSSだけで書けます。
