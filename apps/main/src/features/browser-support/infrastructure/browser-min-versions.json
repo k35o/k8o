@@ -1,55 +1,93 @@
 {
-  "upstreamVersion": "3.45.0",
+  "upstreamVersion": "3.51.0",
   "minVersions": {
-    "chrome": "153",
-    "chrome_android": "153",
-    "edge": "153",
-    "firefox": "159",
-    "firefox_android": "159",
-    "safari": "27",
-    "safari_ios": "27"
+    "chrome": "159",
+    "chrome_android": "159",
+    "edge": "159",
+    "firefox": "162",
+    "firefox_android": "162",
+    "safari": "27.3",
+    "safari_ios": "27.3"
   },
   "floorFeatures": {
     "chrome": {
-      "autocorrect": "autocorrect"
+      "gpc": "Global privacy control"
     },
     "chrome_android": {
-      "autocorrect": "autocorrect"
+      "gpc": "Global privacy control"
     },
     "edge": {
-      "autocorrect": "autocorrect"
+      "gpc": "Global privacy control"
     },
     "firefox": {
-      "ext-texture-norm16": "EXT_texture_norm16 WebGL extension",
-      "scoped-custom-element-registries": "Scoped custom element registries",
-      "scroll-driven-animations": "Scroll-driven animations"
+      "fetch-request-streams": "Fetch upload streams",
+      "anchor-positioning": "Anchor positioning",
+      "background-clip-border-area": "background-clip: border-area",
+      "blocking-render": "blocking=\"render\"",
+      "cross-document-view-transitions": "Cross-document view transitions",
+      "import-maps-multiple": "Multiple import maps",
+      "link-rel-expect": "<link rel=\"expect\">"
     },
     "firefox_android": {
-      "ext-texture-norm16": "EXT_texture_norm16 WebGL extension",
-      "scoped-custom-element-registries": "Scoped custom element registries",
-      "scroll-driven-animations": "Scroll-driven animations"
+      "fetch-request-streams": "Fetch upload streams",
+      "anchor-positioning": "Anchor positioning",
+      "background-clip-border-area": "background-clip: border-area",
+      "blocking-render": "blocking=\"render\"",
+      "cross-document-view-transitions": "Cross-document view transitions",
+      "import-maps-multiple": "Multiple import maps",
+      "link-rel-expect": "<link rel=\"expect\">"
     },
     "safari": {
-      "alpha": "alpha()",
-      "animations-css-animation-accessors": "Animation accessors",
-      "arianotify": "ariaNotify()",
-      "async-iterable-streams": "Asynchronously iterable streams",
-      "light-dark-image": "light-dark() image values",
-      "overflow-anchor": "overflow-anchor",
-      "revert-rule": "revert-rule",
-      "top-level-await": "Top-level await",
-      "wasm-jspi": "JavaScript promise integration (WebAssembly)"
+      "attr": "attr()",
+      "closewatcher": "CloseWatcher",
+      "dialog-closedby": "<dialog closedby>",
+      "explicit-resource-management": "Explicit resource management",
+      "fetch-request-streams": "Fetch upload streams",
+      "font-metric-overrides": "Font metric overrides",
+      "getallrecords": "IndexedDB getAllRecords()",
+      "gpc": "Global privacy control",
+      "highlightsfrompoint": "Custom highlights from point",
+      "hyphenate-limit-chars": "Hyphenate limit chars",
+      "iterator-includes": "Iterator includes()",
+      "iterator-join": "Iterator join()",
+      "iterator-zip-zipkeyed": "Iterator.zip() and Iterator.zipKeyed()",
+      "marker": "::marker",
+      "navigation-precommit-handlers": "Navigation precommit handlers",
+      "popover-hint": "popover=\"hint\"",
+      "random-function": "random()",
+      "supports-at-rule": "at-rule()",
+      "temporal": "Temporal",
+      "text-modules": "Text import attributes",
+      "user-select": "user-select",
+      "wasm-memory64": "Memory64 (WebAssembly)",
+      "wasm-multi-memory": "Multi-memory (WebAssembly)",
+      "wasm-simd-relaxed": "Relaxed-width SIMD (WebAssembly)"
     },
     "safari_ios": {
-      "alpha": "alpha()",
-      "animations-css-animation-accessors": "Animation accessors",
-      "arianotify": "ariaNotify()",
-      "async-iterable-streams": "Asynchronously iterable streams",
-      "light-dark-image": "light-dark() image values",
-      "overflow-anchor": "overflow-anchor",
-      "revert-rule": "revert-rule",
-      "top-level-await": "Top-level await",
-      "wasm-jspi": "JavaScript promise integration (WebAssembly)"
+      "attr": "attr()",
+      "closewatcher": "CloseWatcher",
+      "dialog-closedby": "<dialog closedby>",
+      "explicit-resource-management": "Explicit resource management",
+      "fetch-request-streams": "Fetch upload streams",
+      "font-metric-overrides": "Font metric overrides",
+      "getallrecords": "IndexedDB getAllRecords()",
+      "gpc": "Global privacy control",
+      "highlightsfrompoint": "Custom highlights from point",
+      "hyphenate-limit-chars": "Hyphenate limit chars",
+      "iterator-includes": "Iterator includes()",
+      "iterator-join": "Iterator join()",
+      "iterator-zip-zipkeyed": "Iterator.zip() and Iterator.zipKeyed()",
+      "marker": "::marker",
+      "navigation-precommit-handlers": "Navigation precommit handlers",
+      "popover-hint": "popover=\"hint\"",
+      "random-function": "random()",
+      "supports-at-rule": "at-rule()",
+      "temporal": "Temporal",
+      "text-modules": "Text import attributes",
+      "user-select": "user-select",
+      "wasm-memory64": "Memory64 (WebAssembly)",
+      "wasm-multi-memory": "Multi-memory (WebAssembly)",
+      "wasm-simd-relaxed": "Relaxed-width SIMD (WebAssembly)"
     }
   }
 }
