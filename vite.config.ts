@@ -1,4 +1,4 @@
-import { fmt, nextjs, test, TEST_GLOBS } from '@k8o/oxc-config';
+import { fmt, react, test, TEST_GLOBS } from '@k8o/oxc-config';
 import { defineConfig } from 'vite-plus';
 
 // 型付き lint の tsrs は、これがないと tsconfig の contentMappers（CSS Modules の型）を動かさず、tsconfig ごと無効とみなす
@@ -27,7 +27,7 @@ export default defineConfig({
     ignorePatterns,
   },
   lint: {
-    extends: [nextjs],
+    extends: [react],
     // リポジトリ固有のカスタムルール（k8o/*）。実装は packages/oxlint-plugin
     jsPlugins: ['@repo/oxlint-plugin'],
     ignorePatterns,
@@ -35,9 +35,6 @@ export default defineConfig({
       reportUnusedDisableDirectives: 'error',
     },
     settings: {
-      next: {
-        rootDir: ['apps/ai'],
-      },
       react: {
         version: '19.3.0',
       },
@@ -113,14 +110,6 @@ export default defineConfig({
               ],
             },
           ],
-        },
-      },
-      {
-        // main は Next ではない。ルートレイアウトが <head> を書き、画像は AVIF に変換してコミットして素の img で描く
-        files: ['apps/main/**'],
-        rules: {
-          '@next/next/no-head-element': 'off',
-          '@next/next/no-img-element': 'off',
         },
       },
       {

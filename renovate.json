@@ -4,7 +4,6 @@
     "github>k35o/renovate-config",
     "monorepo:storybook",
     "monorepo:react",
-    "monorepo:nextjs",
     "monorepo:vitest"
   ],
   "prConcurrentLimit": 10,
@@ -33,10 +32,6 @@
     "schedule": ["* * * * 1"]
   },
   "packageRules": [
-    {
-      "matchPackageNames": ["/^next$/", "/^@next/"],
-      "groupName": "next dependencies"
-    },
     {
       "matchPackageNames": ["/^@storybook/", "/^storybook$/"],
       "groupName": "storybook dependencies"
