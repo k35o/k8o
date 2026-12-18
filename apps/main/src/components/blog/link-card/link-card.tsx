@@ -1,5 +1,5 @@
 import linkCardMetadata from '@content/link-card-metadata.json';
-import type { OgMetadata } from '@repo/helpers/og/og-metadata';
+import type { OgMetadata } from '@repo/og/og-metadata';
 import type { FC } from 'react';
 
 import type { LinkCardVariant } from './fallback';

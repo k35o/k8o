@@ -194,7 +194,7 @@ const config: UserConfigFnPromise = async ({ command, isPreview }) => {
   const demoScriptHashes = await readAllowedDemoScriptHashes(command);
   return {
     resolve: { alias },
-    // @repo/helpers は in-source のテストを持つ。置き換えないとテストの本体が client のバンドルに残る
+    // @repo/baseline などの共有パッケージは in-source のテストを持つ。置き換えないとテストの本体が client のバンドルに残る
     define: { 'import.meta.vitest': 'undefined' },
     server: {
       port: Number(process.env['PORT']) || 5173,

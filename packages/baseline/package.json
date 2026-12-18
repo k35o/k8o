@@ -1,0 +1,34 @@
+{
+  "name": "@repo/baseline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "web-features の Baseline のデータの形と、上流のデータからの変換、主要ブラウザの版",
+  "type": "module",
+  "exports": {
+    "./model": {
+      "types": "./src/model.ts",
+      "default": "./src/model.ts"
+    },
+    "./transform-upstream": {
+      "types": "./src/transform-upstream.ts",
+      "default": "./src/transform-upstream.ts"
+    },
+    "./core-browsers": {
+      "types": "./src/core-browsers.ts",
+      "default": "./src/core-browsers.ts"
+    },
+    "./compare-versions": {
+      "types": "./src/compare-versions.ts",
+      "default": "./src/compare-versions.ts"
+    }
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "vitest": "catalog:"
+  }
+}

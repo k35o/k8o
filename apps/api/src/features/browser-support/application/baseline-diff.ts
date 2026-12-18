@@ -1,4 +1,4 @@
-import type { BaselineFeature } from '@repo/helpers/baseline/model';
+import type { BaselineFeature } from '@repo/baseline/model';
 
 import type { FeatureChangeInput } from '../infrastructure/browser-support-repository.ts';
 

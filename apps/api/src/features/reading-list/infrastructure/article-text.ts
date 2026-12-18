@@ -1,9 +1,9 @@
 import { Readability } from '@mozilla/readability';
+import { safeFetch } from '@repo/safe-fetch';
 import {
   BOT_USER_AGENT,
   HTML_ACCEPT,
-} from '@repo/helpers/url/html-request-headers';
-import { safeFetch } from '@repo/helpers/url/safe-fetch';
+} from '@repo/safe-fetch/html-request-headers';
 import { parseHTML } from 'linkedom';
 
 import {

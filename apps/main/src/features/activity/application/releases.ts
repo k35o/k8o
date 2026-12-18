@@ -1,4 +1,4 @@
-import { formatDate } from '@repo/helpers/date/format';
+import { formatDate } from '@repo/date';
 
 import type { PublishedVersion } from '../infrastructure/npm-registry';
 import { fetchPublishedVersions } from '../infrastructure/npm-registry';

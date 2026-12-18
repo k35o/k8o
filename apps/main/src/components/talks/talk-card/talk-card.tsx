@@ -1,7 +1,7 @@
 import { href } from '@k8ordo/framework';
 import { Anchor, Badge, Card } from '@k8ordo/ui';
 import { BookTextIcon, CalendarIcon, MapPinIcon } from '@k8ordo/ui/icons';
-import { formatDate } from '@repo/helpers/date/format';
+import { formatDate } from '@repo/date';
 import type { FC } from 'react';
 
 import styles from './talk-card.module.css';

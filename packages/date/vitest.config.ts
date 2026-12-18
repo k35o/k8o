@@ -5,7 +5,7 @@ export default defineConfig({
     env: {
       TZ: 'UTC',
     },
-    name: { label: 'helpers', color: 'blue' },
+    name: { label: 'date', color: 'yellow' },
     includeSource: ['src/**/*.{ts,tsx}'],
   },
 });

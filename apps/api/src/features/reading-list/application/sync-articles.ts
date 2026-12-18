@@ -1,5 +1,5 @@
-import { fetchOgMetadata } from '@repo/helpers/og/fetch-og-metadata';
-import { isPublicHttpsUrl } from '@repo/helpers/url/is-public-https-url';
+import { fetchOgMetadata } from '@repo/og/fetch-og-metadata';
+import { isPublicHttpsUrl } from '@repo/safe-fetch/is-public-https-url';
 
 import { mapWithConcurrency } from '../../../shared/async/map-with-concurrency.ts';
 import { fetchBrowserReleaseItems } from '../infrastructure/browser-release-source.ts';

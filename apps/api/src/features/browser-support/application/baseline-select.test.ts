@@ -1,7 +1,4 @@
-import type {
-  BaselineDataset,
-  BaselineFeature,
-} from '@repo/helpers/baseline/model';
+import type { BaselineDataset, BaselineFeature } from '@repo/baseline/model';
 import { describe, expect, it } from 'vitest';
 
 import { selectFeatureStatus, selectFeedFeatures } from './baseline-select.ts';

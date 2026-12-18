@@ -1,6 +1,6 @@
 import { Card } from '@k8ordo/ui';
 import { ExternalLinkIcon } from '@k8ordo/ui/icons';
-import type { OgMetadata } from '@repo/helpers/og/og-metadata';
+import type { OgMetadata } from '@repo/og/og-metadata';
 import type { FC } from 'react';
 
 import { MetaImage } from '@/components/site/meta-image/meta-image';

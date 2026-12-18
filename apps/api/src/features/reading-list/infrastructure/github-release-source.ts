@@ -1,4 +1,4 @@
-import { safeFetch } from '@repo/helpers/url/safe-fetch';
+import { safeFetch } from '@repo/safe-fetch';
 
 import type { FeedItem } from './feed-source.ts';
 import { parseFeed } from './parse-feed.ts';

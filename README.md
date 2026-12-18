@@ -46,7 +46,7 @@ pnpm -F @repo/database db:status   # 稼働状況の確認
 - `apps/main` - k8o.me（自作の React フレームワーク k8ordo の static で書き出す）
 - `apps/api` - Hono の API（api.k8o.me。Vercel Cron の同期など）
 - `packages/database` - k8o の DB（Drizzle ORM + Turso (libSQL)）
-- `packages/helpers` - ユーティリティ関数
+- `packages/baseline`・`packages/safe-fetch`・`packages/og`・`packages/date`・`packages/feed` - main と api で共有する処理。関心ごとにパッケージを分ける
 - `@k8ordo/ui` - UIコンポーネント ([npm](https://www.npmjs.com/package/@k8ordo/ui))
 
 **apps/main の配置方針**:

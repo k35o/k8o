@@ -1,5 +1,9 @@
-import { BOT_USER_AGENT, HTML_ACCEPT } from '../url/html-request-headers.ts';
-import { safeFetch } from '../url/safe-fetch.ts';
+import { safeFetch } from '@repo/safe-fetch';
+import {
+  BOT_USER_AGENT,
+  HTML_ACCEPT,
+} from '@repo/safe-fetch/html-request-headers';
+
 import { parseOgMetadata } from './og-metadata.ts';
 import type { OgMetadata } from './og-metadata.ts';
 

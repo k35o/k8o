@@ -1,4 +1,4 @@
-import type { BaselineFeature } from '@repo/helpers/baseline/model';
+import type { BaselineFeature } from '@repo/baseline/model';
 import { describe, expect, it } from 'vitest';
 
 import {

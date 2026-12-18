@@ -1,0 +1,29 @@
+{
+  "name": "@repo/og",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ページの OG のメタデータを取得して読む",
+  "type": "module",
+  "exports": {
+    "./fetch-og-metadata": {
+      "types": "./src/fetch-og-metadata.ts",
+      "default": "./src/fetch-og-metadata.ts"
+    },
+    "./og-metadata": {
+      "types": "./src/og-metadata.ts",
+      "default": "./src/og-metadata.ts"
+    }
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@repo/safe-fetch": "workspace:*"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "vitest": "catalog:"
+  }
+}

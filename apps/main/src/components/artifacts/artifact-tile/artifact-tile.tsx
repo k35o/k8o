@@ -10,7 +10,7 @@ import {
   SettingsIcon,
 } from '@k8ordo/ui/icons';
 import type { BaseIconProps } from '@k8ordo/ui/icons';
-import { formatDate } from '@repo/helpers/date/format';
+import { formatDate } from '@repo/date';
 import type { FC } from 'react';
 
 import { GitHubIcon } from '@/components/site/brand-icons/github-icon';

@@ -1,6 +1,6 @@
 'use client';
 
-import { formatDate } from '@repo/helpers/date/format';
+import { formatDate } from '@repo/date';
 import { use } from 'react';
 import type { ReactNode } from 'react';
 import { browser } from 'react-dom';

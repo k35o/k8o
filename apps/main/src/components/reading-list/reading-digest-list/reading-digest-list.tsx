@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronDownIcon, ChevronRightIcon } from '@k8ordo/ui/icons';
-import { formatDate } from '@repo/helpers/date/format';
+import { formatDate } from '@repo/date';
 import { useEffect, useEffectEvent, useId, useState } from 'react';
 import type { FC } from 'react';
 

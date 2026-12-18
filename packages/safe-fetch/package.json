@@ -1,0 +1,34 @@
+{
+  "name": "@repo/safe-fetch",
+  "version": "1.0.0",
+  "private": true,
+  "description": "公開されている https の URL にだけ出す fetch（SSRF を防ぐ）と URL の検査",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/safe-fetch.ts",
+      "default": "./src/safe-fetch.ts"
+    },
+    "./is-public-https-url": {
+      "types": "./src/is-public-https-url.ts",
+      "default": "./src/is-public-https-url.ts"
+    },
+    "./parse-strict-https-url": {
+      "types": "./src/parse-strict-https-url.ts",
+      "default": "./src/parse-strict-https-url.ts"
+    },
+    "./html-request-headers": {
+      "types": "./src/html-request-headers.ts",
+      "default": "./src/html-request-headers.ts"
+    }
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "vitest": "catalog:"
+  }
+}

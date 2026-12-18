@@ -1,4 +1,4 @@
-import { formatDate } from '@repo/helpers/date/format';
+import { formatDate } from '@repo/date';
 
 import type { ReleaseGroup } from './releases';
 

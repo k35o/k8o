@@ -15,7 +15,7 @@ type BrowserSupportDatasetState = (typeof DATASET_STATES)[number];
 // main の表示はこの1行だけを読む。superseded は可用性のためではなくロールバック用に
 // 直近数世代を保持する（DB 障害時は superseded も読めないため可用性層にはならない）。
 // 検証拒否は行を作らず sync_runs 側に記録する。
-// data はアプリ側スキーマ（@repo/helpers の BaselineDataset）で検証する JSON ペイロード。
+// data はアプリ側スキーマ（@repo/baseline の BaselineDataset）で検証する JSON ペイロード。
 export const browserSupportDatasets = sqliteTable(
   'browser_support_datasets',
   {

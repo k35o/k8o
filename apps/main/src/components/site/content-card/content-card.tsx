@@ -1,6 +1,6 @@
 import { Badge, Heading, Card } from '@k8ordo/ui';
 import { CalendarIcon, ClockIcon, TagIcon } from '@k8ordo/ui/icons';
-import { formatDate } from '@repo/helpers/date/format';
+import { formatDate } from '@repo/date';
 import type { FC } from 'react';
 
 import styles from './content-card.module.css';

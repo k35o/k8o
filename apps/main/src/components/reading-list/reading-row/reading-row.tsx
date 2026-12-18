@@ -1,7 +1,7 @@
 'use client';
 
 import { ExternalLinkIcon } from '@k8ordo/ui/icons';
-import { formatDate } from '@repo/helpers/date/format';
+import { formatDate } from '@repo/date';
 import { memo, useState } from 'react';
 import type { FC } from 'react';
 

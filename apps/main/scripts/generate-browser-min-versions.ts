@@ -10,7 +10,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { transformUpstreamData } from '@repo/helpers/baseline/transform-upstream';
+import { transformUpstreamData } from '@repo/baseline/transform-upstream';
 
 const RELEASE_LATEST_URL =
   'https://github.com/web-platform-dx/web-features/releases/latest/download/data.json';

@@ -1,0 +1,22 @@
+{
+  "name": "@repo/feed",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RSS を書く",
+  "type": "module",
+  "exports": {
+    "./build-rss": {
+      "types": "./src/build-rss.ts",
+      "default": "./src/build-rss.ts"
+    }
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "vitest": "catalog:"
+  }
+}
