@@ -1,31 +1,31 @@
 import { fetchOgMetadata } from '@repo/helpers/og/fetch-og-metadata';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { fetchBrowserReleaseItems } from '../infrastructure/browser-release-source';
-import { fetchDevsiteBlogItems } from '../infrastructure/devsite-blog-source';
-import { fetchFeedItems } from '../infrastructure/feed-source';
-import { fetchGithubReleaseItems } from '../infrastructure/github-release-source';
+import { fetchBrowserReleaseItems } from '../infrastructure/browser-release-source.ts';
+import { fetchDevsiteBlogItems } from '../infrastructure/devsite-blog-source.ts';
+import { fetchFeedItems } from '../infrastructure/feed-source.ts';
+import { fetchGithubReleaseItems } from '../infrastructure/github-release-source.ts';
 import {
   findArticleTitlesByUrls,
   findArticleSources,
   insertArticlesIgnoringDuplicates,
   updateArticleTitles,
-} from '../infrastructure/reading-list-repository';
-import { syncArticles } from './sync-articles';
+} from '../infrastructure/reading-list-repository.ts';
+import { syncArticles } from './sync-articles.ts';
 
-vi.mock('../infrastructure/browser-release-source', () => ({
+vi.mock('../infrastructure/browser-release-source.ts', () => ({
   fetchBrowserReleaseItems: vi.fn(),
 }));
 
-vi.mock('../infrastructure/devsite-blog-source', () => ({
+vi.mock('../infrastructure/devsite-blog-source.ts', () => ({
   fetchDevsiteBlogItems: vi.fn(),
 }));
 
-vi.mock('../infrastructure/github-release-source', () => ({
+vi.mock('../infrastructure/github-release-source.ts', () => ({
   fetchGithubReleaseItems: vi.fn(),
 }));
 
-vi.mock('../infrastructure/feed-source', () => ({
+vi.mock('../infrastructure/feed-source.ts', () => ({
   fetchFeedItems: vi.fn(),
 }));
 
@@ -33,7 +33,7 @@ vi.mock('@repo/helpers/og/fetch-og-metadata', () => ({
   fetchOgMetadata: vi.fn(),
 }));
 
-vi.mock('../infrastructure/reading-list-repository', () => ({
+vi.mock('../infrastructure/reading-list-repository.ts', () => ({
   findArticleSources: vi.fn(),
   findArticleTitlesByUrls: vi.fn(),
   insertArticlesIgnoringDuplicates: vi.fn(),

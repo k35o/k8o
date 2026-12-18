@@ -8,7 +8,7 @@ import type {
 import { parseBaselineDataset } from '@repo/helpers/baseline/model';
 import type { BaselineDataset } from '@repo/helpers/baseline/model';
 
-import { DAY_MS } from '../../../shared/time/day-ms';
+import { DAY_MS } from '../../../shared/time/day-ms.ts';
 
 // schema 由来の型も上位層へはここから配る（reading-list-repository と同じ形）。
 export type {

@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
 import * as z from 'zod/mini';
 
-import { validate } from '../../../shared/http/validate';
-import { submitReports } from '../application/submit-reports';
+import { validate } from '../../../shared/http/validate.ts';
+import { submitReports } from '../application/submit-reports.ts';
 
 // ブラウザの Reporting API が application/reports+json で送る形。main のクライアントの
 // エラーも同じ形で送る

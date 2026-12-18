@@ -119,8 +119,13 @@ export default defineConfig({
         },
       },
       {
-        // 共有パッケージと道具と main の scripts は Node が TS のまま読むので、相対 import に拡張子を書く
-        files: ['packages/**', 'tools/**', 'apps/main/scripts/**'],
+        // 共有パッケージと道具と main の scripts と api は Node が TS のまま読むので、相対 import に拡張子を書く
+        files: [
+          'packages/**',
+          'tools/**',
+          'apps/main/scripts/**',
+          'apps/api/**',
+        ],
         rules: {
           'import/extensions': ['error', 'always', { ignorePackages: true }],
         },

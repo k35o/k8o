@@ -1,11 +1,11 @@
 import { originValidationResponse } from '@modelcontextprotocol/server';
 import { Hono } from 'hono';
 
-import { browserSupportCronRoutes } from './features/browser-support/interface/cron-routes';
-import { readingListCronRoutes } from './features/reading-list/interface/cron-routes';
-import { mcpHandler } from './mcp';
-import { publicRoutes } from './public';
-import { requireBearerSecret } from './shared/auth/require-bearer-secret';
+import { browserSupportCronRoutes } from './features/browser-support/interface/cron-routes.ts';
+import { readingListCronRoutes } from './features/reading-list/interface/cron-routes.ts';
+import { mcpHandler } from './mcp.ts';
+import { publicRoutes } from './public.ts';
+import { requireBearerSecret } from './shared/auth/require-bearer-secret.ts';
 
 const app = new Hono()
   .use('/cron/*', requireBearerSecret('CRON_SECRET'))

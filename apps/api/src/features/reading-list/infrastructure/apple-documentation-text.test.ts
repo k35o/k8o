@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   appleDocumentationDataUrl,
   extractAppleDocumentationText,
-} from './apple-documentation-text';
+} from './apple-documentation-text.ts';
 
 describe('appleDocumentationDataUrl', () => {
   describe('正常系', () => {

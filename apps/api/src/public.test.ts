@@ -1,86 +1,86 @@
 import type { BaselineDataset } from '@repo/helpers/baseline/model';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { insertBlogFeedback } from './features/blog/infrastructure/feedback-repository';
+import { insertBlogFeedback } from './features/blog/infrastructure/feedback-repository.ts';
 import {
   findPublishedBlogId,
   incrementBlogView,
   incrementBlogViewDaily,
-} from './features/blog/infrastructure/view-repository';
+} from './features/blog/infrastructure/view-repository.ts';
 import {
   findActiveDataset,
   findRecentFeatureChanges,
   findRecentSyncRuns,
-} from './features/browser-support/infrastructure/browser-support-repository';
-import type { SyncRunSummary } from './features/browser-support/infrastructure/browser-support-repository';
-import { insertInquiry } from './features/inquiries/infrastructure/inquiry-repository';
-import { findPublicPushLogsSince } from './features/push-notification/infrastructure/push-log-repository';
+} from './features/browser-support/infrastructure/browser-support-repository.ts';
+import type { SyncRunSummary } from './features/browser-support/infrastructure/browser-support-repository.ts';
+import { insertInquiry } from './features/inquiries/infrastructure/inquiry-repository.ts';
+import { findPublicPushLogsSince } from './features/push-notification/infrastructure/push-log-repository.ts';
 import {
   deleteSubscription,
   insertSubscription,
-} from './features/push-notification/infrastructure/subscription-repository';
+} from './features/push-notification/infrastructure/subscription-repository.ts';
 import {
   findDigestsSince,
   findLatestDigestBetween,
-} from './features/reading-list/infrastructure/digest-repository';
-import { findRecentArticles } from './features/reading-list/infrastructure/reading-list-repository';
-import { insertReports } from './features/reports/infrastructure/report-repository';
-import app from './index';
+} from './features/reading-list/infrastructure/digest-repository.ts';
+import { findRecentArticles } from './features/reading-list/infrastructure/reading-list-repository.ts';
+import { insertReports } from './features/reports/infrastructure/report-repository.ts';
+import app from './index.ts';
 
-vi.mock('./features/blog/infrastructure/view-repository', () => ({
+vi.mock('./features/blog/infrastructure/view-repository.ts', () => ({
   findPublishedBlogId: vi.fn(),
   incrementBlogView: vi.fn(),
   incrementBlogViewDaily: vi.fn(),
 }));
-vi.mock('./features/blog/infrastructure/feedback-repository', () => ({
+vi.mock('./features/blog/infrastructure/feedback-repository.ts', () => ({
   insertBlogFeedback: vi.fn(),
 }));
 vi.mock(
-  './features/browser-support/infrastructure/browser-support-repository',
+  './features/browser-support/infrastructure/browser-support-repository.ts',
   () => ({
     findActiveDataset: vi.fn(),
     findRecentFeatureChanges: vi.fn(),
     findRecentSyncRuns: vi.fn(),
   }),
 );
-vi.mock('./features/inquiries/infrastructure/inquiry-repository', () => ({
+vi.mock('./features/inquiries/infrastructure/inquiry-repository.ts', () => ({
   insertInquiry: vi.fn(),
   findInquiries: vi.fn(),
 }));
 vi.mock(
-  './features/push-notification/infrastructure/push-log-repository',
+  './features/push-notification/infrastructure/push-log-repository.ts',
   () => ({
     findPublicPushLogsSince: vi.fn(),
   }),
 );
 vi.mock(
-  './features/push-notification/infrastructure/subscription-repository',
+  './features/push-notification/infrastructure/subscription-repository.ts',
   () => ({
     insertSubscription: vi.fn(),
     deleteSubscription: vi.fn(),
   }),
 );
 vi.mock(
-  './features/reading-list/infrastructure/reading-list-repository',
+  './features/reading-list/infrastructure/reading-list-repository.ts',
   () => ({
     findRecentArticles: vi.fn(),
   }),
 );
-vi.mock('./features/reading-list/infrastructure/digest-repository', () => ({
+vi.mock('./features/reading-list/infrastructure/digest-repository.ts', () => ({
   findDigestsSince: vi.fn(),
   findLatestDigestBetween: vi.fn(),
 }));
-vi.mock('./features/reports/infrastructure/report-repository', () => ({
+vi.mock('./features/reports/infrastructure/report-repository.ts', () => ({
   insertReports: vi.fn(),
   findReports: vi.fn(),
   findReportTypeCounts: vi.fn(),
 }));
 // cron・MCP は DB クライアントを読み込むため、このテストでは差し替える
-vi.mock('./mcp', () => ({ mcpHandler: { fetch: vi.fn() } }));
-vi.mock('./features/reading-list/interface/sync', () => ({
+vi.mock('./mcp.ts', () => ({ mcpHandler: { fetch: vi.fn() } }));
+vi.mock('./features/reading-list/interface/sync.ts', () => ({
   runArticleSync: vi.fn(),
 }));
-vi.mock('./features/browser-support/interface/sync', () => ({
+vi.mock('./features/browser-support/interface/sync.ts', () => ({
   runBrowserSupportSync: vi.fn(),
 }));
 

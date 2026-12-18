@@ -1,4 +1,7 @@
-import type { BlogSort, BlogStatus } from '../infrastructure/blog-repository';
+import type {
+  BlogSort,
+  BlogStatus,
+} from '../infrastructure/blog-repository.ts';
 
 // MCP が受ける、記事ごとの記録の 1 ページの件数の上限
 export const BLOG_STATS_PAGE_SIZE_MAX = 50;

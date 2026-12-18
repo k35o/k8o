@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { findTalkRows } from '../infrastructure/site-content-repository';
-import { getTalks } from './site-content';
+import { findTalkRows } from '../infrastructure/site-content-repository.ts';
+import { getTalks } from './site-content.ts';
 
-vi.mock('../infrastructure/site-content-repository', () => ({
+vi.mock('../infrastructure/site-content-repository.ts', () => ({
   findBlogRows: vi.fn(),
   findTagRows: vi.fn(),
   findTalkRows: vi.fn(),

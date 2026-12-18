@@ -1,6 +1,6 @@
-import { isAllowedPushEndpoint } from '../infrastructure/is-allowed-push-endpoint';
-import { insertSubscription } from '../infrastructure/subscription-repository';
-import { importSubscriptionKeys } from '../infrastructure/web-push';
+import { isAllowedPushEndpoint } from '../infrastructure/is-allowed-push-endpoint.ts';
+import { insertSubscription } from '../infrastructure/subscription-repository.ts';
+import { importSubscriptionKeys } from '../infrastructure/web-push.ts';
 
 type SubscriptionInput = {
   endpoint: string;
@@ -31,4 +31,4 @@ export const subscribe = ({
     auth: keys.auth,
   });
 
-export { deleteSubscription as unsubscribe } from '../infrastructure/subscription-repository';
+export { deleteSubscription as unsubscribe } from '../infrastructure/subscription-repository.ts';

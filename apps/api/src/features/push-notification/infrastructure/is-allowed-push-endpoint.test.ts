@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isAllowedPushEndpoint } from './is-allowed-push-endpoint';
+import { isAllowedPushEndpoint } from './is-allowed-push-endpoint.ts';
 
 describe('isAllowedPushEndpoint', () => {
   describe('正常系', () => {

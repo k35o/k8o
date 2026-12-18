@@ -1,8 +1,8 @@
 import type { ReadingDigestKind } from '@repo/database/schema';
 
-import type { ReadingDigest } from '../infrastructure/digest-repository';
-import type { ReadingArticle } from '../infrastructure/reading-list-repository';
-import { groupByReadingDate } from './reading-date';
+import type { ReadingDigest } from '../infrastructure/digest-repository.ts';
+import type { ReadingArticle } from '../infrastructure/reading-list-repository.ts';
+import { groupByReadingDate } from './reading-date.ts';
 
 export type ReadingDay = {
   // 日本時間の YYYY-MM-DD

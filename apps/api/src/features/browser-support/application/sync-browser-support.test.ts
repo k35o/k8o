@@ -10,23 +10,23 @@ import {
   findActiveDataset,
   recordSyncAlert,
   recordSyncRun,
-} from '../infrastructure/browser-support-repository';
+} from '../infrastructure/browser-support-repository.ts';
 import {
   discoverLatestVersion,
   fetchUpstreamData,
-} from '../infrastructure/upstream-release-source';
-import { checkBaselineInvariants } from './baseline-invariants';
-import { syncBrowserSupport } from './sync-browser-support';
+} from '../infrastructure/upstream-release-source.ts';
+import { checkBaselineInvariants } from './baseline-invariants.ts';
+import { syncBrowserSupport } from './sync-browser-support.ts';
 
 // infrastructure と helpers をモックし、実 DB クライアントや外部通信なしで
 // application 層のオーケストレーション(通知・警報・記録の分岐)を検証する。
-vi.mock('../infrastructure/browser-support-repository', () => ({
+vi.mock('../infrastructure/browser-support-repository.ts', () => ({
   applyDataset: vi.fn(),
   findActiveDataset: vi.fn(),
   recordSyncAlert: vi.fn(),
   recordSyncRun: vi.fn(),
 }));
-vi.mock('../infrastructure/upstream-release-source', () => ({
+vi.mock('../infrastructure/upstream-release-source.ts', () => ({
   discoverLatestVersion: vi.fn(),
   fetchUpstreamData: vi.fn(),
   UpstreamDiscoveryError: class UpstreamDiscoveryError extends Error {},
@@ -35,7 +35,7 @@ vi.mock('@repo/helpers/baseline/transform-upstream', () => ({
   transformUpstreamData: vi.fn(),
   UpstreamFormatError: class UpstreamFormatError extends Error {},
 }));
-vi.mock('./baseline-invariants', () => ({
+vi.mock('./baseline-invariants.ts', () => ({
   checkBaselineInvariants: vi.fn(),
 }));
 

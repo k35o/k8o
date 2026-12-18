@@ -2,8 +2,8 @@ import { anthropic } from '@ai-sdk/anthropic';
 import type { AnthropicLanguageModelOptions } from '@ai-sdk/anthropic';
 import { generateText } from 'ai';
 
-import { fetchArticleText } from './article-text';
-import { MIN_SUMMARY_INPUT_CHARS } from './summary-input';
+import { fetchArticleText } from './article-text.ts';
+import { MIN_SUMMARY_INPUT_CHARS } from './summary-input.ts';
 
 const MODEL_ID = 'claude-sonnet-5-5';
 const MAX_INPUT_CHARS = 30_000;

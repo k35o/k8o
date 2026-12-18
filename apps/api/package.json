@@ -15,7 +15,7 @@
   },
   "scripts": {
     "dev": "portless",
-    "dev:app": "NODE_ENV=development tsx watch --env-file-if-exists=.env.local src/dev.ts",
+    "dev:app": "NODE_ENV=development node --watch --env-file-if-exists=.env.local src/dev.ts",
     "build": "vp pack",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
@@ -30,7 +30,6 @@
     "ai": "catalog:",
     "hono": "catalog:",
     "linkedom": "0.18.15",
-    "rss-parser": "3.13.0",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -38,7 +37,6 @@
     "@modelcontextprotocol/client": "2.5.0",
     "@repo/typescript-config": "workspace:*",
     "@types/node": "26.6.11",
-    "tsx": "4.23.15",
     "vite-plus": "1.10.0",
     "vitest": "catalog:"
   },

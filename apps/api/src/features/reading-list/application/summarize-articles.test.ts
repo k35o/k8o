@@ -1,19 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { summarizeArticle } from '../infrastructure/article-summarizer';
+import { summarizeArticle } from '../infrastructure/article-summarizer.ts';
 import {
   findSummaryTargets,
   releaseSummaryAttempt,
   reserveSummaryAttempt,
   saveArticleSummary,
-} from '../infrastructure/reading-list-repository';
-import { summarizeArticles } from './summarize-articles';
+} from '../infrastructure/reading-list-repository.ts';
+import { summarizeArticles } from './summarize-articles.ts';
 
-vi.mock('../infrastructure/article-summarizer', () => ({
+vi.mock('../infrastructure/article-summarizer.ts', () => ({
   summarizeArticle: vi.fn(),
 }));
 
-vi.mock('../infrastructure/reading-list-repository', () => ({
+vi.mock('../infrastructure/reading-list-repository.ts', () => ({
   findSummaryTargets: vi.fn(),
   reserveSummaryAttempt: vi.fn(),
   releaseSummaryAttempt: vi.fn(),

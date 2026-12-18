@@ -3,31 +3,31 @@ import {
   UpstreamFormatError,
 } from '@repo/helpers/baseline/transform-upstream';
 
-import { DAY_MS } from '../../../shared/time/day-ms';
+import { DAY_MS } from '../../../shared/time/day-ms.ts';
 import type {
   BrowserSupportSyncResult,
   BrowserSupportSyncTrigger,
-} from '../infrastructure/browser-support-repository';
+} from '../infrastructure/browser-support-repository.ts';
 import {
   applyDataset,
   findActiveDataset,
   recordSyncAlert,
   recordSyncRun,
-} from '../infrastructure/browser-support-repository';
+} from '../infrastructure/browser-support-repository.ts';
 import {
   discoverLatestVersion,
   fetchUpstreamData,
   UpstreamDiscoveryError,
-} from '../infrastructure/upstream-release-source';
+} from '../infrastructure/upstream-release-source.ts';
 import {
   countDiff,
   diffBaselineFeatures,
   hasDiff,
   minVersionsChanged,
   toFeatureChangeRows,
-} from './baseline-diff';
-import type { BaselineDiffCounts } from './baseline-diff';
-import { checkBaselineInvariants } from './baseline-invariants';
+} from './baseline-diff.ts';
+import type { BaselineDiffCounts } from './baseline-diff.ts';
+import { checkBaselineInvariants } from './baseline-invariants.ts';
 import {
   discoveryFailedAlert,
   formatBrokenAlert,
@@ -36,10 +36,10 @@ import {
   minVersionsChangedAlert,
   upstreamStaleAlert,
   warningAlert,
-} from './sync-alerts';
-import type { SyncAlert } from './sync-alerts';
-import { updateNotification } from './sync-notifications';
-import type { SyncNotification } from './sync-notifications';
+} from './sync-alerts.ts';
+import type { SyncAlert } from './sync-alerts.ts';
+import { updateNotification } from './sync-notifications.ts';
+import type { SyncNotification } from './sync-notifications.ts';
 
 // 対応している上流メジャー。上流が v4 を出したら取り込みを止めて警報し、
 // 型・変換・検証を確認してからこの定数を上げる。
@@ -49,7 +49,7 @@ const SUPPORTED_MAJOR = 3;
 // 故障のどちらかなので、情報として警報する。
 const UPSTREAM_STALE_DAYS = 45;
 
-export type { BrowserSupportSyncTrigger } from '../infrastructure/browser-support-repository';
+export type { BrowserSupportSyncTrigger } from '../infrastructure/browser-support-repository.ts';
 
 export type SyncNotifier = (notification: SyncNotification) => Promise<void>;
 

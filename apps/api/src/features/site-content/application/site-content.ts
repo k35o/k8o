@@ -2,8 +2,8 @@ import {
   findBlogRows,
   findTagRows,
   findTalkRows,
-} from '../infrastructure/site-content-repository';
-import { publishedDeckSlug } from './deck-publication';
+} from '../infrastructure/site-content-repository.ts';
+import { publishedDeckSlug } from './deck-publication.ts';
 
 type TagRef = { id: number; name: string };
 

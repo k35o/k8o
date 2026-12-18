@@ -1,6 +1,6 @@
 import type { BaselineFeature } from '@repo/helpers/baseline/model';
 
-import type { FeatureChangeInput } from '../infrastructure/browser-support-repository';
+import type { FeatureChangeInput } from '../infrastructure/browser-support-repository.ts';
 
 // baseline(newly/widely) に到達済みの feature。diff の構築時点で limited を
 // 除外済みであることを型で運び、下流の防御的な再チェックを不要にする。

@@ -2,7 +2,10 @@ import { Buffer } from 'node:buffer';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { buildEncryptedBody, encryptPushPayload } from './payload-encryption';
+import {
+  buildEncryptedBody,
+  encryptPushPayload,
+} from './payload-encryption.ts';
 
 // RFC 8291 Appendix A / Section 5 のテストベクタ
 const RFC8291_AS_PUBLIC =

@@ -1,11 +1,11 @@
 // push-notification は別 feature だが、通知の配線は HTTP 境界(interface)の責務と
 // して interface 間 import を許容する。application 層は SyncNotifier に依存するだけ。
-import { sendPushNotification } from '../../push-notification/interface/commands';
-import { syncBrowserSupport } from '../application/sync-browser-support';
+import { sendPushNotification } from '../../push-notification/interface/commands.ts';
+import { syncBrowserSupport } from '../application/sync-browser-support.ts';
 import type {
   BrowserSupportSyncTrigger,
   SyncSummary,
-} from '../application/sync-browser-support';
+} from '../application/sync-browser-support.ts';
 
 const BROWSER_SUPPORT_URL = 'https://k8o.me/browser-support';
 
@@ -31,4 +31,4 @@ export function runBrowserSupportSync(
   });
 }
 
-export type { SyncSummary } from '../application/sync-browser-support';
+export type { SyncSummary } from '../application/sync-browser-support.ts';

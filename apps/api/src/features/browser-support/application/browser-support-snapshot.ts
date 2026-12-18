@@ -3,18 +3,18 @@ import type { BaselineFeature } from '@repo/helpers/baseline/model';
 import {
   findActiveDataset,
   findRecentFeatureChanges,
-} from '../infrastructure/browser-support-repository';
+} from '../infrastructure/browser-support-repository.ts';
 import type {
   ActiveDatasetMeta,
   BrowserSupportFeatureChange,
-} from '../infrastructure/browser-support-repository';
+} from '../infrastructure/browser-support-repository.ts';
 import {
   RECENT_CHANGES_LIMIT,
   RECENT_CHANGES_WINDOW_MS,
   selectFeatureStatus,
   selectFeedFeatures,
-} from './baseline-select';
-import type { FeedFeature } from './baseline-select';
+} from './baseline-select.ts';
+import type { FeedFeature } from './baseline-select.ts';
 
 type BrowserSupportSnapshot = {
   dataset: ActiveDatasetMeta | null;

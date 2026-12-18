@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { insertBlogFeedback } from '../infrastructure/feedback-repository';
-import { findPublishedBlogId } from '../infrastructure/view-repository';
-import { submitBlogFeedback } from './submit-feedback';
+import { insertBlogFeedback } from '../infrastructure/feedback-repository.ts';
+import { findPublishedBlogId } from '../infrastructure/view-repository.ts';
+import { submitBlogFeedback } from './submit-feedback.ts';
 
-vi.mock('../infrastructure/feedback-repository', () => ({
+vi.mock('../infrastructure/feedback-repository.ts', () => ({
   insertBlogFeedback: vi.fn(),
 }));
-vi.mock('../infrastructure/view-repository', () => ({
+vi.mock('../infrastructure/view-repository.ts', () => ({
   findPublishedBlogId: vi.fn(),
 }));
 

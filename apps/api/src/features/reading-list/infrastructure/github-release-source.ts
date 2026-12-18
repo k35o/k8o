@@ -1,12 +1,10 @@
 import { safeFetch } from '@repo/helpers/url/safe-fetch';
-import Parser from 'rss-parser';
 
-import type { FeedItem } from './feed-source';
+import type { FeedItem } from './feed-source.ts';
+import { parseFeed } from './parse-feed.ts';
 
 const TIMEOUT_MS = 10_000;
 const DEFAULT_TAG_PREFIX = 'v';
-
-const parser = new Parser();
 
 const escapeRegExp = (text: string): string =>
   text.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`);
@@ -43,10 +41,10 @@ export async function fetchGithubReleaseItems(
       `リリースの一覧の取得失敗: ${response.status} ${response.statusText}`,
     );
   }
-  const feed = await parser.parseString(await response.text());
+  const entries = parseFeed(await response.text());
 
-  const releases = feed.items.flatMap((item): Release[] => {
-    if (item.link === undefined || item.isoDate === undefined) {
+  const releases = entries.flatMap((item): Release[] => {
+    if (item.link === undefined || item.publishedAt === undefined) {
       return [];
     }
     const tag = decodeURIComponent(item.link.split('/releases/tag/')[1] ?? '');
@@ -59,7 +57,7 @@ export async function fetchGithubReleaseItems(
       return [];
     }
     return [
-      { major, minor, patch, link: item.link, publishedAt: item.isoDate },
+      { major, minor, patch, link: item.link, publishedAt: item.publishedAt },
     ];
   });
 

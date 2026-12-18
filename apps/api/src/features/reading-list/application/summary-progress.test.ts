@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { countSummaryProgress } from '../infrastructure/reading-list-repository';
-import { getSummaryProgress } from './summary-progress';
+import { countSummaryProgress } from '../infrastructure/reading-list-repository.ts';
+import { getSummaryProgress } from './summary-progress.ts';
 
-vi.mock('../infrastructure/reading-list-repository', () => ({
+vi.mock('../infrastructure/reading-list-repository.ts', () => ({
   countSummaryProgress: vi.fn(),
 }));
 

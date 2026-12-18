@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isAuthorizedBearerRequest } from './is-authorized-bearer-request';
+import { isAuthorizedBearerRequest } from './is-authorized-bearer-request.ts';
 
 const makeRequest = (authHeader?: string): Request =>
   new Request('https://example.com/api/protected', {

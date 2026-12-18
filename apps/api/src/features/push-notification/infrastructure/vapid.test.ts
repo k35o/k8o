@@ -2,7 +2,7 @@ import { Buffer } from 'node:buffer';
 
 import { describe, expect, it } from 'vitest';
 
-import { generateVapidHeaders } from './vapid';
+import { generateVapidHeaders } from './vapid.ts';
 
 const fromB64Url = (value: string): Uint8Array<ArrayBuffer> =>
   new Uint8Array(Buffer.from(value, 'base64url'));

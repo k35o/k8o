@@ -1,9 +1,9 @@
-import { countSummaryProgress } from '../infrastructure/reading-list-repository';
-import type { SummaryProgress } from '../infrastructure/reading-list-repository';
-import { readingWindowStart } from './reading-window';
-import { MAX_SUMMARY_ATTEMPTS } from './summary-policy';
+import { countSummaryProgress } from '../infrastructure/reading-list-repository.ts';
+import type { SummaryProgress } from '../infrastructure/reading-list-repository.ts';
+import { readingWindowStart } from './reading-window.ts';
+import { MAX_SUMMARY_ATTEMPTS } from './summary-policy.ts';
 
-export type { SummaryProgress } from '../infrastructure/reading-list-repository';
+export type { SummaryProgress } from '../infrastructure/reading-list-repository.ts';
 
 export const getSummaryProgress = (): Promise<SummaryProgress> =>
   countSummaryProgress(

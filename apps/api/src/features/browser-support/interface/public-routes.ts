@@ -1,14 +1,14 @@
 import { Hono } from 'hono';
 import * as z from 'zod/mini';
 
-import { publicCacheControl } from '../../../shared/cache/public-cache-control';
-import { validate } from '../../../shared/http/validate';
-import { getBrowserSupportHealth } from '../application/browser-support-health';
+import { publicCacheControl } from '../../../shared/cache/public-cache-control.ts';
+import { validate } from '../../../shared/http/validate.ts';
+import { getBrowserSupportHealth } from '../application/browser-support-health.ts';
 import {
   findFeatureStatus,
   getBrowserSupportRecentChanges,
   getBrowserSupportSnapshot,
-} from '../application/browser-support-snapshot';
+} from '../application/browser-support-snapshot.ts';
 
 const CACHE_HEADERS = {
   'Cache-Control': publicCacheControl({ maxAge: 300, sMaxAge: 3600 }),

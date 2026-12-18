@@ -2,12 +2,12 @@ import {
   findActiveDatasetMeta,
   findRecentSyncAlerts,
   findRecentSyncRuns,
-} from '../infrastructure/browser-support-repository';
+} from '../infrastructure/browser-support-repository.ts';
 import type {
   ActiveDatasetMeta,
   SyncAlertSummary,
   SyncRunSummary,
-} from '../infrastructure/browser-support-repository';
+} from '../infrastructure/browser-support-repository.ts';
 
 const RECENT_ALERTS_LIMIT = 5;
 

@@ -1,12 +1,12 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
-import { READ_ONLY_TOOL_ANNOTATIONS } from '../../../shared/mcp/read-only-annotations';
-import { toolResult } from '../../../shared/mcp/tool-result';
+import { READ_ONLY_TOOL_ANNOTATIONS } from '../../../shared/mcp/read-only-annotations.ts';
+import { toolResult } from '../../../shared/mcp/tool-result.ts';
 import {
   ARTICLE_SOURCE_TYPES,
   listArticleSources,
-} from '../application/article-sources';
+} from '../application/article-sources.ts';
 
 export const registerReadingListTools = (server: McpServer): void => {
   server.registerTool(

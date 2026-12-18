@@ -9,7 +9,7 @@ import {
   releaseSummaryAttempt,
   reserveSummaryAttempt,
   saveArticleSummary,
-} from './reading-list-repository';
+} from './reading-list-repository.ts';
 
 vi.mock('@repo/database', () => ({
   db: {

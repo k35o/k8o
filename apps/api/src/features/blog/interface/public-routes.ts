@@ -2,10 +2,10 @@ import { Hono } from 'hono';
 import { validator } from 'hono/validator';
 import * as z from 'zod/mini';
 
-import { validate } from '../../../shared/http/validate';
-import { BLOG_SLUG_PATTERN } from '../application/blog-slug';
-import { countBlogView } from '../application/count-view';
-import { submitBlogFeedback } from '../application/submit-feedback';
+import { validate } from '../../../shared/http/validate.ts';
+import { BLOG_SLUG_PATTERN } from '../application/blog-slug.ts';
+import { countBlogView } from '../application/count-view.ts';
+import { submitBlogFeedback } from '../application/submit-feedback.ts';
 
 const slugParamSchema = z.object({
   slug: z.string().check(z.maxLength(200), z.regex(BLOG_SLUG_PATTERN)),

@@ -2,14 +2,14 @@ import { Hono } from 'hono';
 import { validator } from 'hono/validator';
 import * as z from 'zod/mini';
 
-import { publicCacheControl } from '../../../shared/cache/public-cache-control';
-import { validate } from '../../../shared/http/validate';
-import { getPublicPushLogs } from '../application/public-push-logs';
+import { publicCacheControl } from '../../../shared/cache/public-cache-control.ts';
+import { validate } from '../../../shared/http/validate.ts';
+import { getPublicPushLogs } from '../application/public-push-logs.ts';
 import {
   rejectSubscription,
   subscribe,
   unsubscribe,
-} from '../application/subscriptions';
+} from '../application/subscriptions.ts';
 
 const MAX_ENDPOINT_LENGTH = 2048;
 const MAX_KEY_LENGTH = 256;

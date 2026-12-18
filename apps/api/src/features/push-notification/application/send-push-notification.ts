@@ -1,22 +1,22 @@
 import type { PushLogKind } from '@repo/database/schema';
 import { mapWithConcurrency } from '@repo/helpers/array/map-with-concurrency';
 
-import { isAllowedPushEndpoint } from '../infrastructure/is-allowed-push-endpoint';
+import { isAllowedPushEndpoint } from '../infrastructure/is-allowed-push-endpoint.ts';
 import {
   claimPushLog,
   recordPushLogResult,
-} from '../infrastructure/push-log-repository';
+} from '../infrastructure/push-log-repository.ts';
 import {
   deleteSubscriptionsByEndpoints,
   findSubscriptions,
-} from '../infrastructure/subscription-repository';
-import type { StoredSubscription } from '../infrastructure/subscription-repository';
-import type { VapidConfig } from '../infrastructure/vapid';
+} from '../infrastructure/subscription-repository.ts';
+import type { StoredSubscription } from '../infrastructure/subscription-repository.ts';
+import type { VapidConfig } from '../infrastructure/vapid.ts';
 import {
   InvalidSubscriptionKeysError,
   sendWebPush,
   WebPushError,
-} from '../infrastructure/web-push';
+} from '../infrastructure/web-push.ts';
 
 type SendPushNotificationParams = {
   kind: PushLogKind;

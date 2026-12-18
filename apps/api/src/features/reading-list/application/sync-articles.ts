@@ -2,19 +2,19 @@ import { mapWithConcurrency } from '@repo/helpers/array/map-with-concurrency';
 import { fetchOgMetadata } from '@repo/helpers/og/fetch-og-metadata';
 import { isPublicHttpsUrl } from '@repo/helpers/url/is-public-https-url';
 
-import { fetchBrowserReleaseItems } from '../infrastructure/browser-release-source';
-import { fetchDevsiteBlogItems } from '../infrastructure/devsite-blog-source';
-import { fetchFeedItems } from '../infrastructure/feed-source';
-import type { FeedItem } from '../infrastructure/feed-source';
-import { fetchGithubReleaseItems } from '../infrastructure/github-release-source';
+import { fetchBrowserReleaseItems } from '../infrastructure/browser-release-source.ts';
+import { fetchDevsiteBlogItems } from '../infrastructure/devsite-blog-source.ts';
+import { fetchFeedItems } from '../infrastructure/feed-source.ts';
+import type { FeedItem } from '../infrastructure/feed-source.ts';
+import { fetchGithubReleaseItems } from '../infrastructure/github-release-source.ts';
 import {
   findArticleTitlesByUrls,
   findArticleSources,
   insertArticlesIgnoringDuplicates,
   updateArticleTitles,
-} from '../infrastructure/reading-list-repository';
-import type { ArticleSource } from '../infrastructure/reading-list-repository';
-import { readingWindowStart } from './reading-window';
+} from '../infrastructure/reading-list-repository.ts';
+import type { ArticleSource } from '../infrastructure/reading-list-repository.ts';
+import { readingWindowStart } from './reading-window.ts';
 
 const OG_CONCURRENCY = 5;
 const MAX_TITLE_CHARS = 120;

@@ -1,22 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { runBrowserSupportSync } from './features/browser-support/interface/sync';
-import type { SyncSummary } from './features/browser-support/interface/sync';
-import { runArticleSync } from './features/reading-list/interface/sync';
-import app from './index';
+import { runBrowserSupportSync } from './features/browser-support/interface/sync.ts';
+import type { SyncSummary } from './features/browser-support/interface/sync.ts';
+import { runArticleSync } from './features/reading-list/interface/sync.ts';
+import app from './index.ts';
 
-vi.mock('./features/reading-list/interface/sync', () => ({
+vi.mock('./features/reading-list/interface/sync.ts', () => ({
   runArticleSync: vi.fn(),
 }));
-vi.mock('./features/browser-support/interface/sync', () => ({
+vi.mock('./features/browser-support/interface/sync.ts', () => ({
   runBrowserSupportSync: vi.fn(),
 }));
 // MCP の tool は DB クライアントを読み込むため、cron のテストでは差し替える
-vi.mock('./mcp', () => ({
+vi.mock('./mcp.ts', () => ({
   mcpHandler: { fetch: vi.fn() },
 }));
 // 公開ルートは DB クライアントを読み込むため、このテストでは空のアプリに差し替える
-vi.mock('./public', async () => {
+vi.mock('./public.ts', async () => {
   const { Hono } = await import('hono');
   return { publicRoutes: new Hono() };
 });

@@ -1,9 +1,9 @@
-import { getBrowserSupportSyncStatus } from '../../browser-support/interface/queries';
-import type { BrowserSupportSyncStatus } from '../../browser-support/interface/queries';
-import { getSummaryProgress } from '../../reading-list/interface/queries';
-import type { SummaryProgress } from '../../reading-list/interface/queries';
-import { findOverview } from '../infrastructure/overview-repository';
-import type { Overview } from '../infrastructure/overview-repository';
+import { getBrowserSupportSyncStatus } from '../../browser-support/interface/queries.ts';
+import type { BrowserSupportSyncStatus } from '../../browser-support/interface/queries.ts';
+import { getSummaryProgress } from '../../reading-list/interface/queries.ts';
+import type { SummaryProgress } from '../../reading-list/interface/queries.ts';
+import { findOverview } from '../infrastructure/overview-repository.ts';
+import type { Overview } from '../infrastructure/overview-repository.ts';
 
 type SiteOverview = Overview & {
   readingList: SummaryProgress;

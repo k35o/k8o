@@ -1,14 +1,14 @@
 // push-notification は別 feature だが、通知の配線は HTTP 境界(interface)の責務と
 // して interface 間 import を許容する（browser-support/interface/sync.ts と同じ扱い）。
-import { sendPushNotification } from '../../push-notification/interface/commands';
-import { generateDigests } from '../application/generate-digests';
-import type { DigestResult } from '../application/generate-digests';
-import { readingDayNotification } from '../application/reading-day-notification';
-import { getNewlyPublishedReadingDay } from '../application/reading-list';
-import { summarizeArticles } from '../application/summarize-articles';
-import type { SummarizeResult } from '../application/summarize-articles';
-import { syncArticles } from '../application/sync-articles';
-import type { SyncResult } from '../application/sync-articles';
+import { sendPushNotification } from '../../push-notification/interface/commands.ts';
+import { generateDigests } from '../application/generate-digests.ts';
+import type { DigestResult } from '../application/generate-digests.ts';
+import { readingDayNotification } from '../application/reading-day-notification.ts';
+import { getNewlyPublishedReadingDay } from '../application/reading-list.ts';
+import { summarizeArticles } from '../application/summarize-articles.ts';
+import type { SummarizeResult } from '../application/summarize-articles.ts';
+import { syncArticles } from '../application/sync-articles.ts';
+import type { SyncResult } from '../application/sync-articles.ts';
 
 // 関数の上限（Vercel Hobby で300秒）から、締め切りの直前に始めた1件（本文の取得と生成で
 // 最大約70秒）と、通知の分を残す

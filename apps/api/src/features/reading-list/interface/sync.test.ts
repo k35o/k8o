@@ -1,26 +1,26 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { sendPushNotification } from '../../push-notification/interface/commands';
-import { generateDigests } from '../application/generate-digests';
-import type { ReadingDay } from '../application/reading-days';
-import { getNewlyPublishedReadingDay } from '../application/reading-list';
-import { summarizeArticles } from '../application/summarize-articles';
-import { syncArticles } from '../application/sync-articles';
-import { runArticleSync } from './sync';
+import { sendPushNotification } from '../../push-notification/interface/commands.ts';
+import { generateDigests } from '../application/generate-digests.ts';
+import type { ReadingDay } from '../application/reading-days.ts';
+import { getNewlyPublishedReadingDay } from '../application/reading-list.ts';
+import { summarizeArticles } from '../application/summarize-articles.ts';
+import { syncArticles } from '../application/sync-articles.ts';
+import { runArticleSync } from './sync.ts';
 
-vi.mock('../../push-notification/interface/commands', () => ({
+vi.mock('../../push-notification/interface/commands.ts', () => ({
   sendPushNotification: vi.fn(),
 }));
-vi.mock('../application/generate-digests', () => ({
+vi.mock('../application/generate-digests.ts', () => ({
   generateDigests: vi.fn(),
 }));
-vi.mock('../application/reading-list', () => ({
+vi.mock('../application/reading-list.ts', () => ({
   getNewlyPublishedReadingDay: vi.fn(),
 }));
-vi.mock('../application/summarize-articles', () => ({
+vi.mock('../application/summarize-articles.ts', () => ({
   summarizeArticles: vi.fn(),
 }));
-vi.mock('../application/sync-articles', () => ({
+vi.mock('../application/sync-articles.ts', () => ({
   syncArticles: vi.fn(),
 }));
 

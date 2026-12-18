@@ -1,7 +1,7 @@
 import { safeFetch } from '@repo/helpers/url/safe-fetch';
 import * as z from 'zod';
 
-import type { FeedItem } from './feed-source';
+import type { FeedItem } from './feed-source.ts';
 
 const TIMEOUT_MS = 10_000;
 

@@ -1,10 +1,16 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
-import { pageInput, pageSizeInput } from '../../../shared/mcp/pagination-input';
-import { READ_ONLY_TOOL_ANNOTATIONS } from '../../../shared/mcp/read-only-annotations';
-import { toolResult } from '../../../shared/mcp/tool-result';
-import { listReports, REPORT_PAGE_SIZE_MAX } from '../application/list-reports';
+import {
+  pageInput,
+  pageSizeInput,
+} from '../../../shared/mcp/pagination-input.ts';
+import { READ_ONLY_TOOL_ANNOTATIONS } from '../../../shared/mcp/read-only-annotations.ts';
+import { toolResult } from '../../../shared/mcp/tool-result.ts';
+import {
+  listReports,
+  REPORT_PAGE_SIZE_MAX,
+} from '../application/list-reports.ts';
 
 export const registerReportTools = (server: McpServer): void => {
   server.registerTool(

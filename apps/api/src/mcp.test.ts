@@ -5,61 +5,61 @@ import {
 import type { VersionNegotiationMode } from '@modelcontextprotocol/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { findBlogs } from './features/blog/infrastructure/blog-repository';
+import { findBlogs } from './features/blog/infrastructure/blog-repository.ts';
 import {
   findActiveDatasetMeta,
   findRecentSyncAlerts,
   findRecentSyncRuns,
-} from './features/browser-support/infrastructure/browser-support-repository';
-import { findInquiries } from './features/inquiries/infrastructure/inquiry-repository';
-import { findOverview } from './features/overview/infrastructure/overview-repository';
-import { findArticleSources } from './features/reading-list/infrastructure/reading-list-repository';
-import { getSummaryProgress } from './features/reading-list/interface/queries';
+} from './features/browser-support/infrastructure/browser-support-repository.ts';
+import { findInquiries } from './features/inquiries/infrastructure/inquiry-repository.ts';
+import { findOverview } from './features/overview/infrastructure/overview-repository.ts';
+import { findArticleSources } from './features/reading-list/infrastructure/reading-list-repository.ts';
+import { getSummaryProgress } from './features/reading-list/interface/queries.ts';
 import {
   findReports,
   findReportTypeCounts,
-} from './features/reports/infrastructure/report-repository';
-import app from './index';
+} from './features/reports/infrastructure/report-repository.ts';
+import app from './index.ts';
 
-vi.mock('./features/blog/infrastructure/blog-repository', () => ({
+vi.mock('./features/blog/infrastructure/blog-repository.ts', () => ({
   findBlogs: vi.fn(),
 }));
 vi.mock(
-  './features/browser-support/infrastructure/browser-support-repository',
+  './features/browser-support/infrastructure/browser-support-repository.ts',
   () => ({
     findActiveDatasetMeta: vi.fn(),
     findRecentSyncAlerts: vi.fn(),
     findRecentSyncRuns: vi.fn(),
   }),
 );
-vi.mock('./features/inquiries/infrastructure/inquiry-repository', () => ({
+vi.mock('./features/inquiries/infrastructure/inquiry-repository.ts', () => ({
   findInquiries: vi.fn(),
 }));
-vi.mock('./features/overview/infrastructure/overview-repository', () => ({
+vi.mock('./features/overview/infrastructure/overview-repository.ts', () => ({
   findOverview: vi.fn(),
 }));
 vi.mock(
-  './features/reading-list/infrastructure/reading-list-repository',
+  './features/reading-list/infrastructure/reading-list-repository.ts',
   () => ({
     findArticleSources: vi.fn(),
   }),
 );
-vi.mock('./features/reading-list/interface/queries', () => ({
+vi.mock('./features/reading-list/interface/queries.ts', () => ({
   getSummaryProgress: vi.fn(),
 }));
-vi.mock('./features/reports/infrastructure/report-repository', () => ({
+vi.mock('./features/reports/infrastructure/report-repository.ts', () => ({
   findReports: vi.fn(),
   findReportTypeCounts: vi.fn(),
 }));
 // cron の同期は DB クライアントを読み込むため、このテストでは差し替える
-vi.mock('./features/reading-list/interface/sync', () => ({
+vi.mock('./features/reading-list/interface/sync.ts', () => ({
   runArticleSync: vi.fn(),
 }));
-vi.mock('./features/browser-support/interface/sync', () => ({
+vi.mock('./features/browser-support/interface/sync.ts', () => ({
   runBrowserSupportSync: vi.fn(),
 }));
 // 公開ルートは DB クライアントを読み込むため、このテストでは空のアプリに差し替える
-vi.mock('./public', async () => {
+vi.mock('./public.ts', async () => {
   const { Hono } = await import('hono');
   return { publicRoutes: new Hono() };
 });

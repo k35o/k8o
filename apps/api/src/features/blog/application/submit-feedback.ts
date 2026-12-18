@@ -1,5 +1,5 @@
-import { insertBlogFeedback } from '../infrastructure/feedback-repository';
-import { findPublishedBlogId } from '../infrastructure/view-repository';
+import { insertBlogFeedback } from '../infrastructure/feedback-repository.ts';
+import { findPublishedBlogId } from '../infrastructure/view-repository.ts';
 
 export type SubmitFeedbackResult = 'submitted' | 'not_found';
 

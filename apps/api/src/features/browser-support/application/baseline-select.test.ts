@@ -4,7 +4,7 @@ import type {
 } from '@repo/helpers/baseline/model';
 import { describe, expect, it } from 'vitest';
 
-import { selectFeatureStatus, selectFeedFeatures } from './baseline-select';
+import { selectFeatureStatus, selectFeedFeatures } from './baseline-select.ts';
 
 const feature = (
   featureId: string,

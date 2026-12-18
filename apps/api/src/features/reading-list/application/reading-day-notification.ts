@@ -1,6 +1,6 @@
-import { readingDayTitle } from './reading-date';
-import type { ReadingDay } from './reading-days';
-import { READING_LIST_URL } from './reading-list-url';
+import { readingDayTitle } from './reading-date.ts';
+import type { ReadingDay } from './reading-days.ts';
+import { READING_LIST_URL } from './reading-list-url.ts';
 
 export type ReadingDayNotification = {
   title: string;

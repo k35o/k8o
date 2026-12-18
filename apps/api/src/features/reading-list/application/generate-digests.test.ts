@@ -3,20 +3,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   findDigestKeysSince,
   saveDigest,
-} from '../infrastructure/digest-repository';
-import { writeDigest } from '../infrastructure/digest-writer';
-import { findRecentArticles } from '../infrastructure/reading-list-repository';
-import type { ReadingArticle } from '../infrastructure/reading-list-repository';
-import { generateDigests } from './generate-digests';
+} from '../infrastructure/digest-repository.ts';
+import { writeDigest } from '../infrastructure/digest-writer.ts';
+import { findRecentArticles } from '../infrastructure/reading-list-repository.ts';
+import type { ReadingArticle } from '../infrastructure/reading-list-repository.ts';
+import { generateDigests } from './generate-digests.ts';
 
-vi.mock('../infrastructure/digest-repository', () => ({
+vi.mock('../infrastructure/digest-repository.ts', () => ({
   findDigestKeysSince: vi.fn(),
   saveDigest: vi.fn(),
 }));
-vi.mock('../infrastructure/digest-writer', () => ({
+vi.mock('../infrastructure/digest-writer.ts', () => ({
   writeDigest: vi.fn(),
 }));
-vi.mock('../infrastructure/reading-list-repository', () => ({
+vi.mock('../infrastructure/reading-list-repository.ts', () => ({
   findRecentArticles: vi.fn(),
 }));
 
