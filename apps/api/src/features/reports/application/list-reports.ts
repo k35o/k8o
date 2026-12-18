@@ -5,7 +5,7 @@ import {
   findReportTypeCounts,
 } from '../infrastructure/report-repository';
 
-// MCP とオーナー API が受ける 1 ページの件数の上限
+// MCP が受ける 1 ページの件数の上限
 export const REPORT_PAGE_SIZE_MAX = 20;
 
 // 受信時の上限は 64KB。モデルの文脈を圧迫しないよう、1件あたりの本文を短く切る
