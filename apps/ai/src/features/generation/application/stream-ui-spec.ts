@@ -31,7 +31,7 @@ export async function* streamUiSpec(input: {
   // 土台は DB から読んだ値なので、直接書き換えずに複製へ当てる
   const working: Record<string, unknown> = structuredClone(input.base ?? {});
   let appliedPatchCount = 0;
-  const proseLines: string[] = [];
+  let prose = '';
   const parser = createMixedStreamParser({
     onPatch: (patch) => {
       try {
@@ -41,14 +41,14 @@ export async function* streamUiSpec(input: {
         // 当てられないパッチは落として続け、組み上がったかは呼び出し側の検証に任せる
       }
     },
-    onText: (line) => {
-      proseLines.push(line);
+    onText: (text) => {
+      prose += text;
     },
   });
   const draft = (): UiSpecDraft => ({
     spec: isNonEmptySpec(working) ? working : null,
     appliedPatchCount,
-    prose: proseLines.join('\n'),
+    prose,
   });
 
   for await (const part of streamGenerationText({
@@ -65,6 +65,9 @@ export async function* streamUiSpec(input: {
     } else {
       // 次の text のブロックと行が繋がらないよう、ブロックの終わりで区切る
       parser.flush();
+      if (prose !== '' && !prose.endsWith('\n')) {
+        prose += '\n';
+      }
     }
     if (appliedPatchCount !== appliedBefore) {
       yield draft();

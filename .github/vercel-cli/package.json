@@ -2,7 +2,7 @@
   "name": "vercel-cli",
   "private": true,
   "devDependencies": {
-    "vercel": "68.0.0"
+    "vercel": "68.10.0"
   },
   "packageManager": "pnpm@12.25.1"
 }
