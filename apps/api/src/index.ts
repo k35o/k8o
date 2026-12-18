@@ -10,7 +10,7 @@ import { requireBearerSecret } from './shared/auth/require-bearer-secret';
 
 const app = new Hono()
   .use('/cron/*', requireBearerSecret('CRON_SECRET'))
-  .use('/mcp', requireBearerSecret('MCP_TOKEN'))
+  .use('/mcp', requireBearerSecret('MCP_TOKEN', 'MCP_TOKEN_CLAUDE_AI'))
   .use(
     '/owner/*',
     requireBearerSecret('OWNER_API_TOKEN_AI', 'OWNER_API_TOKEN_AI_PREVIEW'),

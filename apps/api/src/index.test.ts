@@ -167,16 +167,19 @@ describe('cron ルート', () => {
         },
       );
 
-      it('MCP 用の MCP_TOKEN では 401 を返す', async () => {
-        vi.stubEnv('MCP_TOKEN', 'mcp-token');
+      it.each(['MCP_TOKEN', 'MCP_TOKEN_CLAUDE_AI'])(
+        'MCP 用の %s では 401 を返す',
+        async (envName) => {
+          vi.stubEnv(envName, 'mcp-token');
 
-        const res = await cronRequest(
-          '/cron/sync-articles',
-          'Bearer mcp-token',
-        );
+          const res = await cronRequest(
+            '/cron/sync-articles',
+            'Bearer mcp-token',
+          );
 
-        expect(res.status).toBe(401);
-      });
+          expect(res.status).toBe(401);
+        },
+      );
     });
 
     describe('sync-articles', () => {
