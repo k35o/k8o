@@ -321,9 +321,6 @@ importers:
       knip:
         specifier: 6.55.0
         version: 6.55.0
-      playwright:
-        specifier: 1.66.0
-        version: 1.66.0
       portless:
         specifier: 0.19.0
         version: 0.19.0
