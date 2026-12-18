@@ -205,7 +205,7 @@ describe('streamUiSpec', () => {
         {
           spec: null,
           appliedPatchCount: 1,
-          prose: 'OK のボタンを置きました。',
+          prose: 'OK のボタンを置きました。\n',
         },
         {
           spec: {
@@ -213,15 +213,30 @@ describe('streamUiSpec', () => {
             elements: { root: BUILT.elements['root'] },
           },
           appliedPatchCount: 2,
-          prose: 'OK のボタンを置きました。',
+          prose: 'OK のボタンを置きました。\n',
         },
         {
           spec: BUILT,
           appliedPatchCount: 3,
-          prose: 'OK のボタンを置きました。',
+          prose: 'OK のボタンを置きました。\n',
         },
       ]);
       expect(result).toStrictEqual(drafts.at(-1));
+    });
+
+    it('会話文は改行を含めて届いたとおりに残す', async () => {
+      mockClaude(
+        response([
+          'OK のボタンを置きました。\n\n押すと閉じます。\n',
+          ROOT_PATCH,
+        ]),
+      );
+
+      const { result } = await run();
+
+      expect(result.prose).toBe(
+        'OK のボタンを置きました。\n\n押すと閉じます。\n',
+      );
     });
 
     it('土台の spec の複製にパッチを当て、土台は書き換えない', async () => {
@@ -371,8 +386,23 @@ describe('streamUiSpec', () => {
       expect(result).toStrictEqual({
         spec: null,
         appliedPatchCount: 1,
-        prose: 'OK のボタンを置きました。',
+        prose: 'OK のボタンを置きました。\n',
       });
+    });
+
+    it('text のブロックが改行なしで終わっても、次のブロックの会話文を同じ行に繋げない', async () => {
+      mockClaude([
+        { type: 'stream-start', warnings: [] },
+        ...textBlock('t1', ['OK のボタンを置きました。']),
+        ...textBlock('t2', ['押すと閉じます。']),
+        finish('stop'),
+      ]);
+
+      const { result } = await run();
+
+      expect(result.prose).toBe(
+        'OK のボタンを置きました。\n押すと閉じます。\n',
+      );
     });
 
     it('当てられないパッチは数えずに飛ばす', async () => {
