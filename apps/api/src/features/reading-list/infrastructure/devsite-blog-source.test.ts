@@ -1,7 +1,7 @@
 import { safeFetch } from '@repo/helpers/url/safe-fetch';
 import { describe, expect, it, vi } from 'vitest';
 
-import { fetchDevsiteBlogItems } from './devsite-blog-source';
+import { fetchDevsiteBlogItems } from './devsite-blog-source.ts';
 
 vi.mock('@repo/helpers/url/safe-fetch', () => ({
   safeFetch: vi.fn(),

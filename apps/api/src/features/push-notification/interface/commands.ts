@@ -1,1 +1,1 @@
-export { sendPushNotification } from '../application/send-push-notification';
+export { sendPushNotification } from '../application/send-push-notification.ts';

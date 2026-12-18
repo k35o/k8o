@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { articleKeyOf, normalizeDigest } from './digest-draft';
-import type { DigestDraft } from './digest-draft';
+import { articleKeyOf, normalizeDigest } from './digest-draft.ts';
+import type { DigestDraft } from './digest-draft.ts';
 
 describe('articleKeyOf', () => {
   describe('正常系', () => {

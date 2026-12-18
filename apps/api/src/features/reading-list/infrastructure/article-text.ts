@@ -9,7 +9,7 @@ import { parseHTML } from 'linkedom';
 import {
   appleDocumentationDataUrl,
   extractAppleDocumentationText,
-} from './apple-documentation-text';
+} from './apple-documentation-text.ts';
 
 const FETCH_TIMEOUT_MS = 8000;
 // 記事の HTML はふつう数百 KB まで。数 MB の HTML は DOM にすると GB 単位のメモリを使い、

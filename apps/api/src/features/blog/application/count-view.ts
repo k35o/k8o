@@ -2,7 +2,7 @@ import {
   findPublishedBlogId,
   incrementBlogView,
   incrementBlogViewDaily,
-} from '../infrastructure/view-repository';
+} from '../infrastructure/view-repository.ts';
 
 export type CountViewResult = 'counted' | 'not_found';
 

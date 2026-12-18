@@ -1,6 +1,6 @@
-import { toUntrustedText } from '../../../shared/text/untrusted-text';
-import type { UntrustedText } from '../../../shared/text/untrusted-text';
-import { findInquiries } from '../infrastructure/inquiry-repository';
+import { toUntrustedText } from '../../../shared/text/untrusted-text.ts';
+import type { UntrustedText } from '../../../shared/text/untrusted-text.ts';
+import { findInquiries } from '../infrastructure/inquiry-repository.ts';
 
 // MCP が受ける 1 ページの件数の上限
 export const INQUIRY_PAGE_SIZE_MAX = 50;

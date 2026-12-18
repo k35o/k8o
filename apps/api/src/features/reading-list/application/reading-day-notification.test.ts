@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { readingDayNotification } from './reading-day-notification';
-import type { ReadingDay } from './reading-days';
+import { readingDayNotification } from './reading-day-notification.ts';
+import type { ReadingDay } from './reading-days.ts';
 
 const day: ReadingDay = {
   date: '2026-12-08',

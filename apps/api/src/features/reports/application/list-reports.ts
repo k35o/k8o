@@ -1,9 +1,9 @@
-import { toUntrustedText } from '../../../shared/text/untrusted-text';
-import type { UntrustedText } from '../../../shared/text/untrusted-text';
+import { toUntrustedText } from '../../../shared/text/untrusted-text.ts';
+import type { UntrustedText } from '../../../shared/text/untrusted-text.ts';
 import {
   findReports,
   findReportTypeCounts,
-} from '../infrastructure/report-repository';
+} from '../infrastructure/report-repository.ts';
 
 // MCP が受ける 1 ページの件数の上限
 export const REPORT_PAGE_SIZE_MAX = 20;

@@ -8,7 +8,7 @@ import {
   minVersionsChangedAlert,
   upstreamStaleAlert,
   warningAlert,
-} from './sync-alerts';
+} from './sync-alerts.ts';
 
 describe('同期の警報', () => {
   describe('正常系', () => {

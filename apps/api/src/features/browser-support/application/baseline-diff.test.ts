@@ -7,7 +7,7 @@ import {
   hasDiff,
   minVersionsChanged,
   toFeatureChangeRows,
-} from './baseline-diff';
+} from './baseline-diff.ts';
 
 const feature = (
   featureId: string,

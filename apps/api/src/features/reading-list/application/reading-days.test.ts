@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { ReadingArticle } from '../infrastructure/reading-list-repository';
-import { toReadingDays } from './reading-days';
+import type { ReadingArticle } from '../infrastructure/reading-list-repository.ts';
+import { toReadingDays } from './reading-days.ts';
 
 const article = (id: number, publishedAt: string): ReadingArticle => ({
   id,

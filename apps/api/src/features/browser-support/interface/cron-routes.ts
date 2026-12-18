@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 
-import type { BrowserSupportSyncTrigger } from '../application/sync-browser-support';
-import { runBrowserSupportSync } from './sync';
+import type { BrowserSupportSyncTrigger } from '../application/sync-browser-support.ts';
+import { runBrowserSupportSync } from './sync.ts';
 
 // Vercel Cron にリトライは無いが、失敗をログ・cron 画面で失敗として見せるため 500 で返す。
 const FAILURE_RESULTS = new Set([

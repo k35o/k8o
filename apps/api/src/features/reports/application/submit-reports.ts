@@ -1,4 +1,4 @@
-import { insertReports } from '../infrastructure/report-repository';
+import { insertReports } from '../infrastructure/report-repository.ts';
 
 const MAX_REPORTS_PER_REQUEST = 50;
 const MAX_TYPE_LENGTH = 64;

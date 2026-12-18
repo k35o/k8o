@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 
-import { runArticleSync } from './sync';
+import { runArticleSync } from './sync.ts';
 
 export const readingListCronRoutes = new Hono().get('/', async (c) => {
   const summary = await runArticleSync();

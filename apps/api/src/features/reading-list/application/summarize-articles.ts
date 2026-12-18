@@ -1,15 +1,15 @@
 import { mapWithConcurrency } from '@repo/helpers/array/map-with-concurrency';
 
-import { summarizeArticle } from '../infrastructure/article-summarizer';
+import { summarizeArticle } from '../infrastructure/article-summarizer.ts';
 import {
   findSummaryTargets,
   releaseSummaryAttempt,
   reserveSummaryAttempt,
   saveArticleSummary,
-} from '../infrastructure/reading-list-repository';
-import type { SummaryTarget } from '../infrastructure/reading-list-repository';
-import { readingWindowStart } from './reading-window';
-import { MAX_SUMMARY_ATTEMPTS } from './summary-policy';
+} from '../infrastructure/reading-list-repository.ts';
+import type { SummaryTarget } from '../infrastructure/reading-list-repository.ts';
+import { readingWindowStart } from './reading-window.ts';
+import { MAX_SUMMARY_ATTEMPTS } from './summary-policy.ts';
 
 const SUMMARY_LIMIT = 60;
 const SUMMARY_CONCURRENCY = 4;

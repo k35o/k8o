@@ -3,31 +3,31 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   claimPushLog,
   recordPushLogResult,
-} from '../infrastructure/push-log-repository';
+} from '../infrastructure/push-log-repository.ts';
 import {
   deleteSubscriptionsByEndpoints,
   findSubscriptions,
-} from '../infrastructure/subscription-repository';
+} from '../infrastructure/subscription-repository.ts';
 import {
   InvalidSubscriptionKeysError,
   sendWebPush,
   WebPushError,
-} from '../infrastructure/web-push';
-import { sendPushNotification } from './send-push-notification';
+} from '../infrastructure/web-push.ts';
+import { sendPushNotification } from './send-push-notification.ts';
 
-vi.mock('../infrastructure/web-push', async () => {
+vi.mock('../infrastructure/web-push.ts', async () => {
   const actual = await vi.importActual<Record<string, unknown>>(
-    '../infrastructure/web-push',
+    '../infrastructure/web-push.ts',
   );
   return { ...actual, sendWebPush: vi.fn() };
 });
 
-vi.mock('../infrastructure/push-log-repository', () => ({
+vi.mock('../infrastructure/push-log-repository.ts', () => ({
   claimPushLog: vi.fn(),
   recordPushLogResult: vi.fn(),
 }));
 
-vi.mock('../infrastructure/subscription-repository', () => ({
+vi.mock('../infrastructure/subscription-repository.ts', () => ({
   findSubscriptions: vi.fn(),
   deleteSubscriptionsByEndpoints: vi.fn(),
 }));

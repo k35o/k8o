@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { toUntrustedText } from './untrusted-text';
+import { toUntrustedText } from './untrusted-text.ts';
 
 // フォーマッタがエスケープを実際の不可視文字に戻してしまうため、コードポイントで組み立てる
 const ZERO_WIDTH_SPACE = String.fromCodePoint(0x20_0b);

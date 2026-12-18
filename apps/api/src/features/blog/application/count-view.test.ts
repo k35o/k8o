@@ -4,10 +4,10 @@ import {
   findPublishedBlogId,
   incrementBlogView,
   incrementBlogViewDaily,
-} from '../infrastructure/view-repository';
-import { countBlogView } from './count-view';
+} from '../infrastructure/view-repository.ts';
+import { countBlogView } from './count-view.ts';
 
-vi.mock('../infrastructure/view-repository', () => ({
+vi.mock('../infrastructure/view-repository.ts', () => ({
   findPublishedBlogId: vi.fn(),
   incrementBlogView: vi.fn(),
   incrementBlogViewDaily: vi.fn(),

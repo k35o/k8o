@@ -3,16 +3,16 @@
 export {
   getBrowserSupportSnapshot,
   loadFeatureStatusLookup,
-} from './features/browser-support/interface/queries';
-export { getPublicPushLogs } from './features/push-notification/interface/queries';
+} from './features/browser-support/interface/queries.ts';
+export { getPublicPushLogs } from './features/push-notification/interface/queries.ts';
 export {
   getDraftBlogs,
   getPublishedBlogs,
   getTags,
   getTalks,
-} from './features/site-content/interface/queries';
+} from './features/site-content/interface/queries.ts';
 export type {
   SiteBlog,
   Tag,
   Talk,
-} from './features/site-content/interface/queries';
+} from './features/site-content/interface/queries.ts';

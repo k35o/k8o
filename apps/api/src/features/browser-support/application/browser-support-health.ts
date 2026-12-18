@@ -3,13 +3,13 @@ import type { BaselineDataset } from '@repo/helpers/baseline/model';
 import {
   findActiveDataset,
   findRecentSyncRuns,
-} from '../infrastructure/browser-support-repository';
+} from '../infrastructure/browser-support-repository.ts';
 import type {
   ActiveDatasetMeta,
   ActiveDatasetRecord,
   BrowserSupportSyncResult,
   SyncRunSummary,
-} from '../infrastructure/browser-support-repository';
+} from '../infrastructure/browser-support-repository.ts';
 
 // 同期の心拍が生きていると見なす上限。日次 cron に、発火時刻のずれと単発の失敗の余裕を足す
 const HEARTBEAT_STALE_MS = 30 * 60 * 60 * 1000;

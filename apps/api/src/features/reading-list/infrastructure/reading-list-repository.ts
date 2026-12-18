@@ -14,7 +14,7 @@ import {
 import type { SQL } from '@repo/database/orm';
 import type { ArticleSourceType } from '@repo/database/schema';
 
-import { MIN_SUMMARY_INPUT_CHARS } from './summary-input';
+import { MIN_SUMMARY_INPUT_CHARS } from './summary-input.ts';
 
 export type ArticleSource = {
   id: number;

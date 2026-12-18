@@ -1,7 +1,7 @@
 import { generateText } from 'ai';
 import { describe, expect, it, vi } from 'vitest';
 
-import { writeDigest } from './digest-writer';
+import { writeDigest } from './digest-writer.ts';
 
 vi.mock('ai', () => ({
   generateText: vi.fn(),

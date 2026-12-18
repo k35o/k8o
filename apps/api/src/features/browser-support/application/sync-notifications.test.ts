@@ -1,8 +1,8 @@
 import type { BaselineFeature } from '@repo/helpers/baseline/model';
 import { describe, expect, it } from 'vitest';
 
-import { diffBaselineFeatures } from './baseline-diff';
-import { updateNotification } from './sync-notifications';
+import { diffBaselineFeatures } from './baseline-diff.ts';
+import { updateNotification } from './sync-notifications.ts';
 
 const feature = (
   featureId: string,

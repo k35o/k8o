@@ -4,20 +4,20 @@ import { cors } from 'hono/cors';
 import { csrf } from 'hono/csrf';
 import { HTTPException } from 'hono/http-exception';
 
-import { blogPublicRoutes } from './features/blog/interface/public-routes';
-import { browserSupportPublicRoutes } from './features/browser-support/interface/public-routes';
-import { inquiryPublicRoutes } from './features/inquiries/interface/public-routes';
+import { blogPublicRoutes } from './features/blog/interface/public-routes.ts';
+import { browserSupportPublicRoutes } from './features/browser-support/interface/public-routes.ts';
+import { inquiryPublicRoutes } from './features/inquiries/interface/public-routes.ts';
 import {
   pushLogPublicRoutes,
   pushSubscriptionPublicRoutes,
-} from './features/push-notification/interface/public-routes';
+} from './features/push-notification/interface/public-routes.ts';
 import {
   readingListPublicRoutes,
   redirectReadingListFeedQuery,
-} from './features/reading-list/interface/public-routes';
-import { reportPublicRoutes } from './features/reports/interface/public-routes';
-import { createErrorHandler } from './shared/http/error-handler';
-import { hasQuery, isReadMethod } from './shared/http/read-request';
+} from './features/reading-list/interface/public-routes.ts';
+import { reportPublicRoutes } from './features/reports/interface/public-routes.ts';
+import { createErrorHandler } from './shared/http/error-handler.ts';
+import { hasQuery, isReadMethod } from './shared/http/read-request.ts';
 
 const ALLOWED_ORIGINS = new Set(['https://k8o.me', 'https://www.k8o.me']);
 // ローカルの main（portless。worktree ではブランチ名が前に付き、ポートも付く）

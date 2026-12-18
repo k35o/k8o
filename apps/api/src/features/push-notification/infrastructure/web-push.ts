@@ -1,7 +1,7 @@
-import { encryptPushPayload } from './payload-encryption';
-import type { RecipientKeys } from './payload-encryption';
-import { generateVapidHeaders } from './vapid';
-import type { VapidConfig } from './vapid';
+import { encryptPushPayload } from './payload-encryption.ts';
+import type { RecipientKeys } from './payload-encryption.ts';
+import { generateVapidHeaders } from './vapid.ts';
+import type { VapidConfig } from './vapid.ts';
 
 type Subscription = {
   endpoint: string;

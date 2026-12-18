@@ -1,8 +1,8 @@
 import { generateText } from 'ai';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { summarizeArticle } from './article-summarizer';
-import { fetchArticleText } from './article-text';
+import { summarizeArticle } from './article-summarizer.ts';
+import { fetchArticleText } from './article-text.ts';
 
 vi.mock('ai', () => ({
   generateText: vi.fn(),
@@ -12,7 +12,7 @@ vi.mock('@ai-sdk/anthropic', () => ({
   anthropic: (modelId: string) => ({ modelId }),
 }));
 
-vi.mock('./article-text', () => ({
+vi.mock('./article-text.ts', () => ({
   fetchArticleText: vi.fn(),
 }));
 

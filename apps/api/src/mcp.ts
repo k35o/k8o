@@ -1,10 +1,10 @@
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 
-import { registerBlogTools } from './features/blog/interface/mcp-tools';
-import { registerInquiryTools } from './features/inquiries/interface/mcp-tools';
-import { registerOverviewTools } from './features/overview/interface/mcp-tools';
-import { registerReadingListTools } from './features/reading-list/interface/mcp-tools';
-import { registerReportTools } from './features/reports/interface/mcp-tools';
+import { registerBlogTools } from './features/blog/interface/mcp-tools.ts';
+import { registerInquiryTools } from './features/inquiries/interface/mcp-tools.ts';
+import { registerOverviewTools } from './features/overview/interface/mcp-tools.ts';
+import { registerReadingListTools } from './features/reading-list/interface/mcp-tools.ts';
+import { registerReportTools } from './features/reports/interface/mcp-tools.ts';
 
 const createMcpServer = (): McpServer => {
   // tool の一覧は変わらない。listChanged を広告すると新しい版のクライアントが通知用の

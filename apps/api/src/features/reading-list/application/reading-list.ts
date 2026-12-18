@@ -3,15 +3,15 @@ import { buildRssFeed } from '@repo/helpers/feed/build-rss';
 import {
   findDigestsSince,
   findLatestDigestBetween,
-} from '../infrastructure/digest-repository';
-import type { StoredReadingDigest } from '../infrastructure/digest-repository';
-import { findRecentArticles } from '../infrastructure/reading-list-repository';
-import { digestHtml } from './digest-html';
-import { readingDateOf, readingDayTitle } from './reading-date';
-import { toReadingDays } from './reading-days';
-import type { ReadingDay } from './reading-days';
-import { READING_LIST_FEED_URL, READING_LIST_URL } from './reading-list-url';
-import { readingWindowStart } from './reading-window';
+} from '../infrastructure/digest-repository.ts';
+import type { StoredReadingDigest } from '../infrastructure/digest-repository.ts';
+import { findRecentArticles } from '../infrastructure/reading-list-repository.ts';
+import { digestHtml } from './digest-html.ts';
+import { readingDateOf, readingDayTitle } from './reading-date.ts';
+import { toReadingDays } from './reading-days.ts';
+import type { ReadingDay } from './reading-days.ts';
+import { READING_LIST_FEED_URL, READING_LIST_URL } from './reading-list-url.ts';
+import { readingWindowStart } from './reading-window.ts';
 
 // 日付の変わり目ではなく、前日までの記事を取り込み終える同期（vercel.json の cron、00:00 UTC）の
 // 日本時間 9 時を境に、前日の分を出す。日付の変わり目で出すと、前日の途中の形を見せて、翌朝にもう一度見させる

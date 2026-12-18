@@ -1,12 +1,12 @@
 import {
   findDigestKeysSince,
   saveDigest,
-} from '../infrastructure/digest-repository';
-import { writeDigest } from '../infrastructure/digest-writer';
-import { findRecentArticles } from '../infrastructure/reading-list-repository';
-import { articleKeyOf, normalizeDigest } from './digest-draft';
-import { groupByReadingDate, readingDateOf } from './reading-date';
-import { readingWindowStart } from './reading-window';
+} from '../infrastructure/digest-repository.ts';
+import { writeDigest } from '../infrastructure/digest-writer.ts';
+import { findRecentArticles } from '../infrastructure/reading-list-repository.ts';
+import { articleKeyOf, normalizeDigest } from './digest-draft.ts';
+import { groupByReadingDate, readingDateOf } from './reading-date.ts';
+import { readingWindowStart } from './reading-window.ts';
 
 // 初めて動かす回と、止まっていたあとの回に、90 日分を一度に作らない。残りは次の回が作る
 const DIGEST_LIMIT = 10;

@@ -1,6 +1,6 @@
 import type { BrowserSupportChangeStatus } from '@repo/database/schema';
 
-import type { BaselineDiff } from './baseline-diff';
+import type { BaselineDiff } from './baseline-diff.ts';
 
 export type SyncNotification = {
   title: string;

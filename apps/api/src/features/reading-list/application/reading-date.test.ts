@@ -4,7 +4,7 @@ import {
   groupByReadingDate,
   readingDateOf,
   readingDayTitle,
-} from './reading-date';
+} from './reading-date.ts';
 
 describe('readingDateOf', () => {
   describe('エッジケース', () => {

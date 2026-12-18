@@ -2,14 +2,14 @@ import { Hono } from 'hono';
 import { etag } from 'hono/etag';
 import { createMiddleware } from 'hono/factory';
 
-import { publicCacheControl } from '../../../shared/cache/public-cache-control';
-import { hasQuery, isReadMethod } from '../../../shared/http/read-request';
+import { publicCacheControl } from '../../../shared/cache/public-cache-control.ts';
+import { hasQuery, isReadMethod } from '../../../shared/http/read-request.ts';
+import { READING_LIST_FEED_URL } from '../application/reading-list-url.ts';
 import {
   getLatestReadingDay,
   getReadingList,
   getReadingListFeed,
-} from '../application/reading-list';
-import { READING_LIST_FEED_URL } from '../application/reading-list-url';
+} from '../application/reading-list.ts';
 
 const CACHE_CONTROL = publicCacheControl({ maxAge: 300, sMaxAge: 3600 });
 

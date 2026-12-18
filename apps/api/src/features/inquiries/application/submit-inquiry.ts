@@ -1,1 +1,1 @@
-export { insertInquiry as submitInquiry } from '../infrastructure/inquiry-repository';
+export { insertInquiry as submitInquiry } from '../infrastructure/inquiry-repository.ts';

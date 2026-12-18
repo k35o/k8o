@@ -1,4 +1,4 @@
-import type { ReadingDay } from './reading-days';
+import type { ReadingDay } from './reading-days.ts';
 
 const escapeHtml = (text: string): string =>
   text

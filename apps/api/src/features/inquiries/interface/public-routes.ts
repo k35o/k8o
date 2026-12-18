@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
 import * as z from 'zod/mini';
 
-import { validate } from '../../../shared/http/validate';
-import { submitInquiry } from '../application/submit-inquiry';
+import { validate } from '../../../shared/http/validate.ts';
+import { submitInquiry } from '../application/submit-inquiry.ts';
 
 const inquirySchema = z.object({
   message: z.string().check(z.minLength(1), z.maxLength(255)),

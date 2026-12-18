@@ -1,15 +1,18 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
-import { pageInput, pageSizeInput } from '../../../shared/mcp/pagination-input';
-import { READ_ONLY_TOOL_ANNOTATIONS } from '../../../shared/mcp/read-only-annotations';
-import { toolResult } from '../../../shared/mcp/tool-result';
+import {
+  pageInput,
+  pageSizeInput,
+} from '../../../shared/mcp/pagination-input.ts';
+import { READ_ONLY_TOOL_ANNOTATIONS } from '../../../shared/mcp/read-only-annotations.ts';
+import { toolResult } from '../../../shared/mcp/tool-result.ts';
 import {
   BLOG_SORTS,
   BLOG_STATS_PAGE_SIZE_MAX,
   BLOG_STATUSES,
-} from '../application/blog-stats';
-import { listBlogStats } from '../application/list-blog-stats';
+} from '../application/blog-stats.ts';
+import { listBlogStats } from '../application/list-blog-stats.ts';
 
 export const registerBlogTools = (server: McpServer): void => {
   server.registerTool(

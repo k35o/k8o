@@ -7,7 +7,7 @@ import {
   InvalidSubscriptionKeysError,
   sendWebPush,
   WebPushError,
-} from './web-push';
+} from './web-push.ts';
 
 const toB64Url = (bytes: Uint8Array): string =>
   Buffer.from(bytes).toString('base64url');
