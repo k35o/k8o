@@ -29,13 +29,13 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
-    "@shikijs/rehype": "4.6.0",
-    "@shikijs/themes": "4.6.0",
-    "shiki": "4.6.0"
+    "@shikijs/rehype": "4.6.1",
+    "@shikijs/themes": "4.6.1",
+    "shiki": "4.6.1"
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
-    "@shikijs/types": "4.6.0",
+    "@shikijs/types": "4.6.1",
     "@types/hast": "3.0.5",
     "unified": "11.0.5",
     "vitest": "catalog:"

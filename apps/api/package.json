@@ -23,7 +23,7 @@
   },
   "dependencies": {
     "@ai-sdk/anthropic": "catalog:",
-    "@modelcontextprotocol/server": "2.4.0",
+    "@modelcontextprotocol/server": "2.5.0",
     "@mozilla/readability": "0.6.0",
     "@repo/database": "workspace:*",
     "@repo/helpers": "workspace:*",
@@ -35,11 +35,11 @@
   },
   "devDependencies": {
     "@hono/node-server": "2.1.11",
-    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/client": "2.5.0",
     "@repo/typescript-config": "workspace:*",
     "@types/node": "26.6.11",
     "tsx": "4.23.15",
-    "vite-plus": "1.9.0",
+    "vite-plus": "1.10.0",
     "vitest": "catalog:"
   },
   "engines": {

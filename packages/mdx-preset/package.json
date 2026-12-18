@@ -25,7 +25,7 @@
     "hast-util-from-html-isomorphic": "2.0.0",
     "remark-frontmatter": "5.0.0",
     "remark-math": "6.0.0",
-    "temml": "0.14.0",
+    "temml": "0.14.1",
     "unist-util-visit": "5.2.0"
   },
   "devDependencies": {

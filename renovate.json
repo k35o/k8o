@@ -73,6 +73,11 @@
       "description": "main の OG を描く satori は 0.33.5 に止める。0.63.0 の SVG では、題が長い OG で resvg が panic して build が止まる",
       "matchPackageNames": ["satori"],
       "enabled": false
+    },
+    {
+      "description": "oxc-transform-react は @vitejs/plugin-react と、それを写した @k8ordo/framework の peer の範囲に止める。両方の範囲が広がったら上限を上げる",
+      "matchPackageNames": ["oxc-transform-react"],
+      "allowedVersions": "<0.157.0"
     }
   ]
 }
