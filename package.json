@@ -9,6 +9,7 @@
     "build": "turbo run build",
     "check": "turbo run typegen && vp check && turbo run check:css && knip",
     "check:write": "turbo run typegen && vp check --fix",
+    "check:fast": "pnpm run ls-lint && pnpm run check && pnpm run type-check",
     "ls-lint": "ls-lint",
     "typegen": "turbo run typegen",
     "type-check": "turbo run type-check",
