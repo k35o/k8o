@@ -32,7 +32,7 @@
     "vite-plus": "1.9.0"
   },
   "engines": {
-    "node": ">=26.13.1"
+    "node": ">=26.15.1"
   },
   "packageManager": "pnpm@12.25.1"
 }
