@@ -9,8 +9,8 @@ describe('judgeFeatureImport', () => {
     test('features の外からは interface を import できる', () => {
       expect(
         judgeFeatureImport(
-          file('apps/ai/src/app/(authenticated)/chat/page.tsx'),
-          '@/features/agent/interface/queries',
+          file('apps/main/src/routes/talks/page.tsx'),
+          '@/features/talks/interface/queries',
         ),
       ).toBeNull();
       expect(
@@ -24,7 +24,7 @@ describe('judgeFeatureImport', () => {
     test('同じ feature の interface は application を import できる', () => {
       expect(
         judgeFeatureImport(
-          file('apps/api/src/features/blog/interface/owner-routes.ts'),
+          file('apps/api/src/features/blog/interface/public-routes.ts'),
           '../application/list-blogs',
         ),
       ).toBeNull();
@@ -51,8 +51,8 @@ describe('judgeFeatureImport', () => {
     test('別の feature の interface と application は import できる', () => {
       expect(
         judgeFeatureImport(
-          file('apps/ai/src/features/agent/application/generate-ui.ts'),
-          '@/features/artifacts/application/artifacts',
+          file('apps/main/src/features/talks/application/talks.ts'),
+          '@/features/tags/application/tags',
         ),
       ).toBeNull();
       expect(
@@ -65,12 +65,12 @@ describe('judgeFeatureImport', () => {
 
     test('features を指さない specifier は対象外', () => {
       expect(
-        judgeFeatureImport(file('apps/ai/src/app/page.tsx'), 'react'),
+        judgeFeatureImport(file('apps/main/src/routes/page.tsx'), 'react'),
       ).toBeNull();
       expect(
         judgeFeatureImport(
-          file('apps/ai/src/app/page.tsx'),
-          '@/shared/auth/allowed-session',
+          file('apps/main/src/routes/page.tsx'),
+          '@/shared/api/public-api',
         ),
       ).toBeNull();
     });
@@ -87,16 +87,14 @@ describe('judgeFeatureImport', () => {
     test('テストと Story は、差し替えや fixture のためにどの層も import できる', () => {
       expect(
         judgeFeatureImport(
-          file('apps/ai/src/features/agent/interface/chat.test.ts'),
-          '@/features/usage/infrastructure/usage-repository',
+          file('apps/main/src/features/talks/interface/queries.test.ts'),
+          '@/features/tags/infrastructure/tag-repository',
         ),
       ).toBeNull();
       expect(
         judgeFeatureImport(
-          file(
-            'apps/ai/src/app/(authenticated)/chat/_components/chat-view/chat-view.stories.tsx',
-          ),
-          '@/features/agent/application/chat-artifacts',
+          file('apps/main/src/components/blog/blog-card/blog-card.stories.tsx'),
+          '@/features/blog/application/blogs',
         ),
       ).toBeNull();
     });
@@ -106,8 +104,8 @@ describe('judgeFeatureImport', () => {
     test('features の外から application を import すると違反', () => {
       expect(
         judgeFeatureImport(
-          file('apps/ai/src/app/(authenticated)/chat/page.tsx'),
-          '@/features/agent/application/threads',
+          file('apps/main/src/routes/talks/page.tsx'),
+          '@/features/talks/application/talks',
         ),
       ).toBe('outsideInterfaceOnly');
     });
@@ -133,13 +131,13 @@ describe('judgeFeatureImport', () => {
     test('同じ feature の interface から infrastructure を import すると違反', () => {
       expect(
         judgeFeatureImport(
-          file('apps/api/src/features/blog/interface/owner-routes.ts'),
+          file('apps/api/src/features/blog/interface/public-routes.ts'),
           '../infrastructure/blog-repository',
         ),
       ).toBe('interfaceToInfrastructure');
       expect(
         judgeFeatureImport(
-          file('apps/api/src/features/blog/interface/owner-routes.ts'),
+          file('apps/api/src/features/blog/interface/public-routes.ts'),
           '@/features/blog/infrastructure/blog-repository',
         ),
       ).toBe('interfaceToInfrastructure');
@@ -148,8 +146,8 @@ describe('judgeFeatureImport', () => {
     test('別の feature の infrastructure を import すると違反', () => {
       expect(
         judgeFeatureImport(
-          file('apps/ai/src/features/agent/application/generate-ui.ts'),
-          '@/features/artifacts/infrastructure/artifact-repository',
+          file('apps/main/src/features/talks/application/talks.ts'),
+          '@/features/tags/infrastructure/tag-repository',
         ),
       ).toBe('crossFeatureInfrastructure');
       expect(
@@ -170,15 +168,15 @@ describe('judgeFeatureImport', () => {
       expect(
         judgeFeatureImport(
           file('apps/api/src/features/blog/infrastructure/blog-repository.ts'),
-          '../interface/owner-routes',
+          '../interface/public-routes',
         ),
       ).toBe('infrastructureToUpperLayer');
       expect(
         judgeFeatureImport(
           file(
-            'apps/ai/src/features/agent/infrastructure/thread-repository.ts',
+            'apps/main/src/features/talks/infrastructure/talk-repository.ts',
           ),
-          '@/features/artifacts/application/artifacts',
+          '@/features/tags/application/tags',
         ),
       ).toBe('infrastructureToUpperLayer');
     });
@@ -187,7 +185,7 @@ describe('judgeFeatureImport', () => {
       expect(
         judgeFeatureImport(
           file('apps/api/src/features/blog/application/list-blogs.ts'),
-          '../interface/owner-routes',
+          '../interface/public-routes',
         ),
       ).toBe('applicationToInterface');
     });
@@ -197,8 +195,8 @@ describe('judgeFeatureImport', () => {
     test('feature の直下のファイル（層の外）は、features の外と同じ扱い', () => {
       expect(
         judgeFeatureImport(
-          file('apps/ai/src/features/agent/index.ts'),
-          './application/threads',
+          file('apps/main/src/features/talks/index.ts'),
+          './application/talks',
         ),
       ).toBe('outsideInterfaceOnly');
     });
@@ -206,8 +204,8 @@ describe('judgeFeatureImport', () => {
     test('層のディレクトリそのものを指す specifier も判定する', () => {
       expect(
         judgeFeatureImport(
-          file('apps/ai/src/app/page.tsx'),
-          '@/features/agent/application',
+          file('apps/main/src/routes/page.tsx'),
+          '@/features/talks/application',
         ),
       ).toBe('outsideInterfaceOnly');
     });
@@ -215,8 +213,8 @@ describe('judgeFeatureImport', () => {
     test('src の外へ出る相対 specifier は対象外', () => {
       expect(
         judgeFeatureImport(
-          file('apps/ai/src/proxy.ts'),
-          '../features/agent/application/threads',
+          file('apps/main/src/color-scheme.ts'),
+          '../features/talks/application/talks',
         ),
       ).toBeNull();
     });

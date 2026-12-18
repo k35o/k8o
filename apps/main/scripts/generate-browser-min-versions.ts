@@ -1,4 +1,4 @@
-// RootLayout が読むブラウザ最低版フロアと、同じ版から作る .browserslistrc の生成。
+// RootLayout が読むブラウザ最低版フロアの生成。
 // フロアはビルドのターゲットと同じ生成物から読むので、リポジトリにコミットする。
 // 警告の機能検出（baseline-support.ts）がフロアに追いついているかを試験で見るため、フロアを決めた機能も書く。
 // active データセットとずれると外形監視(browser-support-monitor)が版を指定して
@@ -11,7 +11,6 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { transformUpstreamData } from '@repo/helpers/baseline/transform-upstream';
-import { renderBrowserslistrc } from '@repo/helpers/browser/browserslist';
 
 const RELEASE_LATEST_URL =
   'https://github.com/web-platform-dx/web-features/releases/latest/download/data.json';
@@ -77,11 +76,5 @@ writeFileSync(
     null,
     2,
   )}\n`,
-);
-// ai の Next.js は browserslist を Lightning CSS と SWC のターゲットに使う。画面に出すフロアと
-// 同じ版から作り、リポジトリ直下に置く
-writeFileSync(
-  join(import.meta.dirname, '../../../.browserslistrc'),
-  renderBrowserslistrc(dataset.minVersions),
 );
 console.log(`generated: v${version}`, dataset.minVersions);

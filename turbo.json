@@ -11,22 +11,14 @@
     "build": {
       "dependsOn": ["transit"],
       "env": [
-        "AI_GENERATE_LIMIT_PER_HOUR",
-        "AI_TURSO_AUTH_TOKEN",
-        "AI_TURSO_DATABASE_URL",
-        "ALLOWED_EMAILS",
-        "BETTER_AUTH_SECRET",
-        "BETTER_AUTH_URL",
         "DEPLOY_TARGET",
-        "GITHUB_CLIENT_ID",
-        "GITHUB_CLIENT_SECRET",
         "GOOGLE_ANALYTICS_ID",
         "K8O_TURSO_AUTH_TOKEN",
         "K8O_TURSO_DATABASE_URL",
         "VAPID_PUBLIC_KEY"
       ],
       "inputs": ["$TURBO_DEFAULT$", ".env", ".env.*"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**", ".vercel/output/**"]
+      "outputs": ["dist/**", ".vercel/output/**"]
     },
     "transit": {
       "dependsOn": ["^transit"]

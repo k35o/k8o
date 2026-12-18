@@ -1,6 +1,0 @@
-.root {
-  display: flex;
-  flex-direction: column;
-  height: 100dvh;
-  background-color: var(--color-bg-surface);
-}

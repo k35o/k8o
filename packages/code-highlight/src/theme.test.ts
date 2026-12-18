@@ -36,7 +36,7 @@ const SURFACES = {
   plastic: {
     'ブログ（--color-bg-surface）': '#111212',
     'スライド（--color-bg-subtle）': '#212222',
-    'ai と OG（plastic の背景）': '#21252b',
+    'OG（plastic の背景）': '#21252b',
     'ブログの hl の行': '#32290f',
     'ブログの + の行': '#0f2d1b',
     'ブログの - の行': '#321c1b',
