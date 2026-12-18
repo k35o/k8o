@@ -17,7 +17,6 @@ export type ArtifactIcon =
   | 'refresh'
   | 'monitor'
   | 'pullRequest'
-  | 'clipboardCheck'
   | 'eye';
 
 export type Artifact = {
@@ -151,16 +150,6 @@ export const getArtifacts = (): Artifact[] => [
     description:
       'pnpm組み込みのリリース管理をCIで動かすGitHub Action。リリースPRを作り、マージされたらnpmへの公開とタグ、GitHub Releasesの作成までを行う。',
     githubUrl: 'https://github.com/k35o/pnpm-release-action',
-    websiteUrl: null,
-    npmPackageName: null,
-  },
-  {
-    name: 'patrol-board',
-    group: 'actions',
-    icon: 'clipboardCheck',
-    description:
-      'スクリプトを定期実行し、結果をGitHub Issueにダッシュボードとして表示するGitHub Action。',
-    githubUrl: 'https://github.com/k35o/patrol-board',
     websiteUrl: null,
     npmPackageName: null,
   },

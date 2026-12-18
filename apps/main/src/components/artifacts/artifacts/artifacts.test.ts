@@ -6,7 +6,7 @@ describe('getArtifacts', () => {
   it('公開している制作物一覧を返す', () => {
     const projects = getArtifacts();
 
-    expect(projects).toHaveLength(13);
+    expect(projects).toHaveLength(12);
     expect(projects).toStrictEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -27,12 +27,6 @@ describe('getArtifacts', () => {
           githubUrl: 'https://github.com/k35o/oxc-config',
           websiteUrl: null,
           npmPackageName: '@k8o/oxc-config',
-        }),
-        expect.objectContaining({
-          name: 'patrol-board',
-          githubUrl: 'https://github.com/k35o/patrol-board',
-          websiteUrl: null,
-          npmPackageName: null,
         }),
         expect.objectContaining({
           name: 'pnpm-release-action',
