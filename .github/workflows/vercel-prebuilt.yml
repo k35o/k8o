@@ -7,7 +7,7 @@ name: Vercel Prebuilt Deploy
 # production（main への push）の両方をこの workflow が担う。
 on:
   pull_request:
-    types: [opened, synchronize, reopened, closed]
+    types: [opened, synchronize, reopened, labeled, closed]
   push:
     branches:
       - main
@@ -32,7 +32,8 @@ permissions: {}
 jobs:
   detect:
     # fork PR は VERCEL_TOKEN を取得できず、renovate ブランチは preview 不要のため除外する
-    if: ${{ github.event_name != 'schedule' && (github.event_name != 'pull_request' || (github.event.action != 'closed' && github.event.pull_request.head.repo.fork != true && !startsWith(github.head_ref, 'renovate/'))) }}
+    # ほかのラベルを足したときに出し直さないよう、labeled は preview を付けたときだけ通す
+    if: ${{ github.event_name != 'schedule' && (github.event_name != 'pull_request' || (github.event.action != 'closed' && github.event.pull_request.head.repo.fork != true && !startsWith(github.head_ref, 'renovate/') && contains(github.event.pull_request.labels.*.name, 'preview') && (github.event.action != 'labeled' || github.event.label.name == 'preview'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
