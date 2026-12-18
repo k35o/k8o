@@ -1,13 +1,14 @@
 import { highlightCode } from '@repo/code-highlight/tokenize';
+import type { FC } from 'react';
 
 import { getJetBrainsMonoFont } from '@/shared/og/og-assets';
 import { renderOgPng } from '@/shared/og/render-og-png';
 
 import {
   mPlus2Font,
+  OG_CONTENT_WIDTH,
   OgFrame,
-  OgJellyfishLegs,
-  OgTitleColumn,
+  OgTitle,
   ogTitleFontSize,
 } from './og-frame';
 
@@ -17,18 +18,17 @@ type OgCodeImageProps = {
     lang: string;
     code: string;
   };
+  icon: FC;
+  label?: string;
 };
 
-const PANEL_WIDTH = 470;
-const PANEL_HEIGHT = 470;
-const PANEL_HEADER_HEIGHT = 42;
-const CODE_PADDING_X = 24;
-const CODE_PADDING_Y = 20;
+const PANEL_WIDTH = OG_CONTENT_WIDTH;
+const PANEL_HEIGHT = 180;
+const PANEL_HEADER_HEIGHT = 36;
+const CODE_PADDING_X = 20;
+const CODE_PADDING_Y = 14;
 const CODE_LINE_HEIGHT = 1.5;
 const CODE_CHAR_WIDTH = 0.6;
-
-// カードの幅 1100 から、余白 40 の 2 つ・間 36・パネル・題の列の左の余白 16 を引いた幅
-const TITLE_AREA_WIDTH = 498;
 
 const calcCodeFontSize = (lineCount: number, maxLineLength: number) => {
   const areaHeight = PANEL_HEIGHT - PANEL_HEADER_HEIGHT - CODE_PADDING_Y * 2;
@@ -44,6 +44,8 @@ const calcCodeFontSize = (lineCount: number, maxLineLength: number) => {
 export async function OgCodeImage({
   title,
   code,
+  icon,
+  label,
 }: OgCodeImageProps): Promise<Response> {
   const highlighted = await highlightCode(code.code, code.lang);
 
@@ -60,117 +62,113 @@ export async function OgCodeImage({
   const visibleLines = highlighted.tokens.slice(0, maxVisibleLines);
 
   const titleFontSize = ogTitleFontSize(title, {
-    width: TITLE_AREA_WIDTH,
-    maxHeight: 320,
-    sizes: [42, 38, 34, 30],
+    width: OG_CONTENT_WIDTH,
+    maxHeight: 116,
+    sizes: [40, 36, 32],
     min: 28,
   });
 
   return renderOgPng(
-    <OgFrame
-      cardStyle={{
-        gap: 36,
-        padding: 40,
-      }}
-    >
-      <OgJellyfishLegs />
-      <OgTitleColumn fontSize={titleFontSize} title={title} />
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          width: PANEL_WIDTH,
-          height: PANEL_HEIGHT,
-          flexShrink: 0,
-          borderRadius: 20,
-          backgroundColor: '#21252b',
-          overflow: 'hidden',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            height: PANEL_HEADER_HEIGHT,
-            paddingLeft: 20,
-            paddingRight: 20,
-            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-          }}
-        >
-          <div style={{ display: 'flex', gap: 8 }}>
-            <div
-              style={{
-                width: 13,
-                height: 13,
-                borderRadius: 9999,
-                background: '#ff5f57',
-                display: 'flex',
-              }}
-            />
-            <div
-              style={{
-                width: 13,
-                height: 13,
-                borderRadius: 9999,
-                background: '#febc2e',
-                display: 'flex',
-              }}
-            />
-            <div
-              style={{
-                width: 13,
-                height: 13,
-                borderRadius: 9999,
-                background: '#28c840',
-                display: 'flex',
-              }}
-            />
-          </div>
-          <span
-            style={{
-              fontFamily: '"JetBrains Mono"',
-              fontSize: 14,
-              color: 'rgba(255, 255, 255, 0.45)',
-            }}
-          >
-            {code.lang}
-          </span>
-        </div>
+    <OgFrame icon={icon} label={label}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <OgTitle fontSize={titleFontSize} title={title} />
         <div
           style={{
             display: 'flex',
             flexDirection: 'column',
-            paddingTop: CODE_PADDING_Y,
-            paddingBottom: CODE_PADDING_Y,
-            paddingLeft: CODE_PADDING_X,
-            paddingRight: CODE_PADDING_X,
-            fontFamily: '"JetBrains Mono"',
-            fontSize: codeFontSize,
+            width: PANEL_WIDTH,
+            height: PANEL_HEIGHT,
+            flexShrink: 0,
+            borderRadius: 20,
+            backgroundColor: '#21252b',
+            overflow: 'hidden',
           }}
         >
-          {visibleLines.map((line, lineIndex) => (
-            <div
-              key={`line-${lineIndex.toString()}`}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              height: PANEL_HEADER_HEIGHT,
+              paddingLeft: 20,
+              paddingRight: 20,
+              borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+            }}
+          >
+            <div style={{ display: 'flex', gap: 8 }}>
+              <div
+                style={{
+                  width: 13,
+                  height: 13,
+                  borderRadius: 9999,
+                  background: '#ff5f57',
+                  display: 'flex',
+                }}
+              />
+              <div
+                style={{
+                  width: 13,
+                  height: 13,
+                  borderRadius: 9999,
+                  background: '#febc2e',
+                  display: 'flex',
+                }}
+              />
+              <div
+                style={{
+                  width: 13,
+                  height: 13,
+                  borderRadius: 9999,
+                  background: '#28c840',
+                  display: 'flex',
+                }}
+              />
+            </div>
+            <span
               style={{
-                display: 'flex',
-                height: codeLineHeight,
-                alignItems: 'center',
+                fontFamily: '"JetBrains Mono"',
+                fontSize: 14,
+                color: 'rgba(255, 255, 255, 0.45)',
               }}
             >
-              {line.map((token, tokenIndex) => (
-                <span
-                  key={`${lineIndex.toString()}-${tokenIndex.toString()}`}
-                  style={{
-                    color: token.color ?? highlighted.fg,
-                    whiteSpace: 'pre',
-                  }}
-                >
-                  {token.content}
-                </span>
-              ))}
-            </div>
-          ))}
+              {code.lang}
+            </span>
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              paddingTop: CODE_PADDING_Y,
+              paddingBottom: CODE_PADDING_Y,
+              paddingLeft: CODE_PADDING_X,
+              paddingRight: CODE_PADDING_X,
+              fontFamily: '"JetBrains Mono"',
+              fontSize: codeFontSize,
+            }}
+          >
+            {visibleLines.map((line, lineIndex) => (
+              <div
+                key={`line-${lineIndex.toString()}`}
+                style={{
+                  display: 'flex',
+                  height: codeLineHeight,
+                  alignItems: 'center',
+                }}
+              >
+                {line.map((token, tokenIndex) => (
+                  <span
+                    key={`${lineIndex.toString()}-${tokenIndex.toString()}`}
+                    style={{
+                      color: token.color ?? highlighted.fg,
+                      whiteSpace: 'pre',
+                    }}
+                  >
+                    {token.content}
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </OgFrame>,

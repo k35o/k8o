@@ -15,5 +15,6 @@ export async function GET({
     title: talk.title,
     description: `${talk.eventName}で発表したスライドです。`,
     icon: PresentationIcon,
+    label: 'Talks',
   });
 }

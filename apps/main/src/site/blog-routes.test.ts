@@ -110,7 +110,7 @@ describe('GET /blog/:slug/demos/:demo/document.txt', () => {
 
 describe('GET /blog/:slug/og.png', () => {
   describe('正常系', () => {
-    it('OG のコードがある記事は、題とコードで描いた画像をそのまま返す', async () => {
+    it('OG のコードがある記事は、題とコードとブログの区分で描いた画像をそのまま返す', async () => {
       vi.mocked(findBlogContent).mockResolvedValue({
         id: 1,
         slug: 'blog-a',
@@ -131,10 +131,15 @@ describe('GET /blog/:slug/og.png', () => {
       const res = await requestOgImage('blog-a');
 
       expect(res).toBe(image);
-      expect(OgCodeImage).toHaveBeenCalledWith({ title: 'タイトル', code });
+      expect(OgCodeImage).toHaveBeenCalledWith({
+        title: 'タイトル',
+        code,
+        icon: BookTextIcon,
+        label: 'Blog',
+      });
     });
 
-    it('OG のコードが無い記事は、題とブログのアイコンで描いた画像をそのまま返す', async () => {
+    it('OG のコードが無い記事は、題とブログの区分で描いた画像をそのまま返す', async () => {
       vi.mocked(findBlogContent).mockResolvedValue({
         id: 1,
         slug: 'blog-a',
@@ -157,6 +162,7 @@ describe('GET /blog/:slug/og.png', () => {
       expect(OgImage).toHaveBeenCalledWith({
         title: 'タイトル',
         icon: BookTextIcon,
+        label: 'Blog',
       });
     });
   });

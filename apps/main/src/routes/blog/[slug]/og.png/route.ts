@@ -18,7 +18,12 @@ export async function GET({
   }
   const code = await getBlogOgCode(slug);
   if (code === null) {
-    return OgImage({ title: blog.title, icon: BookTextIcon });
+    return OgImage({ title: blog.title, icon: BookTextIcon, label: 'Blog' });
   }
-  return OgCodeImage({ title: blog.title, code });
+  return OgCodeImage({
+    title: blog.title,
+    code,
+    icon: BookTextIcon,
+    label: 'Blog',
+  });
 }
