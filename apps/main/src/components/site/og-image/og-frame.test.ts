@@ -9,6 +9,13 @@ const TEXT_AREA = {
   min: 38,
 };
 
+const NARROW_AREA = {
+  width: 484,
+  maxHeight: 310,
+  sizes: [64, 56, 48],
+  min: 40,
+};
+
 describe('ogTitleFontSize', () => {
   describe('正常系', () => {
     it('幅と高さに収まる短い題は、いちばん大きい字にする', () => {
@@ -33,6 +40,28 @@ describe('ogTitleFontSize', () => {
   describe('エッジケース', () => {
     it('どの大きさでも収まらない題は min にする', () => {
       expect(ogTitleFontSize('あ'.repeat(200), TEXT_AREA)).toBe(38);
+    });
+
+    it('ハイフンも空白も無い長い英単語は、1 行に収まるまで字を下げる', () => {
+      const size = ogTitleFontSize(
+        'caretPositionFromPointでクリック位置の文字を取得',
+        NARROW_AREA,
+      );
+
+      // 折り返しだけなら 56 で収まる題。英数字は字の大きさの 0.55 倍の幅に数える
+      expect(size).toBeLessThan(56);
+      expect('caretPositionFromPoint'.length * 0.55 * size).toBeLessThanOrEqual(
+        NARROW_AREA.width,
+      );
+    });
+
+    it('ハイフンでつないだ英単語は、ハイフンで折り返せるので字を下げない', () => {
+      expect(
+        ogTitleFontSize(
+          'text-decoration-skip-inkで下線を文字に重ねない',
+          NARROW_AREA,
+        ),
+      ).toBe(56);
     });
 
     it('英数字は全角の字の半分ほどの幅に数える', () => {
