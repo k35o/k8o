@@ -1,0 +1,242 @@
+---
+title: 'using宣言でtry...finallyを書かずに後始末する'
+description: 'using宣言は、ブロックを抜けるときに[Symbol.dispose]()を呼ぶ宣言です。try...finallyを書かずに、使い終わったリソースを確実に解放できます。await usingとDisposableStackも説明します。'
+createdAt: 2026-12-19
+updatedAt: 2026-12-19
+featureIds:
+  - explicit-resource-management
+---
+
+# using宣言でtry...finallyを書かずに後始末する
+
+<BrowserSupportStatus featureId="explicit-resource-management" />
+
+## はじめに
+
+`using`宣言は、変数を宣言したブロックを抜けるときに、その値の`[Symbol.dispose]()`を自動で呼びます。Explicit Resource Managementという仕様には、`using`のほかに非同期の`await using`と、登録した関数をまとめて呼ぶ`DisposableStack`も入っています。ChromeとEdgeは134、Firefoxは141から使えます。Safariも27.3で対応し、Baseline 2026に入りました。
+
+オブジェクトURLやストリームのロックのように使い終わったら解放するリソースは、例外が起きても`return`で抜けても解放しなければなりません。これまでは、その処理を`try...finally`の`finally`に書いていました。1つならそれでも書けますが、増えるたびに入れ子が深くなり、書き忘れることもあります。`using`なら値を宣言するだけでブロックを抜けるときに解放されるので、入れ子は深くならず、書き忘れも起きません。
+
+画像ファイルの大きさを調べる関数を`try...finally`で書くと、次のようになります。
+
+```js
+async function getImageSize(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    return { width: img.naturalWidth, height: img.naturalHeight };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+```
+
+同じ関数を`using`で書くと、`try...finally`が無くなります。
+
+```js
+// [!og]
+function objectURL(blob) {
+  const url = URL.createObjectURL(blob);
+  return {
+    url,
+    [Symbol.dispose]() {
+      URL.revokeObjectURL(url);
+    },
+  };
+}
+
+async function getImageSize(file) {
+  using image = objectURL(file);
+  const img = new Image();
+  img.src = image.url;
+  await img.decode();
+  return { width: img.naturalWidth, height: img.naturalHeight };
+}
+```
+
+画像でないファイルを渡して`decode()`が失敗しても、ブロックを抜けるときに`URL.revokeObjectURL()`が呼ばれます。`return`で抜けるときは、返す値を計算してからURLが取り消され、そのあとで値が返ります。
+
+## Symbol.dispose
+
+`using`には、`[Symbol.dispose]`メソッドを持つオブジェクトのほかに`null`と`undefined`も渡せます。それ以外の値を渡すと、その宣言の行で`TypeError`になり、あとの行は動きません。`null`と`undefined`は何もせずに飛ばされるので、条件によっては値を作らない変数も、そのまま`using`で宣言できます。
+
+`using`で宣言した変数は`const`と同じように扱われ、代入し直すと`TypeError`になります。分割代入では宣言できません。
+
+組み込みでは、イテレータが`[Symbol.dispose]()`を持っていて、そこから[イテレータの`return()`](/blog/iterator-zip)が呼ばれます。そのため、ジェネレータを`using`で受けると、ブロックを抜けるときにジェネレータの中の`finally`が動きます。
+
+```js
+function* lines() {
+  try {
+    yield '1行目';
+    yield '2行目';
+  } finally {
+    console.log('finally');
+  }
+}
+
+{
+  using it = lines();
+  console.log(it.next().value);
+}
+console.log('ブロックのあと');
+// 1行目
+// finally
+// ブロックのあと
+```
+
+一方で、`ReadableStream`のリーダーや`AbortController`、`MessagePort`といったブラウザのAPIは、`[Symbol.dispose]`を持っていません。こうした値は、冒頭の`objectURL()`のように`[Symbol.dispose]`を持つオブジェクトを返す関数を作るか、あとで説明する`DisposableStack`に登録します。
+
+## 呼ばれる順番とエラー
+
+1つのブロックに`using`が複数あると、宣言と逆の順に`[Symbol.dispose]()`が呼ばれます。
+
+```js
+function open(name) {
+  console.log(`${name}を開く`);
+  return {
+    [Symbol.dispose]() {
+      console.log(`${name}を閉じる`);
+    },
+  };
+}
+
+{
+  using db = open('データベース');
+  using file = open('ファイル');
+  console.log('処理');
+}
+// データベースを開く
+// ファイルを開く
+// 処理
+// ファイルを閉じる
+// データベースを閉じる
+```
+
+ブロックの中で例外が起きたときも`[Symbol.dispose]()`は呼ばれ、例外はそのあとでブロックの外へ投げられます。そこでさらに例外が起きると、2つをまとめた`SuppressedError`になります。`error`にはあとの例外が、`suppressed`にはブロックの中の例外が入ります。
+
+```js
+try {
+  using file = {
+    [Symbol.dispose]() {
+      throw new Error('閉じられない');
+    },
+  };
+  throw new Error('書き込めない');
+} catch (e) {
+  console.log(e instanceof SuppressedError); // true
+  console.log(e.error.message); // 閉じられない
+  console.log(e.suppressed.message); // 書き込めない
+}
+```
+
+`[Symbol.dispose]()`の中だけで例外が起きたときは、`SuppressedError`に包まれず、その例外がそのまま投げられます。`SuppressedError`の`message`はブラウザによって違うので、何が起きたかは`error`と`suppressed`から取り出します。
+
+## await using
+
+`await using`は`async`関数の中で使う宣言で、ブロックを抜けるときに`[Symbol.asyncDispose]()`を呼び、終わるのを待ってから先へ進みます。`[Symbol.asyncDispose]`を持たない値では、代わりに`[Symbol.dispose]()`が呼ばれます。
+
+次の関数は、大きなファイルの先頭のバイトだけを取り出し、残りのダウンロードを取り消します。`reader.cancel()`はPromiseを返すので、終わるまで`await using`で待ちます。
+
+```js
+function lockReader(stream) {
+  const reader = stream.getReader();
+  return {
+    reader,
+    async [Symbol.asyncDispose]() {
+      await reader.cancel();
+    },
+  };
+}
+
+async function readFirstBytes(url) {
+  const response = await fetch(url);
+  await using body = lockReader(response.body);
+  const { value } = await body.reader.read();
+  return value;
+}
+```
+
+先頭の塊を取り出して関数を抜けるときに`cancel()`が呼ばれ、残りは取り出されません。
+
+## DisposableStack
+
+`[Symbol.dispose]`を持たない値は、ブロックを抜けるときに呼ぶ関数と一緒に`DisposableStack`へ登録します。登録に使うメソッドは3つあります。
+
+- `adopt(value, onDispose)`は、値と`onDispose`を登録して、渡した値を返します。
+- `defer(fn)`は、関数だけを登録します。
+- `use(disposable)`は、`[Symbol.dispose]`を持つ値を登録します。
+
+スタックを`using`で宣言すると、ブロックを抜けるときに、登録したものを逆の順に片付けます。
+
+冒頭の`getImageSize()`は、`adopt()`を使うと`objectURL()`を作らずに書き直せます。
+
+```js
+async function getImageSize(file) {
+  using stack = new DisposableStack();
+  const url = stack.adopt(URL.createObjectURL(file), URL.revokeObjectURL);
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  return { width: img.naturalWidth, height: img.naturalHeight };
+}
+```
+
+値を持たない処理は`defer()`で登録します。次の関数は、保存中だけボタンを押せなくします。
+
+```js
+async function save(data) {
+  using stack = new DisposableStack();
+  button.disabled = true;
+  stack.defer(() => {
+    button.disabled = false;
+  });
+  await fetch('/api/save', { method: 'POST', body: data });
+}
+```
+
+保存が失敗しても、ボタンは押せる状態に戻ります。
+
+`use()`は、`objectURL()`のように`[Symbol.dispose]`を持つ値を登録します。渡されたファイルの数だけ`objectURL()`を作るときに使います。
+
+`using`で受け取れるのは、コードに書いた数の値だけです。ファイルが3つなら3つ、5つなら5つの宣言が要るので、呼ぶたびに数が変わる`files`には前もって書いておけません。`map()`のコールバックの中に書けば数を気にせず書けますが、コールバックごとに`[Symbol.dispose]()`が呼ばれてしまいます。
+
+```js
+const images = files.map((file) => {
+  using image = objectURL(file);
+  const img = new Image();
+  img.src = image.url;
+  return img; // ここでURLが取り消される
+});
+```
+
+この例では、コールバックを抜けるたびにURLが取り消されるので、`decode()`するときにはURLが残っていません。Chromeでは`decode()`が`EncodingError`で失敗し、大きさを取り出せません。`use()`を使うと、関数を抜けるまでURLを残しておけます。
+
+```js
+async function getImageSizes(files) {
+  using stack = new DisposableStack();
+  const images = files.map((file) => {
+    const img = new Image();
+    img.src = stack.use(objectURL(file)).url;
+    return img;
+  });
+  await Promise.all(images.map((img) => img.decode()));
+  return images.map((img) => ({
+    width: img.naturalWidth,
+    height: img.naturalHeight,
+  }));
+}
+```
+
+`use()`は渡した値をそのまま返すので、続けて`.url`を取り出せます。積んだURLは、関数を抜けるときにすべて取り消されます。
+
+`await`で待つ処理には`AsyncDisposableStack`を使い、`await using`で宣言します。
+
+## 書ける場所
+
+`<script>`のトップレベルに`using`を書くと`SyntaxError`になります。ブロック`{}`の中や関数の中、`type="module"`のスクリプトのトップレベルには書けます。モジュールのトップレベルに書いた`using`では、モジュールを最後まで実行したところで`[Symbol.dispose]()`が呼ばれます。
+
+## おわりに
+
+`using`宣言は、ブロックを抜けるときに`[Symbol.dispose]()`を自動で呼びます。`[Symbol.asyncDispose]()`は`await using`で待ち、`[Symbol.dispose]`を持たない値は`DisposableStack`に登録します。`try...finally`の`finally`に書いていたリソースの解放は、`using`に置き換えられます。
