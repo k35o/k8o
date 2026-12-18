@@ -2,9 +2,10 @@
 
 import { Button } from '@k8ordo/ui';
 import { ArrowRightIcon, CircleCheckIcon, CircleXIcon } from '@k8ordo/ui/icons';
-import { shuffle } from '@repo/helpers/array/shuffle';
 import { useRef, useState } from 'react';
 import type { CSSProperties, FC } from 'react';
+
+import { shuffle } from '@/shared/array/shuffle';
 
 import {
   generateDistractors,

@@ -1,5 +1,6 @@
-import { range } from '@repo/helpers/array/range';
 import type { FC } from 'react';
+
+import { range } from '@/shared/array/range';
 
 import styles from './reading-list-skeleton.module.css';
 

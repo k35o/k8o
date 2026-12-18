@@ -54,7 +54,7 @@ pnpm -F @repo/database db:status   # 稼働状況の確認
 - main の `routes/` - k8ordo の route ファイル（`page.tsx`・`layout.tsx`・`route.ts` など）。部品は `components/<area>/`、記事とスライドは `content/`
 - `features/` - 機能単位の非UIロジック。`interface` / `application` / `infrastructure` に分ける
 - `shared/` - アプリ内で横断利用する非UI共通処理
-- `packages/helpers` - アプリ非依存の純粋helper。`cn` もここに置く
+- main だけが使う処理は、アプリに依らない純粋な関数（`cn` など）も `shared/` に置く
 
 DB のパッケージ（`@repo/database`）を import できるのは `features/*/infrastructure` と、小さな読み取りに限り `features/*/application` です。route と部品（main の `routes`・`components`）や `features/*/interface` からは直接読みません。この境界は oxc のカスタムルール `k8o/database-import-boundary` で強制しています。
 

@@ -1,13 +1,13 @@
 import { Anchor, Code } from '@k8ordo/ui';
 import { LinkIcon } from '@k8ordo/ui/icons';
-import { cn } from '@repo/helpers/cn';
-import { isInternalRoute } from '@repo/helpers/is-internal-route';
 import type { MDXComponents, MDXContent } from 'mdx/types';
 import { isValidElement } from 'react';
 import type { FC, PropsWithChildren, ReactNode } from 'react';
 
 import { CodeBlock } from '@/components/site/code-block/code-block';
 import { CodeGroup } from '@/components/site/code-block/code-group';
+import { cn } from '@/shared/class-name/cn';
+import { isInternalRoute } from '@/shared/url/is-internal-route';
 
 import '@repo/code-highlight/styles.css';
 import '@repo/mdx-preset/math.css';

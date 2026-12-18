@@ -1,6 +1,7 @@
 import { Stack } from '@k8ordo/ui';
-import { cn } from '@repo/helpers/cn';
 import type { FC } from 'react';
+
+import { cn } from '@/shared/class-name/cn';
 
 import styles from './skeleton.module.css';
 
