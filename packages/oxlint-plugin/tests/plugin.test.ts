@@ -63,10 +63,8 @@ const diagnosticsFor = (filename: string, code: string): Diagnostic[] =>
 
 const BOUNDARY = 'k8o(database-import-boundary)';
 const LAYER = 'k8o(feature-layer-boundary)';
-const SERVER_ACTION = 'k8o(server-action-location)';
 const IMG = 'k8o(img-dimensions)';
 const DESCRIBE = 'k8o(describe-groups)';
-const GATE = 'k8o(require-session-gate)';
 const WRITE = 'k8o(application-db-read-only)';
 const ROUTE = 'k8o(route-content-type)';
 const CONDITIONAL_CLASS = 'k8o(no-conditional-module-class)';
@@ -75,9 +73,8 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
   describe('正常系', () => {
     test('許可された層には診断が出ない', () => {
       const cleanFiles = [
-        'apps/ai/src/features/demo/infrastructure/demo-repository.ts',
+        'apps/api/src/features/demo/infrastructure/demo-repository.ts',
         'apps/api/src/features/demo/application/demo.ts',
-        'apps/ai/src/features/demo/interface/actions.ts',
       ];
       for (const file of cleanFiles) {
         expect(
@@ -92,19 +89,14 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
         .toSorted();
       expect(found).toStrictEqual(
         [
-          `apps/ai/src/app/page.tsx ${BOUNDARY}`,
+          `apps/api/src/entry.ts ${BOUNDARY}`,
           `apps/main/src/features/demo/infrastructure/blogs.ts ${BOUNDARY}`,
-          `apps/ai/src/features/demo/interface/bad-import.ts ${BOUNDARY}`,
-          `apps/ai/src/shared/auth/session.ts ${BOUNDARY}`,
-          `apps/ai/src/app/feature-import.tsx ${LAYER}`,
+          `apps/api/src/features/demo/interface/bad-import.ts ${BOUNDARY}`,
+          `apps/api/src/feature-import.ts ${LAYER}`,
           `apps/api/src/features/demo/interface/routes.ts ${LAYER}`,
           `apps/api/src/features/other/application/other.ts ${LAYER}`,
-          `apps/ai/src/features/demo/application/action.ts ${SERVER_ACTION}`,
-          `apps/ai/src/app/inline-action.tsx ${SERVER_ACTION}`,
           `apps/main/src/components/demo/missing-size.tsx ${IMG}`,
           `apps/api/src/features/demo/application/groups.test.ts ${DESCRIBE}`,
-          `apps/ai/src/features/demo/interface/ungated-actions.ts ${GATE}`,
-          `apps/ai/src/features/demo/interface/handlers.ts ${GATE}`,
           `apps/api/src/features/demo/application/write-demo.ts ${WRITE}`,
           `apps/main/src/routes/untyped/route.ts ${ROUTE}`,
           `apps/main/src/components/demo/conditional-class.tsx ${CONDITIONAL_CLASS}`,
@@ -115,10 +107,8 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
   });
 
   describe('異常系', () => {
-    test('app/ からの import を検出する', () => {
-      expect(diagnosticsFor('apps/ai/src/app/page.tsx', BOUNDARY)).toHaveLength(
-        1,
-      );
+    test('features の外からの import を検出する', () => {
+      expect(diagnosticsFor('apps/api/src/entry.ts', BOUNDARY)).toHaveLength(1);
     });
 
     test('main の infrastructure からの k8o の DB の import を検出する', () => {
@@ -133,23 +123,14 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
     test('interface からの型だけの import も検出する', () => {
       expect(
         diagnosticsFor(
-          'apps/ai/src/features/demo/interface/bad-import.ts',
+          'apps/api/src/features/demo/interface/bad-import.ts',
           BOUNDARY,
         ),
       ).toHaveLength(1);
     });
 
-    test('shared/auth では auth 以外のサブパスを検出する', () => {
-      const found = diagnosticsFor(
-        'apps/ai/src/shared/auth/session.ts',
-        BOUNDARY,
-      );
-      expect(found).toHaveLength(1);
-      expect(found[0]?.message).toContain("'@repo/ai-database/auth' だけ");
-    });
-
     test('features の外からの application の import を、型だけでも検出する', () => {
-      const found = diagnosticsFor('apps/ai/src/app/feature-import.tsx', LAYER);
+      const found = diagnosticsFor('apps/api/src/feature-import.ts', LAYER);
       expect(found).toHaveLength(1);
       expect(found[0]?.message).toContain('features/*/interface だけ');
     });
@@ -172,21 +153,6 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
       expect(found[0]?.message).toContain('別の feature の infrastructure');
     });
 
-    test('features/*/interface の外のファイルの use server を検出する', () => {
-      expect(
-        diagnosticsFor(
-          'apps/ai/src/features/demo/application/action.ts',
-          SERVER_ACTION,
-        ),
-      ).toHaveLength(1);
-    });
-
-    test('部品の中の関数に書いた use server も検出する', () => {
-      expect(
-        diagnosticsFor('apps/ai/src/app/inline-action.tsx', SERVER_ACTION),
-      ).toHaveLength(1);
-    });
-
     test('いちばん外の describe の直下にある、群でない describe を検出する', () => {
       expect(
         diagnosticsFor(
@@ -194,19 +160,6 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
           DESCRIBE,
         ),
       ).toHaveLength(1);
-    });
-
-    test('getAllowedSession を呼ばない Server Action と handle* を検出する', () => {
-      expect([
-        ...diagnosticsFor(
-          'apps/ai/src/features/demo/interface/ungated-actions.ts',
-          GATE,
-        ),
-        ...diagnosticsFor(
-          'apps/ai/src/features/demo/interface/handlers.ts',
-          GATE,
-        ),
-      ]).toHaveLength(2);
     });
 
     test('application での DB の書き込みを検出する', () => {

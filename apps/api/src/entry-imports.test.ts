@@ -49,8 +49,8 @@ const reachableImports = (
 
 describe('入口のモジュールがたどる import', () => {
   describe('正常系', () => {
-    // main と ai はこれらの型を読むので、MCP・cron・AI SDK を混ぜると、その型検査に巻き込まれる
-    it.each(['public.ts', 'owner.ts', 'build-data.ts'])(
+    // main はこれらの型を読むので、MCP・cron・AI SDK を混ぜると、その型検査に巻き込まれる
+    it.each(['public.ts', 'build-data.ts'])(
       '%s からは MCP・cron・AI SDK に届かない',
       (entry) => {
         const { modules, packages } = reachableImports(entry);
