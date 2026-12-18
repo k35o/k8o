@@ -1,5 +1,6 @@
-import { cn } from '@repo/helpers/cn';
 import type { ComponentProps, FC } from 'react';
+
+import { cn } from '@/shared/class-name/cn';
 
 import styles from './pre.module.css';
 

@@ -1,7 +1,7 @@
-import { safeFetch } from '@repo/helpers/url/safe-fetch';
+import { parseFeed } from '@repo/feed/parse-feed';
+import { safeFetch } from '@repo/safe-fetch';
 
 import type { FeedItem } from './feed-source.ts';
-import { parseFeed } from './parse-feed.ts';
 
 const TIMEOUT_MS = 10_000;
 const DEFAULT_TAG_PREFIX = 'v';

@@ -3,7 +3,7 @@
 import { href } from '@k8ordo/framework';
 import { Badge } from '@k8ordo/ui';
 import { BookTextIcon, ShieldCheckIcon } from '@k8ordo/ui/icons';
-import { formatDate } from '@repo/helpers/date/format';
+import { formatDate } from '@repo/date';
 import { use } from 'react';
 import type { FC } from 'react';
 

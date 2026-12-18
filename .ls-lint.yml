@@ -4,10 +4,34 @@ ls:
     .*: kebab-case | regex:^README$
   # 下の key は親の規則を引き継がないので、名前の規則を並べ直す
   # {src,src/**} の glob の key にすると、親の key とどちらが当たるかが実行ごとに変わる
-  packages/helpers/src:
+  packages/baseline/src:
     <<: *names
     .test.ts: exists:0
-  packages/helpers/src/**:
+  packages/baseline/src/**:
+    <<: *names
+    .test.ts: exists:0
+  packages/date/src:
+    <<: *names
+    .test.ts: exists:0
+  packages/date/src/**:
+    <<: *names
+    .test.ts: exists:0
+  packages/feed/src:
+    <<: *names
+    .test.ts: exists:0
+  packages/feed/src/**:
+    <<: *names
+    .test.ts: exists:0
+  packages/og/src:
+    <<: *names
+    .test.ts: exists:0
+  packages/og/src/**:
+    <<: *names
+    .test.ts: exists:0
+  packages/safe-fetch/src:
+    <<: *names
+    .test.ts: exists:0
+  packages/safe-fetch/src/**:
     <<: *names
     .test.ts: exists:0
 ignore:

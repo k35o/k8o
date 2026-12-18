@@ -1,6 +1,5 @@
-import { safeFetch } from '@repo/helpers/url/safe-fetch';
-
-import { parseFeed } from './parse-feed.ts';
+import { parseFeed } from '@repo/feed/parse-feed';
+import { safeFetch } from '@repo/safe-fetch';
 
 // 同じ関数の中で要約も動くので、1本のフィードが応答しないまま上限の300秒を食い潰さないようにする
 const FEED_TIMEOUT_MS = 10_000;

@@ -1,7 +1,7 @@
 import { href } from '@k8ordo/framework';
 import { Badge, Separator, Stack } from '@k8ordo/ui';
 import { CalendarIcon, ClockIcon, TagIcon } from '@k8ordo/ui/icons';
-import { formatDate } from '@repo/helpers/date/format';
+import { formatDate } from '@repo/date';
 import type { FC, ReactNode } from 'react';
 
 import { ErrorBoundary } from '@/components/site/error-boundary/error-boundary';

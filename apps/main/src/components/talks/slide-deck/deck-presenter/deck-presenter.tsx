@@ -1,10 +1,10 @@
 'use client';
 
 import { useAppState } from '@k8ordo/state';
-import { cn } from '@repo/helpers/cn';
 import type { FC } from 'react';
 
 import type { Slide } from '@/components/talks/split-slides/split-slides';
+import { cn } from '@/shared/class-name/cn';
 
 import { useDeckController } from '../hooks/use-deck-controller';
 import { useClosePresenterOnViewerStop } from '../hooks/use-presenter-lifecycle';

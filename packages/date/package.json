@@ -1,0 +1,22 @@
+{
+  "name": "@repo/date",
+  "version": "1.0.0",
+  "private": true,
+  "description": "日付の整形",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/format.ts",
+      "default": "./src/format.ts"
+    }
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "vitest": "catalog:"
+  }
+}

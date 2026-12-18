@@ -46,7 +46,7 @@ pnpm -F @repo/database db:status   # 稼働状況の確認
 - `apps/main` - k8o.me（自作の React フレームワーク k8ordo の static で書き出す）
 - `apps/api` - Hono の API（api.k8o.me。Vercel Cron の同期など）
 - `packages/database` - k8o の DB（Drizzle ORM + Turso (libSQL)）
-- `packages/helpers` - ユーティリティ関数
+- `packages/baseline`・`packages/safe-fetch`・`packages/og`・`packages/date`・`packages/feed` - main と api で共有する処理。関心ごとにパッケージを分ける
 - `@k8ordo/ui` - UIコンポーネント ([npm](https://www.npmjs.com/package/@k8ordo/ui))
 
 **apps/main の配置方針**:
@@ -54,7 +54,7 @@ pnpm -F @repo/database db:status   # 稼働状況の確認
 - main の `routes/` - k8ordo の route ファイル（`page.tsx`・`layout.tsx`・`route.ts` など）。部品は `components/<area>/`、記事とスライドは `content/`
 - `features/` - 機能単位の非UIロジック。`interface` / `application` / `infrastructure` に分ける
 - `shared/` - アプリ内で横断利用する非UI共通処理
-- `packages/helpers` - アプリ非依存の純粋helper。`cn` もここに置く
+- main だけが使う処理は、アプリに依らない純粋な関数（`cn` など）も `shared/` に置く
 
 DB のパッケージ（`@repo/database`）を import できるのは `features/*/infrastructure` と、小さな読み取りに限り `features/*/application` です。route と部品（main の `routes`・`components`）や `features/*/interface` からは直接読みません。この境界は oxc のカスタムルール `k8o/database-import-boundary` で強制しています。
 

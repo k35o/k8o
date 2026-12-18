@@ -1,4 +1,4 @@
-import type { BaselineDataset } from '@repo/helpers/baseline/model';
+import type { BaselineDataset } from '@repo/baseline/model';
 import { describe, expect, it } from 'vitest';
 
 import { checkBaselineInvariants } from './baseline-invariants.ts';

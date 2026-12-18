@@ -1,6 +1,6 @@
-import type { BaselineDataset } from '@repo/helpers/baseline/model';
-import { compareVersions } from '@repo/helpers/browser/compare-versions';
-import { CORE_BROWSERS } from '@repo/helpers/browser/core-browsers';
+import { compareVersions } from '@repo/baseline/compare-versions';
+import { CORE_BROWSERS } from '@repo/baseline/core-browsers';
+import type { BaselineDataset } from '@repo/baseline/model';
 
 // 形式検証(スキーマ)を通っても「意味的に壊れたデータ」で全量置換してしまう事故を防ぐ
 // 最後の関門。violations は取り込み中断(前回データ維持)、warnings は取り込みつつ警報。

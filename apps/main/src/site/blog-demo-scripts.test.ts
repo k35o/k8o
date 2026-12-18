@@ -48,7 +48,7 @@ describe('bundleDemoScript', () => {
     it('react と react-dom のほかを import すると投げる', async () => {
       await expect(
         bundle(
-          "import { sleep } from '@repo/helpers/sleep';\nexport default function App() { void sleep(1); return null; }",
+          "import { formatDate } from '@repo/date';\nexport default function App() { void formatDate; return null; }",
         ),
       ).rejects.toThrow(/react と react-dom だけ/u);
     }, 60_000);

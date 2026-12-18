@@ -1,4 +1,4 @@
-import { formatDate } from '@repo/helpers/date/format';
+import { formatDate } from '@repo/date';
 
 // 読む人の 1 日に合わせ、日付（YYYY-MM-DD）は日本時間で区切る
 export const readingDateOf = (at: string): string =>

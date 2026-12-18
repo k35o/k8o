@@ -1,7 +1,7 @@
 import {
   transformUpstreamData,
   UpstreamFormatError,
-} from '@repo/helpers/baseline/transform-upstream';
+} from '@repo/baseline/transform-upstream';
 
 import { DAY_MS } from '../../../shared/time/day-ms.ts';
 import type {

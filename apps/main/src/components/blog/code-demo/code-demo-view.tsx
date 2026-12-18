@@ -1,11 +1,11 @@
 'use client';
 
 import { Button, Dialog, IconButton } from '@k8ordo/ui';
-import { cn } from '@repo/helpers/cn';
 import { useState } from 'react';
 import type { FC, ReactNode } from 'react';
 
 import { CodeGroupTransitionContext } from '@/components/site/code-block/code-group';
+import { cn } from '@/shared/class-name/cn';
 import { withDemoOrigin } from '@/shared/demo/demo-origin';
 import { toDemoTrustedHTML } from '@/shared/demo/demo-trusted-html';
 

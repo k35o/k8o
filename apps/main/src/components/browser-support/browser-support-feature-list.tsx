@@ -10,7 +10,7 @@ import {
   Tabs,
   TextField,
 } from '@k8ordo/ui';
-import { formatDate } from '@repo/helpers/date/format';
+import { formatDate } from '@repo/date';
 import { memo, useMemo } from 'react';
 import type { FC } from 'react';
 

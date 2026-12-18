@@ -1,5 +1,5 @@
 import { Badge, Heading, Stack } from '@k8ordo/ui';
-import { formatDate } from '@repo/helpers/date/format';
+import { formatDate } from '@repo/date';
 import type { FC } from 'react';
 
 import { STATUS_META } from '@/components/site/browser-support-status/status-meta';

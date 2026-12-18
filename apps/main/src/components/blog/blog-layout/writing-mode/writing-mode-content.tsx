@@ -1,7 +1,8 @@
 'use client';
 
-import { cn } from '@repo/helpers/cn';
 import type { FC, PropsWithChildren } from 'react';
+
+import { cn } from '@/shared/class-name/cn';
 
 import { useWritingMode } from './writing-mode-context';
 

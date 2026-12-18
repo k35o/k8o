@@ -5,7 +5,7 @@ import {
   PackageIcon,
   PresentationIcon,
 } from '@k8ordo/ui/icons';
-import { formatDate } from '@repo/helpers/date/format';
+import { formatDate } from '@repo/date';
 import type { FC, ReactNode } from 'react';
 
 import type { ActivityItem } from '@/features/activity/interface/queries';

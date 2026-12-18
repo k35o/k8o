@@ -1,8 +1,9 @@
 'use client';
 
 import { useAppState } from '@k8ordo/state';
-import { between } from '@repo/helpers/number/between';
 import { useCallback, useState } from 'react';
+
+import { between } from '@/shared/number/between';
 
 import {
   slideDeckState,

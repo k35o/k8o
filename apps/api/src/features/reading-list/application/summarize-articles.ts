@@ -1,5 +1,4 @@
-import { mapWithConcurrency } from '@repo/helpers/array/map-with-concurrency';
-
+import { mapWithConcurrency } from '../../../shared/async/map-with-concurrency.ts';
 import { summarizeArticle } from '../infrastructure/article-summarizer.ts';
 import {
   findSummaryTargets,

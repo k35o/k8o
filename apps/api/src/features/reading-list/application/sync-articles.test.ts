@@ -1,4 +1,4 @@
-import { fetchOgMetadata } from '@repo/helpers/og/fetch-og-metadata';
+import { fetchOgMetadata } from '@repo/og/fetch-og-metadata';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fetchBrowserReleaseItems } from '../infrastructure/browser-release-source.ts';
@@ -29,7 +29,7 @@ vi.mock('../infrastructure/feed-source.ts', () => ({
   fetchFeedItems: vi.fn(),
 }));
 
-vi.mock('@repo/helpers/og/fetch-og-metadata', () => ({
+vi.mock('@repo/og/fetch-og-metadata', () => ({
   fetchOgMetadata: vi.fn(),
 }));
 

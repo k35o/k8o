@@ -1,4 +1,4 @@
-import { cn } from '@repo/helpers/cn';
+import { cn } from '@/shared/class-name/cn';
 
 import styles from './conditional-class.module.css';
 

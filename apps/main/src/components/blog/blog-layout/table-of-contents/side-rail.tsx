@@ -1,10 +1,10 @@
 'use client';
 
-import { cn } from '@repo/helpers/cn';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FC } from 'react';
 
 import type { HeadingTree } from '@/features/blog/interface/queries';
+import { cn } from '@/shared/class-name/cn';
 
 import { END_OF_CONTENT_ID } from '../constants';
 import { useWritingMode } from '../writing-mode/writing-mode-context';

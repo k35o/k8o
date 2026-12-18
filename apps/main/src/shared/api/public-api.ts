@@ -1,7 +1,8 @@
 import type { PublicApi } from '@repo/api/public';
-import { sleep } from '@repo/helpers/sleep';
 import { hc, parseResponse } from 'hono/client';
 import type { ClientResponse } from 'hono/client';
+
+import { sleep } from '@/shared/time/sleep';
 
 const LOCAL_MAIN_HOST = /(?:^|\.)main\.k8o\.localhost$/u;
 

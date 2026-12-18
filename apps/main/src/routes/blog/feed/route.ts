@@ -1,4 +1,4 @@
-import { buildRssFeed } from '@repo/helpers/feed/build-rss';
+import { buildRssFeed } from '@repo/feed/build-rss';
 
 import { getBlogContents } from '@/features/blog/interface/queries';
 import { SITE_URL } from '@/shared/site/site-url';

@@ -1,6 +1,6 @@
 import type { PushLogKind } from '@repo/database/schema';
-import { mapWithConcurrency } from '@repo/helpers/array/map-with-concurrency';
 
+import { mapWithConcurrency } from '../../../shared/async/map-with-concurrency.ts';
 import { isAllowedPushEndpoint } from '../infrastructure/is-allowed-push-endpoint.ts';
 import {
   claimPushLog,

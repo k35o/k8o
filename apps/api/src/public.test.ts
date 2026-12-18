@@ -1,4 +1,4 @@
-import type { BaselineDataset } from '@repo/helpers/baseline/model';
+import type { BaselineDataset } from '@repo/baseline/model';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { insertBlogFeedback } from './features/blog/infrastructure/feedback-repository.ts';

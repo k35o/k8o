@@ -1,9 +1,10 @@
 'use client';
 
 import { CopyButton } from '@k8ordo/ui';
-import { cn } from '@repo/helpers/cn';
 import { useRef } from 'react';
 import type { ComponentProps, FC } from 'react';
+
+import { cn } from '@/shared/class-name/cn';
 
 import styles from './code-block.module.css';
 

@@ -1,8 +1,5 @@
-import type {
-  BaselineDataset,
-  BaselineFeature,
-} from '@repo/helpers/baseline/model';
-import { transformUpstreamData } from '@repo/helpers/baseline/transform-upstream';
+import type { BaselineDataset, BaselineFeature } from '@repo/baseline/model';
+import { transformUpstreamData } from '@repo/baseline/transform-upstream';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -18,7 +15,7 @@ import {
 import { checkBaselineInvariants } from './baseline-invariants.ts';
 import { syncBrowserSupport } from './sync-browser-support.ts';
 
-// infrastructure と helpers をモックし、実 DB クライアントや外部通信なしで
+// infrastructure と @repo/baseline をモックし、実 DB クライアントや外部通信なしで
 // application 層のオーケストレーション(通知・警報・記録の分岐)を検証する。
 vi.mock('../infrastructure/browser-support-repository.ts', () => ({
   applyDataset: vi.fn(),
@@ -31,7 +28,7 @@ vi.mock('../infrastructure/upstream-release-source.ts', () => ({
   fetchUpstreamData: vi.fn(),
   UpstreamDiscoveryError: class UpstreamDiscoveryError extends Error {},
 }));
-vi.mock('@repo/helpers/baseline/transform-upstream', () => ({
+vi.mock('@repo/baseline/transform-upstream', () => ({
   transformUpstreamData: vi.fn(),
   UpstreamFormatError: class UpstreamFormatError extends Error {},
 }));

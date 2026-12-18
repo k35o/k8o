@@ -8,8 +8,8 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { fetchOgMetadata } from '@repo/helpers/og/fetch-og-metadata';
-import type { OgMetadata } from '@repo/helpers/og/og-metadata';
+import { fetchOgMetadata } from '@repo/og/fetch-og-metadata';
+import type { OgMetadata } from '@repo/og/og-metadata';
 
 import linkCardMetadata from '../src/content/link-card-metadata.json' with { type: 'json' };
 import { collectLinkCardHrefs } from '../src/features/blog/application/link-card-urls.ts';

@@ -1,3 +1,5 @@
+import { parseBaselineDataset } from '@repo/baseline/model';
+import type { BaselineDataset } from '@repo/baseline/model';
 import { db } from '@repo/database';
 import { and, desc, eq, gte, lt, notInArray } from '@repo/database/orm';
 import type {
@@ -5,8 +7,6 @@ import type {
   BrowserSupportSyncResult,
   BrowserSupportSyncTrigger,
 } from '@repo/database/schema';
-import { parseBaselineDataset } from '@repo/helpers/baseline/model';
-import type { BaselineDataset } from '@repo/helpers/baseline/model';
 
 import { DAY_MS } from '../../../shared/time/day-ms.ts';
 

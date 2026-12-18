@@ -1,7 +1,7 @@
 import { href } from '@k8ordo/framework';
 import { Card, Grid, Heading, Stack } from '@k8ordo/ui';
 import { CalendarIcon } from '@k8ordo/ui/icons';
-import { formatDate } from '@repo/helpers/date/format';
+import { formatDate } from '@repo/date';
 import type { FC } from 'react';
 
 import type { RelatedBlog } from '@/features/blog/interface/queries';

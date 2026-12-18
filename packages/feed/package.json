@@ -1,0 +1,29 @@
+{
+  "name": "@repo/feed",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RSS を書き、RSS 2.0 と Atom を読む",
+  "type": "module",
+  "exports": {
+    "./build-rss": {
+      "types": "./src/build-rss.ts",
+      "default": "./src/build-rss.ts"
+    },
+    "./parse-feed": {
+      "types": "./src/parse-feed.ts",
+      "default": "./src/parse-feed.ts"
+    }
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "linkedom": "0.18.15"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "vitest": "catalog:"
+  }
+}
