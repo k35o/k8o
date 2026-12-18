@@ -911,6 +911,13 @@
       "when": 1797527015324,
       "tag": "0129_unpublish_text_decoration_inset",
       "breakpoints": true
+    },
+    {
+      "idx": 130,
+      "version": "6",
+      "when": 1797562427352,
+      "tag": "0130_k8ordo_philosophy_article",
+      "breakpoints": true
     }
   ]
 }
