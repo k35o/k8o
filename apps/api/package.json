@@ -30,7 +30,6 @@
     "ai": "catalog:",
     "hono": "catalog:",
     "linkedom": "0.18.15",
-    "rss-parser": "3.13.0",
     "zod": "catalog:"
   },
   "devDependencies": {
