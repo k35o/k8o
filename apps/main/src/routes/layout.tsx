@@ -12,7 +12,6 @@ import { RootErrorBoundary } from '@/components/site/root-error-boundary/root-er
 import { ServiceWorkerRegister } from '@/components/site/service-worker-register/service-worker-register';
 import { getBrowserMinVersions } from '@/features/browser-support/interface/queries';
 
-// CSS Modules の型は __generated__ を rootDirs で重ねて引くので、@/ ではなく相対で import する
 import styles from '../components/site/root-layout.module.css';
 
 export default function RootLayout({ children }: LayoutProps<'/'>): ReactNode {

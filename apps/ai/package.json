@@ -8,7 +8,7 @@
     "dev": "portless run next dev --inspect",
     "build": "next build",
     "typegen": "next typegen",
-    "type-check": "tsc --noEmit",
+    "type-check": "tsc --noEmit --runExternalCode",
     "test": "vitest run",
     "test:vrt": "VRT=1 vitest run --project=storybook",
     "test:watch": "vitest",
