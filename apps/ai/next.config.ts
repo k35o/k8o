@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
     browserToTerminal: true,
   },
   typedRoutes: true,
+  // next build は tsc に --runExternalCode を渡さず、tsconfig の contentMappers で止まる。型は type-check で見る
+  typescript: { ignoreBuildErrors: true },
   redirects: () => [{ source: '/', destination: '/chat', permanent: false }],
   cacheComponents: true,
   partialPrefetching: true,

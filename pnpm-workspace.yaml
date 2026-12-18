@@ -9,10 +9,10 @@ allowBuilds:
 
 catalog:
   '@ai-sdk/anthropic': 4.0.118
-  '@better-css-modules/cli': 0.5.0
-  '@better-css-modules/core': 0.5.0
-  '@better-css-modules/turbopack': 0.5.0
-  '@better-css-modules/vite': 0.5.0
+  '@better-css-modules/cli': 0.7.0
+  '@better-css-modules/core': 0.7.0
+  '@better-css-modules/turbopack': 0.7.0
+  '@better-css-modules/vite': 0.7.0
   '@k8o/oxc-config': 1.1.1
   '@k8ordo/color-scheme': 5.1.0
   '@k8ordo/field': 5.1.0

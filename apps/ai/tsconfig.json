@@ -7,8 +7,7 @@
     "paths": {
       "@/*": ["./src/*"]
     },
-    "types": ["node", "vitest/importMeta"],
-    "rootDirs": [".", "./__generated__"]
+    "types": ["node", "vitest/importMeta"]
   },
   "include": [
     "next-env.d.ts",
@@ -16,8 +15,10 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".storybook/*.ts",
-    ".storybook/*.tsx",
-    "__generated__"
+    ".storybook/*.tsx"
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules"],
+  "contentMappers": [
+    { "package": "@better-css-modules/core", "extensions": [".module.css"] }
+  ]
 }
