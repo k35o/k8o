@@ -14,7 +14,8 @@ const app = new Hono()
   .route('/cron/sync-browser-support', browserSupportCronRoutes)
   .route('/', publicRoutes)
   // MCP 仕様が Origin の検証を求めるが SDK のハンドラは自前で検証しないため、前段で
-  // ブラウザからの呼び出し（Origin 付き）を拒否する。Claude Code は Origin を送らない
+  // ブラウザからの呼び出し（Origin 付き）を拒否する。Claude Code と claude.ai のカスタム
+  // コネクタは Origin を送らない
   .all(
     '/mcp',
     (c) =>
