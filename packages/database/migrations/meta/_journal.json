@@ -946,6 +946,13 @@
       "when": 1797603009873,
       "tag": "0134_explicit_resource_management_article",
       "breakpoints": true
+    },
+    {
+      "idx": 135,
+      "version": "6",
+      "when": 1797612705791,
+      "tag": "0135_indexeddb_getallrecords_article",
+      "breakpoints": true
     }
   ]
 }

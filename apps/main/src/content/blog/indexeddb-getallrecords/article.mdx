@@ -1,0 +1,170 @@
+---
+title: 'getAllRecords()でIndexedDBを新しい順に取り出す'
+description: 'getAllRecords()は、IndexedDBのオブジェクトストアやインデックスから、キーと値を組にしてまとめて取り出すメソッドです。カーソルを使わずに、新しい順に件数を絞って取り出せます。'
+createdAt: 2026-12-19
+updatedAt: 2026-12-19
+featureIds:
+  - getallrecords
+---
+
+# getAllRecords()でIndexedDBを新しい順に取り出す
+
+<BrowserSupportStatus featureId="getallrecords" />
+
+## はじめに
+
+`getAllRecords()`は`IDBObjectStore`と`IDBIndex`のメソッドで、キーと値を組にしたレコードを配列でまとめて取り出します。範囲の`query`、件数の`count`、向きの`direction`を、1つのオブジェクトで指定します。ChromeとEdgeは141、Firefoxは153から使えます。Safariも27.3で対応し、Baseline 2026に入りました。
+
+`autoIncrement`で番号を振るストアのように、キーを値の外に持つストアでは、`getAll()`で取り出した値にキーが入っていません。値だけを返す`getAll()`も、キーだけを返す`getAllKeys()`も、並びはキーの小さい順に限られていました。キーが値に入っていてキーの小さい順でよいときは、`getAll()`を使います。キーと値の両方が要るときや、キーの大きい順に件数を絞りたいときは、これまでカーソルで1件ずつたどっていました。`getAllRecords()`なら、1回の呼び出しで取り出せます。
+
+メモ帳を例にします。`autoIncrement`のストアにタグのインデックスを作り、メモを5件入れておきます。`autoIncrement`の番号は入れた順に大きくなるので、この例ではキーの大きい順が新しい順です。`request()`は、`IDBRequest`の結果をPromiseで受け取るための小さな関数です。
+
+```js
+const request = (req) =>
+  new Promise((resolve, reject) => {
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+
+const open = indexedDB.open('memo', 1);
+open.onupgradeneeded = () => {
+  const notes = open.result.createObjectStore('notes', { autoIncrement: true });
+  notes.createIndex('byTag', 'tag');
+};
+const db = await request(open);
+
+const tx = db.transaction('notes', 'readwrite');
+for (const [title, tag] of [
+  ['買い物', 'home'],
+  ['会議の準備', 'work'],
+  ['掃除', 'home'],
+  ['日報', 'work'],
+  ['読書', 'hobby'],
+]) {
+  tx.objectStore('notes').add({ title, tag });
+}
+```
+
+新しい順に3件を取り出す処理をカーソルで書くと、1件ずつ進めながら件数を数えることになります。
+
+```js
+const store = db.transaction('notes').objectStore('notes');
+const latest = [];
+const cursorRequest = store.openCursor(null, 'prev');
+cursorRequest.onsuccess = () => {
+  const cursor = cursorRequest.result;
+  if (cursor === null || latest.length === 3) {
+    console.log(latest.map((note) => note.title));
+    return;
+  }
+  latest.push({ id: cursor.primaryKey, ...cursor.value });
+  cursor.continue();
+};
+// ['読書', '日報', '掃除']
+```
+
+`getAllRecords()`を使うと、同じ処理を次のように書けます。
+
+```js
+// [!og]
+const store = db.transaction('notes').objectStore('notes');
+const records = await request(
+  store.getAllRecords({ direction: 'prev', count: 3 }),
+);
+for (const { primaryKey, value } of records) {
+  console.log(primaryKey, value.title);
+}
+// 5 読書
+// 4 日報
+// 3 掃除
+```
+
+新しいメモから3件が、番号と一緒に返ります。
+
+引数を省くと、すべてのレコードをキーの小さい順に返します。
+
+## 取り出したレコード
+
+配列の要素は`IDBRecord`のインスタンスで、`key`と`primaryKey`と`value`の3つを持ちます。オブジェクトストアから取り出したときは、`key`と`primaryKey`のどちらにもレコードのキーが入ります。この例では`autoIncrement`で振られた番号で、`keyPath`のあるストアなら値の中のそのプロパティの値です。
+
+```js
+const [newest] = records;
+console.log(newest.key, newest.primaryKey, newest.value.title);
+// 5 5 読書
+```
+
+`key`と`primaryKey`が別の値になるのは、インデックスから取り出したときです。
+
+レコードを`JSON.stringify()`に渡すと`{}`になり、スプレッド構文でも何もコピーされません。3つのプロパティが、どれもプロトタイプのゲッターだからです。画面に渡したり保存したりするときは、分割代入で受け取って普通のオブジェクトにします。
+
+```js
+console.log(JSON.stringify(records[0])); // {}
+
+const notes = records.map(({ primaryKey, value }) => ({
+  id: primaryKey,
+  ...value,
+}));
+console.log(JSON.stringify(notes[0])); // {"id":5,"title":"読書","tag":"hobby"}
+```
+
+## 続きを取り出す
+
+もっと見るボタンのように古いメモを3件ずつ取り出すには、`query`に`IDBKeyRange.upperBound(lastId, true)`を渡し、`direction: 'prev'`と`count`を組み合わせます。`upperBound()`の範囲では、最後に受け取った番号より小さいレコードだけが対象になります。2つ目の引数の`true`は、`lastId`そのものを含めないという指定です。
+
+```js
+function loadOlder(lastId) {
+  const store = db.transaction('notes').objectStore('notes');
+  return request(
+    store.getAllRecords({
+      query: IDBKeyRange.upperBound(lastId, true),
+      direction: 'prev',
+      count: 3,
+    }),
+  );
+}
+
+for (const { primaryKey, value } of await loadOlder(3)) {
+  console.log(primaryKey, value.title);
+}
+// 2 会議の準備
+// 1 買い物
+```
+
+番号3の掃除まで取り出したあとなので、残りの2件が返ります。
+
+## タグで絞り込む
+
+タグが`work`のメモだけを新しい順に並べるには、タグのインデックスで`getAllRecords()`を呼び、`query`にタグを渡します。インデックスの`getAll()`でも同じメモを取り出せますが、値に番号が入っていないので、どのメモを更新や削除すればよいかが分かりません。`getAllRecords()`なら、`primaryKey`にメモの番号が入ります。
+
+```js
+const index = db.transaction('notes').objectStore('notes').index('byTag');
+const work = await request(
+  index.getAllRecords({ query: 'work', direction: 'prev' }),
+);
+for (const { key, primaryKey, value } of work) {
+  console.log(key, primaryKey, value.title);
+}
+// work 4 日報
+// work 2 会議の準備
+```
+
+インデックスから取り出したレコードでは、`key`がインデックスのキーになり、`primaryKey`とは別の値が入ります。この例では、`key`がタグ、`primaryKey`がメモの番号です。
+
+`direction`に`prevunique`を渡すと、タグごとに1件ずつ取り出せます。ただし、その1件は最新のメモではなく、同じタグの中で主キーがいちばん小さいレコードです。
+
+```js
+const index = db.transaction('notes').objectStore('notes').index('byTag');
+const perTag = await request(index.getAllRecords({ direction: 'prevunique' }));
+for (const { key, primaryKey, value } of perTag) {
+  console.log(key, primaryKey, value.title);
+}
+// work 2 会議の準備
+// home 1 買い物
+// hobby 5 読書
+```
+
+`work`では、番号4の日報ではなく番号2の会議の準備が返っています。`nextunique`でもタグの並びが逆になるだけで、選ばれるレコードは変わりません。
+
+## おわりに
+
+`getAllRecords()`は、範囲と件数と向きを指定して、キーと値を組にしたレコードをまとめて取り出します。オブジェクトストアとインデックスのどちらでも、同じ書き方で呼べます。カーソルで1件ずつたどっていた処理は、`getAllRecords()`に置き換えられます。
