@@ -1,0 +1,105 @@
+---
+title: 'Relaxed SIMDでWebAssemblyのSIMDを速くする'
+description: 'Relaxed SIMDは、WebAssemblyのSIMDに、結果の一部をCPUに任せる命令を足す機能です。機械学習の推論のように、わずかな誤差を許せる計算で、各CPUの命令をそのまま使えます。Baseline 2026で使えます。'
+createdAt: 2026-12-20
+updatedAt: 2026-12-20
+featureIds:
+  - wasm-simd-relaxed
+---
+
+# Relaxed SIMDでWebAssemblyのSIMDを速くする
+
+<BrowserSupportStatus featureId="wasm-simd-relaxed" />
+
+## はじめに
+
+Relaxed SIMDは、WebAssemblyのSIMDに、結果の一部をCPUに任せる命令を足す機能です。結果がCPUによって変わってよいことにして、各CPUが持つ命令をそのまま使えるようにしています。Safari 27.3が対応して、Baseline 2026に入りました。
+
+2023年にBaselineに入った普通のSIMDは、128ビットの値を4つや16個の区画に分けて、まとめて計算する命令です。どのCPUでも同じ結果になるよう決めてあるため、CPUによっては1命令で済む処理を、何命令かを組み合わせて計算します。
+
+どのCPUでもビットまで同じ結果が要るときは、普通のSIMDの命令を使います。Relaxed SIMDの命令を使うのは、機械学習の推論のように、わずかな誤差を許せる計算です。NaNや範囲外の値の扱いがCPUで違っても困らないことも条件になります。
+
+次のコードは、`a * b + c`を普通のSIMDの命令とRelaxed SIMDの`f32x4.relaxed_madd`で計算して、結果を比べます。
+
+```js
+// [!og]
+// 次のWATを、relaxed_simdを有効にしたwat2wasmで変換したバイト列
+// (module
+//   (func (export "relaxedMadd") (param f32 f32 f32) (result f32)
+//     (f32x4.extract_lane 0
+//       (f32x4.relaxed_madd
+//         (f32x4.splat (local.get 0)) (f32x4.splat (local.get 1)) (f32x4.splat (local.get 2)))))
+//   (func (export "mulAdd") (param f32 f32 f32) (result f32)
+//     (f32x4.extract_lane 0
+//       (f32x4.add
+//         (f32x4.mul (f32x4.splat (local.get 0)) (f32x4.splat (local.get 1)))
+//         (f32x4.splat (local.get 2))))))
+const bytes = new Uint8Array([
+  0, 97, 115, 109, 1, 0, 0, 0, 1, 8, 1, 96, 3, 125, 125, 125, 1, 125, 3, 3, 2, 0,
+  0, 7, 24, 2, 11, 114, 101, 108, 97, 120, 101, 100, 77, 97, 100, 100, 0, 0, 6,
+  109, 117, 108, 65, 100, 100, 0, 1, 10, 46, 2, 20, 0, 32, 0, 253, 19, 32, 1, 253,
+  19, 32, 2, 253, 19, 253, 133, 2, 253, 31, 0, 11, 23, 0, 32, 0, 253, 19, 32, 1,
+  253, 19, 253, 230, 1, 32, 2, 253, 19, 253, 228, 1, 253, 31, 0, 11,
+]);
+
+const { instance } = await WebAssembly.instantiate(bytes);
+const { relaxedMadd, mulAdd } = instance.exports;
+
+const a = Math.fround(1 + 2 ** -23);
+const b = Math.fround(1 - 2 ** -23);
+console.log(mulAdd(a, b, -1)); // 0
+// 次の値は手元のApple SiliconのMacでの出力
+console.log(relaxedMadd(a, b, -1)); // -1.4210854715202004e-14
+```
+
+`a * b`はちょうど1から2の-46乗を引いた値で、`f32`では表せません。普通のSIMDでは掛け算のあとで一度丸めるので、積が1になり、-1を足すと`0`になります。手元のApple SiliconのMacでは、`f32x4.relaxed_madd`が、掛けて足すまでを1回の丸めで計算するFMA命令として動きました。そのため、0より2の-46乗だけ小さい値、およそ`-1.42e-14`が残ります。
+
+## CPUによって結果が変わる命令
+
+[Relaxed SIMDの提案](https://github.com/WebAssembly/relaxed-simd/blob/main/proposals/relaxed-simd/Overview.md)は、WebAssemblyにこの機能を足すために書かれた文書です。提案が足す命令と、結果が変わりうるところは次のとおりです。
+
+- `f32x4.relaxed_madd`と`f32x4.relaxed_nmadd`（`f64x2`にもある）：掛け算のあとで一度丸めるか、掛けて足すまでを1回の丸めで計算するか
+- `i8x16.relaxed_swizzle`：インデックスが16から127のとき、0になるか、16で割った余りの位置の値になるか。128以上のときは必ず0
+- `i32x4.relaxed_trunc_f32x4_s`など：NaNや範囲外の値を整数にしたときの結果
+- `f32x4.relaxed_min`と`f32x4.relaxed_max`（`f64x2`にもある）：NaNを含むときや、`+0`と`-0`を比べたときに、どちらの値を返すか
+- `i8x16.relaxed_laneselect`など：マスクの最上位ビットだけを見て選ぶか、全部のビットで選ぶか
+- `i16x8.relaxed_q15mulr_s`：`-32768`どうしを掛けたとき、`-32768`になるか`32767`になるか
+- `i16x8.relaxed_dot_i8x16_i7x16_s`など：2つめの引数の最上位ビットが立っているとき、符号付きとして扱うか、符号なしとして扱うか
+
+## 手元のMacで試す
+
+手元のApple SiliconのMacで、上の一覧の命令に、提案が複数の結果を許している入力（インデックスが17のとき、NaNのときなど）を渡しました。試したのは一覧の命令の一部と、命令ごとに1〜4個の入力だけです。その範囲で普通のSIMDの命令と結果が違ったのは`relaxed_madd`だけで、Chrome、Firefox、Safariのどれでも同じでした。ほかの命令の結果は次のとおりで、普通のSIMDの命令と変わりませんでした。
+
+- `relaxed_swizzle`：インデックスが17の区画は0
+- `relaxed_trunc`：NaNは0
+- `relaxed_min`：NaNと1ではNaN、`0`と`-0`では`-0`
+- `relaxed_laneselect`：マスクの全部のビットで選ぶ
+- `relaxed_q15mulr_s`：`-32768`どうしの積は`32767`
+- `relaxed_dot`：2つめの引数の`0xff`は符号付きの-1として扱う
+
+試したのは手元のMac1台だけで、ほかのApple SiliconのMacやIntelのCPUでは試していません。どの命令も提案はほかの結果を許しているので、このMacでテストが通っても、ほかの環境で同じ結果になるとは限りません。
+
+## Relaxed SIMDを使うコードのテスト
+
+同じブラウザとCPUの組み合わせなら、同じ入力から毎回同じ結果が返ります。Relaxed SIMDの提案では、どの候補を返すかを、命令ごとに環境が1つに決めるからです。CPUやブラウザが変わると、結果も変わることがあります。
+
+そのため、Relaxed SIMDの命令の結果を`===`で比べるテストは、ほかのCPUで動かすと落ちることがあります。テストでは、決めた誤差の範囲に収まるかで比べます。ほかの端末と計算結果がビットまで一致する必要がある処理には、普通のSIMDの命令を使います。
+
+```js
+const result = relaxedMadd(a, b, -1);
+
+// [!hl]
+console.log(Math.abs(result) < 1e-6); // true
+console.log(result === 0); // 手元のMacではfalse
+```
+
+## ツールの対応
+
+WATを手で書く場面は少ないので、実際にはコンパイラにRelaxed SIMDの命令を出力させます。
+
+- Emscriptenとclang：`-mrelaxed-simd`を付けると、[Relaxed SIMDの組み込み関数](https://emscripten.org/docs/porting/simd.html)を使えます。普通のSIMDを有効にするフラグは`-msimd128`です
+- Rust：[`core::arch::wasm32`](https://doc.rust-lang.org/core/arch/wasm32/index.html)に`f32x4_relaxed_madd`などの関数があります。target featureの`relaxed-simd`を有効にして使います
+
+## おわりに
+
+Relaxed SIMDは、結果の一部をCPUに任せるかわりに、各CPUの命令をそのまま使えるようにする機能です。結果はブラウザとCPUの組み合わせで変わりうるので、テストでは誤差を許して比べます。わずかな誤差を許せる計算で、普通のSIMDの命令を置き換えます。
