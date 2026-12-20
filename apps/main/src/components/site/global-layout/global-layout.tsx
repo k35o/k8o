@@ -1,8 +1,8 @@
 import { href } from '@k8ordo/framework';
-import type { BrowserMinVersions } from '@repo/baseline/core-browsers';
 import type { FC, ReactNode } from 'react';
 
 import { Logo } from '@/components/site/brand-icons/logo';
+import type { BaselineChecks } from '@/features/browser-support/interface/queries';
 
 import { BrowserSupportNotice } from '../browser-support-notice/browser-support-notice';
 import { Background } from './background/background';
@@ -14,15 +14,18 @@ import { Header } from './header/header';
 
 import styles from './global-layout.module.css';
 
-const EMPTY_MIN_VERSIONS: BrowserMinVersions = {};
+const NO_BASELINE_CHECKS: BaselineChecks = {
+  probeIds: [],
+  recommendedVersions: {},
+};
 
 const MAIN_ID = 'main-content';
 const SKIP_LINK_LABEL_ID = 'skip-link-label';
 
 export const GlobalLayout: FC<{
   children: ReactNode;
-  minVersions?: BrowserMinVersions;
-}> = ({ children, minVersions = EMPTY_MIN_VERSIONS }) => (
+  baselineChecks?: BaselineChecks;
+}> = ({ children, baselineChecks = NO_BASELINE_CHECKS }) => (
   <div className={styles.root}>
     {/* 字の span はフォーカスするまで描かず、描かないあいだは中身から名前が出ないので、
         aria-labelledby でその span を指す */}
@@ -36,7 +39,10 @@ export const GlobalLayout: FC<{
       </span>
     </a>
     <Background />
-    <BrowserSupportNotice minVersions={minVersions} />
+    <BrowserSupportNotice
+      probeIds={baselineChecks.probeIds}
+      recommendedVersions={baselineChecks.recommendedVersions}
+    />
     <Header>
       <a href={href('/')}>
         <h1>

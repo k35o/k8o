@@ -19,8 +19,8 @@ const RECOMMENDED_BROWSERS: Array<{ browser: CoreBrowser; label: string }> = [
 export const BrowserSupportNoticeModal: FC<{
   isOpen: boolean;
   onClose: () => void;
-  minVersions: BrowserMinVersions;
-}> = ({ isOpen, onClose, minVersions }) => (
+  recommendedVersions: BrowserMinVersions;
+}> = ({ isOpen, onClose, recommendedVersions }) => (
   <Dialog
     isOpen={isOpen}
     onChange={(open) => {
@@ -36,11 +36,13 @@ export const BrowserSupportNoticeModal: FC<{
         <p className={styles.recommendedTitle}>推奨バージョン</p>
         <dl className={styles.versions}>
           {RECOMMENDED_BROWSERS.filter(
-            ({ browser }) => minVersions[browser] !== undefined,
+            ({ browser }) => recommendedVersions[browser] !== undefined,
           ).map(({ browser, label }) => (
             <div className={styles.version} key={browser}>
               <dt>{label}</dt>
-              <dd className={styles.minVersion}>{minVersions[browser]} 以降</dd>
+              <dd className={styles.minVersion}>
+                {recommendedVersions[browser]} 以降
+              </dd>
             </div>
           ))}
         </dl>
