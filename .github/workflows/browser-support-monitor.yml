@@ -4,10 +4,12 @@ name: Browser Support Monitor
 # 共有しない: Vercel Cron が静かに死んでも、この workflow が乖離を検知して自走同期を
 # 試み、それでも直らなければ Issue を起票する(GitHub 通知メールが最終防衛線)。
 # 上流バージョンは health の自己申告ではなく、ここで独立に取得して突き合わせる。
+# main のビルドのターゲットはビルドのときに DB の最低版を読むので、サイトがビルドに使った版が
+# active と違えば、本番をデプロイし直してターゲットを合わせる。
 on:
   schedule:
     # api の同期 cron (06:00 UTC) の後に検査する。毎時 0 分は GitHub に遅らされるので外す
-    - cron: '37 9 * * *'
+    - cron: '23 6 * * *'
   workflow_dispatch:
     inputs:
       force:
@@ -17,7 +19,7 @@ on:
 
 permissions: {}
 
-# 手動実行と定期実行が重なると、フロア再生成 PR のブランチを取り合うため直列にする
+# 手動実行と定期実行が重なると、本番のデプロイを二重に起こすため直列にする
 concurrency:
   group: browser-support-monitor
   cancel-in-progress: false
@@ -27,19 +29,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: read
+      actions: write
       issues: write
     env:
       HEALTH_URL: https://api.k8o.me/public/browser-support/health
-      FLOOR_FILE: apps/main/src/features/browser-support/infrastructure/browser-min-versions.json
+      SITE_TARGETS_URL: https://k8o.me/browser-targets.json
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-
       - name: Check and self-heal sync
         id: check
         env:
@@ -72,11 +69,12 @@ jobs:
           last_success_at() {
             echo "$1" | jq -r '.lastSuccessAt // ""'
           }
-          # コミット済みのフロアを active のフロアと比べる。active が無いときと health を
-          # 読めないときは比べない
-          floor_stale() {
-            echo "$1" | jq --slurpfile repo "$FLOOR_FILE" \
-              '.dataset.minVersions != null and .dataset.minVersions != $repo[0].minVersions'
+          # サイトの版を読めないときも、古いものとしてデプロイし直す
+          site_stale() {
+            [ -n "$1" ] || { echo false; return; }
+            site=$(curl -sSL --max-time 30 "$SITE_TARGETS_URL" | jq -r '.upstreamVersion // ""' 2>/dev/null || echo '')
+            echo "site: ${site:-unknown}" >&2
+            if [ "$site" = "$1" ]; then echo false; else echo true; fi
           }
 
           # ISO8601(UTC)を epoch へ。空や解釈不能なら空を返し、呼び出し側で fail-closed。
@@ -94,7 +92,7 @@ jobs:
           latest=$(echo "$location" | sed -nE 's#.*/releases/download/v([0-9]+\.[0-9]+\.[0-9]+)/data\.json$#\1#p')
 
           # 再同期で直る異常(status・バージョン遅れ)を sync_reason に集める。
-          # フロア乖離は再同期では直らないため、後段のステップで再生成 PR を出して直す。
+          # サイトの版のずれは再同期では直らないため、後段のステップで本番をデプロイし直す。
           evaluate() {
             sync_reason=""
             status=$(health_status "$health")
@@ -175,94 +173,29 @@ jobs:
             sync_reason="${sync_reason:+$sync_reason / }$forced_failure"
           fi
 
-          # フロア乖離は自走同期の後の health で判定する。同期が新しい版を取り込むと
-          # フロアのずれが露呈するため、その場合も同じ実行内で再生成 PR まで進める。
+          # サイトの版のずれは自走同期の後の health で判定する。同期が新しい版を取り込んだ
+          # 場合も、同じ実行内でデプロイし直す。
           {
             echo "sync_reason=$sync_reason"
-            echo "floor_stale=$(floor_stale "$health")"
+            echo "site_stale=$(site_stale "$active")"
             echo "active=$active"
             echo "latest=$latest"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Generate k8o-bot token
-        if: ${{ steps.check.outputs.floor_stale == 'true' }}
-        id: app-token
-        uses: actions/create-github-app-token@v3.4.0
-        with:
-          client-id: ${{ secrets.K35O_BOT_CLIENT_ID }}
-          private-key: ${{ secrets.K35O_BOT_PRIVATE_KEY }}
-          permission-contents: write
-          permission-pull-requests: write
-
-      - name: Setup
-        if: ${{ steps.check.outputs.floor_stale == 'true' }}
-        uses: $/.github/actions/setup
-
-      # コミット済みフロア(RootLayout が読む生成物)を active データセットの版で再生成し、
-      # k8o-bot 名義の PR を自動マージに乗せる。k8o-bot のトークンで作ったコミットと PR は
-      # GITHUB_TOKEN と違って ci / test を起動するため、必須チェックを通ってからマージされる。
-      - name: Open floor regeneration PR
-        if: ${{ steps.check.outputs.floor_stale == 'true' }}
-        id: floor
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          ACTIVE: ${{ steps.check.outputs.active }}
-        run: |
-          set -eu
-          branch='bot/browser-min-versions'
-          title="fix(main): ブラウザ最低版フロアをv${ACTIVE}へ再生成する"
-
-          pnpm run -F main generate:browser-min-versions "$ACTIVE"
-          if git diff --quiet -- "$FLOOR_FILE"; then
-            echo "reason=floor stale: v$ACTIVE から生成したフロアがコミット済みのものと同じで、api の active のフロアと合わない(生成スクリプトと api の同期の計算を確認)" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          pr=$(gh pr list --head "$branch" --base main --state open --json url,createdAt --jq '.[0] // empty')
-          if [ -z "$pr" ]; then
-            # 未マージで閉じられた PR のブランチが残っていれば捨て、main から作り直す
-            gh api -X DELETE "repos/$GH_REPO/git/refs/heads/$branch" >/dev/null 2>&1 || true
-            main_sha=$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)
-            gh api "repos/$GH_REPO/git/refs" -f ref="refs/heads/$branch" -f sha="$main_sha" >/dev/null
-          fi
-
-          # 生成物はフロアの JSON。main は署名必須のため git push ではなく API でコミットする。
-          # GitHub App が API で作ったコミットは GitHub が署名する
-          remote_sha=$(gh api "repos/$GH_REPO/contents/$FLOOR_FILE?ref=$branch" --jq .sha)
-          if [ "$(git hash-object "$FLOOR_FILE")" != "$remote_sha" ]; then
-            jq -n --arg branch "$branch" --arg sha "$remote_sha" --arg message "$title" \
-              --rawfile content "$FLOOR_FILE" \
-              '{branch: $branch, sha: $sha, message: $message, content: ($content | @base64)}' |
-              gh api -X PUT "repos/$GH_REPO/contents/$FLOOR_FILE" --input - >/dev/null
-          fi
-
-          if [ -z "$pr" ]; then
-            url=$(gh pr create --head "$branch" --base main --title "$title" \
-              --body "$(printf '外形監視が、コミット済みのブラウザ最低版フロアと本番の active データセット(v%s)のずれを検知したため再生成しました。\n\nCI 通過後に自動でマージされます。\n' "$ACTIVE")")
-            created_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          else
-            url=$(echo "$pr" | jq -r .url)
-            created_at=$(echo "$pr" | jq -r .createdAt)
-            gh pr edit "$url" --title "$title" >/dev/null
-          fi
-          gh pr merge "$url" --auto --merge
-          echo "pr=$url" >> "$GITHUB_OUTPUT"
-
-          # 日次の監視で前回から残っている PR は、CI 失敗などで自動マージが詰まっている
-          age=$(( $(date -u +%s) - $(date -u -d "$created_at" +%s) ))
-          if [ "$age" -gt $((12 * 60 * 60)) ]; then
-            echo "reason=floor stale: 再生成 PR $url が12時間以上マージされていない" >> "$GITHUB_OUTPUT"
-          fi
+      # 本番の資格情報は main に限った production Environment にだけあるので、ここではデプロイせず
+      # vercel-prebuilt に main の本番デプロイを起こさせる
+      - name: Redeploy site
+        if: ${{ steps.check.outputs.site_stale == 'true' }}
+        id: redeploy
+        run: gh workflow run vercel-prebuilt.yml --ref main -f app=main -f production=true
 
       - name: Report
         if: ${{ !cancelled() }}
         env:
           CHECK_OUTCOME: ${{ steps.check.outcome }}
           SYNC_REASON: ${{ steps.check.outputs.sync_reason }}
-          FLOOR_STALE: ${{ steps.check.outputs.floor_stale }}
-          FLOOR_OUTCOME: ${{ steps.floor.outcome }}
-          FLOOR_REASON: ${{ steps.floor.outputs.reason }}
-          FLOOR_PR: ${{ steps.floor.outputs.pr }}
+          SITE_STALE: ${{ steps.check.outputs.site_stale }}
+          REDEPLOY_OUTCOME: ${{ steps.redeploy.outcome }}
           LATEST: ${{ steps.check.outputs.latest }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
@@ -273,18 +206,16 @@ jobs:
           if [ "$CHECK_OUTCOME" != "success" ]; then
             reason="監視スクリプト自体が失敗"
           fi
-          if [ "$FLOOR_STALE" = "true" ]; then
-            if [ "$FLOOR_OUTCOME" != "success" ]; then
-              reason="${reason:+$reason / }floor stale: 再生成 PR の作成に失敗"
-            elif [ -n "$FLOOR_REASON" ]; then
-              reason="${reason:+$reason / }$FLOOR_REASON"
+          if [ "$SITE_STALE" = "true" ]; then
+            if [ "$REDEPLOY_OUTCOME" != "success" ]; then
+              reason="${reason:+$reason / }site stale: 本番のデプロイを起こせなかった"
             else
-              echo "floor stale: 再生成 PR $FLOOR_PR の自動マージ待ち"
+              echo "site stale: 本番のデプロイを起こした"
             fi
           fi
 
           if [ -z "$reason" ]; then
-            if [ "$FLOOR_STALE" = "true" ]; then
+            if [ "$SITE_STALE" = "true" ]; then
               exit 0
             fi
             # 完全に健全に戻ったら過去の起票を閉じる。open のまま残すと次の異常の起票が
@@ -309,5 +240,5 @@ jobs:
           gh issue create \
             --title "browser-support: データ同期の異常を検知 ($(date -u +%Y-%m-%d))" \
             --label "$label" \
-            --body "$(printf '外形監視が異常を検知しました。\n\n- 判定: %s\n- health: %s\n- 上流最新: %s\n- 実行: %s\n\n確認手順:\n1. %s を確認\n2. 同期履歴（browser_support_sync_runs）を確認し、必要ならこの workflow を force 付きで手動実行\n3. Vercel Cron（apps/api をデプロイしているプロジェクト）の実行履歴を確認\n4. floor stale なら再生成 PR の CI を確認。手動で直すなら `pnpm run -F main generate:browser-min-versions <active版>` を実行してコミット\n\n健全に戻ると次回の監視で自動的に閉じられます。\n' "$reason" "$HEALTH_URL" "${LATEST:-unknown}" "$RUN_URL" "$HEALTH_URL")"
+            --body "$(printf '外形監視が異常を検知しました。\n\n- 判定: %s\n- health: %s\n- 上流最新: %s\n- 実行: %s\n\n確認手順:\n1. %s を確認\n2. 同期履歴（browser_support_sync_runs）を確認し、必要ならこの workflow を force 付きで手動実行\n3. Vercel Cron（apps/api をデプロイしているプロジェクト）の実行履歴を確認\n4. site stale なら vercel-prebuilt の本番デプロイの実行を確認\n\n健全に戻ると次回の監視で自動的に閉じられます。\n' "$reason" "$HEALTH_URL" "${LATEST:-unknown}" "$RUN_URL" "$HEALTH_URL")"
           exit 1

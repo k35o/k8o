@@ -8,7 +8,6 @@
     "dev": "fnox exec -P main -- portless run vite dev",
     "build": "vite build",
     "blog-review": "node scripts/blog-review.ts",
-    "generate:browser-min-versions": "node scripts/generate-browser-min-versions.ts",
     "generate:link-card-metadata": "node scripts/generate-link-card-metadata.ts",
     "typegen": "k8ordo generate",
     "type-check": "tsc --noEmit --runExternalCode",

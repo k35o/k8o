@@ -1,4 +1,4 @@
-import type { BaselineFeature } from '@repo/baseline/model';
+import type { BaselineDataset, BaselineFeature } from '@repo/baseline/model';
 
 import {
   findActiveDataset,
@@ -68,6 +68,22 @@ export const loadFeatureStatusLookup = async (): Promise<
   return (featureId) =>
     active === null ? null : selectFeatureStatus(active.dataset, featureId);
 };
+
+type ActiveMinVersions = Pick<
+  BaselineDataset,
+  'upstreamVersion' | 'minVersions'
+>;
+
+export const getActiveMinVersions =
+  async (): Promise<ActiveMinVersions | null> => {
+    const active = await findActiveDataset();
+    return active === null
+      ? null
+      : {
+          upstreamVersion: active.upstreamVersion,
+          minVersions: active.dataset.minVersions,
+        };
+  };
 
 export const findFeatureStatus = async (
   featureId: string,

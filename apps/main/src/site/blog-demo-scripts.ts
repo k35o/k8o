@@ -3,7 +3,7 @@ import type { Plugin, Rolldown } from 'vite';
 
 export type TsxDemo = { slug: string; name: string; tsx: string };
 
-type BundleOptions = { root: string; target: string | string[] };
+type BundleOptions = { root: string; target: string[] | undefined };
 
 const ENTRY_ID = 'k8o-demo:entry.js';
 const APP_ID = 'k8o-demo:app.tsx';
@@ -71,7 +71,7 @@ export const bundleDemoScript = async (
     build: {
       write: false,
       minify: true,
-      target,
+      ...(target === undefined ? {} : { target }),
       modulePreload: false,
       copyPublicDir: false,
       reportCompressedSize: false,

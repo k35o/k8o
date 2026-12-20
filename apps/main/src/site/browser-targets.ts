@@ -1,3 +1,6 @@
+import type { BrowserMinVersions } from '@repo/baseline/core-browsers';
+import type { Plugin } from 'vite';
+
 // build.target（esbuild の名前）と Lightning CSS には Android の Chrome・Firefox の名前が無く、
 // デスクトップの名前で数える。フロアの2つの版は、低いほうにそろえる
 const TARGET_NAMES = [
@@ -10,8 +13,6 @@ const TARGET_NAMES = [
   ['safari_ios', 'ios', 'ios_saf'],
 ] as const;
 
-type Floor = Readonly<Record<(typeof TARGET_NAMES)[number][0], string>>;
-
 type BrowserTargets = {
   build: string[];
   lightningcss: Record<string, number>;
@@ -23,13 +24,16 @@ const encode = (version: string): number => {
   return (major << 16) | (minor << 8) | patch;
 };
 
-export const browserTargets = (floor: Floor): BrowserTargets => {
+export const browserTargets = (floor: BrowserMinVersions): BrowserTargets => {
   const lowest = new Map<
     string,
     { version: string; lightningcss: string; encoded: number }
   >();
   for (const [browser, build, lightningcss] of TARGET_NAMES) {
     const version = floor[browser];
+    if (version === undefined) {
+      throw new Error(`${browser} の最低版が無い`);
+    }
     const encoded = encode(version);
     const current = lowest.get(build);
     if (current === undefined || encoded < current.encoded) {
@@ -46,3 +50,16 @@ export const browserTargets = (floor: Floor): BrowserTargets => {
     ),
   };
 };
+
+// 外形監視（browser-support-monitor.yml）は、サイトのこの版が DB の active の版と違えば本番をデプロイし直す
+export const emitBrowserTargetsVersion = (upstreamVersion: string): Plugin => ({
+  name: 'k8o:browser-targets-version',
+  applyToEnvironment: (environment) => environment.config.consumer === 'client',
+  generateBundle() {
+    this.emitFile({
+      type: 'asset',
+      fileName: 'browser-targets.json',
+      source: `${JSON.stringify({ upstreamVersion })}\n`,
+    });
+  },
+});
