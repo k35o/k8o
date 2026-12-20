@@ -1,0 +1,161 @@
+---
+title: 'Memory64でWebAssemblyのメモリを4GiBより大きくする'
+description: 'Memory64は、WebAssemblyのメモリのアドレスを64ビットにして、4GiBを超えるメモリを使えるようにする機能です。大きなモデルやデータセットを丸ごとメモリに置けます。Baseline 2026で使えます。'
+createdAt: 2026-12-20
+updatedAt: 2026-12-20
+featureIds:
+  - wasm-memory64
+---
+
+# Memory64でWebAssemblyのメモリを4GiBより大きくする
+
+<BrowserSupportStatus featureId="wasm-memory64" />
+
+## はじめに
+
+Memory64は、WebAssemblyのメモリのアドレスを32ビットから64ビットに広げて、4GiBより大きなメモリを使えるようにする機能です。Safari 27.3が対応して、Baseline 2026に入りました。
+
+これまでのWebAssembly（wasm32）はアドレスを32ビットの整数で表します。アドレスは1バイトごとに振られるので、1つのメモリは2の32乗バイト、つまり4GiBまでです。Memory64を使うのは、大きな機械学習のモデルや巨大なデータセット、長い動画のように、4GiBを超えるデータを丸ごとメモリに置くときです。4GiBに収まるデータは、wasm32のまま扱います。あとで説明するとおり、wasm32のほうが速く動くからです。
+
+WebAssemblyのメモリは、64KiBのページを単位に大きさを数えます。次のコードは、Memory64のメモリを4GiBより大きく拡張し、4GiBより先のアドレスに値を書いてから取り出します。
+
+```js
+// [!og]
+// 次のWATを、memory64を有効にしたwat2wasmで変換したバイト列
+// (module
+//   (memory (export "memory") i64 1)
+//   (func (export "store") (param $addr i64) (param $value i32)
+//     local.get $addr
+//     local.get $value
+//     i32.store)
+//   (func (export "load") (param $addr i64) (result i32)
+//     local.get $addr
+//     i32.load))
+const bytes = new Uint8Array([
+  0, 97, 115, 109, 1, 0, 0, 0, 1, 11, 2, 96, 2, 126, 127, 0, 96, 1, 126, 1, 127, 3,
+  3, 2, 0, 1, 5, 3, 1, 4, 1, 7, 25, 3, 6, 109, 101, 109, 111, 114, 121, 2, 0, 5, 115,
+  116, 111, 114, 101, 0, 0, 4, 108, 111, 97, 100, 0, 1, 10, 19, 2, 9, 0, 32, 0, 32,
+  1, 54, 2, 0, 11, 7, 0, 32, 0, 40, 2, 0, 11,
+]);
+
+const { instance } = await WebAssembly.instantiate(bytes);
+const { memory, store, load } = instance.exports;
+
+// アドレスはBigIntで渡す
+store(8n, 42);
+console.log(load(8n)); // 42
+
+// 1ページのメモリを65536ページぶん拡張する
+console.log(memory.grow(65536n)); // 1n
+console.log(memory.buffer.byteLength); // 4295032832
+
+// 4GiBより先のアドレスに書いてから取り出す
+store(2n ** 32n + 8n, 7);
+console.log(load(2n ** 32n + 8n)); // 7
+```
+
+ブラウザのコンソールには`42`、`1n`、`4295032832`、`7`の順に出ます。`memory.grow()`が返す`1n`は拡張する前のページ数です。拡張したあとのメモリは65537ページになり、4GiBより64KiBだけ大きくなっています。最後の`7`は、wasm32では指せない`2 ** 32 + 8`のアドレスから取り出した値です。
+
+## アドレスをi32からi64にする
+
+wasm32では`i32.load`や`i32.store`に渡すアドレスが`i32`なので、指せるのは4GiB、ページ数にして65536までです。JavaScriptから65537ページを上限にしたメモリを作ろうとすると、`RangeError`になります。
+
+```js
+new WebAssembly.Memory({ initial: 1, maximum: 65537 });
+// Chrome: RangeError: WebAssembly.Memory(): Property 'maximum': value 65537 is above the upper bound 65536
+```
+
+Memory64では、メモリの宣言に`i64`を付けます。冒頭のコードで使ったWATは次のとおりです。
+
+```wasm
+(module
+  // [!hl]
+  // [!callout: ページ数の前にi64を書くと、アドレスが64ビットのメモリになる]
+  (memory (export "memory") i64 1)
+
+  // [!callout: アドレスの引数はi64。書く値はi32のまま]
+  (func (export "store") (param $addr i64) (param $value i32)
+    local.get $addr
+    local.get $value
+    i32.store)
+
+  (func (export "load") (param $addr i64) (result i32)
+    local.get $addr
+    i32.load))
+```
+
+変わるのはアドレス型だけです。`i32.store`や`i32.load`の`i32`は書く値と取り出す値の型を表すので、Memory64でも同じ命令を使います。wasm32のモジュールにするときは、`memory`の`i64`を外し、`$addr`を`i32`にします。
+
+ページ数も`i64`で受け渡します。`memory.size`は今のページ数を返し、`memory.grow`は拡張するページ数を受け取って、拡張する前のページ数を返します。
+
+## JavaScriptからはBigIntで渡す
+
+Memory64のモジュールがエクスポートした関数には、アドレスをBigIntで渡します。WebAssemblyの`i64`は、JavaScriptではBigIntに対応するからです。`store(8, 1)`のようにNumberを渡すと、`TypeError`になります。
+
+```js
+store(8, 1);
+// Chrome: TypeError: Cannot convert 8 to a BigInt
+// Firefox: TypeError: can't convert 8 to BigInt
+```
+
+メモリはモジュールの中で作るほか、JavaScriptで作ってモジュールにインポートさせることもできます。モジュールの側では`(import "env" "memory" (memory i64 1))`のように`i64`を付けて受け取り、付け忘れると`LinkError`になります。JavaScriptからMemory64のメモリを作るときは、`WebAssembly.Memory()`に渡すオブジェクトに`address: "i64"`を書き、`initial`と`maximum`をBigIntで渡します。`grow()`の引数と戻り値もBigIntです。
+
+```js
+const memory = new WebAssembly.Memory({
+  // [!hl]
+  address: 'i64',
+  initial: 1n,
+  maximum: 4n,
+});
+
+console.log(memory.grow(1n)); // 1n
+console.log(memory.buffer.byteLength); // 131072
+
+new WebAssembly.Memory({ address: 'i64', initial: 1 });
+// Chrome: TypeError: Cannot convert 1 to a BigInt
+```
+
+同じ提案で、テーブルのインデックスも`i64`にできます。`new WebAssembly.Table({ address: "i64", element: "anyfunc", initial: 1n })`で作ったテーブルは、`length`がBigIntになります。
+
+## 4GiBより先にデータを置く
+
+大きなデータは、JavaScriptで`memory.buffer`に書き込んでからWebAssemblyに処理させます。冒頭のコードで拡張したメモリの`buffer`から`Uint8Array`を作ると、長さは4295032832になり、4GiBより先の要素にもインデックスでそのままアクセスできます。`Uint8Array`のインデックスはNumberで、BigIntにするのはWebAssemblyの関数に渡すアドレスだけです。
+
+```js
+const view = new Uint8Array(memory.buffer);
+console.log(view.length); // 4295032832
+
+// WebAssemblyが書いた値をJavaScriptから取り出す
+console.log(view[2 ** 32 + 8]); // 7
+
+// JavaScriptが書いた値をWebAssemblyから取り出す
+view[2 ** 32 + 16] = 9;
+console.log(load(2n ** 32n + 16n)); // 9
+```
+
+メモリの大きさを超えたアドレスを渡すと、wasm32と同じく`RuntimeError`になります。Chromeのエラーメッセージは`memory access out of bounds`です。
+
+```js
+load(2n ** 33n);
+// Chrome: RuntimeError: memory access out of bounds
+```
+
+アドレスが64ビットになっても、メモリをいくらでも大きくできるわけではありません。64ビットのメモリは262144ページ、つまり16GiBまでです。この上限は[JavaScript APIの仕様](https://webassembly.github.io/spec/js-api/#limits)が決めています。Chromeでは、`maximum`に`262145n`を指定すると`RangeError`になります。FirefoxとSafariは、メモリを作る時点ではエラーにしません。
+
+## wasm32より遅くなる
+
+Memory64のメモリを使うと、同じ処理でもwasm32より遅くなります。原因は、アドレスがメモリの範囲に収まっているかの検査です。
+
+wasm32では、エンジンが4GiBとガード領域のぶんの仮想アドレス空間を先に予約しておきます。32ビットのアドレスはどれも予約した範囲に収まるので、アクセスごとの検査を省けます。64ビットのアドレスでは全部を予約できないため、`i32.load`や`i32.store`のようにメモリに触れる命令のたびに範囲を検査します。Firefoxのエンジンである[SpiderMonkeyのブログ](https://spidermonkey.dev/blog/2025/01/15/is-memory64-actually-worth-using.html)は、処理によって10%から100%超まで遅くなると書き、4GiBより多くのメモリが要るときにだけMemory64を使うよう勧めています。
+
+## ツールの対応
+
+WATを手で書く場面は少ないので、実際にはコンパイラにMemory64のwasmを出力させます。
+
+- Emscriptenとclang：`-m64`か`--target=wasm64`を付けると、Memory64のwasmを出力します。Emscriptenの`-sMEMORY64`は非推奨になり、`-m64`が勧められています
+- Emscriptenの`-sMEMORY64=2`：ポインタを64ビットにしたままwasm32に変換するモードです。Memory64に対応していないエンジンでも動きます
+- Rust：`wasm64-unknown-unknown`というターゲットがありますが、[Tier 3](https://doc.rust-lang.org/rustc/platform-support/wasm64-unknown-unknown.html)です。ビルド済みの標準ライブラリは配布されていないので、`build-std`などで自分でビルドします
+
+## おわりに
+
+Memory64は、アドレスを`i64`にして、WebAssemblyのメモリを4GiBより大きくする機能です。JavaScriptからはアドレスとページ数をBigIntで渡します。速さはwasm32に及ばないので、4GiBを超えるデータを丸ごと置くときにだけ切り替えます。
