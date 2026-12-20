@@ -960,6 +960,13 @@
       "when": 1797672948644,
       "tag": "0136_wasm_memory64_article",
       "breakpoints": true
+    },
+    {
+      "idx": 137,
+      "version": "6",
+      "when": 1797740474899,
+      "tag": "0137_wasm_relaxed_simd_article",
+      "breakpoints": true
     }
   ]
 }
