@@ -19,13 +19,18 @@ on:
   workflow_dispatch:
     inputs:
       app:
-        description: 'preview をデプロイするアプリ'
+        description: 'デプロイするアプリ'
         required: true
         type: choice
         options:
           - main
           - api
         default: main
+      # production Environment は main に限っているので、ほかのブランチからは本番にデプロイできない
+      production:
+        description: 'preview ではなく本番にデプロイする'
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -191,7 +196,7 @@ jobs:
     timeout-minutes: 20
     # PR は workflow 自体を書き換えて任意の repo secret を参照できるため、本番の資格情報は
     # main に限定した production Environment にだけ置き、preview から届かないことを GitHub 側で担保する
-    environment: ${{ (github.event_name == 'push' || github.event_name == 'schedule') && 'production' || 'preview' }}
+    environment: ${{ (github.event_name == 'push' || github.event_name == 'schedule' || inputs.production) && 'production' || 'preview' }}
     permissions:
       contents: read
     strategy:
@@ -207,7 +212,7 @@ jobs:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       # プロジェクト ID は秘密情報ではないため、app との対応を workflow に直書きして自己文書化する
       VERCEL_PROJECT_ID: ${{ fromJSON('{"main":"prj_OrrQ8Nnl4sJJii9kpjOAtb6EeIjD","api":"prj_aehv1FNgGlp0nGIZPyPFHShRqlAW"}')[matrix.app] }}
-      DEPLOY_TARGET: ${{ (github.event_name == 'push' || github.event_name == 'schedule') && 'production' || 'preview' }}
+      DEPLOY_TARGET: ${{ (github.event_name == 'push' || github.event_name == 'schedule' || inputs.production) && 'production' || 'preview' }}
     steps:
       - name: Checkout branch
         uses: actions/checkout@v7.0.1
