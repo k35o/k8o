@@ -4,23 +4,18 @@ import floorData from '../infrastructure/browser-min-versions.json';
 import { BASELINE_PROBES, supportsBaseline } from './baseline-support';
 
 const stubBrowser = ({
-  autocorrect = true,
-  scrollTimeline = true,
-  revertRule = true,
+  globalPrivacyControl = true,
+  borderArea = true,
 }: {
-  autocorrect?: boolean;
-  scrollTimeline?: boolean;
-  revertRule?: boolean;
+  globalPrivacyControl?: boolean;
+  borderArea?: boolean;
 } = {}): void => {
-  vi.stubGlobal('HTMLElement', {
-    prototype: autocorrect ? { autocorrect: true } : {},
+  vi.stubGlobal('Navigator', {
+    prototype: globalPrivacyControl ? { globalPrivacyControl: false } : {},
   });
   vi.stubGlobal('CSS', {
     supports: (property: string, value: string) =>
-      (scrollTimeline &&
-        property === 'animation-timeline' &&
-        value === 'scroll()') ||
-      (revertRule && property === 'color' && value === 'revert-rule'),
+      borderArea && property === 'background-clip' && value === 'border-area',
   });
 };
 
@@ -37,18 +32,13 @@ describe('supportsBaseline', () => {
   });
 
   describe('異常系', () => {
-    it('autocorrect が無ければ（Chrome と Edge の 152 など）非対応とする', () => {
-      stubBrowser({ autocorrect: false });
+    it('globalPrivacyControl が無ければ（Chrome と Edge の 158、Safari 27.2 など）非対応とする', () => {
+      stubBrowser({ globalPrivacyControl: false });
       expect(supportsBaseline()).toBe(false);
     });
 
-    it('scroll() のタイムラインが無ければ（Firefox 158 など）非対応とする', () => {
-      stubBrowser({ scrollTimeline: false });
-      expect(supportsBaseline()).toBe(false);
-    });
-
-    it('revert-rule が無ければ（Safari 26.6 など）非対応とする', () => {
-      stubBrowser({ revertRule: false });
+    it('background-clip: border-area が無ければ（Firefox 161 など）非対応とする', () => {
+      stubBrowser({ borderArea: false });
       expect(supportsBaseline()).toBe(false);
     });
   });

@@ -1,14 +1,18 @@
-// CSS.supports を差し替えると部品の CSS の分岐まで変わるので、検出する機能のうち描画に関わらない autocorrect を外す
+// CSS.supports を差し替えると部品の CSS の分岐まで変わるので、検出する機能のうち描画に関わらない globalPrivacyControl を外す
 export const lackBaseline = (): (() => void) => {
   const descriptor = Object.getOwnPropertyDescriptor(
-    HTMLElement.prototype,
-    'autocorrect',
+    Navigator.prototype,
+    'globalPrivacyControl',
   );
   if (descriptor === undefined) {
-    throw new Error('HTMLElement.prototype.autocorrect が無い');
+    throw new Error('Navigator.prototype.globalPrivacyControl が無い');
   }
-  Reflect.deleteProperty(HTMLElement.prototype, 'autocorrect');
+  Reflect.deleteProperty(Navigator.prototype, 'globalPrivacyControl');
   return () => {
-    Object.defineProperty(HTMLElement.prototype, 'autocorrect', descriptor);
+    Object.defineProperty(
+      Navigator.prototype,
+      'globalPrivacyControl',
+      descriptor,
+    );
   };
 };
