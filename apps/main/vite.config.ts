@@ -206,7 +206,12 @@ const pdfDeckSync: Plugin = {
 };
 
 const config: UserConfigFnPromise = async ({ command, isPreview }) => {
-  const buildTargets = command === 'build' ? await readBuildTargets() : null;
+  // k8ordo generate（typegen）も command を build にして設定を読むが、CI のそこには DB が無い。
+  // DB の無いビルドはページを書くところで止まるので、ここでは接続先があるときだけ読む
+  const buildTargets =
+    command === 'build' && Boolean(process.env['K8O_TURSO_DATABASE_URL'])
+      ? await readBuildTargets()
+      : null;
   const bundleTsxDemo = demoBundler({
     root: import.meta.dirname,
     target: buildTargets?.targets.build,
