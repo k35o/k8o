@@ -1,5 +1,5 @@
 import type { MiddlewareHandler } from 'hono';
-import { createMiddleware } from 'hono/factory';
+import { defineMiddleware } from 'hono/handler';
 import { HTTPException } from 'hono/http-exception';
 
 import { isAuthorizedBearerRequest } from './is-authorized-bearer-request.ts';
@@ -9,7 +9,7 @@ import { isAuthorizedBearerRequest } from './is-authorized-bearer-request.ts';
 export const requireBearerSecret = (
   ...envNames: readonly string[]
 ): MiddlewareHandler =>
-  createMiddleware(async (c, next) => {
+  defineMiddleware(async (c, next) => {
     const authorized = envNames.some((envName) =>
       isAuthorizedBearerRequest(c.req.raw, process.env[envName]),
     );
