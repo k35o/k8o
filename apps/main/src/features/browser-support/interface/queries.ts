@@ -4,10 +4,12 @@ import {
 } from '@repo/api/build-data';
 import type { InferResponseType } from 'hono/client';
 
+import { selectBaselineChecks } from '@/features/browser-support/application/baseline-checks';
+import type { BaselineChecks } from '@/features/browser-support/application/baseline-checks';
 import type { publicApi } from '@/shared/api/public-api';
 import { memoizeInBuild } from '@/shared/cache/memoize-in-build';
 
-export { getBrowserMinVersions } from '@/features/browser-support/application/min-versions';
+export type { BaselineChecks } from '@/features/browser-support/application/baseline-checks';
 
 type BrowserSupportApi = (typeof publicApi)['public']['browser-support'];
 
@@ -38,3 +40,8 @@ export const getFeatureStatus = async (
   featureId: string,
 ): Promise<BrowserSupportFeature | null> =>
   (await getFeatureStatusLookup())(featureId);
+
+export const getBaselineChecks = async (
+  featureIds: readonly string[],
+): Promise<BaselineChecks> =>
+  selectBaselineChecks(featureIds, await getFeatureStatusLookup());

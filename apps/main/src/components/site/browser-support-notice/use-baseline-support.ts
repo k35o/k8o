@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { supportsBaseline } from '@/features/browser-support/interface/baseline-support';
+import type { ProbeId } from '@/features/browser-support/interface/baseline-support';
 
 const subscribe = (): (() => void) => () => {};
 
@@ -14,11 +15,12 @@ export const isNoticeForced = (): boolean =>
   new URLSearchParams(window.location.search).get('browser-support-notice') ===
     'force';
 
-const getClientSnapshot = (): boolean =>
-  !isNoticeForced() && supportsBaseline();
-
 const getServerSnapshot = (): boolean => true;
 
 // サーバーで描く HTML では対応とみなし、ハイドレーションの後にブラウザで検出する。
-export const useBaselineSupport = (): boolean =>
-  useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
+export const useBaselineSupport = (probeIds: readonly ProbeId[]): boolean =>
+  useSyncExternalStore(
+    subscribe,
+    () => !isNoticeForced() && supportsBaseline(probeIds),
+    getServerSnapshot,
+  );

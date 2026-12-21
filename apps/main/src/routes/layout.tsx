@@ -10,11 +10,14 @@ import { GlobalLayout } from '@/components/site/global-layout/global-layout';
 import { OfflineNotice } from '@/components/site/offline-notice/offline-notice';
 import { RootErrorBoundary } from '@/components/site/root-error-boundary/root-error-boundary';
 import { ServiceWorkerRegister } from '@/components/site/service-worker-register/service-worker-register';
-import { getBrowserMinVersions } from '@/features/browser-support/interface/queries';
+import { getBlogFeatureIds } from '@/features/blog/interface/queries';
+import { getBaselineChecks } from '@/features/browser-support/interface/queries';
 
 import styles from '../components/site/root-layout.module.css';
 
-export default function RootLayout({ children }: LayoutProps<'/'>): ReactNode {
+export default async function RootLayout({
+  children,
+}: LayoutProps<'/'>): Promise<ReactNode> {
   const gaId = process.env['GOOGLE_ANALYTICS_ID'];
   // どのページも描く ASCII の Latin の face だけを preload する。日本語の字は unicode-range で 100 本余りの
   // face に分かれ、ページごとに要る face が違う。preload が無いと、初めての訪問では CSS を読んでから
@@ -61,7 +64,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>): ReactNode {
       </head>
       <body className={styles.body}>
         <RootErrorBoundary>
-          <GlobalLayout minVersions={getBrowserMinVersions()}>
+          <GlobalLayout
+            baselineChecks={await getBaselineChecks(await getBlogFeatureIds())}
+          >
             {/* ページを移っても縦書きの切り替えを保つため、/blog の layout ではなくルートに置く */}
             <WritingModeProvider>{children}</WritingModeProvider>
           </GlobalLayout>

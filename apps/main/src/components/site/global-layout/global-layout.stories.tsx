@@ -2,7 +2,10 @@ import type { ComponentProps } from 'react';
 import { expect } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
-import { lackBaseline } from '../browser-support-notice/lack-baseline-story';
+import {
+  LACKING_BASELINE_CHECKS,
+  lackBaseline,
+} from '../browser-support-notice/lack-baseline-story';
 import { GlobalLayout } from './global-layout';
 
 const meta = preview.meta({
@@ -108,6 +111,7 @@ export const NoSpaceBelowFooterOnWide = meta.story({
 
 // Baseline の機能が揃っていないブラウザには、最上部に常時バナーが出る。
 export const UnsupportedBrowser = meta.story({
+  args: { baselineChecks: LACKING_BASELINE_CHECKS },
   beforeEach: lackBaseline,
   // バナーはクライアント側のブラウザ判定後に描画されるため、表示を待ってから
   // VRT のスクリーンショットが撮影されるようにする

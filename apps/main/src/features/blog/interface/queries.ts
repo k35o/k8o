@@ -140,6 +140,9 @@ export const getBlogsByTags = async (slug: string): Promise<RelatedBlog[]> =>
 export const getFeatureBlogMap = async (): Promise<Record<string, BlogLink>> =>
   buildFeatureBlogMap(await getBlogs());
 
+export const getBlogFeatureIds = async (): Promise<string[]> =>
+  (await getBlogs()).flatMap((blog) => blog.featureIds);
+
 export { getBlogToc } from '@/features/blog/application/blog';
 export { getBlogOgCode } from '@/features/blog/application/og-code';
 export type { BlogLink } from '@/features/blog/application/feature-blog-map';
