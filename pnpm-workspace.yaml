@@ -34,7 +34,7 @@ catalog:
   cf: 1.1.0
   drizzle-kit: 0.31.11
   drizzle-orm: 0.45.4
-  hono: 4.13.24
+  hono: 4.13.26
   katex: 0.19.1
   oxc-transform-react: 0.156.0
   react: 19.3.1
