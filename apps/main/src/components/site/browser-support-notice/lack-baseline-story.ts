@@ -1,14 +1,30 @@
-// CSS.supports を差し替えると部品の CSS の分岐まで変わるので、検出する機能のうち描画に関わらない autocorrect を外す
+import type { BaselineChecks } from '@/features/browser-support/interface/queries';
+
+// CSS.supports を差し替えると部品の CSS の分岐まで変わるので、描画に関わらない getAllRecords を試して外す
+export const LACKING_BASELINE_CHECKS: BaselineChecks = {
+  probeIds: ['getallrecords'],
+  recommendedVersions: {
+    chrome: '159',
+    edge: '159',
+    firefox: '162',
+    safari: '27.3',
+  },
+};
+
 export const lackBaseline = (): (() => void) => {
   const descriptor = Object.getOwnPropertyDescriptor(
-    HTMLElement.prototype,
-    'autocorrect',
+    IDBObjectStore.prototype,
+    'getAllRecords',
   );
   if (descriptor === undefined) {
-    throw new Error('HTMLElement.prototype.autocorrect が無い');
+    throw new Error('IDBObjectStore.prototype.getAllRecords が無い');
   }
-  Reflect.deleteProperty(HTMLElement.prototype, 'autocorrect');
+  Reflect.deleteProperty(IDBObjectStore.prototype, 'getAllRecords');
   return () => {
-    Object.defineProperty(HTMLElement.prototype, 'autocorrect', descriptor);
+    Object.defineProperty(
+      IDBObjectStore.prototype,
+      'getAllRecords',
+      descriptor,
+    );
   };
 };

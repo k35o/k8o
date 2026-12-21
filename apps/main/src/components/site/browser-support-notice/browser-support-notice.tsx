@@ -6,6 +6,8 @@ import type { BrowserMinVersions } from '@repo/baseline/core-browsers';
 import { useState } from 'react';
 import type { FC } from 'react';
 
+import type { ProbeId } from '@/features/browser-support/interface/baseline-support';
+
 import { BrowserSupportNoticeModal } from './browser-support-notice-modal';
 import { BROWSER_SUPPORT_MESSAGE } from './messages';
 import { noticeState } from './notice-state';
@@ -14,9 +16,10 @@ import { isNoticeForced, useBaselineSupport } from './use-baseline-support';
 import styles from './browser-support-notice.module.css';
 
 export const BrowserSupportNotice: FC<{
-  minVersions: BrowserMinVersions;
-}> = ({ minVersions }) => {
-  const isSupported = useBaselineSupport();
+  probeIds: readonly ProbeId[];
+  recommendedVersions: BrowserMinVersions;
+}> = ({ probeIds, recommendedVersions }) => {
+  const isSupported = useBaselineSupport(probeIds);
   const [{ dismissed }, updateNotice] = useAppState(noticeState);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -53,7 +56,7 @@ export const BrowserSupportNotice: FC<{
       />
       <BrowserSupportNoticeModal
         isOpen={isModalOpen}
-        minVersions={minVersions}
+        recommendedVersions={recommendedVersions}
         onClose={() => {
           setIsModalOpen(false);
         }}

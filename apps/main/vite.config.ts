@@ -15,12 +15,14 @@ import type { ConfigEnv, Plugin, UserConfigFnPromise } from 'vite';
 
 import type * as demoDocument from './src/features/blog/application/demo-document.ts';
 import type * as demos from './src/features/blog/application/demos.ts';
-import floor from './src/features/browser-support/infrastructure/browser-min-versions.json' with { type: 'json' };
 import { SITE_URL } from './src/shared/site/site-url.ts';
 import { blogDemoScripts, demoBundler } from './src/site/blog-demo-scripts.ts';
-import type { TsxDemo } from './src/site/blog-demo-scripts.ts';
+import type { DemoBundler, TsxDemo } from './src/site/blog-demo-scripts.ts';
 import { blogReviewApi } from './src/site/blog-review-api.ts';
-import { browserTargets } from './src/site/browser-targets.ts';
+import {
+  browserTargets,
+  emitBrowserTargetsVersion,
+} from './src/site/browser-targets.ts';
 import { demoAssetsCors } from './src/site/demo-assets.ts';
 import { restartOnNewDemoScripts } from './src/site/demo-script-restart.ts';
 import { inlineScriptHashes } from './src/site/inline-script-hashes.ts';
@@ -33,8 +35,6 @@ import {
 import { pagePolicy, securityHeaders } from './src/site/security-headers.ts';
 import type { DeployTarget } from './src/site/security-headers.ts';
 import { BEFORE_FILES, BEFORE_NOT_FOUND } from './src/site/vercel-routes.ts';
-
-const targets = browserTargets(floor.minVersions);
 
 // vercel build は VERCEL_ENV を自分では付けないので、vercel-prebuilt.yml の deploy の job が
 // 付ける DEPLOY_TARGET で preview のビルドを見分ける
@@ -86,14 +86,11 @@ const readTsxDemos = async (): Promise<TsxDemo[]> =>
     .filter(({ demo }) => demo.tsx !== '')
     .map(({ slug, demo }) => ({ slug, name: demo.name, tsx: demo.tsx }));
 
-const bundleTsxDemo = demoBundler({
-  root: import.meta.dirname,
-  target: targets.build,
-});
-
 // 記事の動く例の文書の inline の script を、どのページの CSP でも許すハッシュ（pagePolicy）。
 // 文書は route.ts と同じ関数で組み立て、tsx は route.ts が読む JS と同じ束ねた結果を使う
-const readDemoScriptHashes = async (): Promise<string[]> => {
+const readDemoScriptHashes = async (
+  bundleTsxDemo: DemoBundler,
+): Promise<string[]> => {
   const { buildDemoDocument } = await importWithAlias<typeof demoDocument>(
     './src/features/blog/application/demo-document.ts',
   );
@@ -117,14 +114,32 @@ const readDemoScriptHashes = async (): Promise<string[]> => {
 // restartOnNewDemoScripts が立て直し、ここで取り直す
 const readAllowedDemoScriptHashes = async (
   command: ConfigEnv['command'],
+  bundleTsxDemo: DemoBundler,
 ): Promise<string[]> => {
   try {
-    return await readDemoScriptHashes();
+    return await readDemoScriptHashes(bundleTsxDemo);
   } catch (error) {
     if (command === 'build') throw error;
     console.warn('記事の動く例の script のハッシュを取れなかった', error);
     return [];
   }
+};
+
+// 本番と preview のビルドは、DB の active のデータセットの最低版をターゲットにする。dev は framework() の既定に任せる
+const readBuildTargets = async () => {
+  const { getActiveMinVersions } = await importWithAlias<typeof buildData>(
+    import.meta.resolve('@repo/api/build-data'),
+  );
+  const active = await getActiveMinVersions();
+  if (active === null) {
+    throw new Error(
+      'DB に active のデータセットが無く、ビルドのターゲットを決められない',
+    );
+  }
+  return {
+    upstreamVersion: active.upstreamVersion,
+    targets: browserTargets(active.minVersions),
+  };
 };
 
 let pdfDecks: Promise<void> | undefined;
@@ -191,7 +206,20 @@ const pdfDeckSync: Plugin = {
 };
 
 const config: UserConfigFnPromise = async ({ command, isPreview }) => {
-  const demoScriptHashes = await readAllowedDemoScriptHashes(command);
+  // k8ordo generate（typegen）も command を build にして設定を読むが、CI のそこには DB が無い。
+  // DB の無いビルドはページを書くところで止まるので、ここでは接続先があるときだけ読む
+  const buildTargets =
+    command === 'build' && Boolean(process.env['K8O_TURSO_DATABASE_URL'])
+      ? await readBuildTargets()
+      : null;
+  const bundleTsxDemo = demoBundler({
+    root: import.meta.dirname,
+    target: buildTargets?.targets.build,
+  });
+  const demoScriptHashes = await readAllowedDemoScriptHashes(
+    command,
+    bundleTsxDemo,
+  );
   return {
     resolve: { alias },
     // @repo/baseline などの共有パッケージは in-source のテストを持つ。置き換えないとテストの本体が client のバンドルに残る
@@ -236,16 +264,23 @@ const config: UserConfigFnPromise = async ({ command, isPreview }) => {
       }),
       betterCssModules(),
       blogDemoScripts(readTsxDemos, bundleTsxDemo),
-      restartOnNewDemoScripts(demoScriptHashes, readDemoScriptHashes),
+      restartOnNewDemoScripts(demoScriptHashes, () =>
+        readDemoScriptHashes(bundleTsxDemo),
+      ),
       blogReviewApi,
       demoAssetsCors,
+      buildTargets === null
+        ? null
+        : emitBrowserTargetsVersion(buildTargets.upstreamVersion),
     ],
     css: {
       transformer: 'lightningcss',
-      lightningcss: { targets: targets.lightningcss },
+      ...(buildTargets === null
+        ? {}
+        : { lightningcss: { targets: buildTargets.targets.lightningcss } }),
     },
     build: {
-      target: targets.build,
+      ...(buildTargets === null ? {} : { target: buildTargets.targets.build }),
       // CSP の font-src は 'self' だけなので、小さなフォントも data: URI に埋め込まずファイルで配る
       assetsInlineLimit: (file) =>
         file.endsWith('.woff2') ? false : undefined,

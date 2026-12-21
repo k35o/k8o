@@ -1,26 +1,32 @@
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { cwd } from 'node:process';
+
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import floorData from '../infrastructure/browser-min-versions.json';
-import { BASELINE_PROBES, supportsBaseline } from './baseline-support';
+import { blogPath } from '@/features/blog/application/path';
+import { getFrontmatter } from '@/shared/mdx/frontmatter';
 
-const stubBrowser = ({
-  autocorrect = true,
-  scrollTimeline = true,
-  revertRule = true,
-}: {
-  autocorrect?: boolean;
-  scrollTimeline?: boolean;
-  revertRule?: boolean;
-} = {}): void => {
-  vi.stubGlobal('HTMLElement', {
-    prototype: autocorrect ? { autocorrect: true } : {},
-  });
+import {
+  BASELINE_PROBES,
+  isProbeId,
+  supportsBaseline,
+} from './baseline-support';
+
+const blogFeatureIds = new Set(
+  await Promise.all(
+    readdirSync(join(cwd(), 'src/content/blog'))
+      .filter((name) => !name.startsWith('.'))
+      .map(async (slug) => (await getFrontmatter(blogPath(slug))).featureIds),
+  ).then((lists) => lists.flatMap((ids) => ids ?? [])),
+);
+
+const stubCss = (
+  supported: Array<{ property: string; value: string }>,
+): void => {
   vi.stubGlobal('CSS', {
     supports: (property: string, value: string) =>
-      (scrollTimeline &&
-        property === 'animation-timeline' &&
-        value === 'scroll()') ||
-      (revertRule && property === 'color' && value === 'revert-rule'),
+      supported.some((s) => s.property === property && s.value === value),
   });
 };
 
@@ -30,55 +36,56 @@ afterEach(() => {
 
 describe('supportsBaseline', () => {
   describe('正常系', () => {
-    it('検出する機能がすべて揃えば対応とする', () => {
-      stubBrowser();
-      expect(supportsBaseline()).toBe(true);
+    it('試す機能がすべてあれば対応とする', () => {
+      stubCss([
+        { property: 'color', value: 'revert-rule' },
+        { property: 'background-clip', value: 'border-area' },
+      ]);
+      expect(
+        supportsBaseline(['revert-rule', 'background-clip-border-area']),
+      ).toBe(true);
+    });
+
+    it('試す機能が無ければ対応とする', () => {
+      expect(supportsBaseline([])).toBe(true);
     });
   });
 
   describe('異常系', () => {
-    it('autocorrect が無ければ（Chrome と Edge の 152 など）非対応とする', () => {
-      stubBrowser({ autocorrect: false });
-      expect(supportsBaseline()).toBe(false);
+    it('試す機能が 1 つでも無ければ非対応とする', () => {
+      stubCss([{ property: 'color', value: 'revert-rule' }]);
+      expect(
+        supportsBaseline(['revert-rule', 'background-clip-border-area']),
+      ).toBe(false);
+    });
+  });
+});
+
+describe('isProbeId', () => {
+  describe('正常系', () => {
+    it('試す関数がある機能を見分ける', () => {
+      expect(isProbeId('revert-rule')).toBe(true);
+    });
+  });
+
+  describe('異常系', () => {
+    it('試す関数が無い機能は見分けない', () => {
+      expect(isProbeId('zstd')).toBe(false);
     });
 
-    it('scroll() のタイムラインが無ければ（Firefox 158 など）非対応とする', () => {
-      stubBrowser({ scrollTimeline: false });
-      expect(supportsBaseline()).toBe(false);
-    });
-
-    it('revert-rule が無ければ（Safari 26.6 など）非対応とする', () => {
-      stubBrowser({ revertRule: false });
-      expect(supportsBaseline()).toBe(false);
+    it('Object の組み込みのプロパティ名を機能と取り違えない', () => {
+      expect(isProbeId('toString')).toBe(false);
     });
   });
 });
 
 describe('BASELINE_PROBES', () => {
-  const probeIds = Object.keys(BASELINE_PROBES);
-
   describe('正常系', () => {
-    it('どのブラウザにも、最低版を決めている機能の検出がある', () => {
-      const uncovered = Object.entries(floorData.floorFeatures).filter(
-        ([, features]) =>
-          !Object.keys(features).some((id) => probeIds.includes(id)),
-      );
+    it('どれかの記事が紹介した機能にだけ、試す関数を置く', () => {
       expect(
-        uncovered,
-        '最低版が上がりました。各ブラウザの候補からページで検出できる機能を 1 つ選び、baseline-support.ts の BASELINE_PROBES に足してください',
-      ).toEqual([]);
-    });
-
-    it('どのブラウザの最低版も決めていない検出は残さない', () => {
-      const deciding = new Set(
-        Object.values(floorData.floorFeatures).flatMap((features) =>
-          Object.keys(features),
-        ),
-      );
-      expect(
-        probeIds.filter((id) => !deciding.has(id)),
-        '最低版を決めなくなった機能です。baseline-support.ts の BASELINE_PROBES から外してください',
-      ).toEqual([]);
+        Object.keys(BASELINE_PROBES).filter((id) => !blogFeatureIds.has(id)),
+        '記事の featureIds に無い機能です。記事を消したなら、その機能の関数も消してください',
+      ).toStrictEqual([]);
     });
   });
 });
