@@ -64,7 +64,7 @@ describe('同期の警報', () => {
     it('最低対応バージョンの変化は、版ごとの dedupeKey を持つ', () => {
       expect(minVersionsChangedAlert('3.2.0')).toStrictEqual({
         title: 'Browser Support: 最低対応バージョンが変化',
-        body: 'v3.2.0 でブラウザ最低版フロアが変わりました。外形監視が再生成PRを自動で作成し、CI通過後にマージされます。',
+        body: 'v3.2.0 でブラウザ最低版フロアが変わりました。外形監視が本番のサイトをデプロイし直し、ビルドのターゲットを合わせます。',
         dedupeKey: 'browser-support:alert:min-versions:v3.2.0',
       });
     });

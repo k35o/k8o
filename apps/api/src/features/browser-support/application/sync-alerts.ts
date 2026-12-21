@@ -51,11 +51,11 @@ export const invariantRejectedAlert = (
   dedupeKey: `browser-support:alert:invariant:v${version}`,
 });
 
-// RootLayout のフロアはリポジトリにコミットした生成物で、反映には PR のマージと
-// デプロイを経る。外形監視が PR を出すまで古いフロアが残ることを知らせる。
+// main のビルドのターゲットはビルドのときに DB のフロアを読むので、外形監視が本番を
+// デプロイし直すまで、古いフロアでビルドしたサイトが残ることを知らせる。
 export const minVersionsChangedAlert = (version: string): SyncAlert => ({
   title: 'Browser Support: 最低対応バージョンが変化',
-  body: `v${version} でブラウザ最低版フロアが変わりました。外形監視が再生成PRを自動で作成し、CI通過後にマージされます。`,
+  body: `v${version} でブラウザ最低版フロアが変わりました。外形監視が本番のサイトをデプロイし直し、ビルドのターゲットを合わせます。`,
   dedupeKey: `browser-support:alert:min-versions:v${version}`,
 });
 

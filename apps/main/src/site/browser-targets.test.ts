@@ -51,4 +51,14 @@ describe('browserTargets', () => {
       expect(targets.lightningcss['chrome']).toBe(9_830_400);
     });
   });
+
+  describe('異常系', () => {
+    it('最低版の無いブラウザがあれば、ターゲットを決めずに止める', () => {
+      const { safari_ios: _, ...withoutIos } = floor;
+
+      expect(() => browserTargets(withoutIos)).toThrow(
+        'safari_ios の最低版が無い',
+      );
+    });
+  });
 });
