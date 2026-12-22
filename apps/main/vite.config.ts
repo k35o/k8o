@@ -34,6 +34,7 @@ import {
 } from './src/site/pdf-deck-sync.ts';
 import { pagePolicy, securityHeaders } from './src/site/security-headers.ts';
 import type { DeployTarget } from './src/site/security-headers.ts';
+import { siteFonts } from './src/site/site-fonts.ts';
 import { BEFORE_FILES, BEFORE_NOT_FOUND } from './src/site/vercel-routes.ts';
 
 // vercel build は VERCEL_ENV を自分では付けないので、vercel-prebuilt.yml の deploy の job が
@@ -238,6 +239,8 @@ const config: UserConfigFnPromise = async ({ command, isPreview }) => {
     },
     plugins: [
       pdfDeckSync,
+      // 取り込んだデッキの字も集めるので、pdfDeckSync の後に置く
+      siteFonts,
       // framework() の React と plugin-rsc より先に、MDX を JSX にする
       {
         enforce: 'pre',
