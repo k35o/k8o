@@ -2,7 +2,7 @@
 title: 'ChromaticでStorybookを公開しMCPサーバーにする'
 description: 'ChromaticにStorybookを公開すると、URLの末尾に/mcpを付けるだけでAIエージェント向けのMCPサーバーになり、別のリポジトリのStorybookもCompositionでまとめられます。設定と今の制限を紹介します。'
 createdAt: 2026-04-07
-updatedAt: 2026-11-09
+updatedAt: 2026-12-22
 ---
 
 import compositionSidebar from './_images/composition-sidebar.avif';
@@ -15,22 +15,22 @@ import compositionSidebar from './_images/composition-sidebar.avif';
 
 `storybook build`の出力は、どの静的ホスティングに置いてもコンポーネントを見せられます。Storybookの開発サーバーを立てずにAIエージェントからコンポーネントの情報を引きたいときに、ChromaticへのPublishが効いてきます。Chromaticのパーマリンクは、別のリポジトリのStorybookをまとめて表示するStorybook Compositionの参照先にもそのまま使えます。
 
-たとえば、このサイトで使っているデザインシステム@k8ordo/uiのStorybookは公開設定がPublicなので、Claude Codeの`.mcp.json`に次のように書くだけで使えます。
+たとえば、公開設定をPublicにしたStorybookは、Claude Codeの`.mcp.json`に次のように書くだけで使えます。`<appid>`にはChromaticのプロジェクトのIDが入ります。
 
 ```json
 {
   "mcpServers": {
     "storybook-mcp": {
-      "url": "https://main--687a213c85e2e4589d8db1bb.chromatic.com/mcp",
+      "url": "https://main--<appid>.chromatic.com/mcp",
       "type": "http"
     }
   }
 }
 ```
 
-エージェントから`docs-list`を呼ぶと、ボタンやフォームなどのコンポーネントの一覧が返ります。`docs-show`に`components-buttons-button`を渡すと、Buttonのストーリーのコードと、`size`や`variant`などのpropsの型が返ります。
+エージェントから`docs-list`を呼ぶと、ボタンやフォームなどのコンポーネントの一覧が返ります。`docs-show`に`components-buttons-button`のようなidを渡すと、Buttonのストーリーのコードと、`size`や`variant`などのpropsの型が返ります。
 
-この記事では、Chromaticの機能のうちStorybookのPublishに絞り、MCPサーバーとStorybook Compositionで何ができるかを、このサイトの[公開しているStorybook](https://main--647acebb9da23d6c605c4afd.chromatic.com)を例に紹介します。UI TestsやUI Reviewといったテスト・レビュー機能には触れません。
+この記事では、Chromaticの機能のうちStorybookのPublishに絞り、MCPサーバーとStorybook Compositionで何ができるかを紹介します。UI TestsやUI Reviewといったテスト・レビュー機能には触れません。
 
 ## StorybookをChromaticにPublishする
 
@@ -41,7 +41,7 @@ ChromaticにStorybookをPublishすると、ビルドされたStorybookがChromat
 - ブランチ: `https://<branch>--<appid>.chromatic.com`
 - コミット: `https://<commithash>--<appid>.chromatic.com`
 
-例えばこのサイトで利用しているデザインシステムのStorybookには[https://main--687a213c85e2e4589d8db1bb.chromatic.com](https://main--687a213c85e2e4589d8db1bb.chromatic.com)で常にアクセスでき、誰でもコンポーネントの最新状態を確認できます。
+例えば`main`ブランチのStorybookには`https://main--<appid>.chromatic.com`で常にアクセスでき、コンポーネントの最新状態を確認できます。
 
 ChromaticにPublishされたStorybookはデフォルトでプライベートです。Chromaticにサインイン済みのコラボレーターのみがアクセスでき、必要に応じて公開設定に変更することも可能です。なお、Linked projectではリポジトリの公開設定と連動するため、パブリックリポジトリの場合はStorybookも自動的に公開されます。
 
@@ -49,7 +49,7 @@ ChromaticにPublishされたStorybookはデフォルトでプライベートで�
 
 `@storybook/addon-mcp`をStorybookに導入すると、StorybookをMCPサーバーとして利用できるようになります。
 
-<LinkCard href="https://www.chromatic.com/docs/mcp/" variant="outline" />
+<LinkCard href="https://www.chromatic.com/docs/storybook-mcp/" variant="outline" />
 
 ### ローカルでのMCPサーバー
 
@@ -69,17 +69,17 @@ pnpm exec storybook add @storybook/addon-mcp
 ChromaticにPublishすると、リモートのMCPサーバーとして常時利用可能になります。
 
 通常通りChromaticにビルドをPublishするだけで、リモートMCPサーバーのURLが生成されます。
-公開するStorybookのURLが`https://main--687a213c85e2e4589d8db1bb.chromatic.com`であれば、MCPサーバーのURLは[https://main--687a213c85e2e4589d8db1bb.chromatic.com/mcp](https://main--687a213c85e2e4589d8db1bb.chromatic.com/mcp)です。
+公開するStorybookのURLが`https://main--<appid>.chromatic.com`であれば、MCPサーバーのURLは`https://main--<appid>.chromatic.com/mcp`です。
 
 はじめにの設定のように、利用するエージェントのMCP設定にURLを登録しておけば、ローカルのStorybookを起動していなくてもコンポーネント情報を参照できます。
 
-Storybookの公開設定がPrivateの場合は、認証の設定を追加する必要があります。Claude Codeでは`oauth`の`clientId`に、Chromatic共通の値を書きます（Cursorでは`auth.client_id`、Codexでは`auth.CLIENT_ID`に書きます）。
+Storybookの公開設定がPrivateの場合は、認証の設定を追加する必要があります。Claude Codeでは`oauth`の`clientId`に、Chromatic共通の値を書きます（旧CursorのGrok Buildでは`mcp.json`の`auth.CLIENT_ID`、Codexでは`config.toml`の`oauth.client_id`に書きます）。
 
 ```json
 {
   "mcpServers": {
     "storybook-mcp": {
-      "url": "https://main--687a213c85e2e4589d8db1bb.chromatic.com/mcp",
+      "url": "https://main--<appid>.chromatic.com/mcp",
       "type": "http",
       "oauth": {
         "clientId": "cdf3737dff9d485485968e50b63fd8b4"
@@ -97,9 +97,9 @@ ChromaticにPublishするだけでリモートMCPサーバーが手に入るの�
 
 ### リモートMCPサーバーで利用できるツール
 
-Storybook MCPサーバーはDocs、Development、Testingの3つの[ツールセット](https://storybook.js.org/docs/ai/mcp/overview#toolsets)を提供していますが、ChromaticにPublishしたリモートMCPサーバーで利用できるのはDocsツールセットのみです。DevelopmentやTestingはローカルのStorybook開発サーバーでのみ利用できます。
+Storybook MCPサーバーの[ツール](https://storybook.js.org/docs/ai/reference/mcp-server#tools)のうち、ChromaticにPublishしたリモートMCPサーバーで利用できるのは、ドキュメントを引くツールのみです。ストーリーのプレビューやテストのツールは、ローカルのStorybook開発サーバーでのみ利用できます。
 
-Docsツールセットには以下のツールが含まれます。
+ドキュメントを引くツールは次の3つです。
 
 - `docs-list`: 利用可能なコンポーネントとドキュメントの一覧を取得する
 - `docs-show`: 個別のコンポーネントの詳細（Props情報、ストーリー、使用例など）を参照する
@@ -107,12 +107,12 @@ Docsツールセットには以下のツールが含まれます。
 
 `docs-list`で利用可能なコンポーネントを探り、`docs-show`で詳細を確認し、`docs-show-story`でユースケースを深掘りする、というように段階的にコンテキストを深めていく形で利用します。
 
-ローカルではこれに加えて、ストーリーの書き方ガイドやプレビューを提供するDevelopmentツールセットや、ストーリーのテスト実行とアクセシビリティチェックを行うTestingツールセットも利用できます。これらがリモートMCPサーバーでも使えるようになると嬉しいのですが、現状はローカル限定なのが残念です。
+ローカルではこれに加えて、ストーリーへのリンクを返す`stories-preview`や、ストーリーのテスト実行とアクセシビリティチェックを行う`test-run`なども利用できます。これらがリモートMCPサーバーでも使えるようになると嬉しいのですが、現状はローカル限定なのが残念です。
 
 ### MCPサーバーから提供する情報の制御
 
 Storybookは[マニフェスト](https://storybook.js.org/docs/ai/manifests)と呼ばれるJSON形式のメタデータを自動生成します。
-CSFファイルの静的分析やコンポーネントのProps型抽出から、コンポーネント名やProps情報、使用例などを含むメタデータが作られます。Docsツールセットは、主にこれをもとにコンポーネント情報を提供します。
+CSFファイルの静的分析やコンポーネントのProps型抽出から、コンポーネント名やProps情報、使用例などを含むメタデータが作られます。ドキュメントを引くツールは、主にこれをもとにコンポーネント情報を提供します。
 
 デフォルトではすべてのストーリーがマニフェストに含まれますが、`!manifest`タグを指定することで特定のコンポーネントやストーリーを除外できます。
 
@@ -133,7 +133,7 @@ Storybook Compositionは、複数のStorybookを1つのStorybookのUIに統合�
 
 デザインシステムやコンポーネントライブラリが別リポジトリで管理されている場合、そのStorybookをChromaticにPublishしておくと、自分のStorybookから参照して統合表示できます。
 
-`.storybook/main.ts`に`refs`を追加して、外部のStorybookを参照します。このサイトでは、デザインシステムである[@k8ordo/ui](https://main--687a213c85e2e4589d8db1bb.chromatic.com/)のStorybookをCompositionで統合しています。実際の設定は以下のようになっています。
+`.storybook/main.ts`に`refs`を追加して、外部のStorybookを参照します。このサイトでは、デザインシステムである[@k8ordo/ui](https://ordo.k8o.me/storybook/)のStorybookをCompositionで統合しています。実際の設定は以下のようになっています。
 
 ```ts
 import { defineMain } from '@storybook/react-vite/node';
@@ -143,11 +143,13 @@ export default defineMain({
   refs: {
     'k8ordo-ui': {
       title: '@k8ordo/ui',
-      url: 'https://main--687a213c85e2e4589d8db1bb.chromatic.com',
+      url: 'https://ordo.k8o.me/storybook',
     },
   },
 });
 ```
+
+`url`には、公開してあるStorybookのURLを書きます。Chromaticに公開したStorybookは、ブランチのパーマリンクで参照できます。
 
 Storybookを起動すると、サイドバーに@k8ordo/uiのコンポーネントが並列表示されます。
 
@@ -164,7 +166,7 @@ Storybookを起動すると、サイドバーに@k8ordo/uiのコンポーネン�
 
 MCPサーバーは、Storybook Compositionと組み合わせることもできます。外部のStorybookがマニフェストを生成している場合、`refs`に登録しておくことで、MCPサーバーが外部のコンポーネント情報もまとめて提供します。AIエージェントが`docs-list`を実行すると、自分のプロジェクトのコンポーネントだけでなく、Compositionで統合した外部のコンポーネント情報も取得できます。ソースが複数になると、`docs-show`と`docs-show-story`には、どのStorybookかを表す`storybookId`（自分のものは`local`、外部のものは`refs`のキー）を渡します。
 
-このサイトのStorybookで試すと、ローカルの開発サーバーのMCPサーバーでも、ChromaticにPublishしたリモートMCPサーバーでも、`docs-list`は自分のコンポーネントと@k8ordo/uiのコンポーネントをまとめて返します。`storybookId`に`k8ordo-ui`を渡した`docs-show`では、@k8ordo/uiのButtonの詳細が取れます。
+ローカルの開発サーバーのMCPサーバーでも、ChromaticにPublishしたリモートMCPサーバーでも、`docs-list`は自分のコンポーネントと外部のコンポーネントをまとめて返します。上の設定では、`storybookId`に`k8ordo-ui`を渡した`docs-show`で、@k8ordo/uiのButtonの詳細が取れます。
 
 なお、ChromaticのドキュメントではMCPサーバーにStorybook 10.3以上とReactが要るとされています。
 
@@ -174,6 +176,6 @@ MCPサーバーは、Storybook Compositionと組み合わせることもでき�
 
 しかし、MCPサーバーの登場によってAIエージェントにコンポーネント情報を提供できるようになり、Storybook Compositionによって別リポジトリのデザインシステムも統合して扱えるようになりました。Storybookの静的なホスティングにとどまらず、PublishしたStorybookを起点にした動的な機能が使えるようになっているのは嬉しいです。
 
-現状ではDevelopment・Testingツールセットなど、ローカルのStorybook開発サーバーでしか利用できない機能もあります。これらがリモートMCPサーバーでも利用できるようになる日が楽しみです。
+現状では、ストーリーのプレビューやテストのツールなど、ローカルのStorybook開発サーバーでしか利用できない機能もあります。これらがリモートMCPサーバーでも利用できるようになる日が楽しみです。
 
 Chromaticはビジュアルテストやレビュー機能が注目されがちですが、Publishするだけでもこれだけの価値があります。まだ試していない方はぜひ導入を検討してみてください。

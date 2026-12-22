@@ -131,8 +131,8 @@
     "description": "色の見え方は、生まれ持った「色覚特性」や将来誰もが直面する「加齢」により、個人差があります。本サイトでは、誰もに配慮できるやさしい社会のために必要な「色のユニバーサルデザイン」について、わかりやすくご紹介します。",
     "imageUrl": "https://www.aft.or.jp/uc/assets/img/ogp.png"
   },
-  "https://www.chromatic.com/docs/mcp/": {
-    "title": "MCP • Chromatic docs",
+  "https://www.chromatic.com/docs/storybook-mcp/": {
+    "title": "Publish your Storybook MCP • Chromatic docs",
     "description": "Learn how to deploy a Storybook MCP server using Chromatic.",
     "imageUrl": "https://www.chromatic.com/docs/assets/og-docs.png"
   }
