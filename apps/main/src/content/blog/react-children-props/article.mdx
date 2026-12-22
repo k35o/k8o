@@ -55,15 +55,15 @@ const ParentComponent: FC<PropsWithChildren> = ({ children }) => {
 `children`が`ReactElement`ではなかった場合は`button`要素で囲んだものを渡すようにしています。
 
 第2引数には上書きしたい`props`をオブジェクトで渡します。上書きされるのは第2引数に渡したキーだけで、`children`が元々持っていたほかの`props`は残ります。ただし、`children`が`onClick`を持っていた場合、その`onClick`は親の`onClick`に置き換わって呼ばれなくなります。
-子の`onClick`も呼びたい場合は、`isValidElement`の型引数で`props`の型を決め、親の`onClick`の中から子の`onClick`を呼びます。
+子の`onClick`も呼びたい場合は、`isValidElement`の型引数で`props`の型を決め、親の`onClick`の中から子の`onClick`を呼びます。子の`onClick`がイベントを使えるように、`onClick`の型を`react`の`MouseEventHandler`にし、受け取ったイベントをそのまま渡します。
 
 ```tsx
 const onClick = () => alert('親から付与されたclickイベントです。');
-const cloneChildren = isValidElement<{ onClick?: () => void }>(children)
+const cloneChildren = isValidElement<{ onClick?: MouseEventHandler }>(children)
   ? cloneElement(children, {
-      onClick: () => {
+      onClick: (event) => {
         // 子のonClickも呼ぶ
-        children.props.onClick?.();
+        children.props.onClick?.(event);
         onClick();
       },
     })
