@@ -2,7 +2,7 @@
 title: 'npm Trusted Publishingでトークンなしに公開する'
 description: 'npmのTrusted Publishingを使うと、GitHub ActionsからOIDCで認証し、トークンなしでパッケージを公開できます。Changesetsとchangesets/actionでの設定と、詰まりどころをまとめます。'
 createdAt: 2025-08-14
-updatedAt: 2026-11-09
+updatedAt: 2026-12-22
 ---
 
 import initTP from './_images/init-trusted-publisher.avif';
@@ -19,39 +19,42 @@ npmのTrusted Publishingは、GitHub ActionsなどのCIから、OIDCで発行さ
 これまで、CIからの公開は、npmで生成したAccess Tokensを用いて行う必要がありました。
 トークンは生成する際に有効期限を設ける必要があり、定期的な更新が面倒でした。
 
-手元のPCから公開するときや、Trusted Publishingが対応していないセルフホストランナーから公開するときは、Trusted Publishingを使えないので、これまでどおりログインやアクセストークンで公開します。対応しているのは、GitHubがホストするランナーのGitHub Actions、GitLab.comの共有ランナーのGitLab CI/CD、CircleCIのクラウドです。これらから公開するなら、最初にnpm側で設定するだけで、トークンを置かずに公開できます。
+手元のPCから公開するときや、Trusted Publishingが対応していないセルフホストランナーから公開するときは、Trusted Publishingを使えないので、これまでどおりログインやアクセストークンで公開します。ただし、2FAを省くアクセストークンでの直接の公開は、[2027年2月28日を目標に終わる予定](https://blog.github.com/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/)です。Trusted Publishingが対応しているのは、GitHubがホストするランナーのGitHub Actions、GitLab.comの共有ランナーのGitLab CI/CD、CircleCIのクラウドです。これらから公開するなら、最初にnpm側で設定するだけで、トークンを置かずに公開できます。
 
 これを機に、このウェブサイトで利用していたReactのコンポーネントとhooksをnpmパッケージとして公開してみました。
 [@k8ordo/ui](https://www.npmjs.com/package/@k8ordo/ui)という名前で公開しています。
 
 このパッケージの公開は、[Changesets](https://github.com/changesets/changesets)とGitHub Actionsを利用して行いました。
-この記事ではChangesetsとGitHub Actionsの設定と、設定中に詰まったポイントについて紹介します。GitLab CI/CDとCircleCIについては言及していません。
+この記事ではChangesetsとGitHub Actionsの設定と、設定中に詰まったポイントについて紹介します。GitLab CI/CDとCircleCIの設定は扱いません。
 
 ## Changesets
-詳しい使い方は[公式のREADME.md](https://github.com/changesets/changesets/blob/main/README.md)やこれを紹介するブログ記事に譲りますが、
+詳しい使い方は[公式ドキュメント](https://changesets.dev/guide/getting-started)やこれを紹介するブログ記事に譲りますが、
 `Changesets`はバージョンと変更履歴の管理とパッケージの公開を自動化してくれる便利なツールです。
 
 まずは、`Changesets`を利用できるようにワークスペースの初期設定を行います。
 ```sh
+npm install -D @changesets/cli @changesets/changelog-github
 npx @changesets/cli init
 ```
-`.changeset`ディレクトリが作成され、`README.md`と`config.json`が生成されます。
+質問に既定のまま答えると、`.changeset`ディレクトリが作成され、`README.md`と`config.json`が生成されます。
 
 ```json
 {
-  "$schema": "https://unpkg.com/@changesets/config@3.1.1/schema.json",
+  "$schema": "https://unpkg.com/@changesets/config@4.1.0/schema.json",
+  "baseBranch": "main",
+  "access": "restricted",
+  "format": "auto",
   "changelog": "@changesets/cli/changelog",
   "commit": false,
+  "ignore": [],
   "fixed": [],
   "linked": [],
-  "access": "restricted",
-  "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": []
+  "stagedPublishing": false
 }
 ```
 
-細かい設定の変更はしませんが、GitHub内の変更履歴を更新したいので、`config.json`の`changelog`の部分だけ変更します。
+細かい設定の変更はしませんが、変更履歴にPRやコミットへのリンクを付けたいので、`config.json`の`changelog`の部分だけ変更します。
 ```json
 {
   "changelog": [
@@ -63,13 +66,22 @@ npx @changesets/cli init
 }
 ```
 
+`access`が`restricted`のままだと、スコープの無いパッケージは公開に失敗し、スコープ付きのパッケージは有料プランが必要な非公開のパッケージとして扱われます。誰でも使えるように公開するには、パッケージの`package.json`に`publishConfig`を足します。
+```json
+{
+  "publishConfig": {
+    "access": "public"
+  }
+}
+```
+
 これで基本的な準備は完了です。
 
 これ以降は、`npx @changesets/cli`で変更履歴を追加して、`npx @changesets/cli version`で変更履歴の整理とバージョンの更新を行い、`npx @changesets/cli publish`でパッケージを公開します。
 
-最初に行う`npx @changesets/cli`は、実行するとCLIで変更の内容を入力が促されます。完了後、それをまとめたMarkdownファイルが`.changeset`ディレクトリに作成されます。
+最初に行う`npx @changesets/cli`は、実行するとCLIで変更の内容の入力が促されます。完了後、それをまとめたMarkdownファイルが`.changeset`ディレクトリに作成されます。
 
-次に行う`npx @changesets/cli version`は、`npx @changesets/cli`で追加されたMarkdownが削除され、その内容をまとめたものが`CHANGELOG.md`に記述されます。さらに、`package.json`のバージョンも更新されます。
+次に行う`npx @changesets/cli version`は、`npx @changesets/cli`で追加されたMarkdownが削除され、その内容をまとめたものが`CHANGELOG.md`に記述されます。さらに、`package.json`のバージョンも更新されます。`@changesets/changelog-github`はGitHubに問い合わせるので、手元で実行するときは、`read:user`と`repo:status`の権限を持つGitHubの個人用アクセストークンを環境変数`GITHUB_TOKEN`に渡します。
 
 最後に行う`npx @changesets/cli publish`は、現在のプロジェクト情報をもとにnpmに公開します。
 
@@ -79,9 +91,9 @@ OIDCに関連する設定はパッケージごとに行う必要があるため�
 
 GitHub Actionsを利用して、`npx @changesets/cli version`と`npx @changesets/cli publish`の自動化を行います。
 
-まずは、GitHub上でChangesetsが作業を行えるように、リポジトリに[ChangesetsのGitHub App](https://github.com/apps/changeset-bot)を導入します。
+まずは、GitHub ActionsがPRを作れるように、リポジトリの`Settings`で`Actions`の`General`を開き、`Allow GitHub Actions to create and approve pull requests`にチェックを入れて保存します。[ChangesetsのGitHub App](https://github.com/apps/changeset-bot)も導入しておくと、PRに変更履歴が追加されているかをコメントで知らせてくれます。
 
-導入が完了したら、[`changesets/action`](https://github.com/changesets/action)を利用したGitHub Actionを記述します。
+設定が完了したら、[`changesets/action`](https://github.com/changesets/action)を利用したGitHub Actionを記述します。
 
 ```yml
 name: Release
@@ -112,27 +124,25 @@ jobs:
         with:
           node-version-file: 'package.json'
 
-      - name: Install latest npm
-        run: npm install -g npm@latest
+      - name: Install npm 11
+        run: npm install -g npm@11
 
       - name: Install dependencies
         run: npm ci
 
       - name: Create release Pull Request or publish to NPM
-        uses: changesets/action@v1
+        uses: changesets/action@v2
         with:
-          publish: npx @changesets/cli publish
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          publish-script: npx @changesets/cli publish
 ```
 このファイルは`.github/workflows`に`release.yml`という名前で作成しました。
 
 このActionは`main`ブランチにpushされたときに、Changesetsが`.changeset`の変更履歴に応じてバージョンアップのPRを作成・更新してくれます。（`npx @changesets/cli version`の役割）
-さらに、そこで作成されたPRが`main`ブランチにpushされたタイミングでは、`publish`に渡したコマンドでnpmパッケージへのリリースを行なってくれます。（`npx @changesets/cli publish`の役割）`publish`を渡さないと、PRをマージしても公開されません。
+さらに、そこで作成されたPRが`main`ブランチにpushされたタイミングでは、`publish-script`に渡したコマンドでnpmパッケージへのリリースを行なってくれます。（`npx @changesets/cli publish`の役割）`publish-script`を渡さないと、PRをマージしても公開されません。
 
-このままではこのActionは失敗します。npmに認証するため方法が提供されていないためです。
+このままではこのActionは失敗します。npmに認証するための方法が提供されていないためです。
 
-OIDCを利用しない場合は、npmで生成したAccess Tokensを環境変数として`NPM_TOKEN`に追加し、`changesets/action@v1`の`env`に`NPM_TOKEN: ${{ secrets.NPM_TOKEN }}`のように設定していました。
+OIDCを利用しない場合は、npmで生成したAccess Tokensをリポジトリのシークレットに`NPM_TOKEN`という名前で追加します。そのうえで、`actions/setup-node`の`registry-url`に`https://registry.npmjs.org`を、`changesets/action@v2`の`env`に`NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}`を設定します。
 
 OIDCを利用する場合は、`NPM_TOKEN`の設定は不要です。
 
@@ -144,7 +154,7 @@ OIDCを利用する場合は、`NPM_TOKEN`の設定は不要です。
 
 <Image src={setTP} alt="Trusted Publisherの設定画面、Organization or userにk35o、RepositoryにArteOdyssey、Workflow filenameにrelease.ymlを記述している" width={1566} height={1132} />
 
-`Workflow filename`には拡張子を含めたファイル名だけを記述することに注意してください。
+`Workflow filename`には拡張子を含めたファイル名だけを記述することに注意してください。また、`npm publish`での公開は初めは許可されていないので、`Allow npm publish`にチェックを入れます。登録した設定は、2日以内に最初の公開を成功させないと失効し、作り直しになります。
 
 これで全ての準備が完了です。GitHub Actionsは滞りなく動くことでしょう。
 
@@ -162,11 +172,11 @@ GitHub Actionsの`permissions`で`id-token`に`write`権限を付与する必要
 `npm`のバージョンが`11.5.1`以上で、Node.jsのバージョンが`22.14.0`以上である必要があります。
 `pnpm`を利用していたので、`npm`のバージョンに無頓着で、GitHub Actions上では10系を用いていたので動きませんでした。
 
-そのため、`npm`のバージョンを最新にする`steps`を追加しました。
+そのため、`npm`を11系の最新にする`steps`を追加しました。
 
 ```yml
-- name: Install latest npm
-  run: npm install -g npm@latest
+- name: Install npm 11
+  run: npm install -g npm@11
 ```
 
 Node.js 22に同梱されるnpmは10系ですが、Node.js 24.5.0以降に同梱されるnpmは11.5.1以上です。Node.js 24.5.0以降を使うなら、npmを入れ直すこのstepは要りません。
