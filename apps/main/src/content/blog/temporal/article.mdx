@@ -1,0 +1,623 @@
+---
+title: 'Dateで悩まないためのTemporalの使い方'
+description: 'Temporalは、JavaScriptで日付と時刻を扱う新しいAPIです。1か月後の日付や締め切りまでの日数、サマータイムで変わる海外との時差、和暦の変換までを標準の機能で書けます。Baseline 2026に入りました。'
+createdAt: 2026-12-23
+updatedAt: 2026-12-23
+featureIds:
+  - temporal
+---
+
+import { PlainDateTimeAndInstant, TemporalObjects } from './_components/temporal-objects';
+
+# Dateで悩まないためのTemporalの使い方
+
+<BrowserSupportStatus featureId="temporal" />
+
+## はじめに
+
+Temporalは、`Date`に代わって日付と時刻を扱う、JavaScriptの新しい組み込みオブジェクトです。日付だけの値と時刻だけの値、タイムゾーンを持つ日時を別々のオブジェクトで表します。1か月後の日付や2つの日付の間の日数、別のタイムゾーンでの時刻を、ミリ秒の計算に直さず、直感的な操作で求められます。
+
+```js
+// 年度末まであと何日か
+const today = Temporal.PlainDate.from('2026-12-20');
+console.log(today.until('2027-03-31').days); // 101
+
+// 東京の9時は、ニューヨークの何日の何時か
+const tokyo = Temporal.ZonedDateTime.from('2026-12-20T09:00[Asia/Tokyo]');
+console.log(tokyo.withTimeZone('America/New_York').toPlainDateTime().toString());
+// 2026-12-19T19:00:00
+
+// 今年は令和何年か
+console.log(today.withCalendar('japanese').eraYear); // 8
+```
+
+サマータイムの切り替わりも、Temporalが計算します。Chrome 144とFirefox 139に続いてSafari 27.3が対応して、Baseline 2026に入りました。Node.jsでは26から使えます。
+
+## Dateで起きる問題
+
+`Date`で日付を計算すると、月末の日付がずれたり、関数に渡した値が書き換わったりします。タイムゾーンが関わると、日付が1日ずれることもあります。どれもエラーにならず、間違ったまま動きます。
+
+### 月の数字だけを書き換えて1か月後にする
+
+```js
+// [!og]
+const date = new Date(2026, 9, 31); // 2026年10月31日
+date.setMonth(date.getMonth() + 1);
+console.log(date.toDateString()); // Tue Dec 01 2026
+
+const plainDate = Temporal.PlainDate.from('2026-10-31');
+console.log(plainDate.add({ months: 1 }).toString()); // 2026-11-30
+```
+
+`Date`には月を足すメソッドが無いので、`setMonth()`で月の数字を書き換えます。10月31日の月だけを11月に替えるので、11月31日を指定したことになります。11月は30日までしか無いため、1日はみ出して12月1日になります。結果がずれるのは月末近くの日付だけなので、意図と違っていてもテストで気づきにくくなります。
+
+Temporalでは、1か月後を`add({ months: 1 })`とそのまま書けます。10月15日の1か月後は、翌月の同じ日の11月15日です。10月31日のように翌月に同じ日が無いときは、翌月の末日の11月30日になります。
+
+### 値をその場で書き換える
+
+```js
+const addWeek = (date) => {
+  date.setDate(date.getDate() + 7);
+  return date;
+};
+
+const start = new Date(2026, 11, 20);
+addWeek(start);
+console.log(start.getDate()); // 27
+
+const plainStart = Temporal.PlainDate.from('2026-12-20');
+plainStart.add({ weeks: 1 });
+console.log(plainStart.day); // 20
+```
+
+`Date`はミュータブルな値で、`setDate()`はその`Date`自体を書き換えます。`addWeek()`に渡した`start`も27日になり、関数の外の値が意図せず変わります。
+
+Temporalの値はイミュータブルで、`add()`は新しい値を返します。元の値は20日のまま残るので、渡した先で書き換えられることはありません。Baseline 2023の`Array.prototype.toSorted()`のように、最近のJavaScriptには元の値を変えずに新しい値を返すメソッドが増えています。Temporalの操作もそのようになっています。
+
+### 月を0から数える
+
+```js
+console.log(new Date(2026, 11, 20).getMonth()); // 11
+console.log(new Date(2026, 12, 20).toDateString()); // Wed Jan 20 2027
+
+console.log(new Temporal.PlainDate(2026, 12, 20).toString()); // 2026-12-20
+console.log(new Temporal.PlainDate(2026, 12, 20).month); // 12
+```
+
+`Date`の月は0から数えるので、12月は11です。12月のつもりで12を渡すと、翌年の1月になります。Temporalの月は1から数えるので、12月はそのまま12と書けます。
+
+### 文字列の形でタイムゾーンが変わる
+
+```js
+// タイムゾーンが日本の環境で実行した結果
+console.log(new Date('2026-12-20').getHours()); // 9
+console.log(new Date('2026-12-20T00:00').getHours()); // 0
+```
+
+`Date`は、`2026-12-20`のような日付だけの文字列をUTCの0時として、時刻を付けた`2026-12-20T00:00`を実行環境のタイムゾーンの0時として扱います。どちらのタイムゾーンになるかは文字列の形で暗黙に決まり、コードには現れません。日本では同じ日の9時と0時の違いですが、アメリカの太平洋時間では日付だけの文字列が前日の16時になり、意図しないバグになります。
+
+```js
+// どのタイムゾーンの環境で実行しても同じ結果
+console.log(Temporal.PlainDate.from('2026-12-20').day); // 20
+console.log(Temporal.PlainDate.from('2026-12-20T00:00').day); // 20
+
+console.log(Temporal.ZonedDateTime.from('2026-12-20[Asia/Tokyo]').hour); // 0
+console.log(Temporal.ZonedDateTime.from('2026-12-20T00:00[Asia/Tokyo]').hour); // 0
+```
+
+`Temporal.PlainDate`は実行環境のタイムゾーンを使わないので、時刻の有無によらず、どこで実行しても20日です。`Plain`が付くオブジェクトは、入力だけで結果が決まる純関数のように振る舞います。
+
+`Temporal.ZonedDateTime`には、`[Asia/Tokyo]`のようにタイムゾーンを書いた文字列を渡します。どのタイムゾーンの日時かがコードに現れるので、日付だけの文字列でも、時刻を付けた文字列でも、東京の0時になります。
+
+### CIのテストが朝9時まで落ちる
+
+今日の日付を使うテストが、手元では通るのに、CIでは朝9時を過ぎるまで落ちることがあります。手元のタイムゾーンは日本でも、CIはUTCのことが多いからです。
+
+```js
+// 画面に出す、日本の今日の日付
+const formatToday = (now) => now.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
+
+// テスト
+const now = new Date();
+const expected = `${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()}`;
+expect(formatToday(now)).toBe(expected);
+
+// 日本時間の12月20日7時に実行した結果
+// 手元（日本）: 画面は2026/12/20、期待値は2026/12/20で通る
+// CI（UTC）: 画面は2026/12/20、期待値は2026/12/19で落ちる
+```
+
+日本時間の0時から9時までは、UTCではまだ前の日です。`getDate()`は実行環境のタイムゾーンで日付を取り出すので、朝7時のCIでは期待値が19日になります。9時を過ぎるとUTCでも20日になり、何も直していないのに同じテストが通ります。同じことは本番でも起きます。UTCのサーバーで`getDate()`を使うと、朝に送るメールの日付が前の日になります。
+
+```js
+// テスト
+const now = Temporal.Now.zonedDateTimeISO('Asia/Tokyo');
+const expected = `${now.year}/${now.month}/${now.day}`; // 手元でもCIでも2026/12/20
+```
+
+Temporalでは、日付を取り出すタイムゾーンをコードで指定します。`Asia/Tokyo`を渡せば、朝7時のCIでも期待値は20日です。
+
+## Temporalは表すものごとにオブジェクトを分ける
+
+文字列の形で時刻が変わるのも、CIのテストが朝9時まで落ちるのも、`Date`の作りが原因です。`Date`が値として持つのは、1970年1月1日0時（UTC）からのミリ秒数だけです。`2026-12-20`のような日付だけの文字列も、どこかのタイムゾーンの0時とみなして、ミリ秒数に直されます。年や月や日を取り出すときは、そのミリ秒数と実行環境のタイムゾーンから計算されます。日付だけの値も、東京の9時のように地域の決まった日時も、同じ`Date`で表すしかありません。
+
+Temporalでは、日付だけの値は`Temporal.PlainDate`、地域の決まった日時は`Temporal.ZonedDateTime`のように、表すものごとにオブジェクトが分かれています。`Temporal.PlainDate`はタイムゾーンを持たず、`Temporal.ZonedDateTime`はどのタイムゾーンかを値の中に持ちます。文字列から値を作るときも、日付を足すときも、実行環境のタイムゾーンは使われません。
+
+オブジェクトは全部で8つあります。次の図は、東京の2026年12月20日9時を例に、それぞれが表すものと、オブジェクトどうしの関係をまとめたものです。
+
+<TemporalObjects />
+
+名前に`Plain`が付く5つは、タイムゾーンを持ちません。`Temporal.PlainDateTime`と`Temporal.Instant`は、タイムゾーンを渡すと`Temporal.ZonedDateTime`になります。`Temporal.PlainDateTime`からは日付と時刻を、`Temporal.PlainDate`からは年と月、月と日を取り出せます。`Temporal.Duration`は、2つの値の差や、足したり引いたりする長さを表します。
+
+### PlainDateTimeとInstantの違い
+
+`Temporal.PlainDateTime`が表すのはカレンダーと時計の表示で、`Temporal.Instant`が表すのは何かが起きる時点です。元日の0時と、東京で年が明ける時点に、東京とニューヨークのタイムゾーンを渡して比べます。
+
+<PlainDateTimeAndInstant />
+
+```js
+// 元日の0時
+const newYear = Temporal.PlainDateTime.from('2027-01-01T00:00');
+console.log(newYear.toZonedDateTime('Asia/Tokyo').toString());
+// 2027-01-01T00:00:00+09:00[Asia/Tokyo]
+console.log(newYear.toZonedDateTime('America/New_York').toString());
+// 2027-01-01T00:00:00-05:00[America/New_York]
+
+// 東京で年が明ける時点
+const instant = Temporal.Instant.from('2027-01-01T00:00+09:00');
+console.log(instant.toZonedDateTimeISO('Asia/Tokyo').toString());
+// 2027-01-01T00:00:00+09:00[Asia/Tokyo]
+console.log(instant.toZonedDateTimeISO('America/New_York').toString());
+// 2026-12-31T10:00:00-05:00[America/New_York]
+```
+
+元日の0時は世界のどこにもありますが、ニューヨークで年が明けるのは東京の14時間後です。`Temporal.PlainDateTime`だけでは、どこの0時かが分かりません。各地で年が明けるときにあいさつを送るプログラムでは、元日の0時を`Temporal.PlainDateTime`で持ち、送る相手のタイムゾーンを渡します。
+
+東京で年が明ける時点は1回しかなく、そのときニューヨークの時計は12月31日10時です。`Temporal.Instant`だけでは、時計が何時を指しているかが分かりません。あいさつを送った時刻を記録するときは、送った時点を`Temporal.Instant`で持ち、見る人のタイムゾーンを渡して表示します。`Temporal.Instant`の中身は、`Date`と同じように1970年1月1日0時（UTC）からの経過時間です。
+
+```js
+// 東京の元日の0時
+const tokyo = Temporal.ZonedDateTime.from('2027-01-01T00:00[Asia/Tokyo]');
+console.log(tokyo.toPlainDateTime().toString()); // 2027-01-01T00:00:00
+console.log(tokyo.toInstant().toString()); // 2026-12-31T15:00:00Z
+```
+
+`Temporal.ZonedDateTime`は、時計の表示と時点の両方が分かる値です。時計の表示は`toPlainDateTime()`で、時点は`toInstant()`で取り出せます。
+
+## Temporalの値を作る
+
+よく使う作り方は、`from()`に文字列を渡す方法と、`Temporal.Now`で今の日時を求める方法の2つです。
+
+### 文字列から値を作る
+
+```js
+console.log(Temporal.PlainDate.from('2026-12-20').toString());
+// 2026-12-20
+console.log(Temporal.Instant.from('2026-12-20T09:00+09:00').toString());
+// 2026-12-20T00:00:00Z
+console.log(Temporal.ZonedDateTime.from('2026-12-20T09:00[Asia/Tokyo]').toString());
+// 2026-12-20T09:00:00+09:00[Asia/Tokyo]
+
+// オフセットやタイムゾーンが足りない文字列
+Temporal.Instant.from('2026-12-20T09:00'); // RangeError
+Temporal.ZonedDateTime.from('2026-12-20T09:00+09:00'); // RangeError
+```
+
+`from()`には、オブジェクトに合った形の文字列を渡します。`Temporal.Instant`には`Z`か`+09:00`のようなオフセットを、`Temporal.ZonedDateTime`には`[Asia/Tokyo]`のようなタイムゾーンの注記を付けます。`2026-12-20T09:00`は時計の表示だけで、どの時点のことかが分からないので、`Temporal.Instant`にはできません。`2026-12-20T09:00+09:00`はオフセットだけで、どの地域の日時かが分からないので、`Temporal.ZonedDateTime`にはできません。`+09:00`は日本だけでなく韓国でも使われているので、東京なのかソウルなのかを絞れません。
+
+### 今の日付や時刻を求める
+
+```js
+// 日本の環境で、2026年12月20日9時30分に実行した結果
+console.log(Temporal.Now.plainDateISO().toString()); // 2026-12-20
+console.log(Temporal.Now.plainTimeISO().toString()); // 09:30:00.123
+console.log(Temporal.Now.plainDateTimeISO().toString()); // 2026-12-20T09:30:00.123
+console.log(Temporal.Now.zonedDateTimeISO().toString());
+// 2026-12-20T09:30:00.123+09:00[Asia/Tokyo]
+console.log(Temporal.Now.instant().toString()); // 2026-12-20T00:30:00.123Z
+```
+
+`Temporal.Now`には、今の日付や時刻を返すメソッドがそろっています。日付が欲しいときは`plainDateISO()`、時刻が欲しいときは`plainTimeISO()`、今の時点を記録するときは`instant()`を使います。日付と時刻の両方が欲しいときは`plainDateTimeISO()`、タイムゾーンも一緒に欲しいときは`zonedDateTimeISO()`を使います。
+
+`instant()`が返す時点は、どのタイムゾーンの環境でも同じです。ほかのメソッドは、タイムゾーンを渡さないと、実行環境のタイムゾーンの日付と時刻を返します。
+
+```js
+// タイムゾーンがUTCのサーバーで、日本時間の2026年12月20日7時に実行した結果
+console.log(Temporal.Now.plainDateISO().toString()); // 2026-12-19
+console.log(Temporal.Now.plainDateISO('Asia/Tokyo').toString()); // 2026-12-20
+```
+
+サーバーで日本の今日の日付を求めるときは、`Asia/Tokyo`を渡します。利用者のいる地域に合わせるときは、ブラウザの`Temporal.Now.timeZoneId()`で調べたタイムゾーンをサーバーに送ってもらい、それを渡します。
+
+```js
+// 日本にいる利用者のブラウザで、タイムゾーンを調べる
+const timeZone = Temporal.Now.timeZoneId();
+console.log(timeZone); // Asia/Tokyo
+
+// サーバーで、受け取ったタイムゾーンを渡す
+console.log(Temporal.Now.plainDateISO(timeZone).toString()); // 2026-12-20
+```
+
+## 日付を計算する
+
+日付の計算には、タイムゾーンを持たない`Temporal.PlainDate`、`Temporal.PlainYearMonth`、`Temporal.PlainMonthDay`を使います。
+
+### 締め切りや予約日を求める
+
+```js
+const ordered = Temporal.PlainDate.from('2026-12-20');
+
+console.log(ordered.add({ weeks: 2 }).toString()); // 2027-01-03
+
+console.log(ordered.add({ days: 30 }).toString()); // 2027-01-19
+console.log(ordered.add({ months: 1 }).toString()); // 2027-01-20
+
+console.log(ordered.add({ days: 365 * 2 }).toString()); // 2028-12-19
+console.log(ordered.add({ years: 2 }).toString()); // 2028-12-20
+```
+
+`add()`には、足す長さを`{ weeks: 2 }`のように単位の名前で渡します。月や年は、決まった日数の言い換えではありません。`{ months: 1 }`は30日後ではなく翌月の同じ日を、`{ years: 2 }`は730日後ではなく2年後の同じ日を返します。月の日数やうるう年を考えて日数を選ぶ必要はありません。
+
+```js
+const lastDay = Temporal.PlainDate.from('2026-01-31');
+lastDay.add({ months: 1 }, { overflow: 'reject' }); // RangeError
+```
+
+翌月に同じ日が無いことをエラーにして、利用者に日付を選び直してもらうときは、`overflow: 'reject'`を渡します。
+
+### あと何日かを数える
+
+```js
+const today = Temporal.PlainDate.from('2026-12-20');
+const untilNewYear = today.until('2027-01-01');
+
+console.log(untilNewYear.toString()); // P12D
+console.log(untilNewYear.days); // 12
+console.log(untilNewYear.toLocaleString('ja-JP'));
+// ChromeとFirefoxは「12 日」、Safariは「12日」
+```
+
+`until()`は、2つの日付の差を`Temporal.Duration`で返します。日数は`days`で取り出せます。`P12D`はISO 8601の書き方で、12日を表します。
+
+`Temporal.Duration`を画面に表示するときは、`toLocaleString()`を使います。日本語では、ChromeとFirefoxが数字と単位の間に空白を入れ、Safariは入れません。オプションは[`Intl.DurationFormat`](/blog/intl-duration-format)と同じものを渡せます。
+
+### 年齢を求める
+
+```js
+const age = (birthday, today) => birthday.until(today, { largestUnit: 'years' }).years;
+
+const today = Temporal.PlainDate.from('2026-12-20');
+console.log(age(Temporal.PlainDate.from('2000-12-21'), today)); // 25
+console.log(age(Temporal.PlainDate.from('2000-12-20'), today)); // 26
+
+// 2月29日生まれ
+const leapDay = Temporal.PlainDate.from('2004-02-29');
+console.log(age(leapDay, Temporal.PlainDate.from('2026-02-28'))); // 21
+console.log(age(leapDay, Temporal.PlainDate.from('2026-03-01'))); // 22
+
+// 4月1日生まれ
+const april = Temporal.PlainDate.from('2020-04-01');
+const march31 = Temporal.PlainDate.from('2026-03-31');
+console.log(age(april, march31)); // 5
+console.log(age(april, march31.add({ days: 1 }))); // 6
+```
+
+`until()`は、何も指定しないと差を日数だけで返します。`largestUnit: 'years'`を渡すと年と月と日に分けて返すので、`years`がそのまま満年齢になります。誕生日の前日は25歳で、当日に26歳になります。2月29日に生まれた人は、うるう年でない年には3月1日に歳をとります。
+
+日本の法律では、歳をとるのは誕生日の前日が終わる時点です。4月1日生まれの子が前の学年に入るのはこのためで、3月31日が終わる時点で6歳になり、4月1日に始まる学年から小学校に通います。法律の上で何歳に達しているかを判定するときは、`march31.add({ days: 1 })`のように、1日足した日付を渡します。
+
+### 月末締め翌月末払いの支払日を求める
+
+月末締め翌月末払いの支払日は、請求した月の翌月の末日です。`Date`では次のように書きます。
+
+```js
+const paymentDate = (invoiceDate) =>
+  new Date(invoiceDate.getFullYear(), invoiceDate.getMonth() + 2, 0);
+
+// 2026年1月31日に請求
+console.log(paymentDate(new Date(2026, 0, 31)).toDateString()); // Sat Feb 28 2026
+```
+
+翌月の末日を求めるのに、月には2を足し、日には0を渡しています。翌々月の0日は、1日の前の日、つまり翌月の末日として扱われるからです。この動きを知らない人には、翌月の末日を求めるコードだと分かりません。`+ 2`を`+ 1`と書き間違えても、エラーにならずに請求した月の末日が返ります。
+
+```js
+const paymentDate = (invoiceDate) => {
+  const nextMonth = invoiceDate.toPlainYearMonth().add({ months: 1 });
+  return nextMonth.toPlainDate({ day: nextMonth.daysInMonth });
+};
+
+console.log(paymentDate(Temporal.PlainDate.from('2026-01-15')).toString()); // 2026-02-28
+console.log(paymentDate(Temporal.PlainDate.from('2026-01-31')).toString()); // 2026-02-28
+console.log(paymentDate(Temporal.PlainDate.from('2026-12-20')).toString()); // 2027-01-31
+```
+
+Temporalでは、翌月を求めて、その月の末日を指定します。`toPlainYearMonth()`は年と月だけの`Temporal.PlainYearMonth`を返すので、1か月を足しても日があふれることはありません。`daysInMonth`はその月の日数で、末日の日付と同じ数です。翌月の末日という支払いの条件が、そのままの順番でコードに書かれているので、間違えにくく、読んだ人にも伝わりやすいです。
+
+### 日付を比べて並べ替える
+
+```js
+const a = Temporal.PlainDate.from('2026-01-31');
+const b = Temporal.PlainDate.from('2026-03-01');
+
+console.log(Temporal.PlainDate.compare(a, b)); // -1
+console.log(a.equals('2026-01-31')); // true
+a < b; // TypeError
+
+console.log([b, a].sort(Temporal.PlainDate.compare).join(',')); // 2026-01-31,2026-03-01
+
+console.log(`date: ${a}`); // date: 2026-01-31
+'date: ' + a; // TypeError
+```
+
+前後を比べるときは静的メソッドの`compare()`を、同じかどうかを調べるときはインスタンスメソッドの`equals()`を使います。`compare()`は、1つめが前なら-1、同じなら0、後なら1を返します。`sort()`には、比較関数としてそのまま渡せます。
+
+`<`で比べたり`+`で文字列とつないだりすると、`TypeError`になります。ChromeとSafariのエラーメッセージには`compare`を使うように書いてあり、Firefoxは`can't convert PlainDate to primitive type`と出します。`===`はエラーになりませんが、別々に作った値は同じ日付でも`false`です。文字列にするときは、テンプレートリテラルか`toString()`を使います。
+
+### 次の誕生日や記念日を求める
+
+```js
+const nextBirthday = (birthday, today) => {
+  const thisYear = birthday.toPlainDate({ year: today.year });
+  if (Temporal.PlainDate.compare(thisYear, today) >= 0) return thisYear;
+  return birthday.toPlainDate({ year: today.year + 1 });
+};
+
+const today = Temporal.PlainDate.from('2026-12-20');
+const next = nextBirthday(Temporal.PlainMonthDay.from('01-15'), today);
+console.log(next.toString()); // 2027-01-15
+console.log(today.until(next).days); // 26
+
+// 2月29日生まれ
+const leapDay = Temporal.PlainMonthDay.from('02-29');
+console.log(nextBirthday(leapDay, today).toString()); // 2027-02-28
+console.log(nextBirthday(leapDay, Temporal.PlainDate.from('2028-01-01')).toString()); // 2028-02-29
+```
+
+毎年来る誕生日や記念日は、月と日だけの`Temporal.PlainMonthDay`で表します。`Date`には年の無い値が無いので、2000年1月15日のように、使わない年を仮に入れていました。`Temporal.PlainMonthDay`は、`01-15`のように年を書かずに作れます。
+
+`toPlainDate()`に年を渡すと、その年の日付になります。今年の誕生日が過ぎていれば、翌年の日付を求めます。
+
+2月29日は、うるう年でない年には2月28日になります。月と日を`02-29`のまま持っているので、うるう年の2028年には2月29日に戻ります。2027年2月28日の時点では、`until()`で求めた年齢はまだ増えていません。
+
+## タイムゾーンを扱う
+
+地域によって変わる日付や時刻は、`Temporal.Instant`と`Temporal.ZonedDateTime`で求めます。
+
+### UTCの日時から日付を取り出す
+
+```js
+// 日本時間の12月20日7時を表す、2つの書き方
+Temporal.PlainDate.from('2026-12-19T22:00:00Z'); // RangeError
+console.log(Temporal.PlainDate.from('2026-12-19T22:00:00+00:00').toString()); // 2026-12-19
+
+const instant = Temporal.Instant.from('2026-12-19T22:00:00Z');
+console.log(instant.day); // undefined
+
+// タイムゾーンを渡すと、日付を取得できる
+const tokyo = instant.toZonedDateTimeISO('Asia/Tokyo');
+console.log(tokyo.toPlainDate().toString()); // 2026-12-20
+```
+
+APIは、日時を`Z`や`+00:00`の付いたUTCで返すことがよくあります。`Z`の付いた文字列は、現地の何日に当たるかが分からないので、`Temporal.PlainDate`にはできません。`+00:00`のようなオフセットの付いた文字列はエラーにならず、オフセットを無視して、書いてある日付をそのまま使います。
+
+日本の日付を求めるときは、どちらの文字列も`Temporal.Instant`で受け取ります。`Temporal.Instant`が持つのは時点だけなので、そのままでは日付を取得できません。`toZonedDateTimeISO('Asia/Tokyo')`でタイムゾーンを渡して`Temporal.ZonedDateTime`にすると、日本の日付を取得できます。
+
+### Instantで保存してZonedDateTimeで表示する
+
+```js
+// フォームに入力された、作業を始めた日時（日本時間）
+const input = Temporal.PlainDateTime.from('2026-12-20T09:00');
+const instant = input.toZonedDateTime('Asia/Tokyo').toInstant();
+console.log(instant.toString()); // 2026-12-20T00:00:00Z
+
+// 表示するとき
+const tokyo = instant.toZonedDateTimeISO('Asia/Tokyo');
+console.log(tokyo.toString()); // 2026-12-20T09:00:00+09:00[Asia/Tokyo]
+console.log(tokyo.toLocaleString('ja-JP')); // 2026/12/20 9:00:00 JST
+
+// タイムゾーンがUTCの環境で実行した結果
+console.log(instant.toLocaleString('ja-JP')); // 2026/12/20 0:00:00
+```
+
+フォームに入力されるのは時計の表示だけなので、`Temporal.PlainDateTime`で受け取ります。どのタイムゾーンの時計かを`toZonedDateTime()`で決めると、`Temporal.Instant`にできます。作業を始めた時刻や投稿の時刻のように、すでに起きたことの時点は、この`Temporal.Instant`の文字列でデータベースに保存します。
+
+表示する直前に、見る人のタイムゾーンを渡して`Temporal.ZonedDateTime`にします。`Temporal.Instant`のまま`toLocaleString()`で表示すると、`timeZone`を渡さない限り、実行環境のタイムゾーンの時刻になります。
+
+### 海外との定例会議とサマータイム
+
+日本にはサマータイムが無いので海外との時差は1年じゅう同じだと考えがちですが、アメリカやヨーロッパとの時差は春と秋に1時間変わります。次のコードは、毎週木曜にニューヨークの9時から開く会議を、2027年3月4日から5週ぶん日本時間に直します。
+
+```js
+const first = Temporal.ZonedDateTime.from('2027-03-04T09:00[America/New_York]');
+
+for (let week = 0; week < 5; week++) {
+  const tokyo = first.add({ weeks: week }).withTimeZone('Asia/Tokyo');
+  console.log(tokyo.toPlainDateTime().toString());
+}
+// 2027-03-04T23:00:00
+// 2027-03-11T23:00:00
+// 2027-03-18T22:00:00
+// 2027-03-25T22:00:00
+// 2027-04-01T22:00:00
+```
+
+ニューヨークは2027年3月14日にサマータイムに入り、UTCとの差が`-05:00`から`-04:00`になります。会議はニューヨークではずっと9時で、日本時間ではこの日を境に23時から22時に変わります。`add({ weeks: 1 })`はニューヨークの時計の上で1週間を足すので、サマータイムに切り替わる日を調べて分岐するコードは要りません。
+
+1行目のタイムゾーンを`Europe/London`にすると、3月25日までは18時で、4月1日から17時になります。ロンドンがサマータイムに入るのは3月28日で、ニューヨークより2週間遅れます。
+
+ニューヨークの9時と決めた予定は、`2027-03-04T09:00:00-05:00[America/New_York]`のように、タイムゾーンの注記が付いた文字列で保存します。`Temporal.Instant`にして保存すると時点だけになり、どの地域の9時だったかが残りません。
+
+```js
+// 7月のニューヨークは-04:00なので、-05:00は実際の時差と合わない
+const saved = '2027-07-01T09:00:00-05:00[America/New_York]';
+
+Temporal.ZonedDateTime.from(saved); // RangeError
+
+const meeting = Temporal.ZonedDateTime.from(saved, { offset: 'ignore' });
+console.log(meeting.toString()); // 2027-07-01T09:00:00-04:00[America/New_York]
+```
+
+保存したあとでその地域のサマータイムの制度が変わると、文字列のオフセットが実際の時差と合わなくなり、`from()`は`RangeError`を投げます。`offset: 'ignore'`を渡すと、オフセットを無視して現地の9時のまま読み込みます。
+
+### 1日後と24時間後は違う
+
+```js
+const before = Temporal.ZonedDateTime.from('2027-03-13T12:00[America/New_York]');
+
+console.log(before.add({ days: 1 }).toString());
+// 2027-03-14T12:00:00-04:00[America/New_York]
+console.log(before.add({ hours: 24 }).toString());
+// 2027-03-14T13:00:00-04:00[America/New_York]
+
+console.log(Temporal.ZonedDateTime.from('2027-03-14T12:00[America/New_York]').hoursInDay);
+// 23
+```
+
+ニューヨークの2027年3月14日は、時計が2時から3時に進むので23時間しかありません。サマータイムが終わる11月7日は、`hoursInDay`が25です。
+
+`{ days: 1 }`は時計の表示を翌日の同じ時刻に進め、`{ hours: 24 }`は時点を24時間進めるので、結果が1時間ずれます。1日後や1週間後の同じ時刻を求めるときは、時間に直さずに`days`や`weeks`で足します。
+
+```js
+console.log(Temporal.ZonedDateTime.from('2027-03-14T02:30[America/New_York]').toString());
+// 2027-03-14T03:30:00-04:00[America/New_York]
+
+Temporal.ZonedDateTime.from('2027-03-14T02:30[America/New_York]', {
+  disambiguation: 'reject',
+}); // RangeError
+```
+
+この日のニューヨークに2時30分はありません。何も指定しないと、飛ばされた1時間ぶん後ろにずれて3時30分になります。存在しない時刻の入力をエラーにするときは、`disambiguation: 'reject'`を渡します。
+
+### 日本にもサマータイムがあった
+
+```js
+console.log(Temporal.ZonedDateTime.from('1950-06-01T12:00[Asia/Tokyo]').offset); // +10:00
+console.log(Temporal.ZonedDateTime.from('1950-12-01T12:00[Asia/Tokyo]').offset); // +09:00
+```
+
+日本でも、1948年から1951年までは夏にサマータイムがありました。Temporalはタイムゾーンごとの過去の時差の移り変わりも持っているので、1950年6月の東京のオフセットは`+10:00`になります。古い日時を扱うときも、9時間を自分で足さずに`Asia/Tokyo`を渡します。
+
+## 和暦を扱う
+
+`Temporal.PlainDate`は、カレンダーを替えると和暦の日付としても扱えます。
+
+### 西暦を和暦にする
+
+```js
+const date = Temporal.PlainDate.from('2026-12-20');
+const wareki = date.withCalendar('japanese');
+
+console.log(wareki.era); // reiwa
+console.log(wareki.eraYear); // 8
+console.log(wareki.year); // 2026
+```
+
+`withCalendar('japanese')`は、同じ日を和暦のカレンダーで表した値を返します。`era`は`reiwa`や`heisei`のようなローマ字の元号で、`eraYear`はその元号での年、`year`は西暦のままです。2019年4月30日は`heisei`の31年、翌日の5月1日は`reiwa`の1年になります。
+
+### ブラウザで和暦を表示する
+
+```js
+// ブラウザで実行した結果
+const date = Temporal.PlainDate.from('2026-12-20');
+console.log(date.toLocaleString('ja-JP-u-ca-japanese', { dateStyle: 'long' }));
+// 令和8年12月20日
+
+const formatter = new Intl.DateTimeFormat('ja-JP-u-ca-japanese', { dateStyle: 'long' });
+console.log(formatter.format(Temporal.PlainDate.from('2019-05-01')));
+// 令和元年5月1日
+
+// 和暦にした値は、西暦のロケールで表示できない
+date.withCalendar('japanese').toLocaleString('ja-JP'); // RangeError
+```
+
+漢字の元号で表示するときは、ロケールに`ja-JP-u-ca-japanese`、オプションに`dateStyle: 'long'`を渡します。`dateStyle`を渡さないと、`R8/12/20`のような短い形になります。`toLocaleString()`でも`Intl.DateTimeFormat`でも同じ結果になり、1年は`元年`と表示されます。
+
+`withCalendar('japanese')`で和暦にした値を`toLocaleString('ja-JP')`で表示すると、`ja-JP`のカレンダーは西暦で、値のカレンダーと合わないので`RangeError`になります。表示するだけのときは、値を西暦のまま持ち、ロケールで和暦にします。
+
+### Node.jsで和暦を表示する
+
+```js
+// Node.js 26で実行した結果
+const date = Temporal.PlainDate.from('2026-12-20');
+const formatter = new Intl.DateTimeFormat('ja-JP-u-ca-japanese', {
+  dateStyle: 'long',
+  timeZone: 'Asia/Tokyo',
+});
+
+// Temporalの値を渡す
+console.log(formatter.format(date)); // R8/12/20
+
+// 東京の12月20日0時のミリ秒数を渡す
+const midnight = date.toZonedDateTime('Asia/Tokyo');
+console.log(formatter.format(midnight.epochMilliseconds)); // 令和8年12月20日
+```
+
+Node.js 26の日本語の表示では、`dateStyle: 'long'`が効くかどうかが、渡す値で変わります。Temporalの値を渡すと効かず、`R8/12/20`のような短い形になります。西暦でも、`2026年12月20日`ではなく`2026/12/20`になります。1970年からのミリ秒数を渡すと、ブラウザと同じ形で表示されます。
+
+ミリ秒数は、`toZonedDateTime('Asia/Tokyo')`で東京の12月20日0時にしてから、`epochMilliseconds`で取り出します。`timeZone`にも同じ`Asia/Tokyo`を渡すと、サーバーのタイムゾーンがUTCでも12月20日のままです。
+
+### 和暦を西暦にする
+
+```js
+const lastHeisei = Temporal.PlainDate.from({
+  calendar: 'japanese',
+  era: 'heisei',
+  eraYear: 31,
+  month: 4,
+  day: 30,
+});
+console.log(lastHeisei.withCalendar('iso8601').toString()); // 2019-04-30
+
+const heisei32 = Temporal.PlainDate.from({
+  calendar: 'japanese',
+  era: 'heisei',
+  eraYear: 32,
+  month: 1,
+  day: 1,
+});
+console.log(heisei32.withCalendar('iso8601').toString()); // 2020-01-01
+console.log(`${heisei32.era} ${heisei32.eraYear}`); // reiwa 2
+```
+
+帳票や古いデータに残っている和暦は、`era`と`eraYear`を渡して`Temporal.PlainDate`にし、`withCalendar('iso8601')`で西暦にします。
+
+平成は31年4月30日で終わりました。改元の前に発行された運転免許証では、有効期限が平成32年のように、改元後の年も平成のまま書かれていました。Temporalは、このような日付も正しく解釈します。平成32年1月1日は2020年1月1日として受け取り、元号も正しい令和に直して、`era`は`reiwa`、`eraYear`は2を返します。
+
+`令和8年12月20日`のような文字列を`Temporal.PlainDate.from()`に渡すと`RangeError`になるので、元号と年月日に分けてから渡します。
+
+## DateやJSONと行き来する
+
+`Date`を受け取ったり返したりする既存のライブラリとやりとりするときは、引き続き`Date`を使います。ライブラリに渡す直前と受け取った直後に変換すると、ほかのコードはTemporalにそろえられます。
+
+```js
+const legacy = new Date('2026-12-20T00:00:00Z');
+
+const instant = legacy.toTemporalInstant();
+console.log(instant.toString()); // 2026-12-20T00:00:00Z
+console.log(instant.toZonedDateTimeISO('Asia/Tokyo').toString());
+// 2026-12-20T09:00:00+09:00[Asia/Tokyo]
+
+const back = new Date(instant.epochMilliseconds);
+console.log(back.toISOString()); // 2026-12-20T00:00:00.000Z
+```
+
+`Date`が持つのも時点なので、ライブラリが返した`Date`は`toTemporalInstant()`で`Temporal.Instant`にします。日付や時刻を取り出すときは、`toZonedDateTimeISO()`にタイムゾーンを渡します。`Date`を受け取るライブラリには、`epochMilliseconds`から作った`Date`を渡します。
+
+```js
+const json = JSON.stringify({
+  date: Temporal.PlainDate.from('2026-01-31'),
+  startsAt: Temporal.ZonedDateTime.from('2026-12-20T09:00[Asia/Tokyo]'),
+});
+console.log(json);
+// {"date":"2026-01-31","startsAt":"2026-12-20T09:00:00+09:00[Asia/Tokyo]"}
+
+const data = JSON.parse(json);
+const date = Temporal.PlainDate.from(data.date);
+const startsAt = Temporal.ZonedDateTime.from(data.startsAt);
+```
+
+`JSON.stringify()`は、Temporalの値をISO 8601の形の文字列にします。タイムゾーンは、ISO 8601を拡張したRFC 9557の書き方で、`[Asia/Tokyo]`のように後ろに付きます。`JSON.parse()`は文字列のまま返すので、`Temporal.PlainDate.from()`や`Temporal.ZonedDateTime.from()`で元の値に戻します。日付だけの値は`2026-01-31`のまま往復し、途中でUTCの日時に直されて1日ずれることがありません。
+
+## おわりに
+
+Temporalは、日付だけの値とタイムゾーンを持つ日時を別々のオブジェクトで表します。締め切りや年齢、支払日の計算も、海外との時差や和暦の変換も、ミリ秒の式なしで書けます。日付の計算やタイムゾーンを扱うコードを次に書くときは、`Date`ではなくTemporalを使います。
