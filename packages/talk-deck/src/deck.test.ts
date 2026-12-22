@@ -59,6 +59,11 @@ describe('parsePdfDeck', () => {
       ).toThrow('"blocks"');
     });
 
+    it('寸法が正の整数でないページは通さない', () => {
+      expect(() => parsePdfDeck(deck({ width: 1920.5 }))).toThrow('"width"');
+      expect(() => parsePdfDeck(deck({ height: 0 }))).toThrow('"height"');
+    });
+
     it('ページが無いデッキは通さない', () => {
       expect(() => parsePdfDeck({ ...deck(), pages: [] })).toThrow('"pages"');
     });
