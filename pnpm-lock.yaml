@@ -339,6 +339,9 @@ importers:
       '@ai-sdk/anthropic':
         specifier: 'catalog:'
         version: 4.0.120(zod@4.6.7)
+      '@k8ordo/field':
+        specifier: 'catalog:'
+        version: 5.2.0(typescript@7.1.2)
       '@modelcontextprotocol/server':
         specifier: 2.5.0
         version: 2.5.0

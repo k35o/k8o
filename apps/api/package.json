@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "@ai-sdk/anthropic": "catalog:",
+    "@k8ordo/field": "catalog:",
     "@modelcontextprotocol/server": "2.5.0",
     "@mozilla/readability": "0.6.0",
     "@repo/baseline": "workspace:*",
