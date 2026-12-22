@@ -192,6 +192,92 @@ describe('MCP の tool', () => {
           { name: 'list_article_sources', annotations: READ_ONLY },
         ]);
       });
+
+      it.each([
+        { name: 'list_inquiries', pageSize: { default: 20, maximum: 50 } },
+        { name: 'list_blog_stats', pageSize: { default: 20, maximum: 50 } },
+        { name: 'list_reports', pageSize: { default: 10, maximum: 20 } },
+      ])(
+        '$name は page と pageSize を省略可にし、既定値と範囲を inputSchema に載せる',
+        async ({ name, pageSize }) => {
+          const { tools } = await client.listTools();
+
+          const inputSchema = tools.find(
+            (tool) => tool.name === name,
+          )?.inputSchema;
+
+          expect(inputSchema?.properties).toMatchObject({
+            page: { type: 'integer', minimum: 1, default: 1 },
+            pageSize: { type: 'integer', minimum: 1, ...pageSize },
+          });
+          expect(inputSchema?.required).toBeUndefined();
+        },
+      );
+
+      it.each([
+        {
+          name: 'list_blog_stats',
+          outputSchema: {
+            required: ['total', 'items'],
+            properties: {
+              items: {
+                items: {
+                  required: [
+                    'slug',
+                    'published',
+                    'createdAt',
+                    'views',
+                    'feedbackCount',
+                    'tags',
+                  ],
+                },
+              },
+            },
+          },
+        },
+        {
+          name: 'list_reports',
+          outputSchema: {
+            required: ['typeCounts', 'total', 'items'],
+            properties: {
+              typeCounts: { items: { required: ['type', 'count'] } },
+              items: {
+                items: {
+                  required: [
+                    'id',
+                    'receivedAt',
+                    'type',
+                    'url',
+                    'untrustedBody',
+                  ],
+                },
+              },
+            },
+          },
+        },
+        {
+          name: 'list_article_sources',
+          outputSchema: {
+            required: ['sources'],
+            properties: {
+              sources: {
+                items: {
+                  required: ['id', 'title', 'url', 'type', 'createdAt'],
+                },
+              },
+            },
+          },
+        },
+      ])(
+        '$name は返すキーをすべて outputSchema で必須にする',
+        async ({ name, outputSchema }) => {
+          const { tools } = await client.listTools();
+
+          expect(tools.find((tool) => tool.name === name)).toMatchObject({
+            outputSchema,
+          });
+        },
+      );
     });
 
     describe('list_inquiries', () => {
@@ -427,6 +513,19 @@ describe('MCP の tool', () => {
           ],
         });
       });
+
+      it('type の指定が無ければ、種別で絞らずに 10 件で検索する', async () => {
+        vi.mocked(findReportTypeCounts).mockResolvedValue([]);
+        vi.mocked(findReports).mockResolvedValue({ total: 0, items: [] });
+
+        await client.callTool({ name: 'list_reports', arguments: {} });
+
+        expect(findReports).toHaveBeenCalledWith({
+          type: undefined,
+          page: 1,
+          pageSize: 10,
+        });
+      });
     });
 
     describe('list_article_sources', () => {
@@ -522,6 +621,23 @@ describe('MCP の tool', () => {
         expect(result.isError).toBe(true);
         expect(findBlogs).not.toHaveBeenCalled();
       });
+
+      it.each([
+        { page: 0 },
+        { page: 1.5 },
+        { page: '2' },
+        { page: Number.MAX_SAFE_INTEGER + 1 },
+        { pageSize: 0 },
+        { pageSize: 51 },
+      ])('受け取らない引数 %o なら検索せずにエラーを返す', async (args) => {
+        const result = await client.callTool({
+          name: 'list_blog_stats',
+          arguments: args,
+        });
+
+        expect(result.isError).toBe(true);
+        expect(findBlogs).not.toHaveBeenCalled();
+      });
     });
 
     describe('list_reports', () => {
@@ -551,6 +667,19 @@ describe('MCP の tool', () => {
           items: [{ type: 'csp-violation', url: 'https://k8o.me/' }],
         });
       });
+
+      it.each([{ type: '' }, { page: 0 }, { pageSize: 21 }])(
+        '受け取らない引数 %o なら検索せずにエラーを返す',
+        async (args) => {
+          const result = await client.callTool({
+            name: 'list_reports',
+            arguments: args,
+          });
+
+          expect(result.isError).toBe(true);
+          expect(findReports).not.toHaveBeenCalled();
+        },
+      );
     });
   });
 
@@ -615,6 +744,21 @@ describe('MCP の tool', () => {
 
         expect(structured(result)).toMatchObject({
           items: [{ untrustedMessage: 'あ'.repeat(1000) }],
+        });
+      });
+    });
+
+    describe('list_blog_stats', () => {
+      it('引数そのものが無い呼び出しも、既定値で検索する', async () => {
+        vi.mocked(findBlogs).mockResolvedValue({ total: 0, items: [] });
+
+        await client.callTool({ name: 'list_blog_stats' });
+
+        expect(findBlogs).toHaveBeenCalledWith({
+          status: 'all',
+          sort: 'recent',
+          page: 1,
+          pageSize: 20,
         });
       });
     });
