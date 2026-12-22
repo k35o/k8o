@@ -37,7 +37,7 @@ Web 機能やライブラリ、道具の機能を紹介する記事に当てる�
 - 記事は `apps/main/src/content/blog/{slug}/article.mdx`。frontmatter と部品の書き方は既存の記事に合わせる
 - Web 機能の記事は、frontmatter の `featureIds` に web-features の ID を書き、H1 の直下に同じ ID の `<BrowserSupportStatus>` を置く。Web 機能を紹介しない記事では、どちらも書かない
 - 画面の最初に見える画像だけ `loading="eager"` を付ける
-- `<LinkCard>` の OGP が「取れなかった」と出たら時間をおいて流し直し、それでも取れない URL は `{}` のままにする。`--refresh` は使わない
+- `<LinkCard>` の OGP が「取れなかった」と出たら時間をおいて流し直し、それでも取れない URL は `{}` のままにする。`--refresh` は取れている URL もすべて取り直し、そのとき失敗した URL の値を `{}` で上書きするので使わない
 - コードが主役の記事では、OGP の絵に載せたいコードブロックの1つに `// [!og]` を書く
 
 ### 動く例
