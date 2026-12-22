@@ -2,7 +2,7 @@
 title: 'Hono JSXのコンポーネントをStorybookで動かす'
 description: 'Hono JSXのコンポーネントをStorybookに表示し、Vitestでplay関数とa11yチェックを流すためのstorybook-framework-hono-viteを作りました。設定とhtml-viteとの違いを紹介します。'
 createdAt: 2026-04-22
-updatedAt: 2026-11-09
+updatedAt: 2026-12-22
 ---
 
 # Hono JSXのコンポーネントをStorybookで動かす
@@ -11,7 +11,7 @@ updatedAt: 2026-11-09
 
 `storybook-framework-hono-vite`は、Hono JSXで書いたコンポーネントをStorybookで表示し、テストするためのStorybookフレームワークです。`@storybook/react-vite`と同じく、storyに`component`を書くだけでHono JSXのランタイムでマウントされ、`useState`などのフックやイベントハンドラが動きます。
 
-propsごとの見た目を並べるときは、`@storybook/html-vite`のstoryで`renderToString`の結果を返す方法もあります。クリックで状態が変わるコンポーネントをplay関数で操作したいときや、storyを切り替えたときに`useEffect`のcleanupを呼ばせたいときに、このフレームワークが要ります。`hono/jsx`と`hono/jsx/dom`のどちらのランタイムを使うプロジェクトでも使えます。
+propsごとの見た目を並べるときは、`@storybook/html-vite`のstoryで`renderToString`の結果を返す方法もあります。クリックで変わる状態や`useEffect`のcleanupも、マウントと後片付けを`.storybook/preview`に書けば`@storybook/html-vite`で動きます。decoratorをHono JSXで書きたいときや、`component`からargsの型を決めたいときに、このフレームワークが要ります。`hono/jsx`と`hono/jsx/dom`のどちらのランタイムを使うプロジェクトでも使えます。
 
 <LinkCard href="https://github.com/k35o/storybook-framework-hono-vite" variant="outline" />
 
@@ -79,7 +79,7 @@ export const Default: StoryObj<typeof meta> = {
 };
 ```
 
-`useState`で数を持ち、押すと1増えるボタンを`Counter`にして、この設定とstoryを`storybook build`し、ブラウザで開きました。play関数がボタンを1回押し、表示が0から1に変わります。続けて手で押すと2になり、イベントハンドラもHono JSXのランタイムで動いています。
+`Counter`は、`useState`で数を持ち、押すと1増えるボタンです。storyを開くと、play関数がボタンを1回押し、表示が0から1に変わります。続けて手で押すと2になり、イベントハンドラもHono JSXのランタイムで動いています。
 
 decoratorもそのまま使えます。`Decorator`型を`storybook-framework-hono-vite`からimportし、Hono JSXで包みたい要素を返す関数を定義して、metaやpreviewの`decorators`に渡します。
 
@@ -161,11 +161,13 @@ Storybookは[フレームワーク](https://storybook.js.org/docs/get-started/fr
 
 #### 方式1: `renderToString`でHTML文字列を返す
 
-storyファイル側のJSXランタイムを`hono/jsx`に向けます（ファイル冒頭に`/** @jsxImportSource hono/jsx */`を置くか、`tsconfig.json`で`jsxImportSource: "hono/jsx"`を指定）。そのうえで`hono/jsx/dom/server`の`renderToString`を使ってJSXをHTML文字列に変換し、storyの戻り値として返します。
+storyとコンポーネントのJSXランタイムを`hono/jsx`に向けます（それぞれのファイルの冒頭に`/** @jsxImportSource hono/jsx */`を置くか、`tsconfig.json`で`jsxImportSource: "hono/jsx"`を指定）。そのうえで`hono/jsx/dom/server`の`renderToString`を使ってJSXをHTML文字列に変換し、storyの戻り値として返します。
 
 ```tsx
 import { renderToString } from 'hono/jsx/dom/server';
 import { Button } from './button';
+
+export default {};
 
 export const Primary = {
   render: (args) => renderToString(<Button {...args} />),
@@ -184,6 +186,8 @@ html-vite側は戻り値の文字列を`innerHTML`でcanvasに流し込むため
 import { render } from 'hono/jsx/dom';
 import { Button } from './button';
 
+export default {};
+
 export const Primary = {
   render: (args) => {
     const host = document.createElement('div');
@@ -195,13 +199,13 @@ export const Primary = {
 
 戻り値が`HTMLElement`の場合、html-viteは中身に触らずその要素をcanvasに差し込むだけなので、`hono/jsx/dom`のランタイムが生きたまま保たれます。`useState`もイベントハンドラも動き、単一storyのinteraction testであれば通せます。
 
-ただし`hono/jsx/dom`の`render`は`void`を返し、描いたものを外す手段を持ちません。Storybookが古いhostをcanvasから外しても、`hono/jsx/dom`側はそれを検知できず、実行中の`useEffect`のcleanupは呼ばれません。argsが変わるたびに新しいhostを作り直す方式では、古いhostに紐付いたeffectsが残留してしまい、`useEffect`でリスナやタイマーを貼るコンポーネントでは静かに漏れていきます。`hono/jsx/dom/client`の`createRoot`なら`unmount`を持つRootを返しますが、html-viteの`render`関数には、hostを外すときに`unmount`を呼ぶ場所がありません。
+ただし`hono/jsx/dom`の`render`は`void`を返し、描いたものを外す手段を持ちません。Storybookが古いhostをcanvasから外しても、`hono/jsx/dom`側はそれを検知できず、実行中の`useEffect`のcleanupは呼ばれません。argsが変わるたびに新しいhostを作り直す方式では、古いhostに紐付いたeffectsが残留してしまい、`useEffect`でリスナやタイマーを貼るコンポーネントでは静かに漏れていきます。`hono/jsx/dom/client`の`createRoot`なら`unmount`を持つRootを返します。hostとRootを使い回し、`beforeEach`から返す関数で`unmount`を呼ぶと、argsを変えても状態が残り、storyを切り替えたときにcleanupが呼ばれます。
 
-さらにdecoratorと組み合わせると、storyが返す`HTMLElement`をdecorator側で受け取ってラップする必要が出てきます。html-viteのdecoratorは`HTMLElement | string`を返す想定なので、Hono JSXで`<div><Story /></div>`のように宣言的に包むことができません。`document.createElement`で作ったwrapperに`appendChild`で差し込むか、wrapper自体もHono JSXで別hostにマウントしてさらに入れ子にするといった、手続き的な組み立てが必要になります。decoratorの利点が薄れ、host要素の入れ子管理の手間が増えます。
+さらにdecoratorと組み合わせると、storyが返す`HTMLElement`をdecorator側で受け取ってラップする必要が出てきます。html-viteのdecoratorは`string | Node`を返す想定なので、Hono JSXで`<div><Story /></div>`のように宣言的に包むことができません。`document.createElement`で作ったwrapperに`appendChild`で差し込むか、wrapper自体もHono JSXで別hostにマウントしてさらに入れ子にするといった、手続き的な組み立てが必要になります。decoratorの利点が薄れ、host要素の入れ子管理の手間が増えます。
 
-#### どちらもstory側にボイラープレートが要る
+#### `.storybook/preview`に書いても残る違い
 
-どちらの方式でも、storyを書くたびに`renderToString(...)`や`host`+`render(...)`のラッパーを`render`プロパティに書く必要があります。`@storybook/react-vite`のように`component: Counter`と書くだけでマウントまで任せられる世界とは距離があり、しかも方式1は静的な表示止まりで、方式2はライフサイクルとの連動が不完全です。Hono JSXをある程度の規模で扱うプロジェクトで、この手間とリスクを毎story引き受けるのは現実的ではありませんでした。
+どちらの方式も、`render`を`.storybook/preview`に1回書けば、storyごとに書く必要はありません。残る違いは、decoratorと型の2つです。decoratorは、上で述べた手続き的な組み立てのままです。`component: Counter`は、Hono JSXのコンポーネントの戻り値がhtml-viteの型に合わないので型エラーになり、argsの型も`component`から決まりません。
 
 ### 参考: @storybook/react-viteに混ぜる方式は成立しない
 
@@ -211,6 +215,6 @@ export const Primary = {
 
 Hono JSXは、Reactとは別のランタイムを持ちながらReactライクな書き味でUIを書ける、実用的な選択肢です。StorybookはReactやVue、SvelteなどのUIフレームワークを幅広くサポートしていますが、Hono JSXに対応するStorybookフレームワークはこれまで用意されていませんでした。
 
-`@storybook/html-vite`の流用では、storyごとに`renderToString`や`render` + host要素のボイラープレートが必要で、しかも前者はinteractionが動かず、後者はStorybookのライフサイクルとの連動に課題が残ります。Hono JSXのインタラクションまでStorybookで扱うには、Hono JSX向けのrenderer層を挟む必要がある、という結論になりました。
+`@storybook/html-vite`の流用では、マウントと後片付けを自分で`.storybook/preview`に書いても、decoratorをHono JSXで書けず、`component`からargsの型も決まりません。`@storybook/react-vite`と同じ書き方でHono JSXを扱うには、Hono JSX向けのrenderer層を挟む必要がある、という結論になりました。
 
 `storybook-framework-hono-vite`はその層を提供する小さなパッケージです。`@storybook/react-vite`と同じ感覚のまま、Hono JSXのプロジェクトにStorybookを組み込めます。Hono JSXでUIを書いている方は、ぜひ試してみてください。[Issue](https://github.com/k35o/storybook-framework-hono-vite/issues)や[Pull Request](https://github.com/k35o/storybook-framework-hono-vite/pulls)をお待ちしています。
