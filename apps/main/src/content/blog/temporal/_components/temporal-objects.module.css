@@ -1,0 +1,173 @@
+.root {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+
+  /* 箱の並びと矢印の向きを保つので、縦書きの記事でも横書きの島にする */
+  @container style(--writing: vertical) {
+    width: min(42rem, 100svw - 2rem);
+    writing-mode: horizontal-tb;
+  }
+}
+
+.map {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: calc(var(--spacing) * 2);
+  max-inline-size: 42rem;
+  margin-inline: auto;
+}
+
+.comparisons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: calc(var(--spacing) * 8);
+  max-inline-size: 42rem;
+  margin-inline: auto;
+}
+
+.comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 1fr auto auto auto;
+  column-gap: calc(var(--spacing) * 2);
+}
+
+.result {
+  grid-column: 1 / -1;
+  margin: 0;
+  margin-block-start: calc(var(--spacing) * 3);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  align-items: center;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 6);
+  padding-block: calc(var(--spacing) * 3);
+  padding-inline: calc(var(--spacing) * 1);
+  border: 1px solid var(--color-border-base);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-subtle);
+  color: var(--color-fg-base);
+
+  &[data-tone='exact'] {
+    border-color: var(--color-primary-border);
+  }
+
+  &[data-tone='length'] {
+    margin-block-start: calc(var(--spacing) * 6);
+    border-style: dashed;
+  }
+}
+
+.text {
+  display: grid;
+  margin: 0;
+  text-align: center;
+}
+
+.name {
+  font-family: var(--font-family-mono);
+  font-weight: var(--font-weight-bold);
+}
+
+.description {
+  color: var(--color-fg-mute);
+}
+
+.picture {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+}
+
+.calendar {
+  display: grid;
+  min-inline-size: calc(var(--spacing) * 12);
+  overflow: hidden;
+  border: 1px solid var(--color-border-emphasize);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-base);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.calendarHead {
+  padding-inline: calc(var(--spacing) * 1);
+  background-color: var(--color-bg-emphasize);
+}
+
+.calendarBody {
+  padding-block: calc(var(--spacing) * 1);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
+  font-weight: var(--font-weight-bold);
+}
+
+.icon,
+.pin,
+.arrow {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon {
+  inline-size: calc(var(--spacing) * 11);
+  block-size: calc(var(--spacing) * 11);
+}
+
+.hands {
+  stroke-width: 3;
+}
+
+.labeled {
+  display: grid;
+  justify-items: center;
+}
+
+.pin {
+  inline-size: calc(var(--spacing) * 7);
+  block-size: calc(var(--spacing) * 7);
+}
+
+.arrow {
+  justify-self: center;
+  inline-size: calc(var(--spacing) * 3);
+  block-size: calc(var(--spacing) * 8);
+  margin-block: calc(var(--spacing) * 1);
+  color: var(--color-fg-mute);
+
+  &[data-to='up'] {
+    rotate: 180deg;
+  }
+
+  &[data-tone='zone'] {
+    color: var(--color-primary-fg);
+  }
+}
+
+.arrowLabel {
+  place-self: center;
+  margin: 0;
+  color: var(--color-fg-mute);
+
+  &[data-tone='zone'] {
+    color: var(--color-primary-fg);
+    font-weight: var(--font-weight-bold);
+  }
+}
+
+.length {
+  padding-inline: calc(var(--spacing) * 4);
+  border-block-end: 1px solid currentcolor;
+}
