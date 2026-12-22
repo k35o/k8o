@@ -397,9 +397,6 @@ importers:
 
   apps/main:
     dependencies:
-      '@fontsource-variable/m-plus-2':
-        specifier: 5.3.2
-        version: 5.3.2
       '@k8ordo/color-scheme':
         specifier: 'catalog:'
         version: 5.1.0(@k8ordo/field@5.1.0(typescript@7.1.2))(@k8ordo/state@5.1.0(@k8ordo/field@5.1.0(typescript@7.1.2))(@k8ordo/router@5.1.0(@k8ordo/field@5.1.0(typescript@7.1.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.3)(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.3)(react@19.3.1)(typescript@7.1.2)
@@ -1211,9 +1208,6 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
-
-  '@fontsource-variable/m-plus-2@5.3.2':
-    resolution: {integrity: sha512-WHN3mBRQfg5/zsvoarUAwnE3vuMY8Le5x7OK9D2VF+FmjOIVRj8UHbP0+J2UByjDtIBpuupPo+IDTsig8W9Kgg==}
 
   '@hono/node-server@2.1.11':
     resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
@@ -5914,8 +5908,6 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
-
-  '@fontsource-variable/m-plus-2@5.3.2': {}
 
   '@hono/node-server@2.1.11(hono@5.0.2)':
     dependencies:

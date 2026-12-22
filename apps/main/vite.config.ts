@@ -282,12 +282,7 @@ const config: UserConfigFnPromise = async ({ command, isPreview }) => {
         ? {}
         : { lightningcss: { targets: buildTargets.targets.lightningcss } }),
     },
-    build: {
-      ...(buildTargets === null ? {} : { target: buildTargets.targets.build }),
-      // CSP の font-src は 'self' だけなので、小さなフォントも data: URI に埋め込まずファイルで配る
-      assetsInlineLimit: (file) =>
-        file.endsWith('.woff2') ? false : undefined,
-    },
+    build: buildTargets === null ? {} : { target: buildTargets.targets.build },
   };
 };
 

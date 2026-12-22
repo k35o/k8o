@@ -1,10 +1,63 @@
 @import '@k8ordo/ui/styles.css';
 
+/* 範囲の重なる @font-face は、後に書いたものから順に字を探す。書体名を分けて font-family に並べると、
+   Safari が、異体字セレクタの付いたフッターの © を OS の書体で描く */
+
+/* site に無い漢字は、読書リストのように外の記事の題を並べるページだけが使うので、別のファイルにする。
+   unicode-range が無いと、M PLUS 2 に字形の無い矢印や絵文字のあるページも、字形を探すために読みに行く */
+@font-face {
+  font-family: 'M PLUS 2';
+  font-weight: 450;
+  font-display: swap;
+  src: url('./fonts/generated/kanji-450.woff2') format('woff2');
+  unicode-range: U+4E00-9FFF;
+}
+
+@font-face {
+  font-family: 'M PLUS 2';
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/generated/kanji-700.woff2') format('woff2');
+  unicode-range: U+4E00-9FFF;
+}
+
+@font-face {
+  font-family: 'M PLUS 2';
+  font-weight: 450;
+  font-display: swap;
+  src: url('./fonts/generated/site-450.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'M PLUS 2';
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/generated/site-700.woff2') format('woff2');
+}
+
+/* routes/layout.tsx が preload するので、日本語の字と分けて小さくする。unicode-range で日本語の字を
+   外さないと、日本語のファイルを読み始めるのが、このファイルに字が無いと分かってからになる */
+@font-face {
+  font-family: 'M PLUS 2';
+  font-weight: 450;
+  font-display: swap;
+  src: url('./fonts/generated/latin-450.woff2') format('woff2');
+  unicode-range: U+0-2FFF;
+}
+
+@font-face {
+  font-family: 'M PLUS 2';
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/generated/latin-700.woff2') format('woff2');
+  unicode-range: U+0-2FFF;
+}
+
 :root {
   /* 'Yu Gothic UI' は 'Yu Gothic' より前に置く（後者は本文ウェイトが細りすぎる） */
   --font-family-m-plus-2:
-    'M PLUS 2 Variable', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN',
-    'Yu Gothic UI', 'Yu Gothic', 'Noto Sans CJK JP', sans-serif;
+    'M PLUS 2', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI',
+    'Yu Gothic', 'Noto Sans CJK JP', sans-serif;
 }
 
 :root {

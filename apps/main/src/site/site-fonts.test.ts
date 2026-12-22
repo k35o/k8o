@@ -1,4 +1,11 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -119,6 +126,21 @@ describe('writeSiteFonts', () => {
         await expect(read(`${name}-700.woff2`)).resolves.toContain('太さ700');
       },
     );
+
+    it('globals.css が読むファイルを、過不足なく切り出す', async () => {
+      const css = await readFile(
+        join(import.meta.dirname, '../styles/globals.css'),
+        'utf8',
+      );
+      const { outDir, write } = await setUp();
+
+      await write();
+
+      const written = await readdir(outDir);
+      expect(
+        written.filter((name) => name.endsWith('.woff2')).toSorted(),
+      ).toStrictEqual(css.match(/(?<=fonts\/generated\/)[^']+/gu)?.toSorted());
+    });
   });
 
   describe('エッジケース', () => {

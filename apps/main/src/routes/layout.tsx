@@ -1,6 +1,4 @@
-import '@fontsource-variable/m-plus-2';
 import '@/styles/globals.css';
-import mPlus2LatinUrl from '@fontsource-variable/m-plus-2/files/m-plus-2-latin-wght-normal.woff2?url';
 import type { LayoutProps } from '@k8ordo/framework';
 import type { ReactNode } from 'react';
 import { preload } from 'react-dom';
@@ -12,6 +10,8 @@ import { RootErrorBoundary } from '@/components/site/root-error-boundary/root-er
 import { ServiceWorkerRegister } from '@/components/site/service-worker-register/service-worker-register';
 import { getBlogFeatureIds } from '@/features/blog/interface/queries';
 import { getBaselineChecks } from '@/features/browser-support/interface/queries';
+import latinRegularUrl from '@/styles/fonts/generated/latin-450.woff2?url';
+import latinBoldUrl from '@/styles/fonts/generated/latin-700.woff2?url';
 
 import styles from '../components/site/root-layout.module.css';
 
@@ -19,16 +19,15 @@ export default async function RootLayout({
   children,
 }: LayoutProps<'/'>): Promise<ReactNode> {
   const gaId = process.env['GOOGLE_ANALYTICS_ID'];
-  // どのページも描く ASCII の Latin の face だけを preload する。日本語の字は unicode-range で 100 本余りの
-  // face に分かれ、ページごとに要る face が違う。preload が無いと、初めての訪問では CSS を読んでから
-  // フォントを取りに行き、差し替えで layout-shift が出る。
+  // 英数字は OS の書体と幅が違い、描いたあとで差し替わると折り返しが変わって layout-shift が出る。
+  // preload が無いと、初めての訪問では CSS を読んでからフォントを取りに行き、最初の表示に間に合わない。
+  // 日本語の字は差し替わっても幅が変わらず、一緒に preload すると帯域を取り合って最初の表示が遅れるので、
+  // 英数字のファイルだけにする。
   // <link rel="preload"> を描くと、React がその要素とは別に同じ preload を head に書き、
   // 2 本になる。@font-face のフォントは CORS で読むので、crossOrigin が無いと別の要求になる
-  preload(mPlus2LatinUrl, {
-    as: 'font',
-    crossOrigin: 'anonymous',
-    type: 'font/woff2',
-  });
+  for (const url of [latinRegularUrl, latinBoldUrl]) {
+    preload(url, { as: 'font', crossOrigin: 'anonymous', type: 'font/woff2' });
+  }
 
   return (
     <html lang="ja">

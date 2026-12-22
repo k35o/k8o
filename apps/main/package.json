@@ -19,7 +19,6 @@
     "check:css": "better-css-modules check"
   },
   "dependencies": {
-    "@fontsource-variable/m-plus-2": "5.3.2",
     "@k8ordo/color-scheme": "catalog:",
     "@k8ordo/field": "catalog:",
     "@k8ordo/form": "catalog:",
