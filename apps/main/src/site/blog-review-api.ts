@@ -1,7 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import type { Plugin } from 'vite';
-import * as z from 'zod/mini';
 
 import {
   addReviewMessage,
@@ -12,11 +11,12 @@ import {
   removeReviewThread,
 } from '../features/blog-review/interface/review-store.ts';
 import {
+  parseMessageInput,
+  parseOpenInput,
   REVIEW_API_PATH,
   REVIEW_UPDATE_EVENT,
   ReviewError,
-  reviewMessageTextSchema,
-  reviewTargetSchema,
+  ReviewShapeError,
 } from '../features/blog-review/interface/review.ts';
 import type {
   Review,
@@ -46,21 +46,33 @@ type ReviewRequest = {
 
 type ReviewResponse = { status: number; body: unknown };
 
-const openBodySchema = z.object({
-  target: reviewTargetSchema,
-  text: reviewMessageTextSchema,
-});
-
-const messageBodySchema = z.object({ text: reviewMessageTextSchema });
+const inputOf = <T>(parse: (body: unknown) => T, body: unknown): T | null => {
+  try {
+    return parse(body);
+  } catch (error) {
+    if (error instanceof ReviewShapeError) {
+      return null;
+    }
+    throw error;
+  }
+};
 
 const SLUG = '([a-z0-9-]+)';
 const THREAD_ID = '([0-9a-f-]+)';
 
-const confirmBodySchema = z.object({
-  threadIds: z.array(
-    z.string().check(z.regex(new RegExp(`^${THREAD_ID}$`, 'u'))),
-  ),
-});
+const THREAD_ID_RE = new RegExp(`^${THREAD_ID}$`, 'u');
+
+const threadIdsOf = (body: unknown): string[] | null =>
+  typeof body === 'object' &&
+  body !== null &&
+  'threadIds' in body &&
+  Array.isArray(body.threadIds) &&
+  body.threadIds.every(
+    (id: unknown): id is string =>
+      typeof id === 'string' && THREAD_ID_RE.test(id),
+  )
+    ? body.threadIds
+    : null;
 
 const REVIEW_ROUTE = new RegExp(`^/${SLUG}$`, 'u');
 const CONFIRM_ROUTE = new RegExp(`^/${SLUG}/confirm$`, 'u');
@@ -96,10 +108,10 @@ const route = async (
     if (method !== 'POST') {
       return methodNotAllowed(method);
     }
-    const input = z.safeParse(confirmBodySchema, body);
-    return input.success
-      ? { status: 200, body: await store.confirm(slug, input.data.threadIds) }
-      : errorOf(400, '確認済みにするスレッドの形が違います');
+    const threadIds = threadIdsOf(body);
+    return threadIds === null
+      ? errorOf(400, '確認済みにするスレッドの形が違います')
+      : { status: 200, body: await store.confirm(slug, threadIds) };
   }
   const threads = THREADS_ROUTE.exec(path);
   if (threads !== null) {
@@ -107,10 +119,10 @@ const route = async (
     if (method !== 'POST') {
       return methodNotAllowed(method);
     }
-    const input = z.safeParse(openBodySchema, body);
-    return input.success
-      ? { status: 200, body: await store.open(slug, input.data) }
-      : errorOf(400, '選んだ箇所か依頼の形が違います');
+    const input = inputOf(parseOpenInput, body);
+    return input === null
+      ? errorOf(400, '選んだ箇所か依頼の形が違います')
+      : { status: 200, body: await store.open(slug, input) };
   }
   const messages = MESSAGES_ROUTE.exec(path);
   if (messages !== null) {
@@ -118,13 +130,13 @@ const route = async (
     if (method !== 'POST') {
       return methodNotAllowed(method);
     }
-    const input = z.safeParse(messageBodySchema, body);
-    return input.success
-      ? {
+    const input = inputOf(parseMessageInput, body);
+    return input === null
+      ? errorOf(400, '追記の形が違います')
+      : {
           status: 200,
-          body: await store.addMessage(slug, { threadId, ...input.data }),
-        }
-      : errorOf(400, '追記の形が違います');
+          body: await store.addMessage(slug, { threadId, ...input }),
+        };
   }
   const thread = THREAD_ROUTE.exec(path);
   if (thread !== null) {

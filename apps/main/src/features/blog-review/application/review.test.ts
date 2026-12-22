@@ -6,10 +6,13 @@ import {
   changesOf,
   confirmThreads,
   openThread,
+  parseMessageInput,
+  parseOpenInput,
   parseReview,
   parseReviewReply,
   removeThread,
   ReviewError,
+  ReviewShapeError,
 } from './review';
 import type { Review, ReviewTarget } from './review';
 
@@ -257,6 +260,60 @@ describe('parseReviewReply', () => {
   });
 });
 
+describe('parseOpenInput', () => {
+  describe('正常系', () => {
+    it('部品を選んだ依頼を読み、知らないキーは落とす', () => {
+      expect(
+        parseOpenInput({
+          target: {
+            kind: 'block',
+            label: '図',
+            text: '',
+            heading: null,
+            extra: 1,
+          },
+          text: '矢印を足して',
+          extra: 1,
+        }),
+      ).toStrictEqual({
+        target: { kind: 'block', label: '図', text: '', heading: null },
+        text: '矢印を足して',
+      });
+    });
+
+    it('4000 字ちょうどの依頼は読む', () => {
+      const text = 'あ'.repeat(4000);
+
+      expect(parseOpenInput({ target, text }).text).toBe(text);
+    });
+  });
+
+  describe('異常系', () => {
+    it('4000 字を超える依頼は読まない', () => {
+      expect(() => parseOpenInput({ target, text: 'あ'.repeat(4001) })).toThrow(
+        ReviewShapeError,
+      );
+    });
+
+    it('文字でも部品でもない箇所は読まない', () => {
+      expect(() =>
+        parseOpenInput({
+          target: { ...target, kind: 'image' },
+          text: '直して',
+        }),
+      ).toThrow(/"kind"/u);
+    });
+  });
+});
+
+describe('parseMessageInput', () => {
+  describe('異常系', () => {
+    it('空の追記は読まない', () => {
+      expect(() => parseMessageInput({ text: '' })).toThrow(ReviewShapeError);
+    });
+  });
+});
+
 describe('parseReview', () => {
   describe('正常系', () => {
     it('保存した形のまま読む', () => {
@@ -304,6 +361,27 @@ describe('parseReview', () => {
           threads: [{ id: 'thread-1', target, status: 'open', messages: [] }],
         }),
       ).toThrow(/"messages"/u);
+    });
+
+    it('時刻でない createdAt の発言は読まない', () => {
+      expect(() =>
+        parseReview({
+          threads: [
+            {
+              id: 'thread-1',
+              target,
+              status: 'open',
+              messages: [
+                {
+                  author: 'owner',
+                  text: '言い切りにしてほしい',
+                  createdAt: '昨日',
+                },
+              ],
+            },
+          ],
+        }),
+      ).toThrow(/"createdAt"/u);
     });
   });
 });

@@ -1,12 +1,13 @@
 export {
   changesOf,
+  parseMessageInput,
+  parseOpenInput,
   parseReview,
   parseReviewReply,
   REVIEW_API_PATH,
   REVIEW_UPDATE_EVENT,
   ReviewError,
-  reviewMessageTextSchema,
-  reviewTargetSchema,
+  ReviewShapeError,
 } from '../application/review.ts';
 export type {
   Review,
