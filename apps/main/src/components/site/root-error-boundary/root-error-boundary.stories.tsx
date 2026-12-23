@@ -5,6 +5,10 @@ import type { ComponentProps, FC, ReactNode } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
+import {
+  LACKING_BASELINE_CHECKS,
+  lackBaseline,
+} from '../browser-support-notice/lack-baseline-story';
 import { RootErrorBoundary } from './root-error-boundary';
 
 const REPORTS_URL = 'https://api.k8o.me/public/reports';
@@ -47,11 +51,12 @@ const meta = preview.meta({
   title: 'app/globals/root-error-boundary',
   component: RootErrorBoundary,
   // children は render で描くので、args の型を満たすためだけに置く
-  args: { children: null } satisfies Partial<
-    ComponentProps<typeof RootErrorBoundary>
-  >,
-  render: () => (
-    <RootErrorBoundary>
+  args: {
+    children: null,
+    features: [],
+  } satisfies Partial<ComponentProps<typeof RootErrorBoundary>>,
+  render: ({ features }) => (
+    <RootErrorBoundary features={features}>
       <Shell />
     </RootErrorBoundary>
   ),
@@ -75,6 +80,9 @@ export const ShellFails = meta.story({
         name: '問題が発生しました',
       }),
     ).toBeInTheDocument();
+    await expect(
+      canvas.getByText('Error: ヘッダーの描画に失敗しました'),
+    ).toBeInTheDocument();
     await expect(canvas.queryByText('ヘッダー')).not.toBeInTheDocument();
     await expect(document.title).toBe('問題が発生しました | k8o');
     await waitFor(async () => {
@@ -86,6 +94,30 @@ export const ShellFails = meta.story({
         body: { message: 'ヘッダーの描画に失敗しました' },
       },
     ]);
+  },
+});
+
+export const UnsupportedBrowser = meta.story({
+  args: { features: LACKING_BASELINE_CHECKS.features },
+  beforeEach: lackBaseline,
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole('heading', {
+        level: 1,
+        name: 'お使いのブラウザでは表示できません',
+      }),
+    ).toBeInTheDocument();
+    await expect(document.title).toBe(
+      'お使いのブラウザでは表示できません | k8o',
+    );
+    await expect(
+      canvas.queryByRole('button', { name: '再試行' }),
+    ).not.toBeInTheDocument();
+    await expect(canvas.getByText('getAllRecords()')).toBeInTheDocument();
+    await expect(canvas.getByText('27.3 以降')).toBeInTheDocument();
+    await expect(
+      canvas.getByText('Error: ヘッダーの描画に失敗しました'),
+    ).toBeInTheDocument();
   },
 });
 
@@ -104,9 +136,9 @@ export const RetryAfterRecovery = meta.story({
 });
 
 export const RecoverOnNavigation = meta.story({
-  render: () => (
+  render: ({ features }) => (
     <Navigation>
-      <RootErrorBoundary>
+      <RootErrorBoundary features={features}>
         <Shell />
       </RootErrorBoundary>
     </Navigation>

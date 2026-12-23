@@ -2,7 +2,21 @@ import type { BaselineChecks } from '@/features/browser-support/interface/querie
 
 // CSS.supports を差し替えると部品の CSS の分岐まで変わるので、描画に関わらない getAllRecords を試して外す
 export const LACKING_BASELINE_CHECKS: BaselineChecks = {
-  probeIds: ['getallrecords'],
+  features: [
+    {
+      featureId: 'getallrecords',
+      name: 'getAllRecords()',
+      support: [
+        { browser: 'chrome', version: '141' },
+        { browser: 'chrome_android', version: '141' },
+        { browser: 'edge', version: '141' },
+        { browser: 'firefox', version: '162' },
+        { browser: 'firefox_android', version: '162' },
+        { browser: 'safari', version: '27.3' },
+        { browser: 'safari_ios', version: '27.3' },
+      ],
+    },
+  ],
   recommendedVersions: {
     chrome: '159',
     edge: '159',

@@ -18,6 +18,7 @@ import styles from '../components/site/root-layout.module.css';
 export default async function RootLayout({
   children,
 }: LayoutProps<'/'>): Promise<ReactNode> {
+  const baselineChecks = await getBaselineChecks(await getBlogFeatureIds());
   const gaId = process.env['GOOGLE_ANALYTICS_ID'];
   // 英数字は OS の書体と幅が違い、描いたあとで差し替わると折り返しが変わって layout-shift が出る。
   // preload が無いと、初めての訪問では CSS を読んでからフォントを取りに行き、最初の表示に間に合わない。
@@ -62,10 +63,8 @@ export default async function RootLayout({
         />
       </head>
       <body className={styles.body}>
-        <RootErrorBoundary>
-          <GlobalLayout
-            baselineChecks={await getBaselineChecks(await getBlogFeatureIds())}
-          >
+        <RootErrorBoundary features={baselineChecks.features}>
+          <GlobalLayout baselineChecks={baselineChecks}>
             {/* ページを移っても縦書きの切り替えを保つため、/blog の layout ではなくルートに置く */}
             <WritingModeProvider>{children}</WritingModeProvider>
           </GlobalLayout>

@@ -15,7 +15,7 @@ import { Header } from './header/header';
 import styles from './global-layout.module.css';
 
 const NO_BASELINE_CHECKS: BaselineChecks = {
-  probeIds: [],
+  features: [],
   recommendedVersions: {},
 };
 
@@ -40,7 +40,7 @@ export const GlobalLayout: FC<{
     </a>
     <Background />
     <BrowserSupportNotice
-      probeIds={baselineChecks.probeIds}
+      probeIds={baselineChecks.features.map(({ featureId }) => featureId)}
       recommendedVersions={baselineChecks.recommendedVersions}
     />
     <Header>
