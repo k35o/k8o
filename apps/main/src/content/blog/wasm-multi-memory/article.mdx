@@ -1,0 +1,209 @@
+---
+title: 'Multi-memoryでWebAssemblyのメモリを分ける'
+description: 'Multi-memoryは、1つのWebAssemblyモジュールで複数のメモリを使えるようにする機能です。外に見せないメモリを持ったり、別のモジュールのメモリから直接コピーしたりできます。Baseline 2026で使えます。'
+createdAt: 2026-12-23
+updatedAt: 2026-12-23
+featureIds:
+  - wasm-multi-memory
+---
+
+# Multi-memoryでWebAssemblyのメモリを分ける
+
+<BrowserSupportStatus featureId="wasm-multi-memory" />
+
+## はじめに
+
+Multi-memoryは、1つのWebAssemblyモジュールで複数のメモリを使えるようにする機能です。Safari 27.3が対応して、Baseline 2026に入りました。
+
+WebAssemblyのメモリは、WebAssemblyの命令で読み書きする連続したバイト列です。エクスポートすると、JavaScriptからも`ArrayBuffer`として読み書きできます。これまでは、1つのモジュールが持てるメモリは1つまででした。そのため、JavaScriptとやり取りするデータと外に見せたくないデータを、同じメモリに置いていました。別のモジュールのメモリにあるデータは、JavaScriptでコピーして受け取っていました。
+
+Multi-memoryを使うのは、JavaScriptに見せるメモリと見せないメモリを分けるときや、別のモジュールのメモリからWebAssemblyの中で直接コピーするときです。データが1つのメモリに収まり、分ける理由も無いときは、今までどおりメモリを1つだけ使います。
+
+次のコードは、`input`と`heap`の2つのメモリを持つモジュールを読み込み、`input`に書いた3バイトを`heap`へコピーします。
+
+```js
+// 次の節に載せるWebAssemblyのコードを変換したバイト列
+const bytes = new Uint8Array([
+  0, 97, 115, 109, 1, 0, 0, 0, 1, 12, 2, 96, 3, 127, 127, 127, 0, 96, 1, 127, 1,
+  127, 3, 3, 2, 0, 1, 5, 5, 2, 0, 1, 0, 1, 7, 30, 4, 5, 105, 110, 112, 117, 116,
+  2, 0, 4, 104, 101, 97, 112, 2, 1, 4, 99, 111, 112, 121, 0, 0, 4, 108, 111, 97,
+  100, 0, 1, 10, 23, 2, 12, 0, 32, 0, 32, 1, 32, 2, 252, 10, 1, 0, 11, 8, 0, 32,
+  0, 45, 64, 1, 0, 11,
+]);
+
+const { instance } = await WebAssembly.instantiate(bytes);
+const { input, heap, copy, load } = instance.exports;
+
+// JavaScriptからinputの0番地に3バイト書く
+new Uint8Array(input.buffer).set([1, 2, 3]);
+
+// inputの0番地から3バイトを、heapの8番地へコピーする
+copy(8, 0, 3);
+
+// heapの8番地から1バイトずつ取り出す
+console.log(load(8), load(9), load(10)); // 1 2 3
+
+// inputの8番地には何も書かれていない
+console.log(new Uint8Array(input.buffer)[8]); // 0
+```
+
+ブラウザのコンソールには`1 2 3`と`0`が出ます。同じ8番地でも、`heap`にはコピーした値があり、`input`は`0`のままです。番地はメモリごとに独立しています。JavaScriptに新しいAPIは無く、モジュールから`WebAssembly.Memory`が2つエクスポートされるだけです。
+
+## 命令にメモリの番号を書く
+
+モジュールの中のメモリには、並んだ順に0、1、2と番号が付きます。先に並ぶのはインポートしたメモリで、モジュールの中で宣言したメモリはその後ろです。メモリに触る命令には、どのメモリに触るかをこの番号で書きます。
+
+冒頭のバイト列は、WebAssemblyのテキスト形式の[WAT](/blog/wasm-branch-hinting)で書いた次のコードを変換したものです。WATでは番号の代わりに`$input`のような名前を書けて、変換すると番号になります。命令に渡す値は、`local.get`で先に並べておきます。
+
+```wasm
+// [!og]
+(module
+  // [!callout: 先に宣言したinputが番号0、次のheapが番号1になる]
+  (memory $input (export "input") 1)
+  (memory $heap (export "heap") 1)
+
+  (func (export "copy") (param $to i32) (param $from i32) (param $size i32)
+    local.get $to
+    local.get $from
+    local.get $size
+    // [!hl]
+    // [!callout: コピー先、コピー元の順に書く。番号で書くとmemory.copy 1 0]
+    memory.copy $heap $input)
+
+  (func (export "load") (param $addr i32) (result i32)
+    local.get $addr
+    // [!hl]
+    i32.load8_u $heap))
+```
+
+番号も名前も省いた命令は番号0のメモリに触るので、メモリが1つだけの既存のモジュールはそのまま動きます。番号は命令に書き込む値なので、引数や変数では渡せません。触るメモリを実行中に切り替えるときは、メモリごとに命令を書いて分岐します。
+
+メモリの宣言の最後にある`1`は最初の大きさで、1ページ（64KiB）を表します。大きさはメモリごとに別で、片方だけを拡張できます。拡張すると、そのメモリから作ってあった`Uint8Array`は長さが0になって使えなくなりますが、もう片方のメモリから作ったものはそのまま使えます。
+
+```js
+// 冒頭のコードの続き
+const inputView = new Uint8Array(input.buffer);
+const heapView = new Uint8Array(heap.buffer);
+
+// heapだけを1ページ拡張する
+heap.grow(1);
+
+console.log(heapView.length); // 0
+console.log(inputView.length); // 65536
+```
+
+大きさが変わらないデータを、拡張するメモリとは別のメモリに置けば、`Uint8Array`を作り直さずに使い続けられます。
+
+アドレスが32ビットのメモリは1つ4GiBまでですが、上限はメモリごとに数えるので、合計では4GiBを超えられます。4GiBを超えるデータを1つのメモリに置くときは、アドレスを64ビットにする[Memory64](/blog/wasm-memory64)を使います。
+
+## JavaScriptに見せないメモリを持つ
+
+入出力に使うメモリだけをエクスポートし、内部の状態はエクスポートしないメモリに置きます。エクスポートしていないメモリは、JavaScriptから直接読み書きできません。
+
+```wasm title="private.wat"
+(module
+  (memory $public (export "public") 1)
+  // [!hl]
+  // [!callout: exportを付けていないので、JavaScriptからは見えない]
+  (memory $private 1)
+  (data (memory $private) (i32.const 0) "\2a")
+
+  (func (export "fill") (param $addr i32) (param $size i32)
+    local.get $addr
+    i32.const 255
+    local.get $size
+    memory.fill $public)
+
+  (func (export "peek") (result i32)
+    i32.const 0
+    i32.load8_u $private))
+```
+
+`$private`の0番地には、`data`で42（16進で`2a`）を書いてあります。`fill()`は`$public`の指定した範囲を255で埋める関数で、`peek()`は`$private`の0番地を取り出す関数です。
+
+```js
+const { instance: guarded } = await WebAssembly.instantiateStreaming(
+  fetch('private.wasm'),
+);
+const { fill, peek } = guarded.exports;
+
+// $privateはエクスポートに出てこない
+console.log(Object.keys(guarded.exports)); // ['public', 'fill', 'peek']
+
+// $publicを端から端まで埋めても、$privateの値は変わらない
+fill(0, 65536);
+console.log(peek()); // 42
+
+// $publicの大きさを1バイトでも超えるとエラーになる
+fill(0, 65537);
+// Chrome: RuntimeError: memory access out of bounds
+```
+
+メモリが1つのモジュールでは、アドレスの計算を1か所間違えるだけで、隠したいデータまで上書きできてしまいます。メモリを分ければ、`fill()`にどんなアドレスと長さを渡しても、書き込めるのは`$public`の範囲だけです。
+
+## 別のモジュールのメモリから直接コピーする
+
+別のモジュールからデータを受け取るときは、相手のメモリをインポートし、自分のメモリへ`memory.copy`でコピーします。次の`producer.wat`は、16番地に`hello`を書いたメモリをエクスポートします。
+
+```wasm title="producer.wat"
+(module
+  (memory (export "memory") 1)
+  (data (i32.const 16) "hello"))
+```
+
+`consumer.wat`は、そのメモリをインポートし、自分のメモリも1つ持ちます。
+
+```wasm title="consumer.wat"
+(module
+  // [!callout: インポートしたメモリが番号0、自分のメモリが番号1になる]
+  (import "producer" "memory" (memory $producer 1))
+  (memory $own (export "memory") 1)
+
+  (func (export "take") (param $to i32) (param $from i32) (param $size i32)
+    local.get $to
+    local.get $from
+    local.get $size
+    // [!hl]
+    memory.copy $own $producer))
+```
+
+JavaScriptは、`consumer`のインスタンスを作るときに`producer`のメモリを渡します。
+
+```js
+const { instance: producer } = await WebAssembly.instantiateStreaming(
+  fetch('producer.wasm'),
+);
+const { instance: consumer } = await WebAssembly.instantiateStreaming(
+  fetch('consumer.wasm'),
+  // [!hl]
+  { producer: { memory: producer.exports.memory } },
+);
+
+// producerの16番地から5バイトを、consumerの0番地へコピーする
+consumer.exports.take(0, 16, 5);
+
+const received = new Uint8Array(consumer.exports.memory.buffer, 0, 5);
+console.log(new TextDecoder().decode(received)); // hello
+```
+
+コピーは`memory.copy`の1命令で終わり、データはJavaScriptを通りません。
+
+## よく触るメモリを番号0にする
+
+2つめ以降のメモリは番号0のメモリより遅くなることがあるので、いちばん頻繁に触るメモリを番号0にします。`consumer.wat`のようにほかのメモリをインポートするときは、自分のメモリもJavaScriptで作って先にインポートすれば、番号0にできます。
+
+64MiBのメモリを1バイトずつ読んで合計する処理を、同じモジュールの番号0と番号1のメモリで比べました。手元のMacでは、番号1のほうがSafariで10%から16%、Chromeで約4%遅く、Firefoxでは差がありませんでした。番号0の速さは、メモリが1つだけのモジュールと変わりませんでした。
+
+[Multi-memoryの提案](https://github.com/WebAssembly/multi-memory/blob/main/proposals/multi-memory/Overview.md#implementation)によると、エンジンはメモリの先頭アドレスを専用のレジスタに入れておくことが多く、番号0のメモリではこの最適化を続けられます。ほかのメモリでは、たいてい先頭アドレスを取り出す手間が1段増えます。
+
+## ツールの対応
+
+主なツールの対応は次のとおりです。
+
+- wat2wasm（wabt）：1.0.42からは、複数のメモリを持つWATをそのまま変換できます。それより前の版では`--enable-multi-memory`を付けます
+- wasm-merge（Binaryen）：複数のwasmを1つに結合します。それぞれのメモリは別のまま残るので、`--enable-multimemory`を付けて実行します
+- Rust：[`core::arch::wasm32`](https://doc.rust-lang.org/core/arch/wasm32/fn.memory_grow.html)の`memory_grow`と`memory_size`はメモリの番号を受け取りますが、今は0しか渡せません
+
+## おわりに
+
+Multi-memoryを使うと、JavaScriptに触られたくないデータをエクスポートしないメモリに分けて置けます。モジュールの間でJavaScriptが受け持っていたコピーは、`memory.copy`の1命令に置き換えられます。
