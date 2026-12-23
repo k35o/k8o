@@ -188,9 +188,11 @@ jobs:
         run: pnpm -F @repo/database migrate
 
       # main のビルドは DB の active のデータセットからターゲットを決めるが、それを取り込む cron は本番の
-      # DB にしか書かないので、preview の DB にはここで取り込む
+      # DB にしか書かないので、preview の DB にはここで取り込む。失敗しても、前に取り込んだデータがあれば
+      # ビルドできるので止めない。データが無ければ、次のビルドが止まる
       - name: Sync browser support data to preview k8o DB
         if: ${{ env.DEPLOY_TARGET == 'preview' && matrix.app == 'main' }}
+        continue-on-error: true
         env:
           K8O_TURSO_DATABASE_URL: ${{ secrets.K8O_TURSO_DATABASE_URL }}
           K8O_TURSO_AUTH_TOKEN: ${{ secrets.K8O_TURSO_AUTH_TOKEN }}
