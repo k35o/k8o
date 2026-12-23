@@ -2,9 +2,10 @@
 title: 'Navigation APIでSPAのルーティングを実装する'
 description: 'Navigation APIは、リンクのクリックやフォーム送信、戻る・進むをnavigateイベント1つで受け取り、intercept()でSPAの画面遷移に置き換えるAPIです。History APIとの違いと、履歴の扱いを説明します。'
 createdAt: 2026-03-03
-updatedAt: 2026-11-09
+updatedAt: 2026-12-23
 featureIds:
   - navigation
+  - navigation-precommit-handlers
 ---
 
 
@@ -186,6 +187,81 @@ import { Link } from 'react-router';
 <a href="/about">About</a>
 ```
 
+## precommitHandlerでURLが変わる前に処理を挟む
+
+<BrowserSupportStatus featureId="navigation-precommit-handlers" />
+
+`handler`が呼ばれるのは、URLが遷移先に変わったあとです。URLが変わる前に処理を挟むには、`intercept()`に`precommitHandler`を渡します。返したPromiseが解決するまで、URLは前のページのままです。
+
+次のコードは、ログインしていない人が`/mypage`を開こうとしたときに、行き先を`/login`に差し替えます。差し替えには、引数で受け取る`controller`の`redirect()`を使います。
+
+```js
+navigation.addEventListener('navigate', (event) => {
+  if (!event.canIntercept) return;
+
+  event.intercept({
+    async precommitHandler(controller) {
+      const { pathname } = new URL(event.destination.url);
+      if (pathname === '/mypage' && !(await isLoggedIn())) {
+        controller.redirect('/login');
+      }
+    },
+    handler() {
+      renderPage(location.pathname);
+    },
+  });
+});
+```
+
+`/`で`/mypage`へのリンクを押した場合、`precommitHandler`が動いているあいだはまだ遷移前で、URLは`/`のままです。ここで`redirect()`を呼ぶと、`/mypage`への遷移が`/login`への遷移に変わります。履歴では`/`の次に`/login`が加わり、`/mypage`は残りません。
+
+`redirect()`を使えるのは、リンクなどで新しいページへ移るときだけです。戻るときや進むときに呼ぶと、`InvalidStateError`を投げます。上のコードのままだと、ログアウトしたあとに戻るボタンで`/mypage`へ戻ろうとしても、遷移が取りやめになって何も起きません。
+
+Chromeでは、`precommitHandler`を渡しただけで`intercept()`がエラーを投げることもあります。ページを読み込み直してから、何も操作せずに戻るボタンを押したときです。URLだけが変わり、画面は前のまま残ります。
+
+そこで、`precommitHandler`を渡すのは新しいページへ移るときだけにし、戻ったときや進んだときは`handler`でログインを確認します。
+
+```js
+const options = {
+  async handler() {
+    // 戻ったときや進んだときは、ここで確認する
+    if (location.pathname === '/mypage' && !(await isLoggedIn())) {
+      navigation.navigate('/login', { history: 'replace' });
+      return;
+    }
+    renderPage(location.pathname);
+  },
+};
+
+// 新しいページへ移るときだけ渡す
+if (event.navigationType === 'push' || event.navigationType === 'replace') {
+  options.precommitHandler = async (controller) => {
+    // ログインしていなければredirect()を呼ぶ
+  };
+}
+
+event.intercept(options);
+```
+
+`handler`から`/login`へ移るときは、`history: 'replace'`を付けて履歴の`/mypage`を`/login`に置き換えます。付けないと`/mypage`が履歴に残り、`/login`で戻るボタンを押しても、また`/login`へ送られるからです。
+
+`navigate`イベントで確認できるのは、すでに開いているページから移るときだけです。`/mypage`のURLを直接開いたときや再読み込みボタンを押したときは、イベントが起きずにページが最初から読み込まれます。そのときのために、ページを読み込んだときの処理でもログインを確認します。
+
+データを取得できてから画面を移すときにも、`precommitHandler`を使えます。上のコードの`options.precommitHandler`を次の関数に替えると、記事を取得できたときだけURLが変わります。取得に失敗してエラーを投げると、遷移は取りやめになり、URLも履歴も変わりません。取得した記事は、`controller.addHandler()`に渡した関数で、URLが変わったあとに表示します。
+
+```js
+options.precommitHandler = async (controller) => {
+  const response = await fetch(event.destination.url, {
+    signal: event.signal,
+  });
+  if (!response.ok) throw new Error('記事を取得できませんでした');
+  const article = await response.json();
+
+  // URLが変わったあとに呼ばれる
+  controller.addHandler(() => renderArticle(article));
+};
+```
+
 ## 履歴エントリの管理
 
 History APIでは`history.length`で履歴の長さは取れましたが、個々のエントリのURLや状態を読む手段はありませんでした。Navigation APIでは、`navigation.currentEntry`で現在のエントリを、`navigation.entries()`で同じオリジンの履歴エントリを`NavigationHistoryEntry`の配列として取れます。
@@ -244,6 +320,6 @@ navigation.updateCurrentEntry({
 
 ## おわりに
 
-Navigation APIでは、素の`<a>`やフォーム、戻るボタンと進むボタンまでの遷移を`navigate`イベント1つで受け取り、`intercept()`でSPAの遷移にできます。`entries()`で履歴を読み、`state`と`info`で状態を渡せるので、SPAのルーティングに要るものがブラウザの機能でそろいます。
+Navigation APIでは、素の`<a>`やフォーム、戻るボタンと進むボタンまでの遷移を`navigate`イベント1つで受け取り、`intercept()`でSPAの遷移にできます。ログインの確認のような、URLが変わる前の処理も`precommitHandler`で挟めます。`entries()`で履歴を読み、`state`と`info`で状態を渡せるので、SPAのルーティングに要るものがブラウザの機能でそろいます。
 
 Navigation APIを使ったルーターの実装を読むなら、React向けに作られた[FunStack Router](https://github.com/uhyo/funstack-router)のコードがおすすめです。今はルーティングに要る最小限の機能に絞って作られているので、Navigation APIの各機能がルーターとしてどう組み立てられているかを読み取りやすいです。
