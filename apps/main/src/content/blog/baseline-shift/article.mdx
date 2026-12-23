@@ -2,9 +2,10 @@
 title: 'baseline-shiftでSVGの文字を上付き・下付きにする'
 description: 'baseline-shiftは、文字のベースラインを上下にずらすCSSプロパティです。SVGのtextの中で化学式や単位の数字を上付き・下付きにする書き方と、subとsuperでずれる量のブラウザごとの違いを説明します。'
 createdAt: 2026-05-23
-updatedAt: 2026-11-09
+updatedAt: 2026-12-23
 featureIds:
   - baseline-shift
+  - alignment-baseline
 ---
 
 # baseline-shiftでSVGの文字を上付き・下付きにする
@@ -142,6 +143,39 @@ text .note {
   baseline-shift: 0.3em;
 }
 ```
+
+## alignment-baselineとdominant-baseline
+
+<BrowserSupportStatus featureId="alignment-baseline" />
+
+`alignment-baseline`は、文字のどの高さを基準の線に合わせるかを選ぶプロパティです。SVGの`<text>`に`central`を指定すると、文字の足元ではなく中央が`y`の位置に来ます。
+
+Baseline 2026に入っていますが、3つのブラウザで揃って効く使い方はまだありません。SVGのテキストで位置が変わるのはChromeとSafariだけで、HTMLのインライン要素で変わるのはFirefoxだけです。`@supports`はどのブラウザでも真になるので、効かないブラウザを見分けることもできません。
+
+円の中に番号を入れるときのように、文字の中央を`y`に合わせたいときは、`<text>`に`dominant-baseline`を指定します。
+
+```html
+<svg viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" />
+  <text x="50" y="50" font-size="40" text-anchor="middle">8</text>
+</svg>
+```
+
+```css selected
+/* Firefoxでは位置が変わらない */
+text {
+  alignment-baseline: central;
+}
+
+/* 3つのブラウザで効く */
+text {
+  dominant-baseline: central;
+}
+```
+
+`dominant-baseline: middle`は小文字の`x`の高さの半分を中央とみなすので、数字や漢字は円の中心より上に寄ります。`central`の方が中心に近く、残るずれの大きさはフォントで変わります。
+
+HTMLの文章では、`vertical-align: middle`を使います。
 
 ## おわりに
 
