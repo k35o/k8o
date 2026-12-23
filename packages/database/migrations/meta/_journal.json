@@ -974,6 +974,13 @@
       "when": 1797756701256,
       "tag": "0138_temporal_article",
       "breakpoints": true
+    },
+    {
+      "idx": 139,
+      "version": "6",
+      "when": 1797992896732,
+      "tag": "0139_wasm_multi_memory_article",
+      "breakpoints": true
     }
   ]
 }
