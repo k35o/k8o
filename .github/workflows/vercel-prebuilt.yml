@@ -187,6 +187,17 @@ jobs:
           K8O_TURSO_AUTH_TOKEN: ${{ secrets.K8O_TURSO_AUTH_TOKEN }}
         run: pnpm -F @repo/database migrate
 
+      # main のビルドは DB の active のデータセットからターゲットを決めるが、それを取り込む cron は本番の
+      # DB にしか書かないので、preview の DB にはここで取り込む。失敗しても、前に取り込んだデータがあれば
+      # ビルドできるので止めない。データが無ければ、次のビルドが止まる
+      - name: Sync browser support data to preview k8o DB
+        if: ${{ env.DEPLOY_TARGET == 'preview' && matrix.app == 'main' }}
+        continue-on-error: true
+        env:
+          K8O_TURSO_DATABASE_URL: ${{ secrets.K8O_TURSO_DATABASE_URL }}
+          K8O_TURSO_AUTH_TOKEN: ${{ secrets.K8O_TURSO_AUTH_TOKEN }}
+        run: pnpm -F @repo/api sync:browser-support
+
       # DB の接続情報は Vercel から pull せず、Environment の secrets から渡す（ambient な環境変数は
       # pull された .env より優先される）。本番のトークンは sensitive で pull できず、main は実行時に DB を
       # 読まないので Vercel に置いていない。ビルドは依存のコードも動かすので、アプリがビルドで読む DB の

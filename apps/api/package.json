@@ -17,6 +17,7 @@
     "dev": "portless",
     "dev:app": "NODE_ENV=development node --watch --env-file-if-exists=.env.local src/dev.ts",
     "build": "vp pack",
+    "sync:browser-support": "node scripts/sync-browser-support.ts",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
