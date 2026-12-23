@@ -54,10 +54,10 @@ describe('groupBlogsByYear', () => {
       expect(result[0]?.year).toBe(2024);
     });
 
-    it('年境界をまたぐ記事を別グループに分けるべき（TZ=UTC 前提）', () => {
+    it('年境界をまたぐ記事を、日本時間の年で分けるべき', () => {
       const blogs: BlogSummary[] = [
-        createBlog(1, '2025-01-01T00:00:00.000Z'),
-        createBlog(2, '2024-12-31T00:00:00.000Z'),
+        createBlog(1, '2024-12-31T15:00:00.000Z'),
+        createBlog(2, '2024-12-31T14:59:59.999Z'),
       ];
       const result = groupBlogsByYear(blogs);
       expect(result.map((g) => g.year)).toStrictEqual([2025, 2024]);
