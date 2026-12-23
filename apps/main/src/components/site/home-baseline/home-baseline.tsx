@@ -3,7 +3,7 @@
 import { href } from '@k8ordo/framework';
 import { Badge } from '@k8ordo/ui';
 import { BookTextIcon, ShieldCheckIcon } from '@k8ordo/ui/icons';
-import { formatDate } from '@repo/date';
+import { dateInJapan, formatDate } from '@repo/date';
 import { use } from 'react';
 import type { FC } from 'react';
 
@@ -61,7 +61,7 @@ export const HomeBaseline: FC<{
     return null;
   }
   const days = Map.groupBy(changes.slice(0, CHANGE_COUNT), ({ changedAt }) =>
-    formatDate(new Date(changedAt), 'yyyy-MM-dd'),
+    dateInJapan(changedAt).toString(),
   );
   return (
     <HomePanel
@@ -72,7 +72,7 @@ export const HomeBaseline: FC<{
         <div className={styles.day} key={date}>
           <h3 className={styles.date}>
             <time dateTime={date}>
-              {formatDate(new Date(`${date}T00:00:00+09:00`), 'M月d日')}
+              {formatDate(Temporal.PlainDate.from(date), 'M月d日')}
             </time>
           </h3>
           <ul className={styles.changes}>

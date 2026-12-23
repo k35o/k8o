@@ -1,97 +1,113 @@
-const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'] as const;
+const WEEKDAYS = ['月', '火', '水', '木', '金', '土', '日'] as const;
+
+// 実行環境のタイムゾーンに任せると、サーバー（UTC）とブラウザで日付がずれて hydration mismatch を起こす
+const TIME_ZONE = 'Asia/Tokyo';
+
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/u;
 
 const pad2 = (n: number): string => String(n).padStart(2, '0');
 
-// 実行環境のローカルTZに依存すると、サーバー(UTC)描画とクライアント描画で日付/時刻が
-// ずれ、date-only 値では表示日が1日ずれたり hydration mismatch を起こす。閲覧者の
-// TZ に関わらず一定の表示にするため、既定で日本時間に固定して整形する。
-const DEFAULT_TIME_ZONE = 'Asia/Tokyo';
+/**
+ * 時刻を日本時間の日付にする。日付だけの文字列（yyyy-MM-dd）は、その日付のまま返す。
+ * オフセットの無い時刻のように、どの時点か決まらない文字列は RangeError を投げる
+ */
+export const dateInJapan = (
+  at: Temporal.Instant | string,
+): Temporal.PlainDate => {
+  if (typeof at === 'string' && DATE_ONLY.test(at)) {
+    return Temporal.PlainDate.from(at);
+  }
+  return Temporal.Instant.from(at).toZonedDateTimeISO(TIME_ZONE).toPlainDate();
+};
 
+/** 日付（yyyy-MM-dd）が日本時間で始まる時点を返す */
+export const startOfDayInJapan = (date: string): Temporal.Instant =>
+  Temporal.PlainDate.from(date).toZonedDateTime(TIME_ZONE).toInstant();
+
+/** 日付を yyyy・MM・M・dd・d・E（曜日）の書式で整形する */
 export const formatDate = (
-  date: Date,
+  date: Temporal.PlainDate,
   formatStr = 'yyyy年M月d日(E)',
-  timeZone = DEFAULT_TIME_ZONE,
 ): string => {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: 'numeric',
-    hourCycle: 'h23',
-  }).formatToParts(date);
-  const lookup = (type: Intl.DateTimeFormatPartTypes): number =>
-    Number(parts.find((part) => part.type === type)?.value ?? '0');
-
-  const year = lookup('year');
-  const month = lookup('month');
-  const day = lookup('day');
-  // 指定TZの暦日から曜日を得る（UTC で同じ暦日を作り getUTCDay で参照する）。
-  const weekday =
-    WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
-
   const replacements: Record<string, string> = {
-    yyyy: String(year),
-    MM: pad2(month),
-    M: String(month),
-    dd: pad2(day),
-    d: String(day),
-    HH: pad2(lookup('hour')),
-    mm: pad2(lookup('minute')),
-    E: weekday ?? '',
+    yyyy: String(date.year),
+    MM: pad2(date.month),
+    M: String(date.month),
+    dd: pad2(date.day),
+    d: String(date.day),
+    E: WEEKDAYS[date.dayOfWeek - 1] ?? '',
   };
 
   return formatStr.replaceAll(
-    /yyyy|MM|dd|HH|mm|M|d|E/gu,
+    /yyyy|MM|dd|M|d|E/gu,
     (token) => replacements[token] ?? token,
   );
 };
 
 if (import.meta.vitest) {
-  const { expect, it, vi } = import.meta.vitest;
-  it('日付をデフォルト設定でフォーマットする', () => {
-    const expected = '2022年1月1日(土)';
-    vi.useFakeTimers();
-    vi.setSystemTime('2022-01-01T00:00:00Z');
+  const { describe, expect, it } = import.meta.vitest;
 
-    const result = formatDate(new Date());
+  describe('dateInJapan', () => {
+    it('時刻を日本時間の日付にする', () => {
+      expect(dateInJapan('2025-12-31T14:59:59.999Z').toString()).toBe(
+        '2025-12-31',
+      );
+      expect(dateInJapan('2025-12-31T15:00:00.000Z').toString()).toBe(
+        '2026-01-01',
+      );
+    });
 
-    expect(result).toBe(expected);
+    it('Instant も受け取る', () => {
+      expect(
+        dateInJapan(Temporal.Instant.from('2025-12-31T15:00:00Z')).toString(),
+      ).toBe('2026-01-01');
+    });
+
+    it('記事の frontmatter にある、空白区切りで時だけのオフセットの時刻を読む', () => {
+      expect(dateInJapan('2025-05-24 14:00:00.000000+00').toString()).toBe(
+        '2025-05-24',
+      );
+    });
+
+    it('日付だけの文字列は、その日付のまま返す', () => {
+      expect(dateInJapan('2025-03-17').toString()).toBe('2025-03-17');
+    });
+
+    it('オフセットの無い時刻と、日付として読めない文字列は投げる', () => {
+      expect(() => dateInJapan('2025-03-17T00:00:00')).toThrow(RangeError);
+      expect(() => dateInJapan('2025-02-30')).toThrow(RangeError);
+      expect(() => dateInJapan('3/17')).toThrow(RangeError);
+    });
   });
 
-  it('日付をフォーマットする', () => {
-    const expected = '2022年1月1日';
-    vi.useFakeTimers();
-    vi.setSystemTime('2022-01-01T00:00:00Z');
-
-    const result = formatDate(new Date(), 'yyyy年M月d日');
-
-    expect(result).toBe(expected);
+  describe('startOfDayInJapan', () => {
+    it('日本時間の 0 時を返す', () => {
+      expect(startOfDayInJapan('2026-01-01').toString()).toBe(
+        '2025-12-31T15:00:00Z',
+      );
+    });
   });
 
-  it('ゼロ埋め・時刻付きのフォーマットに対応する（既定は日本時間）', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime('2022-03-05T09:08:00Z');
+  describe('formatDate', () => {
+    it('書式を渡さなければ、曜日まで出す', () => {
+      expect(formatDate(Temporal.PlainDate.from('2022-01-01'))).toBe(
+        '2022年1月1日(土)',
+      );
+    });
 
-    // 09:08 UTC は JST では 18:08
-    expect(formatDate(new Date(), 'yyyy/MM/dd HH:mm')).toBe('2022/03/05 18:08');
-    expect(formatDate(new Date(), 'M/d')).toBe('3/5');
-    expect(formatDate(new Date(), 'yyyy')).toBe('2022');
-  });
+    it('月曜から日曜までの曜日を出す', () => {
+      const monday = Temporal.PlainDate.from('2026-12-21');
+      expect(
+        Array.from({ length: 7 }, (_, days) =>
+          formatDate(monday.add({ days }), 'E'),
+        ).join(''),
+      ).toBe('月火水木金土日');
+    });
 
-  it('date-only 値が閲覧TZに関わらず日付をずらさない', () => {
-    // UTC 深夜として解釈される date-only 文字列でも、JST 固定なら同じ暦日で表示される
-    expect(formatDate(new Date('2025-03-17'), 'yyyy/MM/dd')).toBe('2025/03/17');
-  });
-
-  it('timeZone を明示指定できる', () => {
-    const instant = new Date('2022-03-05T09:08:00Z');
-    expect(formatDate(instant, 'yyyy/MM/dd HH:mm', 'UTC')).toBe(
-      '2022/03/05 09:08',
-    );
-    expect(formatDate(instant, 'yyyy/MM/dd HH:mm', 'Asia/Tokyo')).toBe(
-      '2022/03/05 18:08',
-    );
+    it('ゼロ埋めの有無を書き分ける', () => {
+      const date = Temporal.PlainDate.from('2022-03-05');
+      expect(formatDate(date, 'yyyy/MM/dd')).toBe('2022/03/05');
+      expect(formatDate(date, 'M月d日')).toBe('3月5日');
+    });
   });
 }

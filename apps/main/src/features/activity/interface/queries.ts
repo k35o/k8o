@@ -23,7 +23,12 @@ export const getActivity = async (
     getTalks(),
     loadReleases(releaseSources),
   ]);
-  return buildActivityFeed({ blogs, talks, releases, now: new Date() });
+  return buildActivityFeed({
+    blogs,
+    talks,
+    releases,
+    now: Temporal.Now.instant(),
+  });
 };
 
 // npm のパッケージの名前ごとの、最後に公開された版

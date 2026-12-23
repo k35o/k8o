@@ -1,7 +1,7 @@
 'use client';
 
 import { Anchor, Stack } from '@k8ordo/ui';
-import { formatDate } from '@repo/date';
+import { dateInJapan, formatDate } from '@repo/date';
 import type { FC } from 'react';
 
 import { BrowserOnly } from '@/components/site/browser-only/browser-only';
@@ -49,7 +49,7 @@ export const BrowserSupportLive: FC<{
           blogMap={blogMap}
           currentYear={latestYear}
           features={features}
-          nowMs={Date.parse(generatedAt)}
+          generatedAt={generatedAt}
         />
       </BrowserOnly>
       {/* データ基準の常時表示は鮮度の計器を兼ねる: 更新が止まればここの日付が
@@ -62,8 +62,8 @@ export const BrowserSupportLive: FC<{
         >
           web-features
         </Anchor>{' '}
-        v{dataset.upstreamVersion}（{formatDate(new Date(dataset.ingestedAt))}{' '}
-        取得）
+        v{dataset.upstreamVersion}（
+        {formatDate(dateInJapan(dataset.ingestedAt))} 取得）
       </p>
     </Stack>
   );

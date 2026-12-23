@@ -1,7 +1,7 @@
 'use client';
 
 import { ExternalLinkIcon } from '@k8ordo/ui/icons';
-import { formatDate } from '@repo/date';
+import { dateInJapan, formatDate } from '@repo/date';
 import { memo, useState } from 'react';
 import type { FC } from 'react';
 
@@ -71,7 +71,7 @@ export const ReadingRow: FC<{
         <p className={styles.meta}>
           {article.sourceTitle}
           {showsDate &&
-            `・${formatDate(new Date(article.publishedAt), 'yyyy年M月d日')}`}
+            `・${formatDate(dateInJapan(article.publishedAt), 'yyyy年M月d日')}`}
         </p>
       </div>
       {article.imageUrl !== null && <Thumbnail src={article.imageUrl} />}

@@ -1,4 +1,5 @@
 import { mapWithConcurrency } from '../../../shared/async/map-with-concurrency.ts';
+import { toTimestamp } from '../../../shared/time/to-timestamp.ts';
 import { summarizeArticle } from '../infrastructure/article-summarizer.ts';
 import {
   findSummaryTargets,
@@ -33,7 +34,7 @@ export async function summarizeArticles(
   deadline: number,
 ): Promise<SummarizeResult> {
   const targets = await findSummaryTargets(
-    readingWindowStart(Date.now()).toISOString(),
+    toTimestamp(readingWindowStart(Temporal.Now.instant())),
     MAX_SUMMARY_ATTEMPTS,
     SUMMARY_LIMIT,
   );

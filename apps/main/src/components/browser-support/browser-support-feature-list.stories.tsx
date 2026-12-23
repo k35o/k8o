@@ -11,11 +11,10 @@ import {
 import { BrowserSupportFeatureList } from './browser-support-feature-list';
 
 // VRTを決定的にするため実行日時ではなく固定基準日を使う。args はモジュール評価時に
-// 走り mockingDate では固定できず、BrowserSupportFeatureList は nowMs で時刻を注入されるため
-const now = new Date('2026-07-01T00:00:00Z').getTime();
-const DAY_MS = 24 * 60 * 60 * 1000;
-const toDate = (offsetMs: number): string =>
-  new Date(now - offsetMs).toISOString().slice(0, 10);
+// 走り mockingDate では固定できず、BrowserSupportFeatureList は generatedAt で時刻を注入されるため
+const generatedAt = '2026-07-01T00:00:00.000Z';
+const daysAgo = (days: number): string =>
+  Temporal.PlainDate.from('2026-07-01').subtract({ days }).toString();
 
 const allBrowsers = (version: string): BrowserSupportFeedFeature['support'] =>
   (
@@ -41,32 +40,32 @@ const FEATURES: BrowserSupportFeedFeature[] = [
     featureId: 'popover',
     name: 'Popover API',
     status: 'widely',
-    baselineDate: toDate(2 * DAY_MS),
-    resolvedDate: toDate(2 * DAY_MS),
+    baselineDate: daysAgo(2),
+    resolvedDate: daysAgo(2),
     support: allBrowsers('114'),
   },
   {
     featureId: 'view-transitions',
     name: 'View transitions',
     status: 'widely',
-    baselineDate: toDate(10 * DAY_MS),
-    resolvedDate: toDate(10 * DAY_MS),
+    baselineDate: daysAgo(10),
+    resolvedDate: daysAgo(10),
     support: allBrowsers('111'),
   },
   {
     featureId: 'font-family-math',
     name: 'Math font family',
     status: 'newly',
-    baselineDate: toDate(3 * DAY_MS),
-    resolvedDate: toDate(3 * DAY_MS),
+    baselineDate: daysAgo(3),
+    resolvedDate: daysAgo(3),
     support: allBrowsers('133'),
   },
   {
     featureId: 'iterator-concat',
     name: 'Iterator.concat()',
     status: 'newly',
-    baselineDate: toDate(10 * DAY_MS),
-    resolvedDate: toDate(10 * DAY_MS),
+    baselineDate: daysAgo(10),
+    resolvedDate: daysAgo(10),
     support: allBrowsers('146'),
   },
   {
@@ -74,7 +73,7 @@ const FEATURES: BrowserSupportFeedFeature[] = [
     name: 'text-fit',
     status: 'limited',
     baselineDate: null,
-    resolvedDate: toDate(DAY_MS),
+    resolvedDate: daysAgo(1),
     support: chromeOnly,
   },
   {
@@ -112,8 +111,8 @@ const meta = preview.meta({
   args: {
     features: FEATURES,
     blogMap: BLOG_MAP,
-    currentYear: toDate(0).slice(0, 4),
-    nowMs: now,
+    currentYear: daysAgo(0).slice(0, 4),
+    generatedAt,
   },
 });
 

@@ -1,6 +1,6 @@
 import { Badge, Heading, Card } from '@k8ordo/ui';
 import { CalendarIcon, ClockIcon, TagIcon } from '@k8ordo/ui/icons';
-import { formatDate } from '@repo/date';
+import { dateInJapan, formatDate } from '@repo/date';
 import type { FC } from 'react';
 
 import styles from './content-card.module.css';
@@ -55,13 +55,13 @@ export const ContentCard: FC<ContentCardProps> = ({
               <div className={styles.date}>
                 <CalendarIcon size="sm" />
                 <span>
-                  公開: {formatDate(new Date(createdAt), 'yyyy年M月d日')}
+                  公開: {formatDate(dateInJapan(createdAt), 'yyyy年M月d日')}
                 </span>
               </div>
               <div className={styles.date}>
                 <ClockIcon size="sm" />
                 <span>
-                  更新: {formatDate(new Date(updatedAt), 'yyyy年M月d日')}
+                  更新: {formatDate(dateInJapan(updatedAt), 'yyyy年M月d日')}
                 </span>
               </div>
             </div>

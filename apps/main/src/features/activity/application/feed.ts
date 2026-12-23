@@ -1,4 +1,4 @@
-import { formatDate } from '@repo/date';
+import { dateInJapan } from '@repo/date';
 
 import type { ReleaseGroup } from './releases';
 
@@ -35,7 +35,7 @@ type FeedSources = {
     slidesHref: string | null;
   }>;
   releases: ReleaseGroup[];
-  now: Date;
+  now: Temporal.Instant;
 };
 
 // 記事・登壇・リリースを新しい順に混ぜる
@@ -45,7 +45,7 @@ export const buildActivityFeed = ({
   releases,
   now,
 }: FeedSources): ActivityItem[] => {
-  const today = formatDate(now, 'yyyy-MM-dd');
+  const today = dateInJapan(now).toString();
   const items: ActivityItem[] = [
     ...blogs.map((blog) => ({
       kind: 'blog' as const,

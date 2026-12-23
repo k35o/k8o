@@ -10,7 +10,7 @@ import {
   SettingsIcon,
 } from '@k8ordo/ui/icons';
 import type { BaseIconProps } from '@k8ordo/ui/icons';
-import { formatDate } from '@repo/date';
+import { dateInJapan, formatDate } from '@repo/date';
 import type { FC } from 'react';
 
 import { GitHubIcon } from '@/components/site/brand-icons/github-icon';
@@ -65,7 +65,7 @@ export const ArtifactTile: FC<{
           <span className={styles.release}>
             <span className={styles.version}>v{release.version}</span>
             <time dateTime={release.publishedAt}>
-              {formatDate(new Date(release.publishedAt), 'yyyy年M月d日')}
+              {formatDate(dateInJapan(release.publishedAt), 'yyyy年M月d日')}
             </time>
           </span>
         )}

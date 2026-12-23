@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { buildActivityFeed } from './feed';
 
-const now = new Date('2026-11-19T03:00:00.000Z');
+const now = Temporal.Instant.from('2026-11-19T03:00:00.000Z');
 
 const talk = {
   id: 7,
@@ -108,7 +108,10 @@ describe('buildActivityFeed', () => {
   });
 
   describe('エッジケース', () => {
-    const upcomingOf = (eventDate: string, at: Date): boolean | undefined => {
+    const upcomingOf = (
+      eventDate: string,
+      at: Temporal.Instant,
+    ): boolean | undefined => {
       const [item] = buildActivityFeed({
         blogs: [],
         talks: [{ ...talk, eventDate }],
@@ -129,7 +132,10 @@ describe('buildActivityFeed', () => {
     it('当日かどうかは日本時間の日付で決める', () => {
       // UTC では 11 月 21 日、日本時間では 11 月 22 日
       expect(
-        upcomingOf('2026-11-22', new Date('2026-11-21T15:30:00.000Z')),
+        upcomingOf(
+          '2026-11-22',
+          Temporal.Instant.from('2026-11-21T15:30:00.000Z'),
+        ),
       ).toBe(false);
     });
 

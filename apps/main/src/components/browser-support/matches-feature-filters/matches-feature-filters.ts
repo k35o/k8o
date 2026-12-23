@@ -10,21 +10,19 @@ export type FeatureFilters = {
   visibility: StatusVisibility;
   query: string;
   recentOnly: boolean;
-  recentThresholdMs: number;
+  // yyyy-MM-dd
+  recentSince: string;
 };
 
 // 一覧の表示とタブの年別件数が同じ条件で数えられるよう、絞り込み述語を一本化する。
 export const matchesFeatureFilters = (
   feature: BrowserSupportFeedFeature,
-  { visibility, query, recentOnly, recentThresholdMs }: FeatureFilters,
+  { visibility, query, recentOnly, recentSince }: FeatureFilters,
 ): boolean => {
   if (!visibility[feature.status]) {
     return false;
   }
-  if (
-    recentOnly &&
-    new Date(feature.resolvedDate).getTime() < recentThresholdMs
-  ) {
+  if (recentOnly && feature.resolvedDate < recentSince) {
     return false;
   }
   return matchesSearchQuery(query, [feature.name, feature.featureId]);

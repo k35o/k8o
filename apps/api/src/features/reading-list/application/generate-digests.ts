@@ -1,3 +1,4 @@
+import { toTimestamp } from '../../../shared/time/to-timestamp.ts';
 import {
   findDigestKeysSince,
   saveDigest,
@@ -12,7 +13,6 @@ import { readingWindowStart } from './reading-window.ts';
 const DIGEST_LIMIT = 10;
 // 記事はフィードに遅れて載ることがある。直近の日だけ、記事が増えていたら作り直す
 const REWRITE_DAYS = 3;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type DigestResult = {
   writtenDigests: number;
@@ -21,22 +21,22 @@ export type DigestResult = {
 };
 
 export async function generateDigests(
-  nowMs: number,
+  now: Temporal.Instant,
   deadline: number,
 ): Promise<DigestResult> {
-  const since = readingWindowStart(nowMs).toISOString();
+  const since = readingWindowStart(now);
   const [articles, existing] = await Promise.all([
-    findRecentArticles(since),
+    findRecentArticles(toTimestamp(since)),
     findDigestKeysSince(readingDateOf(since)),
   ]);
   const keyByDate = new Map(
     existing.map(({ date, articleKey }) => [date, articleKey]),
   );
   // その日の記事を取り込み終える前に作ると、途中の形が RSS に配られる。終わった日だけを作る
-  const today = readingDateOf(new Date(nowMs).toISOString());
-  const rewriteSince = readingDateOf(
-    new Date(nowMs - REWRITE_DAYS * DAY_MS).toISOString(),
-  );
+  const today = readingDateOf(now);
+  const rewriteSince = Temporal.PlainDate.from(today)
+    .subtract({ days: REWRITE_DAYS })
+    .toString();
 
   const targets = groupByReadingDate(articles)
     .filter(({ date, articles: dayArticles }) => {

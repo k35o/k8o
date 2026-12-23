@@ -1,7 +1,7 @@
 import { href } from '@k8ordo/framework';
 import { Anchor, Badge, Card } from '@k8ordo/ui';
 import { BookTextIcon, CalendarIcon, MapPinIcon } from '@k8ordo/ui/icons';
-import { formatDate } from '@repo/date';
+import { dateInJapan, formatDate } from '@repo/date';
 import type { FC } from 'react';
 
 import styles from './talk-card.module.css';
@@ -81,7 +81,7 @@ export const TalkCard: FC<{
         <div className={styles.details}>
           <div className={styles.detail}>
             <CalendarIcon size="sm" />
-            <span>{formatDate(new Date(eventDate))}</span>
+            <span>{formatDate(dateInJapan(eventDate))}</span>
           </div>
           {eventLocation !== null && (
             <div className={styles.detail}>

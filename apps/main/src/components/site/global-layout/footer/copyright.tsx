@@ -1,13 +1,13 @@
 'use client';
 
-import { formatDate } from '@repo/date';
+import { dateInJapan } from '@repo/date';
 import { use } from 'react';
 import type { ReactNode } from 'react';
 import { browser } from 'react-dom';
 
 import styles from './copyright.module.css';
 
-const currentYear = (): string => formatDate(new Date(), 'yyyy');
+const currentYear = (): number => dateInJapan(Temporal.Now.instant()).year;
 
 export function Copyright(): ReactNode {
   use(browser('ビルドの年で固めず、見ている時点の年を出す'));

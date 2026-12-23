@@ -1,7 +1,7 @@
 'use client';
 
 import { ListIcon, ShieldCheckIcon } from '@k8ordo/ui/icons';
-import { formatDate } from '@repo/date';
+import { dateInJapan, formatDate } from '@repo/date';
 import type { FC, ReactNode } from 'react';
 
 import type { PushLogs } from '@/features/push-notification/interface/queries';
@@ -59,16 +59,14 @@ export const NotificationHistory: FC<{ pushLogs: PushLogs }> = ({
     return <p className={styles.empty}>まだ通知の履歴はありません。</p>;
   }
 
-  const days = Map.groupBy(logs, (log) =>
-    formatDate(new Date(log.sentAt), 'yyyy-MM-dd'),
-  );
+  const days = Map.groupBy(logs, (log) => dateInJapan(log.sentAt).toString());
   return (
     <div className={styles.root}>
       {[...days].map(([date, dayLogs]) => (
         <section className={styles.day} key={date}>
           <h4 className={styles.date}>
             <time dateTime={date}>
-              {formatDate(new Date(`${date}T00:00:00+09:00`), 'M月d日(E)')}
+              {formatDate(Temporal.PlainDate.from(date), 'M月d日(E)')}
             </time>
           </h4>
           <ul className={styles.list}>

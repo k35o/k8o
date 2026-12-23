@@ -69,7 +69,7 @@ export type SyncResult = {
 export async function syncArticles(): Promise<SyncResult> {
   const sources = await findArticleSources();
 
-  const ninetyDaysAgo = readingWindowStart(Date.now());
+  const windowStart = readingWindowStart(Temporal.Now.instant());
 
   const results = await Promise.allSettled(
     sources.map(async (source) => {
@@ -100,7 +100,7 @@ export async function syncArticles(): Promise<SyncResult> {
           continue;
         }
 
-        if (publishedDate.getTime() < ninetyDaysAgo.getTime()) {
+        if (publishedDate.getTime() < windowStart.epochMilliseconds) {
           continue;
         }
 

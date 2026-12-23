@@ -5,7 +5,7 @@ import {
   PackageIcon,
   PresentationIcon,
 } from '@k8ordo/ui/icons';
-import { formatDate } from '@repo/date';
+import { dateInJapan, formatDate } from '@repo/date';
 import type { FC, ReactNode } from 'react';
 
 import type { ActivityItem } from '@/features/activity/interface/queries';
@@ -27,7 +27,7 @@ type ActivityFeedProps = {
 };
 
 const Row: FC<{ item: ActivityItem }> = ({ item }) => {
-  const date = new Date(item.date);
+  const date = dateInJapan(item.date);
   const upcoming = item.kind === 'talk' && item.upcoming;
   const external = item.href.startsWith('https://');
   return (
@@ -57,7 +57,7 @@ const Row: FC<{ item: ActivityItem }> = ({ item }) => {
           {item.kind === 'talk' && <span>{item.eventName}</span>}
         </p>
       </div>
-      <time className={styles.date} dateTime={formatDate(date, 'yyyy-MM-dd')}>
+      <time className={styles.date} dateTime={date.toString()}>
         {formatDate(date, 'M月d日')}
       </time>
     </li>
@@ -66,7 +66,7 @@ const Row: FC<{ item: ActivityItem }> = ({ item }) => {
 
 export const ActivityFeed: FC<ActivityFeedProps> = ({ items }) => {
   const months = Map.groupBy(items, (item) =>
-    formatDate(new Date(item.date), 'yyyy年M月'),
+    formatDate(dateInJapan(item.date), 'yyyy年M月'),
   );
   return (
     <div className={styles.root}>
