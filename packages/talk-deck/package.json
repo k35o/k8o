@@ -19,9 +19,6 @@
     "test:watch": "vitest",
     "type-check": "tsc --noEmit"
   },
-  "dependencies": {
-    "zod": "catalog:"
-  },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
     "vitest": "catalog:"

@@ -43,8 +43,7 @@
     "satori": "0.33.5",
     "to-vfile": "8.0.0",
     "uqr": "0.1.3",
-    "vfile-matter": "5.0.1",
-    "zod": "catalog:"
+    "vfile-matter": "5.0.1"
   },
   "devDependencies": {
     "@better-css-modules/cli": "catalog:",
