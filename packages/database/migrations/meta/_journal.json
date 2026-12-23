@@ -988,6 +988,13 @@
       "when": 1798034353366,
       "tag": "0140_gpc_article",
       "breakpoints": true
+    },
+    {
+      "idx": 141,
+      "version": "6",
+      "when": 1798037458487,
+      "tag": "0141_user_select_article",
+      "breakpoints": true
     }
   ]
 }

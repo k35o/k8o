@@ -1,0 +1,115 @@
+---
+title: 'user-selectでコピーしたい文字だけを選択させる'
+description: 'user-selectは、文字を選択できるかどうかを決めるCSSのプロパティです。noneで時刻やボタンをコピーから外し、allで注文番号を1クリックで選ばせます。Baseline 2026に入りました。'
+createdAt: 2026-12-24
+updatedAt: 2026-12-24
+featureIds:
+  - user-select
+---
+
+# user-selectでコピーしたい文字だけを選択させる
+
+<BrowserSupportStatus featureId="user-select" />
+
+`user-select`は、要素の文字をユーザーが選択できるかどうかを決めるCSSのプロパティです。`none`を書いた要素の文字は選択にもコピーにも入らず、`all`を書いた要素はマウスで1回クリックすると全体が選ばれます。Safariでは`-webkit-user-select`と書く必要がありましたが、Safari 27.3が接頭辞なしに対応して、Baseline 2026に入りました。
+
+## noneで時刻とボタンをコピーから外す
+
+会議の文字起こしから発言をコピーしようとまとめて選択すると、時刻やボタンの文字まで混ざります。コピーに要らない要素には、`user-select: none`を書きます。
+
+```html demo="none"
+<ol>
+  <li>
+    <time>0:12</time>
+    <p>今日はuser-selectの話をします。</p>
+    <button>いいね</button>
+  </li>
+  <li>
+    <time>0:27</time>
+    <p>コピーしたいのは発言だけです。</p>
+    <button>いいね</button>
+  </li>
+</ol>
+<textarea aria-label="貼り付けて確かめる"></textarea>
+```
+
+```css demo="none" selected
+/* [!og] */
+time,
+button {
+  /* [!hl] */
+  user-select: none;
+}
+/* [!fold] */
+ol {
+  padding: 0;
+  list-style: none;
+}
+li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+p {
+  flex: 1;
+  margin: 0;
+}
+textarea {
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 4lh;
+}
+/* [!fold-end] */
+```
+
+2つの発言をまたいで選択してコピーし、下の入力欄に貼り付けると、発言だけが入ります。
+
+`<button>`は、その上から選択を始めることはできませんが、またいで選択すると文字がコピーに入ります。Chrome・Firefox・Safariのどれでも入るので、ボタンにも`none`を書きます。
+
+`::before`や`::after`の`content`で出した文字は、`user-select`を書かなくても選択にもコピーにも入りません。コマンドの先頭の`$`を`::before`で出せば、コピーしたときに付いてきません。
+
+```css
+.command::before {
+  content: '$ ';
+}
+```
+
+`none`でコピーを禁止することはできません。[仕様](https://drafts.csswg.org/css-ui-4/#content-selection)にもコピーを防ぐ仕組みではないと書かれていて、開発者ツールを開けば文字を読めます。ページ全体に付けると、辞書や翻訳のために文字を選びたい人が困るので、コピーに要らない要素にだけ書きます。
+
+## allで注文番号を1クリックで選ばせる
+
+注文番号の「A-2031-88 4C」は、ダブルクリックしても「2031」しか選ばれません。ハイフンと空白で区切られるためです。番号の要素に`user-select: all`を書きます。
+
+```html demo="all"
+<dl>
+  <dt>注文番号</dt>
+  <dd>A-2031-88 4C</dd>
+</dl>
+```
+
+```css demo="all" selected
+dd {
+  /* [!hl] */
+  user-select: all;
+}
+```
+
+マウスで番号を1回クリックすると、全体が選ばれます。
+
+iPhoneのSafariでは`all`が効かず、タップしても何も選ばれません。長押しで選ばれるのも番号の一部だけです。対策の1つとして、番号のそばに[クリップボードに書き込む](/blog/async-clipboard)ボタンを付ける方法があります。
+
+番号の前後には、同じ行に文字を置かないようにします。次の`<code>`に`all`を書いてFirefoxでダブルクリックすると、番号ではなく「：」が選ばれます。
+
+```html
+<p>
+  番号：<code>A-2031-88 4C</code>
+</p>
+```
+
+`<dd>`に番号だけを置いておけば、Firefoxでダブルクリックしても何も選ばれないだけで、違う文字はコピーされません。
+
+`all`を書いた要素は一部だけを選べなくなるので、長い文章には書きません。
+
+## おわりに
+
+`user-select: none`でコピーに要らない文字を外し、`all`でまとめてコピーする文字を1クリックで選ばせます。
