@@ -1,0 +1,92 @@
+---
+title: 'Global Privacy Controlを読み取って広告を止める'
+description: 'Global Privacy Control（GPC）は、個人情報を売ったり共有したりしないでほしいという意思を、ブラウザがサイトに伝える仕組みです。JavaScriptとサーバーでの読み取り方と、試し方を説明します。'
+createdAt: 2026-12-24
+updatedAt: 2026-12-24
+featureIds:
+  - gpc
+---
+
+# Global Privacy Controlを読み取って広告を止める
+
+<BrowserSupportStatus featureId="gpc" />
+
+Global Privacy Control（GPC）は、個人情報を第三者に売ったり共有したりしないでほしいというユーザーの意思を、ブラウザがサイトに伝える仕組みです。ユーザーが設定をオンにすると、リクエストに`Sec-GPC: 1`ヘッダーが付き、`navigator.globalPrivacyControl`が`true`になります。Safariが対応して、Baseline 2026に入りました。
+
+同意バナーはサイトごとに尋ねますが、GPCはブラウザで一度オンにすれば、どのサイトにも届きます。届いた意思をどう扱うかは、サイトが決めます。ただし、カリフォルニア州の[消費者プライバシー法（CCPA）](https://oag.ca.gov/privacy/ccpa)など、[米国の一部の州の法律](https://github.com/w3c/gpc/blob/main/explainer.md)が当てはまる事業者は、GPCを正式な申し出として扱わなければなりません。日本の事業者でも、その州の住民の個人情報を多く扱っていれば、当てはまることがあります。
+
+## 対象になるデータの使い方
+
+GPCの[仕様](https://w3c.github.io/gpc/)で対象になるのは、データを受け取った会社が自社のためにも使うときと、別のサイトの広告の出し分けに使うときです。サイトの代わりに処理するだけの会社に渡すなら、対象に入りません。
+
+たとえばGoogle Analyticsは、設定によってどちらにもなります。[Googleの説明](https://support.google.com/analytics/answer/1011397?hl=ja)をこの境目に当てはめると、次のように分かれます。
+
+- データ共有設定をすべてオフにし、Google広告などともつながない：Google Analyticsの運用にだけ使われるので、対象に入らない
+- データ共有設定の「Googleのプロダクトとサービス」をオンにする：Googleが自社の製品の改善にも使うので、対象に入る
+- Google広告とつないで、広告の出し分けに使う：別のサイトに出す広告に使われるので、対象に入る
+
+広告やおすすめも、自分のサイトで見た商品だけをもとに出すなら対象に入りません。ほかのサイトで見た商品をもとに出す広告は、対象に入ります。
+
+ここまでは仕様での境目です。法律で止めなければならない範囲は、州ごとに違います。
+
+## JavaScriptで読み取る
+
+対象になる広告のスクリプトは、ページに足す前に`navigator.globalPrivacyControl`を確かめます。
+
+```js
+// [!og]
+if (!navigator.globalPrivacyControl) {
+  const script = document.createElement('script');
+  script.src = 'https://ads.example.com/tag.js';
+  script.async = true;
+  document.head.append(script);
+}
+```
+
+設定がオフのブラウザでは`false`、GPCに対応していないブラウザでは`undefined`になります。どちらも広告を読み込む側に入るので、対応しているかを先に調べる必要はありません。
+
+Google Analyticsのデータ共有設定はアカウント全体に効くので、GPCがオンの人だけオフにすることはできません。オンのまま使うなら、Google Analyticsのスクリプトも同じ書き方で止めます。
+
+## サーバーで読み取る
+
+広告のタグをHTMLに直接書いているサイトでは、サーバーで`Sec-GPC`ヘッダーを読み取り、返すHTMLを変えます。
+
+```js title="server.mjs"
+import { createServer } from 'node:http';
+
+createServer((req, res) => {
+  const optedOut = req.headers['sec-gpc'] === '1';
+
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Vary', 'Sec-GPC');
+  res.end(
+    optedOut
+      ? '<p>広告なし</p>'
+      : '<script src="https://ads.example.com/tag.js" async></script>',
+  );
+}).listen(3000);
+```
+
+設定がオフのときは、`Sec-GPC: 0`が届くのではなく、ヘッダーそのものが付きません。
+
+`Vary`は、どのリクエストヘッダーによって中身が変わるかを、ブラウザやCDNのキャッシュに伝えるヘッダーです。`Vary: Sec-GPC`を付けると、同じURLでも、GPCがオンの人とオフの人のHTMLが別々にキャッシュされます。付けないと、オフの人に返した広告入りのHTMLがCDNに残り、オンの人にも返ることがあります。CloudflareのCDNは最初の設定では`Vary`を見ないので、HTMLをキャッシュするときは[Cache Rules](https://developers.cloudflare.com/cache/concepts/vary/)で有効にします。
+
+`Sec-`で始まるヘッダーはJavaScriptから付けられず、`fetch()`の`headers`に書いても、エラーを出さずに捨てられます。サーバーの処理を試すときは、curlで付けます。
+
+```sh
+curl -H 'Sec-GPC: 1' http://localhost:3000/
+```
+
+## 設定をオンにして試す
+
+ブラウザで試すときは、次の設定をオンにして、ページを読み込み直します。
+
+- Safari：設定の「詳細」にある「グローバルプライバシーコントロールを使用」
+- Firefox：設定の「プライバシーとセキュリティ」にある「ウェブサイトにユーザーデータの販売や共有の拒否を通知する」
+- Chrome：設定が出るのは、今のところ[カリフォルニア州の居住者](https://support.google.com/chrome/answer/18797212)だけ
+
+Firefoxのプライベートウィンドウでは最初からオンなので、設定を変えずに試せます。
+
+## おわりに
+
+GPCは、`navigator.globalPrivacyControl`か`Sec-GPC`ヘッダーで読み取れます。第三者へのデータの提供を断っているユーザーには、同意バナーで尋ねる前から広告を止められます。
