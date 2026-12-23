@@ -47,6 +47,7 @@ export const BASELINE_PROBES = {
     CSS.supports('clip-path', 'shape(from 0 0, line to 1px 1px)'),
   'sibling-count': () => CSS.supports('order', 'sibling-index()'),
   'supports-at-rule': () => CSS.supports('at-rule(@supports)'),
+  temporal: () => 'Temporal' in globalThis,
   'text-box': () => CSS.supports('text-box', 'trim-both cap alphabetic'),
   'toggleevent-source': () =>
     'ToggleEvent' in globalThis && 'source' in ToggleEvent.prototype,
