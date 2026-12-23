@@ -1,9 +1,15 @@
-import { z } from 'zod';
+import { field } from '@k8ordo/field';
+import type { Field, NumberData } from '@k8ordo/field';
 
-export const pageInput = z.number().int().min(1).default(1);
+export const pageInput = field.integer({
+  min: 1,
+  // 上限を書かないと 1e300 のような、正確に数えられない整数まで受け取る
+  max: Number.MAX_SAFE_INTEGER,
+  default: 1,
+});
 
 export const pageSizeInput = (
   max: number,
   defaultSize: number,
-): z.ZodDefault<z.ZodNumber> =>
-  z.number().int().min(1).max(max).default(defaultSize);
+): Field<number, NumberData> =>
+  field.integer({ min: 1, max, default: defaultSize });

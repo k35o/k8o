@@ -1,5 +1,6 @@
+import { field } from '@k8ordo/field';
+import { toStandardSchema } from '@k8ordo/field/standard';
 import type { McpServer } from '@modelcontextprotocol/server';
-import { z } from 'zod';
 
 import {
   pageInput,
@@ -21,25 +22,29 @@ export const registerBlogTools = (server: McpServer): void => {
       title: 'ブログの記事ごとの記録',
       description:
         'ブログ記事を公開状態・閲覧数・フィードバック件数・タグ付きで返す。status で公開済み/下書きに絞り、sort で作成日順か閲覧数順を選ぶ。',
-      inputSchema: z.object({
-        status: z.enum(BLOG_STATUSES).default('all'),
-        sort: z.enum(BLOG_SORTS).default('recent'),
-        page: pageInput,
-        pageSize: pageSizeInput(BLOG_STATS_PAGE_SIZE_MAX, 20),
-      }),
-      outputSchema: z.object({
-        total: z.number(),
-        items: z.array(
-          z.object({
-            slug: z.string(),
-            published: z.boolean(),
-            createdAt: z.string(),
-            views: z.number(),
-            feedbackCount: z.number(),
-            tags: z.array(z.string()),
-          }),
-        ),
-      }),
+      inputSchema: toStandardSchema(
+        field.object({
+          status: field.enum(BLOG_STATUSES, { default: 'all' }),
+          sort: field.enum(BLOG_SORTS, { default: 'recent' }),
+          page: pageInput,
+          pageSize: pageSizeInput(BLOG_STATS_PAGE_SIZE_MAX, 20),
+        }),
+      ),
+      outputSchema: toStandardSchema(
+        field.object({
+          total: field.number({ required: true }),
+          items: field.list(
+            field.object({
+              slug: field.string(),
+              published: field.boolean(),
+              createdAt: field.string(),
+              views: field.number({ required: true }),
+              feedbackCount: field.number({ required: true }),
+              tags: field.list(field.string()),
+            }),
+          ),
+        }),
+      ),
       annotations: READ_ONLY_TOOL_ANNOTATIONS,
     },
     async (input) => toolResult(await listBlogStats(input)),
