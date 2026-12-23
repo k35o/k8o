@@ -59,7 +59,9 @@ export const UnsupportedBrowserScreen: FC<{
       <ul className={styles.browsers}>
         {BROWSERS.map(({ browser, label, Icon }) => (
           <li className={styles.browser} key={browser}>
-            <Icon size="lg" />
+            <span className={styles.browserIcon}>
+              <Icon size="lg" />
+            </span>
             <div>
               <p className={styles.browserName}>{label}</p>
               <p className={styles.browserVersion}>
