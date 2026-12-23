@@ -3,59 +3,22 @@
 import { Button, Heading } from '@k8ordo/ui';
 import type { FC, ReactNode } from 'react';
 
-import { BROWSER_SUPPORT_ERROR_MESSAGE } from '@/components/site/browser-support-notice/messages';
 import { useBaselineSupport } from '@/components/site/browser-support-notice/use-baseline-support';
-import { toBrowserFamilies } from '@/components/site/browser-support-status/browser-families';
 import { ErrorBoundary } from '@/components/site/error-boundary/error-boundary';
-import { supportsBaseline } from '@/features/browser-support/interface/baseline-support';
+import { Background } from '@/components/site/global-layout/background/background';
 import type { BaselineCheckFeature } from '@/features/browser-support/interface/queries';
 import { reportClientError } from '@/shared/browser/report-client-error';
 
+import { UnsupportedBrowserScreen } from './unsupported-browser-screen';
+
 import styles from './root-error-boundary.module.css';
-
-const UnsupportedBrowserScreen: FC<{
-  error: unknown;
-  features: BaselineCheckFeature[];
-}> = ({ error, features }) => {
-  const missingFeatures = features.filter(
-    ({ featureId }) => !supportsBaseline([featureId]),
-  );
-
-  return (
-    <div className={styles.root}>
-      <title>お使いのブラウザでは表示できません | k8o</title>
-      <div className={styles.message}>
-        <Heading level="h1">お使いのブラウザでは表示できません</Heading>
-        <p className={styles.description}>{BROWSER_SUPPORT_ERROR_MESSAGE}</p>
-      </div>
-      <section className={styles.missing}>
-        <Heading level="h2">使えなかった機能と、使えるバージョン</Heading>
-        <ul className={styles.features}>
-          {missingFeatures.map(({ featureId, name, support }) => (
-            <li className={styles.feature} key={featureId}>
-              <p className={styles.featureName}>{name}</p>
-              <dl className={styles.versions}>
-                {toBrowserFamilies(support).map(({ label, version }) => (
-                  <div className={styles.version} key={label}>
-                    <dt className={styles.browser}>{label}</dt>
-                    <dd>{version === null ? '未対応' : `${version} 以降`}</dd>
-                  </div>
-                ))}
-              </dl>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <code className={styles.detail}>{String(error)}</code>
-    </div>
-  );
-};
 
 const UnexpectedErrorScreen: FC<{ error: unknown; reset: () => void }> = ({
   error,
   reset,
 }) => (
   <div className={styles.root}>
+    <Background />
     <title>問題が発生しました | k8o</title>
     <div className={styles.message}>
       <Heading level="h1">問題が発生しました</Heading>

@@ -19,12 +19,25 @@ export type BaselineChecks = {
   recommendedVersions: BrowserMinVersions;
 };
 
+/** 渡した機能がすべて使えるようになる版を、ブラウザごとに返す */
+export const minVersionsFor = (
+  features: readonly BaselineCheckFeature[],
+): BrowserMinVersions => {
+  const minVersions: BrowserMinVersions = {};
+  for (const { browser, version } of features.flatMap((f) => f.support)) {
+    const current = minVersions[browser];
+    if (current === undefined || compareVersions(version, current) > 0) {
+      minVersions[browser] = version;
+    }
+  }
+  return minVersions;
+};
+
 export const selectBaselineChecks = (
   featureIds: readonly string[],
   findFeature: (featureId: string) => BaselineFeature | null,
 ): BaselineChecks => {
   const features: BaselineCheckFeature[] = [];
-  const recommendedVersions: BrowserMinVersions = {};
   for (const featureId of new Set(featureIds)) {
     const feature = findFeature(featureId);
     if (feature?.status !== 'newly' || !isProbeId(featureId)) {
@@ -38,12 +51,6 @@ export const selectBaselineChecks = (
         version,
       })),
     });
-    for (const { browser, version } of feature.support) {
-      const current = recommendedVersions[browser];
-      if (current === undefined || compareVersions(version, current) > 0) {
-        recommendedVersions[browser] = version;
-      }
-    }
   }
-  return { features, recommendedVersions };
+  return { features, recommendedVersions: minVersionsFor(features) };
 };
