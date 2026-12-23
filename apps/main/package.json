@@ -19,7 +19,6 @@
     "check:css": "better-css-modules check"
   },
   "dependencies": {
-    "@fontsource-variable/m-plus-2": "5.3.2",
     "@k8ordo/color-scheme": "catalog:",
     "@k8ordo/field": "catalog:",
     "@k8ordo/form": "catalog:",
@@ -63,6 +62,7 @@
     "@types/mdx": "2.0.14",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@types/subset-font": "2.3.0",
     "@typescript/typescript6": "catalog:",
     "@vercel/blob": "2.9.0",
     "@vitest/browser-playwright": "catalog:",
@@ -76,6 +76,7 @@
     "storybook-addon-determinism": "catalog:",
     "storybook-addon-mock-date": "catalog:",
     "storybook-addon-vrt": "catalog:",
+    "subset-font": "2.10.0",
     "vite": "catalog:",
     "vitest": "catalog:"
   },

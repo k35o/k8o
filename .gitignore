@@ -70,3 +70,6 @@ routes.json
 
 # 記事のレビュワーのコメント（dev の口が書き、/blog-apply-review が読む。手元だけに置く）
 /apps/main/.blog-review/
+
+# M PLUS 2 から切り出したフォント（ビルドと dev と Storybook の始めに site-fonts.ts が書く）
+/apps/main/src/styles/fonts/generated/
