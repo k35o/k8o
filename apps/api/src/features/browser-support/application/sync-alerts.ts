@@ -8,11 +8,11 @@ export type SyncAlert = {
 
 export const discoveryFailedAlert = (
   message: string,
-  now: Date,
+  today: Temporal.PlainDate,
 ): SyncAlert => ({
   title: 'Browser Support同期: バージョン発見に失敗',
   body: message,
-  dedupeKey: `browser-support:alert:discovery:${now.toISOString().slice(0, 10)}`,
+  dedupeKey: `browser-support:alert:discovery:${today.toString()}`,
 });
 
 export const majorChangedAlert = (

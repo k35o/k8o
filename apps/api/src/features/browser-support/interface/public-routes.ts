@@ -20,11 +20,15 @@ const featureParamSchema = z.object({
 
 export const browserSupportPublicRoutes = new Hono()
   .get('/', async (c) =>
-    c.json(await getBrowserSupportSnapshot(Date.now()), 200, CACHE_HEADERS),
+    c.json(
+      await getBrowserSupportSnapshot(Temporal.Now.instant()),
+      200,
+      CACHE_HEADERS,
+    ),
   )
   .get('/recent-changes', async (c) =>
     c.json(
-      await getBrowserSupportRecentChanges(Date.now()),
+      await getBrowserSupportRecentChanges(Temporal.Now.instant()),
       200,
       CACHE_HEADERS,
     ),
@@ -46,7 +50,7 @@ export const browserSupportPublicRoutes = new Hono()
     },
   )
   .get('/health', async (c) => {
-    const health = await getBrowserSupportHealth(Date.now());
+    const health = await getBrowserSupportHealth(Temporal.Now.instant());
     // 外形監視がいつも今の状態を読めるよう、ほかの読み取りと違って CDN に持たせない
     return c.json(health, health.status === 'ok' ? 200 : 503, {
       'Cache-Control': 'no-store',

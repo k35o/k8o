@@ -8,7 +8,8 @@ import type {
   BrowserSupportSyncTrigger,
 } from '@repo/database/schema';
 
-import { DAY_MS } from '../../../shared/time/day-ms.ts';
+import { daysBefore } from '../../../shared/time/days-before.ts';
+import { toTimestamp } from '../../../shared/time/to-timestamp.ts';
 
 // schema 由来の型も上位層へはここから配る（reading-list-repository と同じ形）。
 export type {
@@ -145,8 +146,9 @@ export const applyDataset = async (
 ): Promise<void> => {
   const datasets = db._schema.browserSupportDatasets;
   const featureChanges = db._schema.browserSupportFeatureChanges;
+  const now = Temporal.Now.instant();
   // 同一バッチの全行に同じ時刻を刻む。main はこの時刻で同期単位のグループ表示をする。
-  const changedAt = new Date().toISOString();
+  const changedAt = toTimestamp(now);
   await db.batch([
     // 手動の強制再同期(同一バージョン)は既存行を消してから入れ直す
     db
@@ -182,7 +184,7 @@ export const applyDataset = async (
       .where(
         lt(
           featureChanges.changedAt,
-          new Date(Date.now() - CHANGE_RETENTION_DAYS * DAY_MS).toISOString(),
+          toTimestamp(daysBefore(now, CHANGE_RETENTION_DAYS)),
         ),
       ),
     ...(changes.length > 0

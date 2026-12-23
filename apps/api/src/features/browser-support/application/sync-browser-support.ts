@@ -3,7 +3,7 @@ import {
   UpstreamFormatError,
 } from '@repo/baseline/transform-upstream';
 
-import { DAY_MS } from '../../../shared/time/day-ms.ts';
+import { daysBefore } from '../../../shared/time/days-before.ts';
 import type {
   BrowserSupportSyncResult,
   BrowserSupportSyncTrigger,
@@ -108,7 +108,9 @@ export async function syncBrowserSupport({
   } catch (error) {
     // Location の構造変化(発見の契約破壊)は transient ではないので警報も出す
     if (error instanceof UpstreamDiscoveryError) {
-      await alert(discoveryFailedAlert(error.message, new Date()));
+      await alert(
+        discoveryFailedAlert(error.message, Temporal.Now.plainDateISO('UTC')),
+      );
     }
     return finish({
       result: 'fetch_failed',
@@ -132,8 +134,8 @@ export async function syncBrowserSupport({
 
   // 3. 既知バージョンなら noop。上流の停滞だけ確認する。
   if (active?.upstreamVersion === version && !force) {
-    const ageMs = Date.now() - new Date(active.ingestedAt).getTime();
-    if (ageMs > UPSTREAM_STALE_DAYS * DAY_MS) {
+    const staleSince = daysBefore(Temporal.Now.instant(), UPSTREAM_STALE_DAYS);
+    if (Temporal.Instant.compare(active.ingestedAt, staleSince) < 0) {
       await alert(upstreamStaleAlert(version, UPSTREAM_STALE_DAYS));
     }
     return finish({ result: 'noop', upstreamVersion: version, detail: null });

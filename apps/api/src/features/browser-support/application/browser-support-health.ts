@@ -12,7 +12,7 @@ import type {
 } from '../infrastructure/browser-support-repository.ts';
 
 // 同期の心拍が生きていると見なす上限。日次 cron に、発火時刻のずれと単発の失敗の余裕を足す
-const HEARTBEAT_STALE_MS = 30 * 60 * 60 * 1000;
+const HEARTBEAT_STALE_HOURS = 30;
 // 最後の run と最後の成功は、直近の run から決める（クエリを増やさない）
 const RECENT_RUNS_LIMIT = 20;
 // 見るのはパイプラインが動いているかだけなので、変化の無い noop と、v4 対応待ちで意図して
@@ -33,7 +33,7 @@ type BrowserSupportHealth = {
 };
 
 export const getBrowserSupportHealth = async (
-  nowMs: number,
+  now: Temporal.Instant,
 ): Promise<BrowserSupportHealth> => {
   let active: ActiveDatasetRecord | null;
   let runs: SyncRunSummary[];
@@ -57,7 +57,10 @@ export const getBrowserSupportHealth = async (
     runs.find((run) => HEARTBEAT_RESULTS.has(run.result))?.createdAt ?? null;
   const heartbeatAlive =
     lastSuccessAt !== null &&
-    nowMs - new Date(lastSuccessAt).getTime() < HEARTBEAT_STALE_MS;
+    Temporal.Instant.compare(
+      now.subtract({ hours: HEARTBEAT_STALE_HOURS }),
+      lastSuccessAt,
+    ) < 0;
 
   return {
     status: heartbeatAlive && active !== null ? 'ok' : 'stale',

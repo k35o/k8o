@@ -1,5 +1,7 @@
 import type { BaselineDataset, BaselineFeature } from '@repo/baseline/model';
 
+import { daysBefore } from '../../../shared/time/days-before.ts';
+import { toTimestamp } from '../../../shared/time/to-timestamp.ts';
 import {
   findActiveDataset,
   findRecentFeatureChanges,
@@ -10,7 +12,7 @@ import type {
 } from '../infrastructure/browser-support-repository.ts';
 import {
   RECENT_CHANGES_LIMIT,
-  RECENT_CHANGES_WINDOW_MS,
+  RECENT_CHANGES_DAYS,
   selectFeatureStatus,
   selectFeedFeatures,
 } from './baseline-select.ts';
@@ -25,27 +27,27 @@ type BrowserSupportSnapshot = {
 };
 
 const findRecentChanges = (
-  nowMs: number,
+  now: Temporal.Instant,
 ): Promise<BrowserSupportFeatureChange[]> =>
   findRecentFeatureChanges(
-    new Date(nowMs - RECENT_CHANGES_WINDOW_MS).toISOString(),
+    toTimestamp(daysBefore(now, RECENT_CHANGES_DAYS)),
     RECENT_CHANGES_LIMIT,
   );
 
 export const getBrowserSupportRecentChanges = async (
-  nowMs: number,
+  now: Temporal.Instant,
 ): Promise<{ recentChanges: BrowserSupportFeatureChange[] }> => ({
-  recentChanges: await findRecentChanges(nowMs),
+  recentChanges: await findRecentChanges(now),
 });
 
 export const getBrowserSupportSnapshot = async (
-  nowMs: number,
+  now: Temporal.Instant,
 ): Promise<BrowserSupportSnapshot> => {
   const [active, recentChanges] = await Promise.all([
     findActiveDataset(),
-    findRecentChanges(nowMs),
+    findRecentChanges(now),
   ]);
-  const generatedAt = new Date(nowMs).toISOString();
+  const generatedAt = toTimestamp(now);
   if (active === null) {
     return { dataset: null, features: [], recentChanges, generatedAt };
   }
@@ -54,7 +56,7 @@ export const getBrowserSupportSnapshot = async (
       upstreamVersion: active.upstreamVersion,
       ingestedAt: active.ingestedAt,
     },
-    features: selectFeedFeatures(active.dataset, nowMs),
+    features: selectFeedFeatures(active.dataset, now),
     recentChanges,
     generatedAt,
   };

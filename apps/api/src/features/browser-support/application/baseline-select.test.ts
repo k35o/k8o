@@ -32,12 +32,12 @@ const dataset: BaselineDataset = {
 };
 
 // 2026-07-20 UTC。直近1年の境界は 2025-07-20。
-const NOW_MS = new Date('2026-07-20T00:00:00Z').getTime();
+const NOW = Temporal.Instant.from('2026-07-20T00:00:00Z');
 
 describe('selectFeedFeatures', () => {
   describe('正常系', () => {
     it('baseline 機能と直近1年に動いた limited をフィードに載せる', () => {
-      const result = selectFeedFeatures(dataset, NOW_MS);
+      const result = selectFeedFeatures(dataset, NOW);
       expect(result.map((f) => f.featureId)).toStrictEqual([
         'newly-feat',
         'limited-recent',
@@ -48,17 +48,17 @@ describe('selectFeedFeatures', () => {
 
   describe('エッジケース', () => {
     it('1年以上動いていない limited は除外する', () => {
-      const result = selectFeedFeatures(dataset, NOW_MS);
+      const result = selectFeedFeatures(dataset, NOW);
       expect(result.some((f) => f.featureId === 'limited-old')).toBe(false);
     });
 
     it('日付が定まらない機能は除外する', () => {
-      const result = selectFeedFeatures(dataset, NOW_MS);
+      const result = selectFeedFeatures(dataset, NOW);
       expect(result.some((f) => f.featureId === 'no-date')).toBe(false);
     });
 
     it('baseline 機能は古くても除外しない', () => {
-      const result = selectFeedFeatures(dataset, NOW_MS);
+      const result = selectFeedFeatures(dataset, NOW);
       expect(result.some((f) => f.featureId === 'widely-feat')).toBe(true);
     });
   });
