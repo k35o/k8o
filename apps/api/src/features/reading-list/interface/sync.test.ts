@@ -24,7 +24,7 @@ vi.mock('../application/sync-articles.ts', () => ({
   syncArticles: vi.fn(),
 }));
 
-const NOW = new Date('2026-10-09T00:00:00.000Z');
+const NOW = Temporal.Instant.from('2026-10-09T00:00:00.000Z');
 
 const day: ReadingDay = {
   date: '2026-10-08',
@@ -46,7 +46,7 @@ const dayNotification = {
 describe('runArticleSync', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.setSystemTime(NOW);
+    vi.setSystemTime(NOW.epochMilliseconds);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     vi.mocked(syncArticles).mockResolvedValue({
       newArticles: 2,
@@ -92,7 +92,7 @@ describe('runArticleSync', () => {
     it('同期の回で新しく出した日のまとめを通知する', async () => {
       await runArticleSync();
 
-      expect(getNewlyPublishedReadingDay).toHaveBeenCalledWith(NOW.getTime());
+      expect(getNewlyPublishedReadingDay).toHaveBeenCalledWith(NOW);
       expect(sendPushNotification).toHaveBeenCalledExactlyOnceWith(
         dayNotification,
       );
@@ -109,15 +109,17 @@ describe('runArticleSync', () => {
     it('要約の締め切りは、同期を始めてから180秒後にする', async () => {
       await runArticleSync();
 
-      expect(summarizeArticles).toHaveBeenCalledWith(NOW.getTime() + 180_000);
+      expect(summarizeArticles).toHaveBeenCalledWith(
+        NOW.epochMilliseconds + 180_000,
+      );
     });
 
     it('日ごとの話題は要約のあとに作り、締め切りは同期を始めてから225秒後にする', async () => {
       await runArticleSync();
 
       expect(generateDigests).toHaveBeenCalledWith(
-        NOW.getTime(),
-        NOW.getTime() + 225_000,
+        NOW,
+        NOW.epochMilliseconds + 225_000,
       );
       expect(
         vi.mocked(summarizeArticles).mock.invocationCallOrder[0],

@@ -594,7 +594,7 @@ describe('公開 API', () => {
       const PATH = '/public/browser-support';
 
       beforeEach(() => {
-        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.useFakeTimers({ toFake: ['Date', 'Temporal'] });
         vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
       });
 
@@ -628,7 +628,7 @@ describe('公開 API', () => {
       const PATH = '/public/browser-support/recent-changes';
 
       beforeEach(() => {
-        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.useFakeTimers({ toFake: ['Date', 'Temporal'] });
         vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
       });
 
@@ -675,7 +675,7 @@ describe('公開 API', () => {
       const PATH = '/public/browser-support/health';
 
       beforeEach(() => {
-        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.useFakeTimers({ toFake: ['Date', 'Temporal'] });
         vi.setSystemTime(new Date('2026-07-20T09:00:00.000Z'));
         stubRuns([NOOP_RUN]);
       });
@@ -740,7 +740,7 @@ describe('公開 API', () => {
 
     describe('GET /public/reading-list', () => {
       beforeEach(() => {
-        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.useFakeTimers({ toFake: ['Date', 'Temporal'] });
         vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
         vi.mocked(findDigestsSince).mockResolvedValue([]);
       });
@@ -819,7 +819,7 @@ describe('公開 API', () => {
       const PATH = '/public/reading-list/latest';
 
       beforeEach(() => {
-        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.useFakeTimers({ toFake: ['Date', 'Temporal'] });
         vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
         vi.mocked(findLatestDigestBetween).mockResolvedValue({
           date: '2026-07-17',
@@ -890,7 +890,7 @@ describe('公開 API', () => {
       const PATH = '/public/reading-list/feed';
 
       beforeEach(() => {
-        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.useFakeTimers({ toFake: ['Date', 'Temporal'] });
         vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
         vi.mocked(findDigestsSince).mockResolvedValue(DIGESTS);
       });
@@ -962,7 +962,7 @@ describe('公開 API', () => {
 
     describe('GET /public/push-logs', () => {
       it('直近2週間の通知の履歴を返し、CDN に10分置く', async () => {
-        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.useFakeTimers({ toFake: ['Date', 'Temporal'] });
         vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
 
         const res = await app.request('/public/push-logs');
@@ -1505,7 +1505,7 @@ describe('公開 API', () => {
       const PATH = '/public/browser-support/health';
 
       beforeEach(() => {
-        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.useFakeTimers({ toFake: ['Date', 'Temporal'] });
         vi.setSystemTime(new Date('2026-07-20T09:00:00.000Z'));
         stubRuns([NOOP_RUN]);
       });
@@ -1576,7 +1576,7 @@ describe('公開 API', () => {
 
     describe('GET /public/reading-list', () => {
       beforeEach(() => {
-        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.useFakeTimers({ toFake: ['Date', 'Temporal'] });
         vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
         vi.mocked(findDigestsSince).mockResolvedValue([]);
       });
@@ -1617,7 +1617,7 @@ describe('公開 API', () => {
       const PATH = '/public/reading-list/feed';
 
       beforeEach(() => {
-        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.useFakeTimers({ toFake: ['Date', 'Temporal'] });
         vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
         vi.mocked(findDigestsSince).mockResolvedValue(DIGESTS);
       });
@@ -1735,7 +1735,7 @@ describe('公開 API', () => {
       const PATH = '/public/browser-support';
 
       beforeEach(() => {
-        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.useFakeTimers({ toFake: ['Date', 'Temporal'] });
         vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
       });
 
@@ -1758,7 +1758,7 @@ describe('公開 API', () => {
       const PATH = '/public/browser-support/recent-changes';
 
       beforeEach(() => {
-        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.useFakeTimers({ toFake: ['Date', 'Temporal'] });
         vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
       });
 
@@ -1786,7 +1786,7 @@ describe('公開 API', () => {
       const PATH = '/public/browser-support/health';
 
       beforeEach(() => {
-        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.useFakeTimers({ toFake: ['Date', 'Temporal'] });
         vi.setSystemTime(new Date('2026-07-20T09:00:00.000Z'));
         stubRuns([NOOP_RUN]);
       });
@@ -1822,7 +1822,7 @@ describe('公開 API', () => {
 
     describe('GET /public/reading-list', () => {
       beforeEach(() => {
-        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.useFakeTimers({ toFake: ['Date', 'Temporal'] });
         vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
         vi.mocked(findDigestsSince).mockResolvedValue([]);
       });
@@ -1887,7 +1887,7 @@ describe('公開 API', () => {
       const PATH = '/public/reading-list/latest';
 
       beforeEach(() => {
-        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.useFakeTimers({ toFake: ['Date', 'Temporal'] });
         vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
         vi.mocked(findLatestDigestBetween).mockResolvedValue({
           date: '2026-07-17',
@@ -1931,7 +1931,7 @@ describe('公開 API', () => {
       const PATH = '/public/reading-list/feed';
 
       beforeEach(() => {
-        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.useFakeTimers({ toFake: ['Date', 'Temporal'] });
         vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
         vi.mocked(findDigestsSince).mockResolvedValue(DIGESTS);
       });

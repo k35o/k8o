@@ -1,7 +1,7 @@
 import { href } from '@k8ordo/framework';
 import { Card, Grid, Heading, Stack } from '@k8ordo/ui';
 import { CalendarIcon } from '@k8ordo/ui/icons';
-import { formatDate } from '@repo/date';
+import { dateInJapan, formatDate } from '@repo/date';
 import type { FC } from 'react';
 
 import type { RelatedBlog } from '@/features/blog/interface/queries';
@@ -37,7 +37,8 @@ export const Recommend: FC<RecommendProps> = ({ blogs }) => {
                 <p className={styles.date}>
                   <CalendarIcon size="sm" />
                   <span>
-                    公開: {formatDate(new Date(blog.createdAt), 'yyyy年M月d日')}
+                    公開:{' '}
+                    {formatDate(dateInJapan(blog.createdAt), 'yyyy年M月d日')}
                   </span>
                 </p>
               </div>

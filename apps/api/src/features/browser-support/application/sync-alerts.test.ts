@@ -16,7 +16,7 @@ describe('同期の警報', () => {
       expect(
         discoveryFailedAlert(
           'Location が想定外',
-          new Date('2026-07-02T23:59:59Z'),
+          Temporal.PlainDate.from('2026-07-02'),
         ),
       ).toStrictEqual({
         title: 'Browser Support同期: バージョン発見に失敗',

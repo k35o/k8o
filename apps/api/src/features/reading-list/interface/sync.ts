@@ -19,7 +19,8 @@ const DIGEST_DEADLINE_MS = 225_000;
 export type ArticleSyncSummary = SyncResult & SummarizeResult & DigestResult;
 
 export async function runArticleSync(): Promise<ArticleSyncSummary> {
-  const startedAt = Date.now();
+  const now = Temporal.Now.instant();
+  const startedAt = now.epochMilliseconds;
   const { newArticles, updatedArticles, failedSources } = await syncArticles();
   const { summarizedArticles, failedSummaries, summaryAborted } =
     await summarizeArticles(startedAt + SUMMARY_DEADLINE_MS).catch(
@@ -35,7 +36,7 @@ export async function runArticleSync(): Promise<ArticleSyncSummary> {
     );
 
   const { writtenDigests, failedDigests, digestAborted } =
-    await generateDigests(startedAt, startedAt + DIGEST_DEADLINE_MS).catch(
+    await generateDigests(now, startedAt + DIGEST_DEADLINE_MS).catch(
       (error: unknown) => {
         // 記事の取り込みは済んでいるので、話題の失敗で通知を止めない
         console.error('日ごとの話題の生成に失敗しました:', error);
@@ -48,7 +49,7 @@ export async function runArticleSync(): Promise<ArticleSyncSummary> {
     console.warn('フィード取得に失敗したソース:', failedSources);
   }
   try {
-    const day = await getNewlyPublishedReadingDay(Date.now());
+    const day = await getNewlyPublishedReadingDay(Temporal.Now.instant());
     if (day !== null) {
       await sendPushNotification({
         kind: 'readings_updated',

@@ -1,4 +1,4 @@
-import { formatDate } from '@repo/date';
+import { dateInJapan } from '@repo/date';
 
 import type { PublishedVersion } from '../infrastructure/npm-registry';
 import { fetchPublishedVersions } from '../infrastructure/npm-registry';
@@ -43,7 +43,7 @@ export const groupReleasesByMonth = (
       .toSorted(
         (a, b) => Date.parse(a.publishedAt) - Date.parse(b.publishedAt),
       ),
-    ({ publishedAt }) => formatDate(new Date(publishedAt), 'yyyy-MM'),
+    ({ publishedAt }) => dateInJapan(publishedAt).toPlainYearMonth().toString(),
   );
   return [...months.values()].flatMap((month) => {
     const last = month.at(-1);

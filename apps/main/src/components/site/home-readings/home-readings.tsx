@@ -59,7 +59,7 @@ export const HomeReadings: FC = () => {
       meta={
         <p className={styles.meta}>
           <time dateTime={day.date}>
-            {formatDate(new Date(`${day.date}T00:00:00+09:00`), 'M月d日(E)')}
+            {formatDate(Temporal.PlainDate.from(day.date), 'M月d日(E)')}
           </time>
           ・{day.articleCount}件
         </p>

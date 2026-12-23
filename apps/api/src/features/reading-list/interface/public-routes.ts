@@ -28,17 +28,17 @@ export const redirectReadingListFeedQuery = defineMiddleware(
 
 export const readingListPublicRoutes = new Hono()
   .get('/', etag(), async (c) =>
-    c.json(await getReadingList(Date.now()), 200, {
+    c.json(await getReadingList(Temporal.Now.instant()), 200, {
       'Cache-Control': CACHE_CONTROL,
     }),
   )
   .get('/latest', etag(), async (c) =>
-    c.json(await getLatestReadingDay(Date.now()), 200, {
+    c.json(await getLatestReadingDay(Temporal.Now.instant()), 200, {
       'Cache-Control': CACHE_CONTROL,
     }),
   )
   .get('/feed', etag(), async (c) =>
-    c.body(await getReadingListFeed(Date.now()), 200, {
+    c.body(await getReadingListFeed(Temporal.Now.instant()), 200, {
       'Content-Type': 'application/rss+xml; charset=utf-8',
       'Cache-Control': CACHE_CONTROL,
     }),

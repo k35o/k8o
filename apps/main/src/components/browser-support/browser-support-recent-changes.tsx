@@ -1,5 +1,5 @@
 import { Badge, Heading, Stack } from '@k8ordo/ui';
-import { formatDate } from '@repo/date';
+import { dateInJapan, formatDate } from '@repo/date';
 import type { FC } from 'react';
 
 import { STATUS_META } from '@/components/site/browser-support-status/status-meta';
@@ -55,7 +55,8 @@ export const BrowserSupportRecentChanges: FC<{
             key={`${group.upstreamVersion}-${group.changedAt}`}
           >
             <p className={styles.groupMeta}>
-              {formatDate(new Date(group.changedAt))}・v{group.upstreamVersion}
+              {formatDate(dateInJapan(group.changedAt))}・v
+              {group.upstreamVersion}
             </p>
             <ul className={styles.changes}>
               {group.changes.map((change) => (

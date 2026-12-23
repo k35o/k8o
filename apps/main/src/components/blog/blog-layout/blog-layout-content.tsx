@@ -1,7 +1,7 @@
 import { href } from '@k8ordo/framework';
 import { Badge, Separator, Stack } from '@k8ordo/ui';
 import { CalendarIcon, ClockIcon, TagIcon } from '@k8ordo/ui/icons';
-import { formatDate } from '@repo/date';
+import { dateInJapan, formatDate } from '@repo/date';
 import type { FC, ReactNode } from 'react';
 
 import { ErrorBoundary } from '@/components/site/error-boundary/error-boundary';
@@ -59,14 +59,14 @@ export const BlogLayoutContent: FC<BlogLayoutContentProps> = ({
                     <span className={styles.metaIcon}>
                       <CalendarIcon size="sm" />
                     </span>
-                    公開: {formatDate(new Date(blog.createdAt))}
+                    公開: {formatDate(dateInJapan(blog.createdAt))}
                   </span>
                   {blog.updatedAt !== blog.createdAt && (
                     <span className={styles.metaItem}>
                       <span className={styles.metaIcon}>
                         <ClockIcon size="sm" />
                       </span>
-                      更新: {formatDate(new Date(blog.updatedAt))}
+                      更新: {formatDate(dateInJapan(blog.updatedAt))}
                     </span>
                   )}
                   <span>約{readingTime}分で読めます</span>

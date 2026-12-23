@@ -29,7 +29,7 @@ import {
 
 import styles from './browser-support-feature-list.module.css';
 
-const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+const RECENT_DAYS = 7;
 
 const BrowserSupport: FC<{ feature: BrowserSupportFeedFeature }> = ({
   feature,
@@ -55,14 +55,14 @@ const FeatureList: FC<{
   visibility: StatusVisibility;
   query: string;
   recentOnly: boolean;
-  recentThresholdMs: number;
+  recentSince: string;
 }> = memo(function FeatureList({
   features,
   blogMap,
   visibility,
   query,
   recentOnly,
-  recentThresholdMs,
+  recentSince,
 }) {
   const filtered = useMemo(
     () =>
@@ -71,10 +71,10 @@ const FeatureList: FC<{
           visibility,
           query,
           recentOnly,
-          recentThresholdMs,
+          recentSince,
         }),
       ),
-    [features, visibility, query, recentOnly, recentThresholdMs],
+    [features, visibility, query, recentOnly, recentSince],
   );
 
   if (filtered.length === 0) {
@@ -103,7 +103,10 @@ const FeatureList: FC<{
               </a>
             )}
             <span className={styles.date}>
-              {formatDate(new Date(feature.resolvedDate), 'yyyy/MM/dd')}
+              {formatDate(
+                Temporal.PlainDate.from(feature.resolvedDate),
+                'yyyy/MM/dd',
+              )}
             </span>
           </li>
         );
@@ -116,8 +119,8 @@ export const BrowserSupportFeatureList: FC<{
   features: BrowserSupportFeedFeature[];
   blogMap: Record<string, BlogLink>;
   currentYear: string;
-  nowMs: number;
-}> = ({ features, blogMap, currentYear, nowMs }) => {
+  generatedAt: string;
+}> = ({ features, blogMap, currentYear, generatedAt }) => {
   const [params, update] = useAppState(browserSupportListState);
   const query = params.q;
   const widely = readFlag(params.widely);
@@ -128,7 +131,11 @@ export const BrowserSupportFeatureList: FC<{
     () => ({ newly, widely, limited }),
     [newly, widely, limited],
   );
-  const recentThresholdMs = nowMs - SEVEN_DAYS_MS;
+  const recentSince = Temporal.Instant.from(generatedAt)
+    .toZonedDateTimeISO('UTC')
+    .toPlainDate()
+    .subtract({ days: RECENT_DAYS })
+    .toString();
 
   const dataByYear = useMemo(
     () => Map.groupBy(features, (feature) => feature.resolvedDate.slice(0, 4)),
@@ -147,7 +154,7 @@ export const BrowserSupportFeatureList: FC<{
           visibility,
           query,
           recentOnly,
-          recentThresholdMs,
+          recentSince,
         })
       ) {
         const year = feature.resolvedDate.slice(0, 4);
@@ -155,7 +162,7 @@ export const BrowserSupportFeatureList: FC<{
       }
     }
     return counts;
-  }, [features, visibility, query, recentOnly, recentThresholdMs]);
+  }, [features, visibility, query, recentOnly, recentSince]);
 
   const defaultYear = availableYears.includes(currentYear)
     ? currentYear
@@ -242,7 +249,7 @@ export const BrowserSupportFeatureList: FC<{
                 features={dataByYear.get(year) ?? []}
                 query={query}
                 recentOnly={recentOnly}
-                recentThresholdMs={recentThresholdMs}
+                recentSince={recentSince}
                 visibility={visibility}
               />
             </Tabs.Panel>

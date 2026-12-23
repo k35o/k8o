@@ -1,3 +1,5 @@
+import { dateInJapan } from '@repo/date';
+
 import { getBlogContents } from '@/features/blog/interface/queries';
 import { getTalks } from '@/features/talks/interface/queries';
 import { siteEntries } from '@/shared/site/site-entries';
@@ -9,7 +11,7 @@ export async function generateLlmsContent(): Promise<string> {
   const blogContent = blogs
     .map((blog) => {
       const url = `${SITE_URL}/blog/${blog.slug}`;
-      const date = new Date(blog.createdAt).toISOString().slice(0, 10);
+      const date = dateInJapan(blog.createdAt).toString();
       const tags =
         blog.tags.length > 0 ? `\nタグ: ${blog.tags.join(', ')}` : '';
       const description =

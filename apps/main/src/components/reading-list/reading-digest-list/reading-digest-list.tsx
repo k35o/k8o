@@ -99,7 +99,7 @@ export const ReadingDigestList: FC<{ days: readonly ReadingDay[] }> = ({
       {days.map((day) => (
         <section className={styles.day} id={day.date} key={day.date}>
           <h3 className={styles.date}>
-            {formatDate(new Date(`${day.date}T00:00:00+09:00`), 'M月d日(E)')}
+            {formatDate(Temporal.PlainDate.from(day.date), 'M月d日(E)')}
             <span className={styles.count}>{day.articleCount}件</span>
           </h3>
           {day.overview !== null && (

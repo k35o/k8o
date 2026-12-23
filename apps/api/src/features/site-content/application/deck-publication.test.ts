@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { publishedDeckSlug } from './deck-publication.ts';
 
-const now = new Date('2026-11-21T06:20:00.000Z');
+const now = Temporal.Instant.from('2026-11-21T06:20:00.000Z');
 
 describe('publishedDeckSlug', () => {
   describe('正常系', () => {

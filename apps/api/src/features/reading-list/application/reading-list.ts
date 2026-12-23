@@ -1,5 +1,7 @@
+import { startOfDayInJapan } from '@repo/date';
 import { buildRssFeed } from '@repo/feed/build-rss';
 
+import { toTimestamp } from '../../../shared/time/to-timestamp.ts';
 import {
   findDigestsSince,
   findLatestDigestBetween,
@@ -15,21 +17,20 @@ import { readingWindowStart } from './reading-window.ts';
 
 // 日付の変わり目ではなく、前日までの記事を取り込み終える同期（vercel.json の cron、00:00 UTC）の
 // 日本時間 9 時を境に、前日の分を出す。日付の変わり目で出すと、前日の途中の形を見せて、翌朝にもう一度見させる
-const PUBLISH_DELAY_MS = 9 * 60 * 60 * 1000;
-const DAY_MS = 24 * 60 * 60 * 1000;
+const PUBLISH_DELAY = { hours: 9 };
 
-const firstUnpublishedDateOf = (nowMs: number): string =>
-  readingDateOf(new Date(nowMs - PUBLISH_DELAY_MS).toISOString());
+const firstUnpublishedDateOf = (now: Temporal.Instant): string =>
+  readingDateOf(now.subtract(PUBLISH_DELAY));
 
 const findPublishedReadings = async (
-  nowMs: number,
+  now: Temporal.Instant,
 ): Promise<{ days: ReadingDay[]; digests: StoredReadingDigest[] }> => {
-  const since = readingWindowStart(nowMs).toISOString();
+  const since = readingWindowStart(now);
   const [articles, digests] = await Promise.all([
-    findRecentArticles(since),
+    findRecentArticles(toTimestamp(since)),
     findDigestsSince(readingDateOf(since)),
   ]);
-  const firstUnpublishedDate = firstUnpublishedDateOf(nowMs);
+  const firstUnpublishedDate = firstUnpublishedDateOf(now);
   return {
     days: toReadingDays(articles, digests).filter(
       ({ date }) => date < firstUnpublishedDate,
@@ -40,25 +41,25 @@ const findPublishedReadings = async (
 
 // 直近 90 日のうち出した日の記事を、日ごとのまとめに入れて新しい日から返す
 export const getReadingList = async (
-  nowMs: number,
+  now: Temporal.Instant,
 ): Promise<{ days: ReadingDay[] }> => {
-  const { days } = await findPublishedReadings(nowMs);
+  const { days } = await findPublishedReadings(now);
   return { days };
 };
 
 // 出した日のうちまとめのある最新の日を、getReadingList の 1 日と同じ形で返す
 export const getLatestReadingDay = async (
-  nowMs: number,
+  now: Temporal.Instant,
 ): Promise<{ day: ReadingDay | null }> => {
   const digest = await findLatestDigestBetween(
-    readingDateOf(readingWindowStart(nowMs).toISOString()),
-    firstUnpublishedDateOf(nowMs),
+    readingDateOf(readingWindowStart(now)),
+    firstUnpublishedDateOf(now),
   );
   if (digest === null) {
     return { day: null };
   }
   const articles = await findRecentArticles(
-    new Date(`${digest.date}T00:00:00+09:00`).toISOString(),
+    toTimestamp(startOfDayInJapan(digest.date)),
   );
   return {
     day:
@@ -70,12 +71,15 @@ export const getLatestReadingDay = async (
 
 // 同期の回で新しく出した日（前日）を、getReadingList の 1 日と同じ形で返す。記事の無い日は null
 export const getNewlyPublishedReadingDay = async (
-  nowMs: number,
+  now: Temporal.Instant,
 ): Promise<ReadingDay | null> => {
-  const date = firstUnpublishedDateOf(nowMs - DAY_MS);
+  const firstUnpublishedDate = firstUnpublishedDateOf(now);
+  const date = Temporal.PlainDate.from(firstUnpublishedDate)
+    .subtract({ days: 1 })
+    .toString();
   const [articles, digest] = await Promise.all([
-    findRecentArticles(new Date(`${date}T00:00:00+09:00`).toISOString()),
-    findLatestDigestBetween(date, firstUnpublishedDateOf(nowMs)),
+    findRecentArticles(toTimestamp(startOfDayInJapan(date))),
+    findLatestDigestBetween(date, firstUnpublishedDate),
   ]);
   return (
     toReadingDays(articles, digest === null ? [] : [digest]).find(
@@ -85,8 +89,10 @@ export const getNewlyPublishedReadingDay = async (
 };
 
 // 出した日のうちまとめのある日を、1 日 1 件で配る
-export const getReadingListFeed = async (nowMs: number): Promise<string> => {
-  const { days, digests } = await findPublishedReadings(nowMs);
+export const getReadingListFeed = async (
+  now: Temporal.Instant,
+): Promise<string> => {
+  const { days, digests } = await findPublishedReadings(now);
   const dayByDate = new Map(days.map((day) => [day.date, day]));
   return buildRssFeed({
     title: 'k8o Readings',

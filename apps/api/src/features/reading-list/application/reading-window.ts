@@ -1,5 +1,7 @@
-const READING_WINDOW_MS = 90 * 24 * 60 * 60 * 1000;
+import { daysBefore } from '../../../shared/time/days-before.ts';
+
+const READING_WINDOW_DAYS = 90;
 
 // reading-list が並べ、OGP を補い、要約する記事の範囲（直近 90 日）の始まり
-export const readingWindowStart = (nowMs: number): Date =>
-  new Date(nowMs - READING_WINDOW_MS);
+export const readingWindowStart = (now: Temporal.Instant): Temporal.Instant =>
+  daysBefore(now, READING_WINDOW_DAYS);

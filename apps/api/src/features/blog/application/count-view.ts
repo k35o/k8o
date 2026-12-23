@@ -12,7 +12,7 @@ export async function countBlogView(slug: string): Promise<CountViewResult> {
     return 'not_found';
   }
 
-  const date = new Date().toISOString().slice(0, 10);
+  const date = Temporal.Now.plainDateISO('UTC').toString();
   await Promise.all([
     incrementBlogView(blogId),
     // 日次の集計は累計を巻き込まないよう失敗を握りつぶすが、欠落に気づけるようログは残す

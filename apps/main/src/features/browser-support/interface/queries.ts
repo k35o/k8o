@@ -32,7 +32,7 @@ export type SupportStatus = BrowserSupportFeature['status'];
 
 export const getBrowserSupportSnapshot =
   async (): Promise<BrowserSupportSnapshot> =>
-    readBrowserSupportSnapshot(Date.now());
+    readBrowserSupportSnapshot(Temporal.Now.instant());
 
 const getFeatureStatusLookup = memoizeInBuild(loadFeatureStatusLookup);
 

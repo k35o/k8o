@@ -20,8 +20,8 @@ vi.mock('../infrastructure/reading-list-repository.ts', () => ({
   findRecentArticles: vi.fn(),
 }));
 
-const NOW = Date.parse('2026-11-20T00:00:00.000Z');
-const FAR = NOW + 60_000;
+const NOW = Temporal.Instant.from('2026-11-20T00:00:00.000Z');
+const FAR = NOW.epochMilliseconds + 60_000;
 
 const article = (id: number, publishedAt: string): ReadingArticle => ({
   id,
@@ -37,7 +37,7 @@ const article = (id: number, publishedAt: string): ReadingArticle => ({
 describe('generateDigests', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.setSystemTime(NOW);
+    vi.setSystemTime(NOW.epochMilliseconds);
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     vi.mocked(findDigestKeysSince).mockResolvedValue([]);
@@ -175,7 +175,9 @@ describe('generateDigests', () => {
         Array.from({ length: 12 }, (_, index) =>
           article(
             100 - index,
-            new Date(NOW - index * 86_400_000 - 3_600_000).toISOString(),
+            new Date(
+              NOW.epochMilliseconds - index * 86_400_000 - 3_600_000,
+            ).toISOString(),
           ),
         ),
       );
@@ -194,7 +196,7 @@ describe('generateDigests', () => {
         article(1, '2026-11-19T01:00:00.000Z'),
       ]);
 
-      const result = await generateDigests(NOW, NOW);
+      const result = await generateDigests(NOW, NOW.epochMilliseconds);
 
       expect(result.writtenDigests).toBe(0);
       expect(writeDigest).not.toHaveBeenCalled();
