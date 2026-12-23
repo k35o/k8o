@@ -1,3 +1,4 @@
+import { dateInJapan } from '@repo/date';
 import { read } from 'to-vfile';
 import { matter } from 'vfile-matter';
 
@@ -34,8 +35,15 @@ export const findFrontmatter = async (
   }
 };
 
-const isDateString = (value: unknown): value is string =>
-  typeof value === 'string' && !Number.isNaN(Date.parse(value));
+const isDateString = (value: unknown): value is string => {
+  if (typeof value !== 'string') return false;
+  try {
+    dateInJapan(value);
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 const isFrontmatter = (value: unknown): value is Frontmatter => {
   if (typeof value !== 'object' || value === null) return false;

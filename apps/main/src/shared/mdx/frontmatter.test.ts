@@ -58,6 +58,33 @@ updatedAt: 2026-03-02T00:00:00.000Z
       'Invalid frontmatter',
     );
   });
+
+  it('日時にオフセットが無い場合はエラーを投げる', async () => {
+    const { mkdtemp, writeFile } = await import('node:fs/promises');
+    const { tmpdir } = await import('node:os');
+    const path = await import('node:path');
+
+    const dir = await mkdtemp(path.join(tmpdir(), 'frontmatter-'));
+    const filePath = path.join(dir, 'article.mdx');
+    tempPaths.push(dir);
+
+    await writeFile(
+      filePath,
+      `---
+title: テスト記事
+description: null
+createdAt: '2026-03-01T00:00:00'
+updatedAt: '2026-03-02'
+---
+
+本文
+`,
+    );
+
+    await expect(getFrontmatter(filePath)).rejects.toThrow(
+      'Invalid frontmatter',
+    );
+  });
 });
 
 describe('findFrontmatter', () => {
