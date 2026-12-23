@@ -56,7 +56,9 @@ export const getTags = async (): Promise<Tag[]> =>
 
 // 開催日の新しい順。公開時刻より前のデッキの slug は返さない。ビルドがデッキを取り込まず、トークは k8o.me のデッキを持たないものとして出る。
 // 解説の記事は公開済みのものだけを返す
-export const getTalks = async (now: Date = new Date()): Promise<Talk[]> =>
+export const getTalks = async (
+  now: Temporal.Instant = Temporal.Now.instant(),
+): Promise<Talk[]> =>
   (await findTalkRows()).map((row) => ({
     id: row.id,
     title: row.title,

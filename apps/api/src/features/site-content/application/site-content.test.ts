@@ -26,7 +26,7 @@ const talkRow = (blog: TalkRow['blog']): TalkRow => ({
   talkTag: [],
 });
 
-const now = new Date('2026-11-26T00:00:00.000Z');
+const now = Temporal.Instant.from('2026-11-26T00:00:00.000Z');
 
 describe('getTalks', () => {
   afterEach(() => {
