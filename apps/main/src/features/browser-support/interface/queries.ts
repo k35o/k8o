@@ -9,7 +9,10 @@ import type { BaselineChecks } from '@/features/browser-support/application/base
 import type { publicApi } from '@/shared/api/public-api';
 import { memoizeInBuild } from '@/shared/cache/memoize-in-build';
 
-export type { BaselineChecks } from '@/features/browser-support/application/baseline-checks';
+export type {
+  BaselineCheckFeature,
+  BaselineChecks,
+} from '@/features/browser-support/application/baseline-checks';
 
 type BrowserSupportApi = (typeof publicApi)['public']['browser-support'];
 

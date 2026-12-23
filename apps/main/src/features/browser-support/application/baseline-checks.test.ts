@@ -38,7 +38,17 @@ describe('selectBaselineChecks', () => {
           }),
         ]),
       );
-      expect(checks.probeIds).toStrictEqual(['revert-rule']);
+      expect(checks.features).toStrictEqual([
+        {
+          featureId: 'revert-rule',
+          name: 'revert-rule',
+          support: [
+            { browser: 'chrome', version: '148' },
+            { browser: 'firefox', version: '150' },
+            { browser: 'safari', version: '27' },
+          ],
+        },
+      ]);
     });
 
     it('推奨版は、試す機能の対応版のうちブラウザごとに最も新しいものにする', () => {
@@ -75,7 +85,9 @@ describe('selectBaselineChecks', () => {
           }),
         ]),
       );
-      expect(checks.probeIds).toStrictEqual(['revert-rule']);
+      expect(checks.features.map((f) => f.featureId)).toStrictEqual([
+        'revert-rule',
+      ]);
     });
   });
 
@@ -91,7 +103,7 @@ describe('selectBaselineChecks', () => {
           }),
         ]),
       );
-      expect(checks).toStrictEqual({ probeIds: [], recommendedVersions: {} });
+      expect(checks).toStrictEqual({ features: [], recommendedVersions: {} });
     });
 
     it('Baseline に入っていない機能は試さない', () => {
@@ -105,7 +117,7 @@ describe('selectBaselineChecks', () => {
           }),
         ]),
       );
-      expect(checks).toStrictEqual({ probeIds: [], recommendedVersions: {} });
+      expect(checks).toStrictEqual({ features: [], recommendedVersions: {} });
     });
 
     it('試す関数が無い機能は、推奨版にも入れない', () => {
@@ -119,12 +131,12 @@ describe('selectBaselineChecks', () => {
           }),
         ]),
       );
-      expect(checks).toStrictEqual({ probeIds: [], recommendedVersions: {} });
+      expect(checks).toStrictEqual({ features: [], recommendedVersions: {} });
     });
 
     it('データに無い機能は試さない', () => {
       const checks = selectBaselineChecks(['revert-rule'], lookup([]));
-      expect(checks).toStrictEqual({ probeIds: [], recommendedVersions: {} });
+      expect(checks).toStrictEqual({ features: [], recommendedVersions: {} });
     });
   });
 });

@@ -26,7 +26,7 @@ const FAMILIES: Array<{
 ];
 
 export const toBrowserFamilies = (
-  support: BrowserAvailability[],
+  support: Array<Pick<BrowserAvailability, 'browser' | 'version'>>,
 ): BrowserFamily[] => {
   const versions = new Map(support.map((s) => [s.browser, s.version]));
   return FAMILIES.map((family) => {
