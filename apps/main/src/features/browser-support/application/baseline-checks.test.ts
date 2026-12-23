@@ -1,7 +1,7 @@
 import type { BaselineFeature } from '@repo/baseline/model';
 import { describe, expect, it } from 'vitest';
 
-import { selectBaselineChecks } from './baseline-checks';
+import { minVersionsFor, selectBaselineChecks } from './baseline-checks';
 
 const feature = (
   featureId: string,
@@ -138,5 +138,30 @@ describe('selectBaselineChecks', () => {
       const checks = selectBaselineChecks(['revert-rule'], lookup([]));
       expect(checks).toStrictEqual({ features: [], recommendedVersions: {} });
     });
+  });
+});
+
+describe('minVersionsFor', () => {
+  it('機能ごとに違う版のうち、ブラウザごとに最も新しいものを返す', () => {
+    expect(
+      minVersionsFor([
+        {
+          featureId: 'temporal',
+          name: 'Temporal',
+          support: [
+            { browser: 'chrome', version: '144' },
+            { browser: 'safari', version: '27.3' },
+          ],
+        },
+        {
+          featureId: 'getallrecords',
+          name: 'getAllRecords()',
+          support: [
+            { browser: 'chrome', version: '141' },
+            { browser: 'safari', version: '27.10' },
+          ],
+        },
+      ]),
+    ).toStrictEqual({ chrome: '144', safari: '27.10' });
   });
 });
