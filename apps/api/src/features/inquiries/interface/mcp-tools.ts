@@ -1,7 +1,6 @@
 import { field } from '@k8ordo/field';
 import { toStandardSchema } from '@k8ordo/field/standard';
 import type { McpServer } from '@modelcontextprotocol/server';
-import { z } from 'zod';
 
 import {
   pageInput,
@@ -27,19 +26,23 @@ export const registerInquiryTools = (server: McpServer): void => {
           pageSize: pageSizeInput(INQUIRY_PAGE_SIZE_MAX, 20),
         }),
       ),
-      outputSchema: z.object({
-        total: z.number(),
-        items: z.array(
-          z.object({
-            id: z.number(),
-            receivedAt: z.string(),
-            kind: z.enum(['contact', 'blog_feedback']),
-            blogSlug: z.string().nullable(),
-            feedbackLabel: z.string().nullable(),
-            untrustedMessage: z.string().nullable(),
-          }),
-        ),
-      }),
+      outputSchema: toStandardSchema(
+        field.object({
+          total: field.number({ required: true }),
+          items: field.list(
+            field.object({
+              id: field.number({ required: true }),
+              receivedAt: field.string(),
+              kind: field.enum(['contact', 'blog_feedback'], {
+                required: true,
+              }),
+              blogSlug: field.nullable(field.string()),
+              feedbackLabel: field.nullable(field.string()),
+              untrustedMessage: field.nullable(field.string()),
+            }),
+          ),
+        }),
+      ),
       annotations: READ_ONLY_TOOL_ANNOTATIONS,
     },
     async ({ page, pageSize }) =>
