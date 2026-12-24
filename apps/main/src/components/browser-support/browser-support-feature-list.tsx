@@ -207,7 +207,7 @@ export const BrowserSupportFeatureList: FC<{
               checked={newly}
             />
             <Checkbox
-              label="Limited（先取り）"
+              label="Limited"
               changeAction={(checked) => {
                 update({ limited: String(checked) });
               }}

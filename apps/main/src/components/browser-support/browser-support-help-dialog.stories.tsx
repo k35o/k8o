@@ -19,8 +19,6 @@ export const Open = meta.story({
     });
     await expect(canvas.getByText('Widely available')).toBeVisible();
     await expect(canvas.getByText('Newly available')).toBeVisible();
-    await expect(
-      canvas.getByText('Limited availability（先取り）'),
-    ).toBeVisible();
+    await expect(canvas.getByText('Limited availability')).toBeVisible();
   },
 });
