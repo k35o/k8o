@@ -1,5 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
+import { field } from '@k8ordo/field';
+import { toStandardSchema } from '@k8ordo/field/standard';
 import type { Plugin } from 'vite';
 
 import {
@@ -58,21 +60,22 @@ const inputOf = <T>(parse: (body: unknown) => T, body: unknown): T | null => {
 };
 
 const SLUG = '([a-z0-9-]+)';
-const THREAD_ID = '([0-9a-f-]+)';
+// field の pattern は v フラグの正規表現なので、文字クラスの - を逃がす
+const THREAD_ID = String.raw`([0-9a-f\-]+)`;
 
-const THREAD_ID_RE = new RegExp(`^${THREAD_ID}$`, 'u');
+// field.list は並びの欠けと null を空の並びとして通すので、optional にして、並びが無い本文を見分ける
+const confirmSchema = toStandardSchema(
+  field.object({
+    threadIds: field.optional(
+      field.list(field.string({ required: true, pattern: THREAD_ID })),
+    ),
+  }),
+);
 
-const threadIdsOf = (body: unknown): string[] | null =>
-  typeof body === 'object' &&
-  body !== null &&
-  'threadIds' in body &&
-  Array.isArray(body.threadIds) &&
-  body.threadIds.every(
-    (id: unknown): id is string =>
-      typeof id === 'string' && THREAD_ID_RE.test(id),
-  )
-    ? body.threadIds
-    : null;
+const threadIdsOf = (body: unknown): string[] | null => {
+  const parsed = confirmSchema['~standard'].validate(body);
+  return parsed.issues === undefined ? (parsed.value.threadIds ?? null) : null;
+};
 
 const REVIEW_ROUTE = new RegExp(`^/${SLUG}$`, 'u');
 const CONFIRM_ROUTE = new RegExp(`^/${SLUG}/confirm$`, 'u');
