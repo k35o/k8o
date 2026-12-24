@@ -1,0 +1,258 @@
+---
+title: 'ascent-overrideでWebフォントのレイアウトシフトを防ぐ'
+description: 'ascent-overrideは、フォントが持つ高さの値を@font-faceで上書きする記述子です。代わりのフォントをWebフォントと同じ高さにして、読み込みで下の要素がずれるのを防ぎます。Baseline 2026に入りました。'
+createdAt: 2026-12-24
+updatedAt: 2026-12-24
+featureIds:
+  - font-metric-overrides
+---
+
+import { OverrideValues } from './_components/override-values';
+
+# ascent-overrideでWebフォントのレイアウトシフトを防ぐ
+
+<BrowserSupportStatus featureId="font-metric-overrides" />
+
+`ascent-override`と`descent-override`、`line-gap-override`は、フォントが持つ高さの値を上書きする`@font-face`の記述子です。ベースラインより上の高さ、下の高さ、行の間の空きを、`font-size`に対する割合で書きます。代わりのフォントをWebフォントと同じ高さにしておくと、Webフォントに替わるときに下の要素がずれません。Safari 27.3が対応して、Baseline 2026に入りました。
+
+## 3つの記述子で変わる場所
+
+M PLUS 2の3つの値を、1つずつ50%増やして並べました。背景色が付いているのは上下の高さの範囲で、下線はベースラインに引いています。
+
+```html demo="metrics"
+<div>
+  元のまま
+  <p><span>週末の<br />コーヒー</span></p>
+</div>
+<div>
+  ascent-override
+  <p class="ascent"><span>週末の<br />コーヒー</span></p>
+</div>
+<div>
+  descent-override
+  <p class="descent"><span>週末の<br />コーヒー</span></p>
+</div>
+<div>
+  line-gap-override
+  <p class="line-gap"><span>週末の<br />コーヒー</span></p>
+</div>
+```
+
+```css demo="metrics" selected
+@font-face {
+  font-family: 'Ascent';
+  src: url('/demos/font-metric-overrides/m-plus-2-subset.woff2');
+  /* [!hl] */
+  ascent-override: 166%;
+}
+@font-face {
+  font-family: 'Descent';
+  src: url('/demos/font-metric-overrides/m-plus-2-subset.woff2');
+  /* [!hl] */
+  descent-override: 78.8%;
+}
+@font-face {
+  font-family: 'Line Gap';
+  src: url('/demos/font-metric-overrides/m-plus-2-subset.woff2');
+  /* [!hl] */
+  line-gap-override: 50%;
+}
+
+.ascent {
+  font-family: 'Ascent';
+}
+.descent {
+  font-family: 'Descent';
+}
+.line-gap {
+  font-family: 'Line Gap';
+}
+/* [!fold] */
+@font-face {
+  font-family: 'M PLUS 2';
+  src: url('/demos/font-metric-overrides/m-plus-2-subset.woff2');
+}
+body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: start;
+  font-size: 0.75rem;
+}
+p {
+  margin: 0.25rem 0 0;
+  border: 1px solid light-dark(#71717a, #a1a1aa);
+  font-size: 1.5rem;
+  line-height: normal;
+}
+p:not([class]) {
+  font-family: 'M PLUS 2';
+}
+span {
+  background-color: light-dark(#99f6e4, #115e59);
+  text-decoration: underline 1px;
+  text-underline-offset: 0;
+}
+/* [!fold-end] */
+```
+
+1行の高さはどれも同じだけ伸びますが、空く場所が違います。
+
+- `ascent-override`を増やすと、文字の上が空きます。1行目の文字から下がります。
+- `descent-override`を増やすと、文字の下が空きます。1行目の文字は動かず、2行目から下がります。
+- `line-gap-override`を増やすと、文字の上と下が半分ずつ空きます。増えたのは行の間の空きなので、背景色は付きません。
+
+上書きは、そのフォントを使うすべての要素に効きます。ボタンの文字だけを上下の中央に寄せたいときは、要素に書く[`text-box`](/blog/text-box)を使います。
+
+## 代わりのフォントの高さをWebフォントに合わせる
+
+`font-display: swap`を書くと、Webフォントが届くまでの文字は代わりのフォントで描かれます。`line-height`を書いていない見出しは、行の高さがフォントの値で決まるので、Webフォントに替わると下の要素がずれます。
+
+代わりのフォントは、英数字と日本語で別になります。`font-family`に`Arial, sans-serif`と書いても、Arialに日本語の文字は無いので、日本語は端末の日本語フォントで描かれます。MacとiPhoneではヒラギノ角ゴシックです。3つの値を上、下、行の間の順に並べると、どちらもM PLUS 2とは違います。
+
+- M PLUS 2：116%、28.8%、0%
+- Arial：90.5%、21.2%、3.3%
+- ヒラギノ角ゴシック：88%、12%、50%
+
+英数字と日本語の両方をそろえるには、Arialとヒラギノ角ゴシックをそれぞれ上書きして並べます。
+
+```html demo="swap"
+<button type="button">Webフォントを読み込む</button>
+<div class="columns">
+  <section>
+    <p>上書きなし</p>
+    <h2 class="plain">週末の<br />Coffee<br />Stand</h2>
+    <div class="image"></div>
+  </section>
+  <section>
+    <p>上書きあり</p>
+    <h2 class="adjusted">週末の<br />Coffee<br />Stand</h2>
+    <div class="image"></div>
+  </section>
+</div>
+```
+
+```css demo="swap" selected
+/* [!og] */
+@font-face {
+  font-family: 'Adjusted Arial';
+  font-weight: 700;
+  src:
+    local('Arial Bold'),
+    local('Roboto Bold');
+  size-adjust: 102%;
+  /* [!hl] */
+  ascent-override: 113.7%;
+  /* [!hl] */
+  descent-override: 28.2%;
+  /* [!hl] */
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Adjusted Hiragino';
+  font-weight: 700;
+  src:
+    local('HiraginoSans-W6'),
+    local('Yu Gothic Bold');
+  /* [!hl] */
+  ascent-override: 116%;
+  /* [!hl] */
+  descent-override: 28.8%;
+  /* [!hl] */
+  line-gap-override: 0%;
+}
+
+.plain {
+  font-family:
+    'M PLUS 2',
+    Arial,
+    sans-serif;
+}
+.adjusted {
+  font-family:
+    'M PLUS 2',
+    'Adjusted Arial',
+    'Adjusted Hiragino',
+    sans-serif;
+}
+/* [!fold] */
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+p {
+  margin-block: 1rem 0.25rem;
+  font-size: 0.75rem;
+}
+h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: normal;
+}
+.image {
+  block-size: 4rem;
+  background-color: light-dark(#d4d4d8, #3f3f46);
+}
+/* [!fold-end] */
+```
+
+```js demo="swap"
+document.querySelector('button').addEventListener('click', async () => {
+  const font = new FontFace(
+    'M PLUS 2',
+    "url('/demos/font-metric-overrides/m-plus-2-subset.woff2')",
+    { weight: '700' },
+  );
+  document.fonts.add(await font.load());
+});
+```
+
+ボタンを押すと、上書きなしの見出しは高くなり、下の四角が下がります。上書きありの見出しは高さが変わらず、四角も動きません。Arialだけの上書きで日本語の行までそろうのは、Firefoxだけです。両方を上書きしても、Firefoxでは文字の大きさによって1行に2px未満のずれが残ります。
+
+上書きする値は、M PLUS 2の幅と高さから求めます。
+
+<OverrideValues />
+
+ヒラギノ角ゴシックには、M PLUS 2の116%と28.8%をそのまま書きます。値はWebフォントのほうで決まるので、日本語フォントが端末ごとに違っても同じです。Windowsの游ゴシックは、`src`に並べるだけで済みます。
+
+Arialは、文字の幅もM PLUS 2と違います。`Weekend Coffee`の幅を比べると、M PLUS 2はArialの1.02倍です。`size-adjust: 102%`でArialを大きくすると、折り返しの位置が変わるのを防げます。大きくしたぶん上と下の高さも1.02倍になるので、116%と28.8%を1.02で割った値を書きます。日本語の全角の文字は、M PLUS 2もヒラギノ角ゴシックも幅が`font-size`と同じなので、`size-adjust`は要りません。Robotoは、Arialの無いAndroidのために並べています。
+
+値は、Webフォントを使っているページのコンソールで、次のコードを動かすと出ます。測るのは、M PLUS 2の幅と高さ、Arialの幅だけです。出力の先頭は値を書く先のフォントの名前で、続けて`ascent-override`、`descent-override`の順に並びます。
+
+```js
+const canvas = document.createElement('canvas');
+const context = canvas.getContext('2d');
+const measure = (font) => {
+  context.font = `700 1000px ${font}`;
+  return context.measureText('Weekend Coffee');
+};
+
+const web = measure('"M PLUS 2"');
+const arial = measure('Arial');
+
+// M PLUS 2の上と下の高さ
+const ascent = web.fontBoundingBoxAscent / 10;
+const descent = web.fontBoundingBoxDescent / 10;
+console.log('ヒラギノ角ゴシック', ascent, descent);
+// ヒラギノ角ゴシック 116 28.8
+
+// M PLUS 2の幅は、Arialの何倍か
+const ratio = web.width / arial.width;
+console.log('size-adjust', ratio * 100);
+// size-adjust 101.98…
+console.log('Arial', ascent / ratio, descent / ratio);
+// Arial 113.74… 28.24…
+```
+
+行の間の空きは`measureText()`では測れないので、`line-height: normal`の行の高さから上下の高さを引いて求めます。M PLUS 2では0です。
+
+`local()`には、ファミリーではなく書体1つの名前を書きます。`local('Hiragino Sans')`と書くと、Chromeでは見つかりません。太字の見出しに`local('Arial')`を使うと、ChromeとFirefoxは細いArialを太らせて描き、幅が合わなくなります。
+
+`line-height: 1.5`のように数値を書いた要素は、フォントが替わっても行の高さが変わらないので、`size-adjust`だけを書きます。`body`に数値を書いても、`<button>`と`<input>`は`normal`のままです。
+
+Next.jsの[`next/font`](https://nextjs.org/docs/app/api-reference/components/font#adjustfontfallback)は、値の計算から上書きまでを自動でします。上書きするのはArialかTimes New Romanだけなので、日本語用のヒラギノ角ゴシックは自分で書く必要があります。
+
+## おわりに
+
+代わりのフォントの高さをそろえると、Webフォントが届いても下の要素は動きません。`font-display: swap`でWebフォントを読み込むときは、代わりのフォントの上書きも一緒に書きます。
