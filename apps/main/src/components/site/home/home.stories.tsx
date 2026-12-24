@@ -198,6 +198,8 @@ export const Mobile = meta.story({
   globals: { viewport: { value: 'mobile1' } },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(/Reactまわり/u)).toBeInTheDocument();
+    // 2 枚目のカードも端が写るので、その中身も待つ
+    await expect(await canvas.findByText('light-dark()')).toBeInTheDocument();
   },
 });
 
