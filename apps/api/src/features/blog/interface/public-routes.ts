@@ -2,7 +2,6 @@ import { field } from '@k8ordo/field';
 import { toStandardSchema } from '@k8ordo/field/standard';
 import { Hono } from 'hono';
 import { validator } from 'hono/validator';
-import * as z from 'zod/mini';
 
 import { validate } from '../../../shared/http/validate.ts';
 import { BLOG_SLUG_PATTERN } from '../application/blog-slug.ts';
@@ -19,11 +18,16 @@ const slugParamSchema = toStandardSchema(
   }),
 );
 
-// 画面が送るのは「良い（1）」と「悪い（2）」だけ
-const feedbackSchema = z.object({
-  feedbackId: z.nullable(z.union([z.literal(1), z.literal(2)])),
-  comment: z.string().check(z.maxLength(500)),
-});
+const feedbackSchema = toStandardSchema(
+  field.object({
+    // 画面が送るのは「良い（1）」と「悪い（2）」だけ
+    feedbackId: field.nullable(field.enum([1, 2])),
+    // requiredText と同じく、絵文字を 1 字と数えるように正規表現で 500 字に限る
+    comment: field.present(
+      field.string({ pattern: String.raw`[\s\S]{0,500}` }),
+    ),
+  }),
+);
 
 const validateSlug = validate('param', slugParamSchema);
 
@@ -39,11 +43,11 @@ export const blogPublicRoutes = new Hono()
     '/:slug/feedback',
     validateSlug,
     validator('json', (value, c) => {
-      const parsed = feedbackSchema.safeParse(value);
+      const parsed = feedbackSchema['~standard'].validate(value);
       // 評価もコメントも無いフィードバックは受け付けない
-      return parsed.success &&
-        (parsed.data.feedbackId !== null || parsed.data.comment !== '')
-        ? parsed.data
+      return parsed.issues === undefined &&
+        (parsed.value.feedbackId !== null || parsed.value.comment !== '')
+        ? parsed.value
         : c.json({ ok: false, error: 'invalid_request' } as const, 400);
     }),
     async (c) => {
