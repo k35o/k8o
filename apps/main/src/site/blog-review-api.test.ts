@@ -139,10 +139,8 @@ describe('handleReviewRequest', () => {
 
       expect(calls).toStrictEqual([['confirm', 'zstd', [THREAD_ID]]]);
     });
-  });
 
-  describe('異常系', () => {
-    it('確認済みにするスレッドが id の並びでない要求は 400 で断る', async () => {
+    it('確認済みにするスレッドの並びが空の要求も、そのまま渡す', async () => {
       const { store, calls } = recordingStore();
 
       const response = await handleReviewRequest(
@@ -150,14 +148,48 @@ describe('handleReviewRequest', () => {
           method: 'POST',
           path: '/zstd/confirm',
           secFetchSite: 'same-origin',
-          body: { threadIds: THREAD_ID },
+          body: { threadIds: [] },
         },
         store,
       );
 
-      expect(response.status).toBe(400);
-      expect(calls).toStrictEqual([]);
+      expect(response.status).toBe(200);
+      expect(calls).toStrictEqual([['confirm', 'zstd', []]]);
     });
+  });
+
+  describe('異常系', () => {
+    it.each([
+      ['本文が無い', null],
+      ['並びが無い', {}],
+      ['並びが null', { threadIds: null }],
+      ['並びが文字列', { threadIds: THREAD_ID }],
+      ['id が空', { threadIds: [''] }],
+      ['id が null', { threadIds: [null] }],
+      ['id が数', { threadIds: [1] }],
+      ['id に使えない文字がある', { threadIds: [THREAD_ID, '../zstd'] }],
+    ])(
+      '確認済みにするスレッドの形が違う要求は 400 で断る（%s）',
+      async (_, body) => {
+        const { store, calls } = recordingStore();
+
+        const response = await handleReviewRequest(
+          {
+            method: 'POST',
+            path: '/zstd/confirm',
+            secFetchSite: 'same-origin',
+            body,
+          },
+          store,
+        );
+
+        expect(response).toStrictEqual({
+          status: 400,
+          body: { error: '確認済みにするスレッドの形が違います' },
+        });
+        expect(calls).toStrictEqual([]);
+      },
+    );
 
     it('ほかのサイトから届いた要求は、読み書きせずに 403 で断る', async () => {
       const { store, calls } = recordingStore();
