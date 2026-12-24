@@ -1096,15 +1096,27 @@ describe('公開 API', () => {
 
     describe('POST /public/inquiries', () => {
       it.each([
-        ['空の本文', { message: '' }],
-        ['256字の本文', { message: 'あ'.repeat(256) }],
-        ['本文の無い', {}],
-      ])('%sは 400 にして保存しない', async (_, body) => {
-        const res = await sendJson('/public/inquiries', body);
+        ['message が空', { message: '' }],
+        ['message が 256字', { message: 'あ'.repeat(256) }],
+        ['message が絵文字 256 個', { message: '👍'.repeat(256) }],
+        ['message が無い', {}],
+        ['message が null', { message: null }],
+        ['message が数', { message: 1 }],
+        ['本文が null', null],
+        ['本文が配列', ['質問です']],
+      ])(
+        '形の違うお問い合わせは 400 にして保存しない（%s）',
+        async (_, body) => {
+          const res = await sendJson('/public/inquiries', body);
 
-        expect(res.status).toBe(400);
-        expect(insertInquiry).not.toHaveBeenCalled();
-      });
+          expect(res.status).toBe(400);
+          await expect(res.json()).resolves.toStrictEqual({
+            ok: false,
+            error: 'invalid_request',
+          });
+          expect(insertInquiry).not.toHaveBeenCalled();
+        },
+      );
 
       it('Content-Type が JSON でなければ、本文が正しい JSON でも 400 にして保存しない', async () => {
         const res = await app.request('/public/inquiries', {
@@ -1257,14 +1269,53 @@ describe('公開 API', () => {
         });
       });
 
-      it('DELETE に auth が無ければ消さない', async () => {
-        const res = await sendJson(
-          PATH,
-          { endpoint: ENDPOINT },
-          { method: 'DELETE' },
-        );
+      const KEYS = { p256dh: P256DH, auth: AUTH };
+
+      it.each([
+        ['endpoint が無い', { keys: KEYS }],
+        ['endpoint が null', { endpoint: null, keys: KEYS }],
+        ['endpoint が空', { endpoint: '', keys: KEYS }],
+        ['keys が無い', { endpoint: ENDPOINT }],
+        ['keys が null', { endpoint: ENDPOINT, keys: null }],
+        ['p256dh が無い', { endpoint: ENDPOINT, keys: { auth: AUTH } }],
+        ['p256dh が空', { endpoint: ENDPOINT, keys: { ...KEYS, p256dh: '' } }],
+        ['auth が null', { endpoint: ENDPOINT, keys: { ...KEYS, auth: null } }],
+        [
+          'auth が 257字',
+          { endpoint: ENDPOINT, keys: { ...KEYS, auth: 'a'.repeat(257) } },
+        ],
+        ['本文が null', null],
+      ])(
+        '形の違う購読は、endpoint や鍵の中身を確かめる前に断る（%s）',
+        async (_, body) => {
+          const res = await sendJson(PATH, body);
+
+          expect(res.status).toBe(400);
+          await expect(res.json()).resolves.toStrictEqual({
+            ok: false,
+            error: 'invalid_request',
+          });
+          expect(insertSubscription).not.toHaveBeenCalled();
+        },
+      );
+
+      it.each([
+        ['auth が無い', { endpoint: ENDPOINT }],
+        ['auth が null', { endpoint: ENDPOINT, auth: null }],
+        ['auth が空', { endpoint: ENDPOINT, auth: '' }],
+        ['auth が 257字', { endpoint: ENDPOINT, auth: 'a'.repeat(257) }],
+        ['endpoint が無い', { auth: AUTH }],
+        ['endpoint が空', { endpoint: '', auth: AUTH }],
+        ['endpoint が 2049字', { endpoint: 'a'.repeat(2049), auth: AUTH }],
+        ['本文が null', null],
+      ])('DELETE の形が違えば 400 にして消さない（%s）', async (_, body) => {
+        const res = await sendJson(PATH, body, { method: 'DELETE' });
 
         expect(res.status).toBe(400);
+        await expect(res.json()).resolves.toStrictEqual({
+          ok: false,
+          error: 'invalid_request',
+        });
         expect(deleteSubscription).not.toHaveBeenCalled();
       });
     });
@@ -1641,6 +1692,17 @@ describe('公開 API', () => {
 
   describe('エッジケース', () => {
     describe('POST /public/blogs/:slug/views', () => {
+      it('200字の slug は受け付けて DB を読む', async () => {
+        const slug = 'a'.repeat(200);
+
+        const res = await post(`/public/blogs/${slug}/views`, {
+          Origin: ORIGIN,
+        });
+
+        expect(res.status).toBe(204);
+        expect(findPublishedBlogId).toHaveBeenCalledWith(slug);
+      });
+
       it('本文の上限を超えたら 413 を返す', async () => {
         const res = await app.request(VIEWS_PATH, {
           method: 'POST',
@@ -1669,12 +1731,40 @@ describe('公開 API', () => {
     });
 
     describe('POST /public/inquiries', () => {
-      it('255字ちょうどは受け付ける', async () => {
-        const res = await sendJson('/public/inquiries', {
-          message: 'あ'.repeat(255),
-        });
+      // 絵文字は JavaScript の length では 2 字になる
+      it.each(['あ', '👍'])(
+        '255字ちょうどは受け付ける（%s を並べたもの）',
+        async (character) => {
+          const message = character.repeat(255);
+
+          const res = await sendJson('/public/inquiries', { message });
+
+          expect(res.status).toBe(204);
+          expect(insertInquiry).toHaveBeenCalledWith(message);
+        },
+      );
+
+      it('空白だけや改行を含むお問い合わせも、削らずに保存する', async () => {
+        const res = await sendJson('/public/inquiries', { message: ' \n' });
 
         expect(res.status).toBe(204);
+        expect(insertInquiry).toHaveBeenCalledWith(' \n');
+      });
+    });
+
+    describe('/public/push-subscriptions', () => {
+      it('DELETE は、2048字の endpoint と 256字の auth まで受け付ける', async () => {
+        const endpoint = 'a'.repeat(2048);
+        const auth = 'a'.repeat(256);
+
+        const res = await sendJson(
+          '/public/push-subscriptions',
+          { endpoint, auth },
+          { method: 'DELETE' },
+        );
+
+        expect(res.status).toBe(204);
+        expect(deleteSubscription).toHaveBeenCalledWith(endpoint, auth);
       });
     });
 
