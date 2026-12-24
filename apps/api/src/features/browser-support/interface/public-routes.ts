@@ -1,5 +1,6 @@
+import { field } from '@k8ordo/field';
+import { toStandardSchema } from '@k8ordo/field/standard';
 import { Hono } from 'hono';
-import * as z from 'zod/mini';
 
 import { publicCacheControl } from '../../../shared/cache/public-cache-control.ts';
 import { validate } from '../../../shared/http/validate.ts';
@@ -14,9 +15,14 @@ const CACHE_HEADERS = {
   'Cache-Control': publicCacheControl({ maxAge: 300, sMaxAge: 3600 }),
 };
 
-const featureParamSchema = z.object({
-  featureId: z.string().check(z.regex(/^[a-z0-9-]{1,100}$/u)),
-});
+const featureParamSchema = toStandardSchema(
+  field.object({
+    featureId: field.string({
+      required: true,
+      pattern: String.raw`[a-z0-9\-]{1,100}`,
+    }),
+  }),
+);
 
 export const browserSupportPublicRoutes = new Hono()
   .get('/', async (c) =>

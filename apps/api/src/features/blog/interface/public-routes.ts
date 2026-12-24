@@ -1,3 +1,5 @@
+import { field } from '@k8ordo/field';
+import { toStandardSchema } from '@k8ordo/field/standard';
 import { Hono } from 'hono';
 import { validator } from 'hono/validator';
 import * as z from 'zod/mini';
@@ -7,9 +9,15 @@ import { BLOG_SLUG_PATTERN } from '../application/blog-slug.ts';
 import { countBlogView } from '../application/count-view.ts';
 import { submitBlogFeedback } from '../application/submit-feedback.ts';
 
-const slugParamSchema = z.object({
-  slug: z.string().check(z.maxLength(200), z.regex(BLOG_SLUG_PATTERN)),
-});
+const slugParamSchema = toStandardSchema(
+  field.object({
+    slug: field.string({
+      required: true,
+      maxLength: 200,
+      pattern: BLOG_SLUG_PATTERN,
+    }),
+  }),
+);
 
 // 画面が送るのは「良い（1）」と「悪い（2）」だけ
 const feedbackSchema = z.object({
