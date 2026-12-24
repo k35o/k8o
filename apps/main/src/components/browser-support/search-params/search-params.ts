@@ -8,7 +8,7 @@ export const browserSupportListState = definePageState('browser-support', {
     q: field.string(),
     widely: field.string({ default: 'true' }),
     newly: field.string({ default: 'true' }),
-    limited: field.string({ default: 'true' }),
+    limited: field.string({ default: 'false' }),
     recent: field.string({ default: 'false' }),
     year: field.string(),
   },

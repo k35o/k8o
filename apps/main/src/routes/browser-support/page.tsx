@@ -14,7 +14,7 @@ export default async function BrowserSupportPage(): Promise<ReactNode> {
   return (
     <>
       <PageMeta
-        description="Webプラットフォーム機能のブラウザ対応状況を一覧します。すべての対象ブラウザで使える機能（Widely / Newly）に加えて、まだ一部ブラウザのみ対応の新しい機能（先取り）も、ブラウザ別の対応状況つきで確認できます。"
+        description="Webプラットフォーム機能のブラウザ対応状況を一覧します。すべての対象ブラウザで使える機能（Widely / Newly）に加えて、まだ一部ブラウザのみ対応の新しい機能（Limited）も、ブラウザ別の対応状況つきで確認できます。"
         path="/browser-support"
         title="Browser Support"
       />

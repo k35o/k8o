@@ -127,8 +127,9 @@ export const Primary = meta.story({
     ).toBeChecked();
     await expect(canvas.getByRole('checkbox', { name: 'Newly' })).toBeChecked();
     await expect(
-      canvas.getByRole('checkbox', { name: 'Limited（先取り）' }),
-    ).toBeChecked();
+      canvas.getByRole('checkbox', { name: 'Limited' }),
+    ).not.toBeChecked();
+    await expect(canvas.queryByRole('row', { name: /text-fit/u })).toBeNull();
     await expect(
       canvas.getByRole('tablist', { name: '年を選択' }),
     ).toBeInTheDocument();
@@ -136,11 +137,17 @@ export const Primary = meta.story({
 });
 
 export const ShowsBrowserSupport = meta.story({
+  parameters: { query: 'limited=true' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    // Limited の text-fit は Chrome 対応・Safari 未対応が並ぶ。
-    await expect(canvas.getAllByText('text-fit').length).toBeGreaterThan(0);
-    await expect(canvas.getAllByText('Safari').length).toBeGreaterThan(0);
+    // Limited の text-fit は Chrome と Edge だけが対応している
+    const row = canvas.getByRole('row', { name: /text-fit/u });
+    await expect(
+      within(row)
+        .getAllByRole('cell')
+        .slice(1, 5)
+        .map((cell) => cell.firstChild?.lastChild?.textContent),
+    ).toStrictEqual(['150', '150', '未対応', '未対応']);
   },
 });
 
@@ -154,23 +161,26 @@ export const FilterBySearch = meta.story({
   },
 });
 
-export const FilterOutLimited = meta.story({
+export const ShowLimited = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    // 先取り(Limited)を外すと text-fit が消え、Widely/Newly は残る。
-    await userEvent.click(
-      canvas.getByRole('checkbox', { name: 'Limited（先取り）' }),
-    );
-    await expect(canvas.queryByText('text-fit')).toBeNull();
+    await userEvent.click(canvas.getByRole('checkbox', { name: 'Limited' }));
+    await expect(
+      canvas.getByRole('row', { name: /text-fit/u }),
+    ).toBeInTheDocument();
     await expect(canvas.getByText('Popover API')).toBeInTheDocument();
+    await expectParamInUrl('limited', 'true');
   },
 });
 
 export const BlogLinkDisplayed = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const blogLinks = canvas.getAllByText('Blog');
-    await expect(blogLinks.length).toBeGreaterThan(0);
+    await expect(
+      canvas.getByRole('link', {
+        name: 'Popover APIの記事を読む: Popover APIを使ってみよう',
+      }),
+    ).toHaveAttribute('href', '/blog/popover');
   },
 });
 
@@ -192,7 +202,7 @@ export const FilterByRecentOnly = meta.story({
       canvas.getByRole('checkbox', { name: '直近1週間の更新のみ' }),
     );
     await expect(canvas.getByText('Popover API')).toBeInTheDocument();
-    await expect(canvas.getAllByText('text-fit').length).toBeGreaterThan(0);
+    await expect(canvas.getByText('Math font family')).toBeInTheDocument();
     await expect(canvas.queryByText('View transitions')).toBeNull();
   },
 });

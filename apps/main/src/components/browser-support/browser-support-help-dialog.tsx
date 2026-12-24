@@ -24,7 +24,7 @@ export const BrowserSupportHelpDialog: FC = () => {
       <Dialog isOpen={isOpen} onChange={setIsOpen} title="ステータスについて">
         <Stack gap="lg">
           <p className={styles.lead}>
-            このページでは、Webプラットフォーム機能が主要ブラウザでどれだけ使えるようになっているかを一覧します。すべての対象ブラウザで安定して使える機能に加えて、まだ一部のブラウザだけが対応している新しい機能（先取り）も表示します。
+            このページでは、Webプラットフォーム機能が主要ブラウザでどれだけ使えるようになっているかを一覧します。すべての対象ブラウザで安定して使える機能に加えて、まだ一部のブラウザだけが対応している新しい機能も、「Limited」にチェックを入れると表示します。
           </p>
           <div className={styles.status}>
             <div className={styles.statusHeader}>
@@ -47,12 +47,10 @@ export const BrowserSupportHelpDialog: FC = () => {
           <div className={styles.status}>
             <div className={styles.statusHeader}>
               <Badge size="sm" label="Limited" tone="warning" />
-              <span className={styles.statusName}>
-                Limited availability（先取り）
-              </span>
+              <span className={styles.statusName}>Limited availability</span>
             </div>
             <p className={styles.statusDescription}>
-              まだ一部のブラウザだけが対応している新しい機能です。全ブラウザが揃うのを待たず、直近1年でブラウザが対応したものを先取りで表示します。日付は最後にブラウザが対応した日を表します。
+              まだ一部のブラウザだけが対応している新しい機能です。全ブラウザが揃うのを待たず、直近1年でブラウザが対応したものを表示します。日付は最後にブラウザが対応した日を表します。
             </p>
           </div>
           <div className={styles.status}>

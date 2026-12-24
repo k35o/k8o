@@ -19,15 +19,12 @@ export const BrowserSupportFeatureListSkeleton: FC = () => (
     </Stack>
     <Stack gap="md">
       <div className={cn(styles.bone, styles.tabs)} />
-      <ul className={styles.rows}>
+      <ul>
         {ROW_KEYS.map((key) => (
           <li className={styles.row} key={key}>
+            <div className={cn(styles.bone, styles.name)} />
             <div className={cn(styles.bone, styles.badge)} />
-            <div className={styles.body}>
-              <div className={cn(styles.bone, styles.name)} />
-              <div className={cn(styles.bone, styles.featureId)} />
-              <div className={cn(styles.bone, styles.support)} />
-            </div>
+            <div className={cn(styles.bone, styles.support)} />
           </li>
         ))}
       </ul>

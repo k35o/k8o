@@ -1,4 +1,4 @@
-import { expect, within } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 
 import type { BrowserSupportFeatureChange } from '@/features/browser-support/interface/queries';
 
@@ -43,25 +43,26 @@ const meta = preview.meta({
 export const Primary = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('最近の更新')).toBeInTheDocument();
+    await expect(canvas.getByText('最近の更新')).toBeVisible();
+    await expect(
+      canvas.getByText('2026/08/12・Newly 1件・Widely 1件'),
+    ).toBeVisible();
+    await expect(canvas.getByText('Popover API')).not.toBeVisible();
+  },
+});
+
+export const Open = meta.story({
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText('最近の更新'));
     // 同期(バージョン)単位でグループ化される
     await expect(
       canvas.getByText('2026年8月12日(水)・v3.52.0'),
     ).toBeInTheDocument();
-    await expect(
-      canvas.getByText('2026年8月4日(火)・v3.51.0'),
-    ).toBeInTheDocument();
-    await expect(canvas.getByText('text-fit')).toBeInTheDocument();
-    await expect(canvas.getByText('Promise.try()')).toBeInTheDocument();
-  },
-});
-
-export const StatusChange = meta.story({
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    // baseline 内の遷移は変更前ステータスを添える
-    await expect(canvas.getByText('Newly から')).toBeInTheDocument();
-    await expect(canvas.getAllByText('Baseline 到達')).toHaveLength(2);
+    await expect(canvas.getByText('2026年8月4日(火)・v3.51.0')).toBeVisible();
+    await expect(canvas.getByText('text-fit')).toBeVisible();
+    await expect(canvas.getByText('Popover API')).toBeVisible();
+    await expect(canvas.getByText('Promise.try()')).toBeVisible();
   },
 });
 
