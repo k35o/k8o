@@ -1,9 +1,12 @@
-import { Badge, Heading, Stack } from '@k8ordo/ui';
+import { Accordion, Badge, Stack } from '@k8ordo/ui';
 import { dateInJapan, formatDate } from '@repo/date';
 import type { FC } from 'react';
 
 import { STATUS_META } from '@/components/site/browser-support-status/status-meta';
-import type { BrowserSupportFeatureChange } from '@/features/browser-support/interface/queries';
+import type {
+  BrowserSupportFeatureChange,
+  SupportStatus,
+} from '@/features/browser-support/interface/queries';
 
 import styles from './browser-support-recent-changes.module.css';
 
@@ -39,50 +42,81 @@ const groupBySyncBatch = (
   return groups;
 };
 
+const groupByStatus = (
+  changes: BrowserSupportFeatureChange[],
+): Array<[SupportStatus, BrowserSupportFeatureChange[]]> => [
+  ...Map.groupBy(changes, (change) => change.status),
+];
+
 export const BrowserSupportRecentChanges: FC<{
   changes: BrowserSupportFeatureChange[];
 }> = ({ changes }) => {
-  if (changes.length === 0) {
+  const groups = groupBySyncBatch(changes);
+  const latest = groups[0];
+  if (latest === undefined) {
     return null;
   }
   return (
     <section className={styles.root}>
-      <Heading level="h3">最近の更新</Heading>
-      <Stack gap="md">
-        {groupBySyncBatch(changes).map((group) => (
-          <div
-            className={styles.group}
-            key={`${group.upstreamVersion}-${group.changedAt}`}
-          >
-            <p className={styles.groupMeta}>
-              {formatDate(dateInJapan(group.changedAt))}・v
-              {group.upstreamVersion}
-            </p>
-            <ul className={styles.changes}>
-              {group.changes.map((change) => (
-                <li
-                  className={styles.change}
-                  key={`${change.featureId}-${change.changedAt}`}
-                >
-                  <Badge
-                    size="sm"
-                    label={STATUS_META[change.status].label}
-                    tone={STATUS_META[change.status].tone}
-                  />
-                  <span className={styles.featureName}>
-                    {change.featureName}
-                  </span>
-                  <span className={styles.previous}>
-                    {change.previousStatus === null
-                      ? 'Baseline 到達'
-                      : `${STATUS_META[change.previousStatus].label} から`}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </Stack>
+      <Accordion.Root>
+        <Accordion.Item>
+          <Accordion.Button level="h3">
+            <span className={styles.summary}>
+              <span>最近の更新</span>
+              <span className={styles.latest}>
+                {formatDate(dateInJapan(latest.changedAt), 'yyyy/MM/dd')}
+                {groupByStatus(latest.changes).map(
+                  ([status, features]) =>
+                    `・${STATUS_META[status].label} ${features.length}件`,
+                )}
+              </span>
+            </span>
+          </Accordion.Button>
+          <Accordion.Panel>
+            <div className={styles.panel}>
+              <Stack gap="lg">
+                {groups.map((group) => (
+                  <div
+                    className={styles.group}
+                    key={`${group.upstreamVersion}-${group.changedAt}`}
+                  >
+                    <p className={styles.groupMeta}>
+                      {formatDate(dateInJapan(group.changedAt))}・v
+                      {group.upstreamVersion}
+                    </p>
+                    {groupByStatus(group.changes).map(([status, features]) => (
+                      <div className={styles.status} key={status}>
+                        <div className={styles.statusLabel}>
+                          <Badge
+                            size="sm"
+                            label={STATUS_META[status].label}
+                            tone={STATUS_META[status].tone}
+                          />
+                        </div>
+                        <ul className={styles.features}>
+                          {features.map((feature) => (
+                            <li
+                              className={styles.feature}
+                              key={feature.featureId}
+                            >
+                              <Badge
+                                size="sm"
+                                label={feature.featureName}
+                                tone={STATUS_META[status].tone}
+                                variant="outline"
+                              />
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </Stack>
+            </div>
+          </Accordion.Panel>
+        </Accordion.Item>
+      </Accordion.Root>
     </section>
   );
 };
