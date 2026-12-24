@@ -1,8 +1,10 @@
+import { field } from '@k8ordo/field';
+import { toStandardSchema } from '@k8ordo/field/standard';
 import { Hono } from 'hono';
 import { validator } from 'hono/validator';
-import * as z from 'zod/mini';
 
 import { publicCacheControl } from '../../../shared/cache/public-cache-control.ts';
+import { requiredText } from '../../../shared/http/required-text.ts';
 import { validate } from '../../../shared/http/validate.ts';
 import { getPublicPushLogs } from '../application/public-push-logs.ts';
 import {
@@ -11,37 +13,33 @@ import {
   unsubscribe,
 } from '../application/subscriptions.ts';
 
-const MAX_ENDPOINT_LENGTH = 2048;
-const MAX_KEY_LENGTH = 256;
+const endpointInput = requiredText(2048);
+const keyInput = requiredText(256);
 
-const endpointSchema = z
-  .string()
-  .check(z.minLength(1), z.maxLength(MAX_ENDPOINT_LENGTH));
-const keySchema = z.string().check(z.minLength(1), z.maxLength(MAX_KEY_LENGTH));
+const subscribeSchema = toStandardSchema(
+  field.object({
+    endpoint: endpointInput,
+    keys: field.object({ p256dh: keyInput, auth: keyInput }),
+  }),
+);
 
-const subscribeSchema = z.object({
-  endpoint: endpointSchema,
-  keys: z.object({ p256dh: keySchema, auth: keySchema }),
-});
-
-const unsubscribeSchema = z.object({
-  endpoint: endpointSchema,
-  auth: keySchema,
-});
+const unsubscribeSchema = toStandardSchema(
+  field.object({ endpoint: endpointInput, auth: keyInput }),
+);
 
 export const pushSubscriptionPublicRoutes = new Hono()
   .post(
     '/',
     validator('json', async (value, c) => {
-      const parsed = subscribeSchema.safeParse(value);
-      if (!parsed.success) {
+      const parsed = subscribeSchema['~standard'].validate(value);
+      if (parsed.issues !== undefined) {
         return c.json({ ok: false, error: 'invalid_request' } as const, 400);
       }
-      const rejection = await rejectSubscription(parsed.data);
+      const rejection = await rejectSubscription(parsed.value);
       if (rejection !== null) {
         return c.json({ ok: false, error: rejection } as const, 400);
       }
-      return parsed.data;
+      return parsed.value;
     }),
     async (c) => {
       await subscribe(c.req.valid('json'));

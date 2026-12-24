@@ -1,12 +1,14 @@
+import { field } from '@k8ordo/field';
+import { toStandardSchema } from '@k8ordo/field/standard';
 import { Hono } from 'hono';
-import * as z from 'zod/mini';
 
+import { requiredText } from '../../../shared/http/required-text.ts';
 import { validate } from '../../../shared/http/validate.ts';
 import { submitInquiry } from '../application/submit-inquiry.ts';
 
-const inquirySchema = z.object({
-  message: z.string().check(z.minLength(1), z.maxLength(255)),
-});
+const inquirySchema = toStandardSchema(
+  field.object({ message: requiredText(255) }),
+);
 
 export const inquiryPublicRoutes = new Hono().post(
   '/',
