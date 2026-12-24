@@ -10,9 +10,8 @@ export type PublishedVersion = {
 
 const TIMEOUT_MS = 10_000;
 
-// field.record は表の欠けと null を空の表として通すので、optional にして、表が無い応答を見分ける
 const packumentSchema = toStandardSchema(
-  field.object({ time: field.optional(field.record(field.string())) }),
+  field.object({ time: field.present(field.record(field.string())) }),
 );
 
 // npm のレジストリが持つ、パッケージの版ごとの公開の時刻。ホームの Activity と Artifacts が同じパッケージを読む
@@ -30,7 +29,7 @@ export const fetchPublishedVersions = memoizeInBuild(
     const packument = packumentSchema['~standard'].validate(
       await response.json(),
     );
-    if (packument.issues !== undefined || packument.value.time === undefined) {
+    if (packument.issues !== undefined) {
       throw new Error(
         `npm のレジストリが ${packageName} の版ごとの公開の時刻を返しませんでした`,
       );
