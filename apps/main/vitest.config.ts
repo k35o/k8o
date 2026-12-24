@@ -41,6 +41,9 @@ const storybookProject = ({
       enabled: true,
       instances: [{ browser: 'chromium' }],
       provider: playwright({
+        // Chromium は一部だけの描き直しに前のタイルを使い回し、図形の縁の画素が変わる。
+        // 使い回せるかはタイミング次第で VRT が揺れるので、いつもタイルごと描き直させる
+        launchOptions: { args: ['--disable-partial-raster'] },
         contextOptions: { timezoneId: 'JST', ...contextOptions },
       }),
       headless: true,
