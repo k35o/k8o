@@ -216,6 +216,55 @@ describe('MCP の tool', () => {
 
       it.each([
         {
+          name: 'get_overview',
+          outputSchema: {
+            required: [
+              'blogs',
+              'inquiries',
+              'push',
+              'readingList',
+              'browserSupport',
+            ],
+            properties: {
+              blogs: { required: ['published', 'drafts', 'totalViews'] },
+              inquiries: { required: ['total', 'latestReceivedAt'] },
+              push: { required: ['subscribers', 'lastSend'] },
+              readingList: {
+                required: [
+                  'articles',
+                  'sources',
+                  'latestPublishedAt',
+                  'unsummarized',
+                  'summaryGaveUp',
+                ],
+              },
+              browserSupport: {
+                required: ['dataset', 'lastRun', 'recentAlerts'],
+              },
+            },
+          },
+        },
+        {
+          name: 'list_inquiries',
+          outputSchema: {
+            required: ['total', 'items'],
+            properties: {
+              items: {
+                items: {
+                  required: [
+                    'id',
+                    'receivedAt',
+                    'kind',
+                    'blogSlug',
+                    'feedbackLabel',
+                    'untrustedMessage',
+                  ],
+                },
+              },
+            },
+          },
+        },
+        {
           name: 'list_blog_stats',
           outputSchema: {
             required: ['total', 'items'],
@@ -668,7 +717,7 @@ describe('MCP の tool', () => {
         });
       });
 
-      it.each([{ type: '' }, { page: 0 }, { pageSize: 21 }])(
+      it.each([{ type: '' }, { type: null }, { page: 0 }, { pageSize: 21 }])(
         '受け取らない引数 %o なら検索せずにエラーを返す',
         async (args) => {
           const result = await client.callTool({
