@@ -129,7 +129,7 @@ export const Primary = meta.story({
     await expect(
       canvas.getByRole('checkbox', { name: 'Limited' }),
     ).not.toBeChecked();
-    await expect(canvas.queryByText('text-fit')).toBeNull();
+    await expect(canvas.queryByRole('row', { name: /text-fit/u })).toBeNull();
     await expect(
       canvas.getByRole('tablist', { name: '年を選択' }),
     ).toBeInTheDocument();
@@ -140,9 +140,14 @@ export const ShowsBrowserSupport = meta.story({
   parameters: { query: 'limited=true' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    // Limited の text-fit は Chrome 対応・Safari 未対応が並ぶ。
-    await expect(canvas.getAllByText('text-fit').length).toBeGreaterThan(0);
-    await expect(canvas.getAllByText('Safari').length).toBeGreaterThan(0);
+    // Limited の text-fit は Chrome と Edge だけが対応している
+    const row = canvas.getByRole('row', { name: /text-fit/u });
+    await expect(
+      within(row)
+        .getAllByRole('cell')
+        .slice(1, 5)
+        .map((cell) => cell.firstChild?.lastChild?.textContent),
+    ).toStrictEqual(['150', '150', '未対応', '未対応']);
   },
 });
 
@@ -160,7 +165,9 @@ export const ShowLimited = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('checkbox', { name: 'Limited' }));
-    await expect(canvas.getAllByText('text-fit').length).toBeGreaterThan(0);
+    await expect(
+      canvas.getByRole('row', { name: /text-fit/u }),
+    ).toBeInTheDocument();
     await expect(canvas.getByText('Popover API')).toBeInTheDocument();
     await expectParamInUrl('limited', 'true');
   },
@@ -169,8 +176,11 @@ export const ShowLimited = meta.story({
 export const BlogLinkDisplayed = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const blogLinks = canvas.getAllByText('Blog');
-    await expect(blogLinks.length).toBeGreaterThan(0);
+    await expect(
+      canvas.getByRole('link', {
+        name: 'Popover APIの記事を読む: Popover APIを使ってみよう',
+      }),
+    ).toHaveAttribute('href', '/blog/popover');
   },
 });
 

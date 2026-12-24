@@ -10,14 +10,17 @@ import {
   Tabs,
   TextField,
 } from '@k8ordo/ui';
+import { BookTextIcon } from '@k8ordo/ui/icons';
 import { formatDate } from '@repo/date';
 import { memo, useMemo } from 'react';
 import type { FC } from 'react';
 
 import { toBrowserFamilies } from '@/components/site/browser-support-status/browser-families';
+import { FAMILY_ICON } from '@/components/site/browser-support-status/family-icon';
 import { STATUS_META } from '@/components/site/browser-support-status/status-meta';
 import type { BlogLink } from '@/features/blog/interface/queries';
 import type { BrowserSupportFeedFeature } from '@/features/browser-support/interface/queries';
+import { cn } from '@/shared/class-name/cn';
 
 import { matchesFeatureFilters } from './matches-feature-filters/matches-feature-filters';
 import type { StatusVisibility } from './matches-feature-filters/matches-feature-filters';
@@ -30,24 +33,6 @@ import {
 import styles from './browser-support-feature-list.module.css';
 
 const RECENT_DAYS = 7;
-
-const BrowserSupport: FC<{ feature: BrowserSupportFeedFeature }> = ({
-  feature,
-}) => (
-  <ul className={styles.support}>
-    {toBrowserFamilies(feature.support).map((family) => (
-      <li className={styles.supportItem} key={family.label}>
-        <span className={styles.supportLabel}>{family.label}</span>
-        <span
-          className={styles.supportVersion}
-          data-supported={family.supported}
-        >
-          {family.supported ? (family.version ?? '対応') : '—'}
-        </span>
-      </li>
-    ))}
-  </ul>
-);
 
 const FeatureList: FC<{
   features: BrowserSupportFeedFeature[];
@@ -82,36 +67,92 @@ const FeatureList: FC<{
   }
 
   return (
-    <ul>
-      {filtered.map((feature) => {
-        const blog = blogMap[feature.featureId];
-        const meta = STATUS_META[feature.status];
-        return (
-          <li className={styles.item} key={feature.featureId}>
-            <Badge size="sm" label={meta.label} tone={meta.tone} />
-            <div className={styles.body}>
-              <span className={styles.name}>{feature.name}</span>
-              <span className={styles.featureId}>{feature.featureId}</span>
-              <BrowserSupport feature={feature} />
-            </div>
-            {blog && (
-              <a
-                className={styles.blogLink}
-                href={href('/blog/:slug', { slug: blog.slug })}
-              >
-                Blog
-              </a>
-            )}
-            <span className={styles.date}>
-              {formatDate(
-                Temporal.PlainDate.from(feature.resolvedDate),
-                'yyyy/MM/dd',
-              )}
-            </span>
-          </li>
-        );
-      })}
-    </ul>
+    <table className={styles.table}>
+      <thead className={styles.head}>
+        <tr>
+          <th className={styles.headerCell} scope="col">
+            機能
+          </th>
+          <th className={styles.headerCell} scope="col">
+            状態
+          </th>
+          {toBrowserFamilies([]).map((family) => (
+            <th className={styles.headerCell} key={family.label} scope="col">
+              {family.label}
+            </th>
+          ))}
+          <th className={cn(styles.headerCell, styles.numeric)} scope="col">
+            日付
+          </th>
+        </tr>
+      </thead>
+      <tbody className={styles.rows}>
+        {filtered.map((feature) => {
+          const blog = blogMap[feature.featureId];
+          const meta = STATUS_META[feature.status];
+          return (
+            <tr className={styles.row} key={feature.featureId}>
+              <th className={styles.feature} scope="row">
+                <span className={styles.featureContent}>
+                  {blog ? (
+                    <a
+                      aria-label={`${feature.name}の記事を読む: ${blog.title}`}
+                      className={cn(styles.name, styles.blogLink)}
+                      href={href('/blog/:slug', { slug: blog.slug })}
+                    >
+                      <span className={styles.blogLinkText}>
+                        {feature.name}
+                      </span>
+                      <span className={styles.blogLinkIcon}>
+                        <BookTextIcon size="xs" />
+                      </span>
+                    </a>
+                  ) : (
+                    <span className={styles.name}>{feature.name}</span>
+                  )}
+                  <span className={styles.featureId}>{feature.featureId}</span>
+                </span>
+              </th>
+              <td className={styles.status}>
+                <Badge size="sm" label={meta.label} tone={meta.tone} />
+              </td>
+              {toBrowserFamilies(feature.support).map((family) => {
+                const Icon = FAMILY_ICON[family.label];
+                return (
+                  <td
+                    className={styles.version}
+                    data-supported={family.supported}
+                    key={family.label}
+                  >
+                    <span className={styles.versionContent}>
+                      {Icon && (
+                        <span className={styles.icon}>
+                          <Icon size="sm" />
+                        </span>
+                      )}
+                      <span className={styles.versionLabel}>
+                        {family.label}
+                      </span>
+                      <span>
+                        {family.supported
+                          ? (family.version ?? '対応')
+                          : '未対応'}
+                      </span>
+                    </span>
+                  </td>
+                );
+              })}
+              <td className={styles.date}>
+                {formatDate(
+                  Temporal.PlainDate.from(feature.resolvedDate),
+                  'yyyy/MM/dd',
+                )}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 });
 
