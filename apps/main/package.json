@@ -68,7 +68,7 @@
     "diff": "9.0.0",
     "image-size": "2.4.0",
     "msw": "3.0.11",
-    "msw-storybook-addon": "3.0.4",
+    "msw-storybook-addon": "3.0.3",
     "oxc-transform-react": "catalog:",
     "playwright": "1.66.0",
     "storybook": "catalog:",
