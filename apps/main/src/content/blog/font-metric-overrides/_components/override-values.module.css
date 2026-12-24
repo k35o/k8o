@@ -1,0 +1,177 @@
+.root {
+  display: grid;
+  gap: calc(var(--spacing) * 8);
+  max-inline-size: 28rem;
+  margin: 0;
+  margin-inline: auto;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+
+  /* 矢印の向きと上下の高さの向きを保つので、縦書きの記事でも横書きの島にする */
+  @container style(--writing: vertical) {
+    width: min(28rem, 100svw - 2rem);
+    writing-mode: horizontal-tb;
+  }
+}
+
+.step {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+.heading,
+.widthLabel,
+.result,
+.title,
+.values,
+.arrow {
+  margin: 0;
+}
+
+.heading {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.width {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+}
+
+.widthLabel {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-fg-mute);
+}
+
+.name {
+  color: var(--color-fg-base);
+  font-weight: var(--font-weight-bold);
+}
+
+.ruler {
+  inline-size: 100%;
+}
+
+.sample {
+  fill: var(--color-fg-base);
+  text-autospace: no-autospace;
+  font-weight: var(--font-weight-bold);
+
+  &[data-font='web'] {
+    font-family: var(--font-family-m-plus-2);
+  }
+
+  &[data-font='arial'] {
+    /* better-css-modules-disable-next-line tokens/font-family -- 代わりのフォントそのもので描いて、幅と高さを見せる */
+    font-family: Arial, Roboto, sans-serif;
+  }
+
+  &[data-font='hiragino'] {
+    /* better-css-modules-disable-next-line tokens/font-family -- 代わりのフォントそのもので描いて、高さを見せる */
+    font-family: 'Hiragino Sans', 'Yu Gothic', sans-serif;
+  }
+}
+
+.dimension {
+  fill: none;
+  stroke: var(--color-primary-fg);
+  stroke-width: 3;
+}
+
+.result {
+  display: grid;
+  color: var(--color-primary-fg);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+
+.property {
+  color: var(--color-fg-base);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+}
+
+.flow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: calc(var(--spacing) * 2);
+}
+
+.card {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--spacing) * 2);
+  padding-block: calc(var(--spacing) * 3);
+  padding-inline: calc(var(--spacing) * 1);
+  border: 1px solid var(--color-border-base);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-subtle);
+  color: var(--color-fg-base);
+
+  &[data-font='web'] {
+    grid-column: 1 / -1;
+    border-color: var(--color-primary-border);
+  }
+}
+
+.title {
+  display: grid;
+  text-align: center;
+}
+
+.usage {
+  color: var(--color-fg-mute);
+}
+
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--spacing) * 1);
+}
+
+.bands {
+  block-size: calc(var(--spacing) * 15);
+}
+
+.ascent {
+  fill: var(--color-primary-bg);
+}
+
+.descent {
+  fill: var(--color-bg-emphasize);
+}
+
+/* 帯の高さの比に合わせて、上と下の値を帯の横に置く */
+.values {
+  display: grid;
+  grid-template-rows: minmax(0, 116fr) minmax(0, 28.8fr);
+  align-items: center;
+  line-height: var(--line-height-none);
+  white-space: nowrap;
+}
+
+.arrow {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  padding-block: calc(var(--spacing) * 1);
+  color: var(--color-primary-fg);
+  font-weight: var(--font-weight-bold);
+}
+
+.arrowLine {
+  inline-size: calc(var(--spacing) * 3);
+  block-size: calc(var(--spacing) * 8);
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

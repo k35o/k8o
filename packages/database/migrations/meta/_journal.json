@@ -995,6 +995,13 @@
       "when": 1798037458487,
       "tag": "0141_user_select_article",
       "breakpoints": true
+    },
+    {
+      "idx": 142,
+      "version": "6",
+      "when": 1798044503856,
+      "tag": "0142_font_metric_overrides_article",
+      "breakpoints": true
     }
   ]
 }
