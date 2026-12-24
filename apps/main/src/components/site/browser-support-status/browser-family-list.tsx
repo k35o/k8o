@@ -1,21 +1,11 @@
 import type { FC } from 'react';
 
-import { ChromeIcon } from '@/components/site/brand-icons/chrome-icon';
-import { EdgeIcon } from '@/components/site/brand-icons/edge-icon';
-import { FirefoxIcon } from '@/components/site/brand-icons/firefox-icon';
-import { SafariIcon } from '@/components/site/brand-icons/safari-icon';
 import type { BrowserAvailability } from '@/features/browser-support/interface/queries';
 
 import { toBrowserFamilies } from './browser-families';
+import { FAMILY_ICON } from './family-icon';
 
 import styles from './browser-family-list.module.css';
-
-const FAMILY_ICON: Record<string, typeof ChromeIcon> = {
-  Chrome: ChromeIcon,
-  Edge: EdgeIcon,
-  Firefox: FirefoxIcon,
-  Safari: SafariIcon,
-};
 
 export const BrowserFamilyList: FC<{
   support: Array<Pick<BrowserAvailability, 'browser' | 'version'>>;
