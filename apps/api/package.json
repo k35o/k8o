@@ -39,11 +39,11 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@hono/node-server": "2.1.11",
+    "@hono/node-server": "2.1.13",
     "@modelcontextprotocol/client": "2.5.0",
     "@repo/typescript-config": "workspace:*",
     "@types/node": "26.6.12",
-    "vite-plus": "1.10.0",
+    "vite-plus": "1.11.0",
     "vitest": "catalog:"
   },
   "engines": {
