@@ -177,14 +177,18 @@ const meta = preview.meta({
 // 正常系: 広い幅では、年表の横の列に Readings と Baseline の動きを並べる
 export const Primary = meta.story({
   play: async ({ canvas }) => {
+    // 見出しは骨組みにもあるので、届いてから出る中身を待つ
     await expect(
-      await canvas.findByRole('heading', { level: 2, name: 'Readings' }),
+      await canvas.findByRole('link', {
+        name: /^Standard builds have moved to usage-based billing/u,
+      }),
+    ).toBeInTheDocument();
+    await expect(await canvas.findByText('light-dark()')).toBeInTheDocument();
+    await expect(
+      canvas.getByRole('heading', { level: 2, name: 'Readings' }),
     ).toBeInTheDocument();
     await expect(
-      await canvas.findByRole('heading', {
-        level: 2,
-        name: 'Baseline の動き',
-      }),
+      canvas.getByRole('heading', { level: 2, name: 'Baseline の動き' }),
     ).toBeInTheDocument();
   },
 });
