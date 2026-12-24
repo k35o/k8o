@@ -78,6 +78,11 @@
       "description": "oxc-transform-react は @vitejs/plugin-react と、それを写した @k8ordo/framework の peer の範囲に止める。両方の範囲が広がったら上限を上げる",
       "matchPackageNames": ["oxc-transform-react"],
       "allowedVersions": "<0.157.0"
+    },
+    {
+      "description": "msw-storybook-addon は 3.0.4 で peer の msw を ^2.0.0 に絞った。msw 3 を使うので 3.0.3 に止め、msw 3 に対応するメジャーを待つ",
+      "matchPackageNames": ["msw-storybook-addon"],
+      "allowedVersions": "<3.0.4 || >=4.0.0"
     }
   ]
 }
