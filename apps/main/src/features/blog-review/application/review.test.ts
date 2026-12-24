@@ -238,6 +238,22 @@ describe('changesOf', () => {
 
 describe('parseReviewReply', () => {
   describe('正常系', () => {
+    it('消した所は、直したあとを空の文字列で読む', () => {
+      const removed = { before: change.before, after: '' };
+
+      expect(
+        parseReviewReply({ text: '消した', changes: [removed] }),
+      ).toStrictEqual({ text: '消した', changes: [removed] });
+    });
+
+    it('前後の空白を除いて 4000 字の返事は読む', () => {
+      const text = 'あ'.repeat(4000);
+
+      expect(parseReviewReply({ text: ` ${text} `, changes: [] }).text).toBe(
+        text,
+      );
+    });
+
     it('返事の前後の空白を落として読む', () => {
       expect(
         parseReviewReply({ text: '  直した\n', changes: [change] }),
@@ -252,10 +268,25 @@ describe('parseReviewReply', () => {
       );
     });
 
-    it('直した所の無い返事も changes を書かせる', () => {
-      expect(() => parseReviewReply({ text: '直さなかった' })).toThrow(
+    it.each([
+      ['欠けた', undefined],
+      ['null の', null],
+    ])('%s changes は、直した所の無い返事として読まない', (_, changes) => {
+      expect(() => parseReviewReply({ text: '直さなかった', changes })).toThrow(
         /"changes"/u,
       );
+    });
+
+    it.each([
+      ['欠けた', undefined],
+      ['null の', null],
+    ])('%s after は、消した所として読まない', (_, after) => {
+      expect(() =>
+        parseReviewReply({
+          text: '消した',
+          changes: [{ before: change.before, after }],
+        }),
+      ).toThrow(/"after"/u);
     });
   });
 });
@@ -281,6 +312,14 @@ describe('parseOpenInput', () => {
       });
     });
 
+    it('記事の始まりから終わりまでを選んだ依頼は、前後の文を空の文字列で読む', () => {
+      const whole = { ...target, prefix: '', suffix: '', heading: null };
+
+      expect(
+        parseOpenInput({ target: whole, text: '短くして' }).target,
+      ).toStrictEqual(whole);
+    });
+
     it('4000 字ちょうどの依頼は読む', () => {
       const text = 'あ'.repeat(4000);
 
@@ -293,6 +332,18 @@ describe('parseOpenInput', () => {
       expect(() => parseOpenInput({ target, text: 'あ'.repeat(4001) })).toThrow(
         ReviewShapeError,
       );
+    });
+
+    it.each([
+      ['欠けた prefix', { prefix: undefined }, /"prefix"/u],
+      ['null の suffix', { suffix: null }, /"suffix"/u],
+      ['欠けた heading', { heading: undefined }, /"heading"/u],
+      ['空の quote', { quote: '' }, /"quote"/u],
+      ['知らない context', { context: 'table' }, /"context"/u],
+    ])('%s の箇所は読まない', (_, broken, path) => {
+      expect(() =>
+        parseOpenInput({ target: { ...target, ...broken }, text: '直して' }),
+      ).toThrow(path);
     });
 
     it('文字でも部品でもない箇所は読まない', () => {
@@ -363,7 +414,12 @@ describe('parseReview', () => {
       ).toThrow(/"messages"/u);
     });
 
-    it('時刻でない createdAt の発言は読まない', () => {
+    it.each([
+      ['時刻でない', '昨日'],
+      ['ミリ秒の無い', '2026-12-10T08:00:00Z'],
+      ['暦に無い', '2026-13-10T08:00:00.000Z'],
+      ['空の', ''],
+    ])('%s createdAt の発言は読まない', (_, createdAt) => {
       expect(() =>
         parseReview({
           threads: [
@@ -372,16 +428,44 @@ describe('parseReview', () => {
               target,
               status: 'open',
               messages: [
-                {
-                  author: 'owner',
-                  text: '言い切りにしてほしい',
-                  createdAt: '昨日',
-                },
+                { author: 'owner', text: '言い切りにしてほしい', createdAt },
               ],
             },
           ],
         }),
       ).toThrow(/"createdAt"/u);
     });
+
+    it('直した所が null の Claude の返事は、直した所が無いものとして読まない', () => {
+      expect(() =>
+        parseReview({
+          threads: [
+            {
+              id: 'thread-1',
+              target,
+              status: 'answered',
+              messages: [
+                {
+                  author: 'claude',
+                  text: '直さなかった',
+                  createdAt: '2026-12-10T09:00:00.000Z',
+                  changes: null,
+                },
+              ],
+            },
+          ],
+        }),
+      ).toThrow(/"changes"/u);
+    });
+
+    it.each([
+      ['無い', {}],
+      ['null の', { threads: null }],
+    ])(
+      'スレッドの並びが%sファイルは、コメントの無い記事として読まない',
+      (_, review) => {
+        expect(() => parseReview(review)).toThrow(/"threads"/u);
+      },
+    );
   });
 });

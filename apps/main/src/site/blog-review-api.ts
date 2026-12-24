@@ -63,10 +63,9 @@ const SLUG = '([a-z0-9-]+)';
 // field の pattern は v フラグの正規表現なので、文字クラスの - を逃がす
 const THREAD_ID = String.raw`([0-9a-f\-]+)`;
 
-// field.list は並びの欠けと null を空の並びとして通すので、optional にして、並びが無い本文を見分ける
 const confirmSchema = toStandardSchema(
   field.object({
-    threadIds: field.optional(
+    threadIds: field.present(
       field.list(field.string({ required: true, pattern: THREAD_ID })),
     ),
   }),
@@ -74,7 +73,7 @@ const confirmSchema = toStandardSchema(
 
 const threadIdsOf = (body: unknown): string[] | null => {
   const parsed = confirmSchema['~standard'].validate(body);
-  return parsed.issues === undefined ? (parsed.value.threadIds ?? null) : null;
+  return parsed.issues === undefined ? parsed.value.threadIds : null;
 };
 
 const REVIEW_ROUTE = new RegExp(`^/${SLUG}$`, 'u');
