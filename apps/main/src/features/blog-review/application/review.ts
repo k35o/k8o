@@ -1,26 +1,77 @@
+import { field } from '@k8ordo/field';
+import type { ValueOf } from '@k8ordo/field';
+import { toStandardSchema } from '@k8ordo/field/standard';
+import type { StandardSchema } from '@k8ordo/field/standard';
+
 export const REVIEW_API_PATH = '/__blog-review';
 
 /** 記事のコメントのファイルが変わったときに、dev サーバーが開いているページへ送る HMR の知らせ */
 export const REVIEW_UPDATE_EVENT = 'k8o:blog-review-update';
 
-export type ReviewTarget =
-  | {
-      kind: 'text';
-      context: 'prose' | 'heading' | 'code';
-      quote: string;
-      prefix: string;
-      suffix: string;
-      heading: string | null;
-    }
-  | {
-      kind: 'block';
-      label: string;
-      text: string;
-      heading: string | null;
-    };
+const textField = field.string({ required: true, maxLength: 4000 });
+
+const headingField = field.nullable(field.string({ maxLength: 200 }));
+
+const targetField = field.union('kind', {
+  text: field.object({
+    context: field.enum(['prose', 'heading', 'code'], { required: true }),
+    quote: field.string({ required: true, maxLength: 5000 }),
+    prefix: field.present(field.string({ maxLength: 100 })),
+    suffix: field.present(field.string({ maxLength: 100 })),
+    heading: headingField,
+  }),
+  block: field.object({
+    label: field.string({ required: true, maxLength: 500 }),
+    text: field.present(field.string({ maxLength: 300 })),
+    heading: headingField,
+  }),
+});
+
+const changeField = field.object({
+  before: field.present(field.string({ maxLength: 5000 })),
+  after: field.present(field.string({ maxLength: 5000 })),
+});
+
+const messageField = field.union('author', {
+  owner: field.object({
+    text: textField,
+    createdAt: field.string({ required: true }),
+  }),
+  claude: field.object({
+    text: textField,
+    createdAt: field.string({ required: true }),
+    changes: field.optional(field.list(changeField)),
+  }),
+});
+
+const threadField = field.object({
+  id: field.string({ required: true }),
+  target: targetField,
+  status: field.enum(['open', 'answered'], { required: true }),
+  messages: field.present(field.list(messageField)),
+});
+
+const reviewSchema = toStandardSchema(
+  field.object({ threads: field.present(field.list(threadField)) }),
+);
+
+const replySchema = toStandardSchema(
+  field.object({
+    text: field.present(field.string()),
+    changes: field.present(field.list(changeField)),
+  }),
+);
+
+const openInputSchema = toStandardSchema(
+  field.object({ target: targetField, text: textField }),
+);
+
+const messageInputSchema = toStandardSchema(field.object({ text: textField }));
+
+export type ReviewTarget = ValueOf<typeof targetField>;
 
 /** Claude が直した1か所。直す前と直したあとの MDX の抜粋 */
-export type ReviewChange = { before: string; after: string };
+export type ReviewChange = ValueOf<typeof changeField>;
 
 type OwnerMessage = { author: 'owner'; text: string; createdAt: string };
 
@@ -53,172 +104,77 @@ export class ReviewShapeError extends Error {
 
 type Path = ReadonlyArray<string | number>;
 
-type Slot = { value: unknown; path: Path };
-
 const refuse = (path: Path, reason: string): never => {
   throw new ReviewShapeError(`${JSON.stringify(path)} ${reason}`);
 };
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
-const fieldOf = ({ value, path }: Slot, key: string): Slot => ({
-  value: isRecord(value)
-    ? value[key]
-    : refuse(path, 'がオブジェクトではありません'),
-  path: [...path, key],
-});
-
-const itemsOf = ({ value, path }: Slot): Slot[] =>
-  Array.isArray(value)
-    ? value.map((item: unknown, index) => ({
-        value: item,
-        path: [...path, index],
-      }))
-    : refuse(path, 'が配列ではありません');
-
-const readString = (
-  { value, path }: Slot,
-  {
-    min = 0,
-    max = Number.POSITIVE_INFINITY,
-  }: { min?: number; max?: number } = {},
-): string => {
-  if (typeof value !== 'string') {
-    return refuse(path, 'が文字列ではありません');
+const readShape = <Value>(
+  schema: StandardSchema<unknown, Value>,
+  value: unknown,
+): Value => {
+  const shape = schema['~standard'].validate(value);
+  if (shape.issues === undefined) {
+    return shape.value;
   }
-  if (value.length < min) {
-    return refuse(path, `が ${min} 字より短いです`);
-  }
-  if (value.length > max) {
-    return refuse(path, `が ${max} 字より長いです`);
-  }
-  return value;
+  throw new ReviewShapeError(
+    shape.issues
+      .map(({ path, message }) => `${JSON.stringify(path)} ${message}`)
+      .join('、'),
+  );
 };
 
-const readOneOf = <const T extends string>(
-  { value, path }: Slot,
-  values: readonly T[],
-): T =>
-  values.find((candidate) => candidate === value) ??
-  refuse(path, `が ${values.join('・')} のどれでもありません`);
+const isIsoTime = (value: string): boolean =>
+  !Number.isNaN(Date.parse(value)) && new Date(value).toISOString() === value;
 
-const readMessageText = (text: Slot): string =>
-  readString(text, { min: 1, max: 4000 });
-
-const readHeading = (heading: Slot): string | null =>
-  heading.value === null ? null : readString(heading, { max: 200 });
-
-const readTarget = (target: Slot): ReviewTarget => {
-  const kind = readOneOf(fieldOf(target, 'kind'), ['text', 'block']);
-  switch (kind) {
-    case 'text':
-      return {
-        kind,
-        context: readOneOf(fieldOf(target, 'context'), [
-          'prose',
-          'heading',
-          'code',
-        ]),
-        quote: readString(fieldOf(target, 'quote'), { min: 1, max: 5000 }),
-        prefix: readString(fieldOf(target, 'prefix'), { max: 100 }),
-        suffix: readString(fieldOf(target, 'suffix'), { max: 100 }),
-        heading: readHeading(fieldOf(target, 'heading')),
-      };
-    case 'block':
-      return {
-        kind,
-        label: readString(fieldOf(target, 'label'), { min: 1, max: 500 }),
-        text: readString(fieldOf(target, 'text'), { max: 300 }),
-        heading: readHeading(fieldOf(target, 'heading')),
-      };
-    default: {
-      const unexpected: never = kind;
-      throw new Error(`未対応の kind: ${JSON.stringify(unexpected)}`);
-    }
+const readMessage = (
+  message: ValueOf<typeof messageField>,
+  path: Path,
+): ReviewMessage => {
+  if (!isIsoTime(message.createdAt)) {
+    return refuse(
+      [...path, 'createdAt'],
+      'が toISOString() の書いた時刻ではありません',
+    );
   }
+  return message.author === 'claude'
+    ? { ...message, changes: message.changes ?? [] }
+    : message;
 };
 
-const readChanges = (changes: Slot): ReviewChange[] =>
-  itemsOf(changes).map((change) => ({
-    before: readString(fieldOf(change, 'before'), { max: 5000 }),
-    after: readString(fieldOf(change, 'after'), { max: 5000 }),
-  }));
-
-const readCreatedAt = (createdAt: Slot): string => {
-  const value = readString(createdAt);
-  return !Number.isNaN(Date.parse(value)) &&
-    new Date(value).toISOString() === value
-    ? value
-    : refuse(createdAt.path, 'が toISOString() の書いた時刻ではありません');
-};
-
-const readMessage = (message: Slot): ReviewMessage => {
-  const author = readOneOf(fieldOf(message, 'author'), ['owner', 'claude']);
-  const text = readMessageText(fieldOf(message, 'text'));
-  const createdAt = readCreatedAt(fieldOf(message, 'createdAt'));
-  switch (author) {
-    case 'owner':
-      return { author, text, createdAt };
-    case 'claude': {
-      const changes = fieldOf(message, 'changes');
-      return {
-        author,
-        text,
-        createdAt,
-        changes: changes.value === undefined ? [] : readChanges(changes),
-      };
-    }
-    default: {
-      const unexpected: never = author;
-      throw new Error(`未対応の author: ${JSON.stringify(unexpected)}`);
-    }
-  }
-};
-
-const readThread = (thread: Slot): ReviewThread => {
-  const messages = fieldOf(thread, 'messages');
-  const [first, ...rest] = itemsOf(messages).map(readMessage);
+const readThread = (
+  { id, target, status, messages }: ValueOf<typeof threadField>,
+  index: number,
+): ReviewThread => {
+  const path = ['threads', index, 'messages'];
+  const [first, ...rest] = messages.map((message, at) =>
+    readMessage(message, [...path, at]),
+  );
   return {
-    id: readString(fieldOf(thread, 'id'), { min: 1 }),
-    target: readTarget(fieldOf(thread, 'target')),
-    status: readOneOf(fieldOf(thread, 'status'), ['open', 'answered']),
+    id,
+    target,
+    status,
     messages:
       first === undefined
-        ? refuse(messages.path, 'に発言がありません')
+        ? refuse(path, 'に発言がありません')
         : [first, ...rest],
   };
 };
 
 export const parseReview = (value: unknown): Review => ({
-  threads: itemsOf(fieldOf({ value, path: [] }, 'threads')).map(readThread),
+  threads: readShape(reviewSchema, value).threads.map(readThread),
 });
 
-export const parseReviewReply = (value: unknown): ReviewReply => {
-  const reply: Slot = { value, path: [] };
-  const { value: text, path } = fieldOf(reply, 'text');
-  return {
-    text: readMessageText({
-      value: typeof text === 'string' ? text.trim() : text,
-      path,
-    }),
-    changes: readChanges(fieldOf(reply, 'changes')),
-  };
-};
+export const parseMessageInput = (value: unknown): { text: string } =>
+  readShape(messageInputSchema, value);
 
 export const parseOpenInput = (
   value: unknown,
-): { target: ReviewTarget; text: string } => {
-  const input: Slot = { value, path: [] };
-  return {
-    target: readTarget(fieldOf(input, 'target')),
-    text: readMessageText(fieldOf(input, 'text')),
-  };
-};
+): { target: ReviewTarget; text: string } => readShape(openInputSchema, value);
 
-export const parseMessageInput = (value: unknown): { text: string } => ({
-  text: readMessageText(fieldOf({ value, path: [] }, 'text')),
-});
+export const parseReviewReply = (value: unknown): ReviewReply => {
+  const { text, changes } = readShape(replySchema, value);
+  return { ...parseMessageInput({ text: text.trim() }), changes };
+};
 
 export class ReviewError extends Error {
   readonly reason: 'not-found' | 'not-open';
