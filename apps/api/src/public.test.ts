@@ -1164,6 +1164,9 @@ describe('公開 API', () => {
 
       it.each([
         ['評価もコメントも無い', { feedbackId: null, comment: '' }],
+        ['評価のキーの無い', { comment: '良い' }],
+        ['コメントのキーの無い', { feedbackId: 1 }],
+        ['コメントが null の', { feedbackId: 1, comment: null }],
         ['画面に無い評価の', { feedbackId: 3, comment: '' }],
         ['501字のコメントの', { feedbackId: null, comment: 'あ'.repeat(501) }],
       ])('%sフィードバックは 400 にする', async (_, body) => {
@@ -1349,8 +1352,24 @@ describe('公開 API', () => {
         expect(res.headers.get('access-control-allow-origin')).toBeNull();
       });
 
-      it('Reporting API の形でなければ 400 にして保存しない', async () => {
-        const res = await sendReports([{ type: 'csp-violation' }]);
+      it.each([
+        ['type の無い', { type: undefined }],
+        ['age の無い', { age: undefined }],
+        ['url の無い', { url: undefined }],
+        ['url が null の', { url: null }],
+        ['user_agent の無い', { user_agent: undefined }],
+        ['body の無い', { body: undefined }],
+        ['body が null の', { body: null }],
+        ['body が配列の', { body: [] }],
+      ])('%sレポートは 400 にして保存しない', async (_, broken) => {
+        const res = await sendReports([{ ...CSP_REPORT, ...broken }]);
+
+        expect(res.status).toBe(400);
+        expect(insertReports).not.toHaveBeenCalled();
+      });
+
+      it('1 件でも形が違えば、ほかのレポートも保存しない', async () => {
+        const res = await sendReports([CSP_REPORT, null]);
 
         expect(res.status).toBe(400);
         expect(insertReports).not.toHaveBeenCalled();
@@ -1438,8 +1457,11 @@ describe('公開 API', () => {
         expect(insertReports).toHaveBeenCalledWith([]);
       });
 
-      it('配列でなければ 400 にして保存しない', async () => {
-        const res = await sendReports(CSP_REPORT);
+      it.each([
+        ['レポートそのもの', CSP_REPORT],
+        ['null', null],
+      ])('本文が配列でなく%sなら 400 にして保存しない', async (_, body) => {
+        const res = await sendReports(body);
 
         expect(res.status).toBe(400);
         expect(insertReports).not.toHaveBeenCalled();
@@ -1771,14 +1793,18 @@ describe('公開 API', () => {
     describe('POST /public/blogs/:slug/feedback', () => {
       const FEEDBACK_PATH = '/public/blogs/media-pseudos/feedback';
 
-      it('500字ちょうどのコメントは受け付ける', async () => {
-        const res = await sendJson(FEEDBACK_PATH, {
-          feedbackId: null,
-          comment: 'あ'.repeat(500),
-        });
+      // 絵文字は JavaScript の length では 2 字になる
+      it.each(['あ', '👍'])(
+        '500字ちょうどのコメントは受け付ける（%s を並べたもの）',
+        async (character) => {
+          const res = await sendJson(FEEDBACK_PATH, {
+            feedbackId: null,
+            comment: character.repeat(500),
+          });
 
-        expect(res.status).toBe(204);
-      });
+          expect(res.status).toBe(204);
+        },
+      );
     });
 
     describe('POST /public/reports', () => {
@@ -1801,6 +1827,24 @@ describe('公開 API', () => {
         const res = await sendReports([]);
 
         expect(res.status).toBe(204);
+      });
+
+      it('空の項目と、body の中の null はそのまま保存する', async () => {
+        const report = {
+          ...CSP_REPORT,
+          type: '',
+          url: '',
+          user_agent: '',
+          body: { sample: null },
+        };
+
+        const res = await sendReports([report, { ...report, body: {} }]);
+
+        expect(res.status).toBe(204);
+        expect(insertReports).toHaveBeenCalledWith([
+          { type: '', url: '', body: { sample: null } },
+          { type: '', url: '', body: {} },
+        ]);
       });
 
       it('どの項目も上限ちょうどのレポートは保存する', async () => {
