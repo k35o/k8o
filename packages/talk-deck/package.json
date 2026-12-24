@@ -19,6 +19,9 @@
     "test:watch": "vitest",
     "type-check": "tsc --noEmit"
   },
+  "dependencies": {
+    "@k8ordo/field": "catalog:"
+  },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
     "vitest": "catalog:"
