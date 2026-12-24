@@ -36,6 +36,12 @@ describe('parsePdfDeck', () => {
     it('マニフェストをそのまま返す', () => {
       expect(parsePdfDeck(deck())).toStrictEqual(deck());
     });
+
+    it('文字もリンクも無いページと、説明の無い画像を通す', () => {
+      const bare = deck({ blocks: [{ tag: 'img', alt: '' }], links: [] });
+
+      expect(parsePdfDeck(bare)).toStrictEqual(bare);
+    });
   });
 
   describe('異常系', () => {
@@ -57,6 +63,24 @@ describe('parsePdfDeck', () => {
       expect(() =>
         parsePdfDeck(deck({ blocks: [{ tag: 'script', lines: [] }] })),
       ).toThrow('"blocks"');
+    });
+
+    it.each([
+      ['blocks', undefined],
+      ['blocks', null],
+      ['notes', undefined],
+      ['notes', null],
+      ['links', undefined],
+      ['links', null],
+    ])('%s が %s のページは、空のページとして通さない', (key, value) => {
+      expect(() => parsePdfDeck(deck({ [key]: value }))).toThrow(`"${key}"`);
+    });
+
+    it.each([
+      ['alt', { tag: 'img' }],
+      ['lines', { tag: 'p' }],
+    ])('%s の無い画像や段落は、空のものとして通さない', (key, block) => {
+      expect(() => parsePdfDeck(deck({ blocks: [block] }))).toThrow(`"${key}"`);
     });
 
     it('寸法が正の整数でないページは通さない', () => {
