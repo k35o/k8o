@@ -117,7 +117,10 @@ export const LongReading = meta.story({
   ],
   play: async ({ canvas, userEvent }) => {
     const current = await canvas.findByRole('link', { name: 'CSSの機能2' });
-    await expect(current).toHaveAttribute('aria-current', 'location');
+    // 現在地は次の描画フレームで決まる
+    await waitFor(async () => {
+      await expect(current).toHaveAttribute('aria-current', 'location');
+    });
 
     const section = canvas.getByText('CSS');
     await userEvent.click(section);
