@@ -77,6 +77,18 @@ describe('fetchDevsiteBlogItems', () => {
     });
   });
 
+  describe('エッジケース', () => {
+    it('題と URL が空でも、形の違いにしない', async () => {
+      vi.mocked(safeFetch).mockResolvedValue(
+        devsiteResponse([[entry('', 0, '')], 1]),
+      );
+
+      await expect(fetchDevsiteBlogItems(URL)).resolves.toStrictEqual([
+        { title: '', link: '', publishedAt: '1970-01-01T00:00:00.000Z' },
+      ]);
+    });
+  });
+
   describe('異常系', () => {
     it('一覧を取得できなければ失敗にする', async () => {
       vi.mocked(safeFetch).mockResolvedValue(
@@ -99,6 +111,36 @@ describe('fetchDevsiteBlogItems', () => {
           1,
         ]),
       );
+
+      await expect(fetchDevsiteBlogItems(URL)).rejects.toThrow(
+        'ブログの一覧の応答の形が変わった',
+      );
+    });
+
+    it.each([
+      ['応答が null', null],
+      ['応答が空の配列', []],
+      ['応答が配列でなくオブジェクト', { 0: [] }],
+      ['記事の並びが null', [null, 1]],
+      ['記事の並びが配列でなくオブジェクト', [{}, 1]],
+      ['記事が null', [[null], 1]],
+      [
+        '記事が配列でなくオブジェクト',
+        [[{ 0: 'Chrome 159 beta', 5: [0], 6: 'https://example.com/' }], 1],
+      ],
+      [
+        'URL の位置まで無い',
+        [[entry('Chrome 159 beta', 0, '').slice(0, 6)], 1],
+      ],
+      ['URL が null', [[entry('Chrome 159 beta', 0, null)], 1]],
+      ['公開日の秒が無い', [[entry('Chrome 159 beta', 0, '').with(5, [])], 1]],
+      ['公開日が配列でない', [[entry('Chrome 159 beta', 0, '').with(5, 0)], 1]],
+      [
+        '2 件目だけ形が違う',
+        [[entry('Chrome 159 beta', 0, ''), entry(null, 0, '')], 1],
+      ],
+    ])('%sなら、空の一覧にせず失敗にする', async (_, body) => {
+      vi.mocked(safeFetch).mockResolvedValue(devsiteResponse(body));
 
       await expect(fetchDevsiteBlogItems(URL)).rejects.toThrow(
         'ブログの一覧の応答の形が変わった',

@@ -94,6 +94,27 @@ describe('fetchBrowserReleaseItems', () => {
 
       await expect(fetchBrowserReleaseItems(URL)).resolves.toStrictEqual([]);
     });
+
+    it('空の値は形の違いにしない', async () => {
+      vi.mocked(safeFetch).mockResolvedValue(
+        jsonResponse({
+          browsers: {
+            chrome: {
+              name: '',
+              releases: {
+                '1': { status: '', release_date: '', release_notes: '' },
+                '2': { status: 'retired', release_date: '', release_notes: '' },
+              },
+            },
+            firefox: { name: 'Firefox', releases: {} },
+          },
+        }),
+      );
+
+      await expect(fetchBrowserReleaseItems(URL)).resolves.toStrictEqual([
+        { title: ' 2', link: '', publishedAt: '' },
+      ]);
+    });
   });
 
   describe('異常系', () => {
@@ -105,8 +126,26 @@ describe('fetchBrowserReleaseItems', () => {
       );
     });
 
-    it('形の違う JSON なら投げる', async () => {
-      vi.mocked(safeFetch).mockResolvedValue(jsonResponse({ browsers: [] }));
+    it.each([
+      ['本文が null の', null],
+      ['browsers の無い', {}],
+      ['browsers が null の', { browsers: null }],
+      ['browsers が配列の', { browsers: [] }],
+      ['ブラウザが null の', { browsers: { chrome: null } }],
+      ['name の無い', { browsers: { chrome: { releases: {} } } }],
+      ['releases の無い', { browsers: { chrome: { name: 'Chrome' } } }],
+      ['版が null の', chrome({ '158': null })],
+      ['status の無い', chrome({ '158': { release_date: '2026-11-17' } })],
+      [
+        'release_date が null の',
+        chrome({ '158': { status: 'current', release_date: null } }),
+      ],
+      [
+        'release_notes が文字列でない',
+        chrome({ '158': { status: 'current', release_notes: 158 } }),
+      ],
+    ])('%s JSON なら投げる', async (_, body) => {
+      vi.mocked(safeFetch).mockResolvedValue(jsonResponse(body));
 
       await expect(fetchBrowserReleaseItems(URL)).rejects.toThrow(/invalid/iu);
     });

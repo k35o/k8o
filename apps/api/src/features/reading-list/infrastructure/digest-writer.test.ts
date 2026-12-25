@@ -1,15 +1,14 @@
+import { anthropic } from '@ai-sdk/anthropic';
 import { generateText } from 'ai';
+import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it, vi } from 'vitest';
 
 import { writeDigest } from './digest-writer.ts';
 
-vi.mock('ai', () => ({
-  generateText: vi.fn(),
-  Output: { object: (spec: unknown) => spec },
-}));
+vi.mock('ai', { spy: true });
 
 vi.mock('@ai-sdk/anthropic', () => ({
-  anthropic: (modelId: string) => ({ modelId }),
+  anthropic: vi.fn((modelId: string) => ({ modelId })),
 }));
 
 type GenerateTextResult = Awaited<ReturnType<typeof generateText>>;
@@ -33,6 +32,35 @@ const ARTICLES = [
 
 const promptOfFirstCall = (): unknown =>
   vi.mocked(generateText).mock.calls[0]?.[0].prompt;
+
+// 答えの形は AI SDK が確かめるので、モデルだけを差し替えて本物の generateText に読ませる
+const answerWith = (answer: unknown): MockLanguageModelV4 => {
+  const model = new MockLanguageModelV4({
+    doGenerate: {
+      content: [{ type: 'text', text: JSON.stringify(answer) }],
+      finishReason: { unified: 'stop', raw: 'end_turn' },
+      usage: {
+        inputTokens: {
+          total: 1,
+          noCache: 1,
+          cacheRead: undefined,
+          cacheWrite: undefined,
+        },
+        outputTokens: { total: 1, text: 1, reasoning: undefined },
+      },
+      warnings: [],
+    },
+  });
+  vi.mocked(generateText).mockReset();
+  vi.mocked(anthropic).mockReturnValueOnce(model);
+  return model;
+};
+
+const DIGEST = {
+  overview: 'CSS の話が中心の日。',
+  picks: [{ articleId: 1, reason: '書き方が変わる' }],
+  topics: [{ kind: 'release', headline: 'Node.js 27 が出た', articleIds: [2] }],
+};
 
 describe('writeDigest', () => {
   describe('正常系', () => {
@@ -73,9 +101,79 @@ describe('writeDigest', () => {
         '<article id="2" source="Node.js">\n<title>Node.js 27</title>\nNode.js 27 is out.\n</article>',
       );
     });
+
+    it('答えの形を JSON Schema でモデルに渡し、合う答えをまとめとして返す', async () => {
+      const model = answerWith(DIGEST);
+
+      await expect(writeDigest(ARTICLES)).resolves.toStrictEqual({
+        kind: 'written',
+        digest: DIGEST,
+      });
+      expect(model.doGenerateCalls[0]?.responseFormat).toStrictEqual({
+        type: 'json',
+        schema: {
+          $schema: 'http://json-schema.org/draft-07/schema#',
+          type: 'object',
+          properties: {
+            overview: { type: 'string' },
+            picks: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  articleId: { type: 'number' },
+                  reason: { type: 'string' },
+                },
+                required: ['articleId', 'reason'],
+                additionalProperties: false,
+              },
+            },
+            topics: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  kind: {
+                    type: 'string',
+                    enum: [
+                      'release',
+                      'explainer',
+                      'opinion',
+                      'report',
+                      'announcement',
+                      'security',
+                    ],
+                  },
+                  headline: { type: 'string' },
+                  articleIds: { type: 'array', items: { type: 'number' } },
+                },
+                required: ['kind', 'headline', 'articleIds'],
+                additionalProperties: false,
+              },
+            },
+          },
+          required: ['overview', 'picks', 'topics'],
+          additionalProperties: false,
+        },
+      });
+    });
   });
 
   describe('エッジケース', () => {
+    it('空の文と空の並びは、形の違いにしない', async () => {
+      const digest = {
+        overview: '',
+        picks: [{ articleId: 1, reason: '' }],
+        topics: [{ kind: 'release', headline: '', articleIds: [] }],
+      };
+      answerWith(digest);
+
+      await expect(writeDigest(ARTICLES)).resolves.toStrictEqual({
+        kind: 'written',
+        digest,
+      });
+    });
+
     it('長い本文は 400 字で切って渡す', async () => {
       vi.mocked(generateText).mockResolvedValue({
         finishReason: 'stop',
@@ -139,6 +237,44 @@ describe('writeDigest', () => {
         kind: 'failed',
         reason: '生成が終わらなかった（length）',
       });
+    });
+
+    it.each([
+      ['全体が null の', null],
+      ['overview の無い', { ...DIGEST, overview: undefined }],
+      ['overview が null の', { ...DIGEST, overview: null }],
+      ['picks の無い', { ...DIGEST, picks: undefined }],
+      ['topics が null の', { ...DIGEST, topics: null }],
+      ['articleId の無い', { ...DIGEST, picks: [{ reason: '' }] }],
+      [
+        'articleId が文字列の',
+        { ...DIGEST, picks: [{ articleId: '1', reason: '' }] },
+      ],
+      ['reason の無い', { ...DIGEST, picks: [{ articleId: 1 }] }],
+      [
+        'kind の無い',
+        { ...DIGEST, topics: [{ headline: '', articleIds: [] }] },
+      ],
+      [
+        'kind が決めた種類に無い',
+        {
+          ...DIGEST,
+          topics: [{ kind: 'rumor', headline: '', articleIds: [] }],
+        },
+      ],
+      [
+        'articleIds に null の入った',
+        {
+          ...DIGEST,
+          topics: [{ kind: 'release', headline: '', articleIds: [null] }],
+        },
+      ],
+    ])('%s答えなら投げる', async (_, answer) => {
+      answerWith(answer);
+
+      await expect(writeDigest(ARTICLES)).rejects.toThrow(
+        'response did not match schema',
+      );
     });
   });
 });
