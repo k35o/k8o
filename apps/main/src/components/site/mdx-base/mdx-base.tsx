@@ -2,15 +2,17 @@ import { Anchor, Code } from '@k8ordo/ui';
 import { LinkIcon } from '@k8ordo/ui/icons';
 import type { MDXComponents, MDXContent } from 'mdx/types';
 import { isValidElement } from 'react';
-import type { FC, PropsWithChildren, ReactNode } from 'react';
+import type { ComponentProps, FC, PropsWithChildren, ReactNode } from 'react';
 
 import { CodeBlock } from '@/components/site/code-block/code-block';
 import { CodeGroup } from '@/components/site/code-block/code-group';
+import { ErrorBoundary } from '@/components/site/error-boundary/error-boundary';
 import { cn } from '@/shared/class-name/cn';
 import { isInternalRoute } from '@/shared/url/is-internal-route';
 
 import '@repo/code-highlight/styles.css';
 import '@repo/mdx-preset/math.css';
+import codeBlockStyles from '../code-block/code-block.module.css';
 import styles from './mdx-base.module.css';
 
 // インラインコード等を含む見出しからidに使う全文を取り出す。
@@ -110,8 +112,23 @@ const mdxBaseComponents: MDXComponents = {
       </code>
     );
   },
-  pre: (props) => <CodeBlock {...props} />,
-  'code-group': CodeGroup,
+  pre: (props: ComponentProps<'pre'>) => (
+    <ErrorBoundary
+      fallback={
+        <pre
+          {...props}
+          className={cn('writing-h', codeBlockStyles.root, props.className)}
+        />
+      }
+    >
+      <CodeBlock {...props} />
+    </ErrorBoundary>
+  ),
+  'code-group': ({ children }: PropsWithChildren) => (
+    <ErrorBoundary fallback={children}>
+      <CodeGroup>{children}</CodeGroup>
+    </ErrorBoundary>
+  ),
   li: ({ children }) => <li className={styles.listItem}>{children}</li>,
   ul: ({ children }) => <ul className={styles.unorderedList}>{children}</ul>,
   ol: ({ children }) => <ol className={styles.orderedList}>{children}</ol>,

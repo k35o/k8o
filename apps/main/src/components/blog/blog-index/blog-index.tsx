@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 
+import { SectionBoundary } from '@/components/site/error-boundary/error-boundary';
 import type { BlogSummary } from '@/features/blog/interface/queries';
 
 import { toBlogCard } from '../blog-card/to-blog-card';
@@ -11,6 +12,8 @@ import styles from './blog-index.module.css';
 export const BlogIndex: FC<{ blogs: readonly BlogSummary[] }> = ({ blogs }) => (
   <div className={styles.root}>
     <BlogHeader />
-    <BlogListContent blogs={blogs.map((blog) => toBlogCard(blog))} />
+    <SectionBoundary>
+      <BlogListContent blogs={blogs.map((blog) => toBlogCard(blog))} />
+    </SectionBoundary>
   </div>
 );

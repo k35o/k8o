@@ -7,6 +7,7 @@ import type { BlogLink } from '@/features/blog/interface/queries';
 import { ActivityFeed } from '../activity-feed/activity-feed';
 import { BrowserOnly } from '../browser-only/browser-only';
 import { EmailLink } from '../email-link/email-link';
+import { ErrorBoundary } from '../error-boundary/error-boundary';
 import {
   HomeBaseline,
   HomeBaselineSkeleton,
@@ -35,7 +36,9 @@ type HomeProps = {
 
 export const Home: FC<HomeProps> = ({ activity, featureBlogs }) => (
   <div className={styles.root}>
-    <HomeDailyPreload />
+    <ErrorBoundary>
+      <HomeDailyPreload />
+    </ErrorBoundary>
     <div className={styles.sections}>
       <header className={styles.header}>
         <img
@@ -51,8 +54,12 @@ export const Home: FC<HomeProps> = ({ activity, featureBlogs }) => (
         <div className={styles.identity}>
           <Heading level="h1">k8o</Heading>
           <div className={styles.contacts}>
-            <SocialIcons />
-            <EmailLink />
+            <ErrorBoundary>
+              <SocialIcons />
+            </ErrorBoundary>
+            <ErrorBoundary>
+              <EmailLink />
+            </ErrorBoundary>
           </div>
         </div>
 
@@ -69,21 +76,24 @@ export const Home: FC<HomeProps> = ({ activity, featureBlogs }) => (
         {/* 狭い幅では年表の上に並ぶので、フォーカスと読み上げの順もそれに合わせて年表より先に置く */}
         <div className={styles.daily}>
           <div className={styles.dailyItem}>
-            <BrowserOnly fallback={<HomeReadingsSkeleton />}>
-              <HomeReadings />
-            </BrowserOnly>
+            <ErrorBoundary>
+              <BrowserOnly fallback={<HomeReadingsSkeleton />}>
+                <HomeReadings />
+              </BrowserOnly>
+            </ErrorBoundary>
           </div>
           <div className={styles.dailyItem}>
-            <BrowserOnly fallback={<HomeBaselineSkeleton />}>
-              <HomeBaseline
-                articleSlugs={Object.fromEntries(
-                  Object.entries(featureBlogs).map(([featureId, { slug }]) => [
-                    featureId,
-                    slug,
-                  ]),
-                )}
-              />
-            </BrowserOnly>
+            <ErrorBoundary>
+              <BrowserOnly fallback={<HomeBaselineSkeleton />}>
+                <HomeBaseline
+                  articleSlugs={Object.fromEntries(
+                    Object.entries(featureBlogs).map(
+                      ([featureId, { slug }]) => [featureId, slug],
+                    ),
+                  )}
+                />
+              </BrowserOnly>
+            </ErrorBoundary>
           </div>
         </div>
 

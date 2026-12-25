@@ -1,6 +1,7 @@
 import { Heading, Stack } from '@k8ordo/ui';
 import type { FC } from 'react';
 
+import { SectionBoundary } from '@/components/site/error-boundary/error-boundary';
 import type { PushLogs } from '@/features/push-notification/interface/queries';
 
 import { NotificationHistory } from '../notification-history/notification-history';
@@ -16,10 +17,14 @@ export const NotificationsIndex: FC<{
     <Stack gap="xl">
       <Heading level="h2">通知</Heading>
       <Stack gap="xl">
-        <PushSubscribe vapidPublicKey={vapidPublicKey} />
+        <SectionBoundary>
+          <PushSubscribe vapidPublicKey={vapidPublicKey} />
+        </SectionBoundary>
         <section className={styles.history}>
           <Heading level="h3">通知履歴</Heading>
-          <NotificationHistory pushLogs={pushLogs} />
+          <SectionBoundary>
+            <NotificationHistory pushLogs={pushLogs} />
+          </SectionBoundary>
         </section>
       </Stack>
     </Stack>
