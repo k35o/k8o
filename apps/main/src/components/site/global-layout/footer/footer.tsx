@@ -2,9 +2,14 @@ import { href } from '@k8ordo/framework';
 import { Suspense } from 'react';
 import type { ReactNode } from 'react';
 
+import { ErrorBoundary } from '../../error-boundary/error-boundary';
 import { Copyright } from './copyright';
 
 import styles from './footer.module.css';
+
+const builtCopyright = (
+  <p className={styles.copyright}>©︎ 2024〜2026 k8o. All Rights Reserved.</p>
+);
 
 export function Footer(): ReactNode {
   return (
@@ -28,15 +33,11 @@ export function Footer(): ReactNode {
           </li>
         </ul>
       </nav>
-      <Suspense
-        fallback={
-          <p className={styles.copyright}>
-            ©︎ 2024〜2026 k8o. All Rights Reserved.
-          </p>
-        }
-      >
-        <Copyright />
-      </Suspense>
+      <ErrorBoundary fallback={builtCopyright}>
+        <Suspense fallback={builtCopyright}>
+          <Copyright />
+        </Suspense>
+      </ErrorBoundary>
     </footer>
   );
 }

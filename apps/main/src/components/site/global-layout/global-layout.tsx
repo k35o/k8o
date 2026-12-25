@@ -5,6 +5,7 @@ import { Logo } from '@/components/site/brand-icons/logo';
 import type { BaselineChecks } from '@/features/browser-support/interface/queries';
 
 import { BrowserSupportNotice } from '../browser-support-notice/browser-support-notice';
+import { ErrorBoundary } from '../error-boundary/error-boundary';
 import { Background } from './background/background';
 import { Dock } from './dock/dock';
 import { Footer } from './footer/footer';
@@ -39,24 +40,32 @@ export const GlobalLayout: FC<{
       </span>
     </a>
     <Background />
-    <BrowserSupportNotice
-      probeIds={baselineChecks.features.map(({ featureId }) => featureId)}
-      recommendedVersions={baselineChecks.recommendedVersions}
-    />
-    <Header>
-      <a href={href('/')}>
-        <h1>
-          <span className={styles.srOnly}>k8o</span>
-          <Logo className={styles.logo} />
-        </h1>
-      </a>
-      <HeaderNav />
-      <HeaderActions />
-    </Header>
+    <ErrorBoundary>
+      <BrowserSupportNotice
+        probeIds={baselineChecks.features.map(({ featureId }) => featureId)}
+        recommendedVersions={baselineChecks.recommendedVersions}
+      />
+    </ErrorBoundary>
+    <ErrorBoundary>
+      <Header>
+        <a href={href('/')}>
+          <h1>
+            <span className={styles.srOnly}>k8o</span>
+            <Logo className={styles.logo} />
+          </h1>
+        </a>
+        <ErrorBoundary>
+          <HeaderNav />
+        </ErrorBoundary>
+        <HeaderActions />
+      </Header>
+    </ErrorBoundary>
     <main className={styles.main} id={MAIN_ID} tabIndex={-1}>
       {children}
     </main>
     <Footer />
-    <Dock />
+    <ErrorBoundary>
+      <Dock />
+    </ErrorBoundary>
   </div>
 );

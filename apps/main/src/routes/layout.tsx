@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { preload } from 'react-dom';
 
 import { WritingModeProvider } from '@/components/blog/blog-layout/writing-mode/writing-mode-context';
+import { ErrorBoundary } from '@/components/site/error-boundary/error-boundary';
 import { GlobalLayout } from '@/components/site/global-layout/global-layout';
 import { OfflineNotice } from '@/components/site/offline-notice/offline-notice';
 import { RootErrorBoundary } from '@/components/site/root-error-boundary/root-error-boundary';
@@ -68,8 +69,12 @@ export default async function RootLayout({
             {/* ページを移っても縦書きの切り替えを保つため、/blog の layout ではなくルートに置く */}
             <WritingModeProvider>{children}</WritingModeProvider>
           </GlobalLayout>
-          <OfflineNotice />
-          <ServiceWorkerRegister />
+          <ErrorBoundary>
+            <OfflineNotice />
+          </ErrorBoundary>
+          <ErrorBoundary>
+            <ServiceWorkerRegister />
+          </ErrorBoundary>
         </RootErrorBoundary>
         {/* /_vercel/speed-insights/script.js は Vercel だけが配るので、vite dev では読まない */}
         {import.meta.env.PROD && (

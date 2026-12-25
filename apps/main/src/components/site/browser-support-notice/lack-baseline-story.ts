@@ -42,3 +42,15 @@ export const lackBaseline = (): (() => void) => {
     );
   };
 };
+
+// Temporal の無いブラウザにする。戻り値は後始末で、beforeEach から返す
+export const lackTemporal = (): (() => void) => {
+  const temporal = Object.getOwnPropertyDescriptor(globalThis, 'Temporal');
+  if (temporal === undefined) {
+    throw new Error('Temporal が無い');
+  }
+  Reflect.deleteProperty(globalThis, 'Temporal');
+  return () => {
+    Object.defineProperty(globalThis, 'Temporal', temporal);
+  };
+};
