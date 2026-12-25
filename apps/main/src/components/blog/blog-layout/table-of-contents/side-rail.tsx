@@ -10,6 +10,7 @@ import { END_OF_CONTENT_ID } from '../constants';
 import { useWritingMode } from '../writing-mode/writing-mode-context';
 import { ProgressBar } from './progress-bar';
 import { TocItem } from './toc-item';
+import { isLongToc } from './toc-node';
 import { useActiveHeading } from './use-active-heading';
 
 import styles from './side-rail.module.css';
@@ -50,7 +51,7 @@ export const TableOfContentsSideRail: FC<{
     const list = listRef.current;
     const scroller = scrollerRef.current;
     if (!list || !scroller) return;
-    const active = list.querySelector(`a[href="#${CSS.escape(activeId)}"]`);
+    const active = list.querySelector('[aria-current="location"]');
     if (!(active instanceof HTMLElement)) return;
     const scrollerRect = scroller.getBoundingClientRect();
     const activeRect = active.getBoundingClientRect();
@@ -79,6 +80,7 @@ export const TableOfContentsSideRail: FC<{
   if (mode === 'vertical') return null;
   if (headingTree.children.length === 0) return null;
 
+  const isCollapsible = isLongToc(headingTree.children);
   const trailHeight = isComplete
     ? '100%'
     : `${(marker ? marker.top + marker.height : 0).toString()}px`;
@@ -114,6 +116,7 @@ export const TableOfContentsSideRail: FC<{
               <TocItem
                 activeId={activeId}
                 depth={1}
+                isCollapsible={isCollapsible}
                 key={node.text}
                 linkClassName={styles.link}
                 node={node}

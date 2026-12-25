@@ -1,0 +1,2441 @@
+---
+title: 'Baseline 2026で使えるようになったWeb機能まとめ'
+description: 'Baseline 2026に入った85個の機能を、HTML、CSS、JavaScriptに分けて紹介します。注目はAnchor Positioning、Navigation API、Temporal、View Transitionsです。'
+createdAt: 2026-12-25
+updatedAt: 2026-12-25
+featureIds:
+  - anchor-positioning
+  - navigation
+  - temporal
+  - cross-document-view-transitions
+  - dialog-closedby
+  - popover-hint
+  - autocorrect
+  - blocking-render
+  - link-rel-expect
+  - import-maps-multiple
+  - scroll-driven-animations
+  - active-view-transition
+  - overflow-anchor
+  - field-sizing
+  - sibling-count
+  - progress-function
+  - attr
+  - rcap
+  - rch
+  - rex
+  - ric
+  - contrast-color
+  - random-function
+  - light-dark-image
+  - alpha
+  - shape-function
+  - background-clip-border-area
+  - crisp-edges
+  - text-box
+  - user-select
+  - marker
+  - text-indent-hanging
+  - text-indent-each-line
+  - font-metric-overrides
+  - text-decoration-skip-ink-all
+  - hyphenate-limit-chars
+  - font-family-math
+  - baseline-shift
+  - alignment-baseline
+  - scope
+  - open-pseudo
+  - media-pseudos
+  - container-style-queries
+  - container-name-queries
+  - supports-at-rule
+  - revert-rule
+  - explicit-resource-management
+  - getorinsert
+  - top-level-await
+  - math-sum-precise
+  - iterator-includes
+  - iterator-join
+  - iterator-zip-zipkeyed
+  - iterator-concat
+  - intl-locale-info
+  - text-modules
+  - highlight
+  - highlightsfrompoint
+  - toggleevent-source
+  - closewatcher
+  - navigation-precommit-handlers
+  - animations-css-animation-accessors
+  - devicepixelratio
+  - arianotify
+  - scoped-custom-element-registries
+  - css-typed-om
+  - numeric-factory-functions
+  - ext-texture-norm16
+  - async-iterable-streams
+  - readable-byte-streams
+  - getallrecords
+  - webtransport
+  - shared-workers
+  - js-modules-shared-workers
+  - js-modules-service-workers
+  - zstd
+  - trusted-types
+  - reporting
+  - reporting-csp-violations
+  - gpc
+  - wasm-jspi
+  - wasm-memory64
+  - wasm-multi-memory
+  - wasm-simd-relaxed
+  - wasm-branch-hinting
+---
+
+import { TemporalObjects } from '../temporal/_components/temporal-objects';
+import morphVideo from './_videos/morph.webm';
+
+# Baseline 2026で使えるようになったWeb機能まとめ
+
+## はじめに
+
+Baselineは、主要な4つのブラウザ（ChromeとEdge、Firefox、Safari）のすべてで使えるWeb機能を示す指標です。2026年にすべてのブラウザで使えるようになった機能が、Baseline 2026に入ります。
+
+2026年は、ライブラリやフレームワークに任せてきた処理を、標準の機能で書けるようにするものが目立ちました。メニューの位置はAnchor Positioning、SPAのルーティングはNavigation API、日付の計算はTemporal、ページ遷移のアニメーションはページをまたぐView Transitionsで書けます。
+
+Baseline 2026に入った機能は85個あります。2025年の36個の2倍を超える、豊作の年でした。特に私が注目する上の4つの機能を先に取り上げ、残りはHTML、CSS、JavaScriptなどに分けてまとめます。HTMLとJavaScriptの両方を書くような機能は、主に書く方に入れました。
+
+## Anchor Positioning
+
+<BrowserSupportStatus featureId="anchor-positioning" />
+
+[Anchor Positioning](/blog/anchor-positioning)は、ボタンのそばに出すメニューやツールチップのように、ある要素を基準に別の要素を配置するCSSの機能です。
+
+座標の計算にスクロールへの追従や画面の端での反転まで加えると手間がかかるので、Floating UIのようなライブラリに任せるのが普通でした。Anchor Positioningが入り、位置の計算も追従も反転もCSSの標準の機能になりました。
+
+```html demo="anchor-menu"
+<button popovertarget="menu">上のボタン</button>
+<button popovertarget="menu">下のボタン</button>
+
+<div id="menu" popover>
+  <button>名前を変更</button>
+  <button>複製</button>
+  <button>削除</button>
+</div>
+```
+
+```css demo="anchor-menu" selected
+/* [!og] */
+#menu {
+  /* [!hl] */
+  position-area: bottom span-right;
+  /* [!hl] */
+  position-try-fallbacks: flip-y;
+  margin-top: 0.25rem;
+}
+/* [!fold] */
+
+#menu {
+  min-inline-size: 10rem;
+  padding: 0.25rem;
+  border: none;
+  border-radius: 0.875rem;
+  background-color: light-dark(white, oklch(30% 0.002 235));
+  box-shadow: 0 10px 30px light-dark(rgb(25 35 45 / 0.12), rgb(0 0 0 / 0.5));
+}
+
+#menu button {
+  display: block;
+  inline-size: 100%;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  border-radius: 0.625rem;
+  background-color: transparent;
+  color: inherit;
+  font-weight: 400;
+  text-align: start;
+}
+
+#menu button:hover {
+  background-color: light-dark(oklch(95.5% 0.0015 235), oklch(36% 0.003 235));
+}
+
+/* 下のボタンの下に、メニューが収まらない高さにする */
+body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: start;
+  min-height: 18rem;
+}
+/* [!fold-end] */
+```
+
+上のボタンを押すと、メニューはボタンのすぐ下に出ます。下のボタンの下にはメニューが収まらないので、ボタンのすぐ上に出ます。この例のように、Baseline 2025に入った[Popover API](/blog/popover)と組み合わせると、開閉も配置もJavaScriptを書かずに作れます。
+
+## Navigation API
+
+<BrowserSupportStatus featureId="navigation" />
+
+[Navigation API](/blog/navigation)は、リンクのクリックやフォーム送信、ブラウザの戻るボタンと進むボタンといった遷移を、`navigate`イベント1つで受け取れるAPIです。イベントの`intercept()`を呼ぶと、ページを読み込み直さずにJavaScriptで画面を書き換えるSPAの遷移になります。
+
+History APIでルーティングを書くと、リンクのクリックは`click`イベント、戻るボタンと進むボタンは`popstate`イベントと、遷移の種類ごとに別のリスナーが要ります。そのため、ルーティングのライブラリが用意する`<Link>`のような部品でリンクを書いてきました。Navigation APIは、素の`<a>`での遷移もそのまま受け取ります。
+
+```html
+<a href="/about">About</a>
+<p id="view"></p>
+<script>
+  navigation.addEventListener('navigate', (event) => {
+    if (!event.canIntercept) return;
+    event.intercept({
+      handler() {
+        document.getElementById('view').textContent = location.pathname;
+      },
+    });
+  });
+</script>
+```
+
+Aboutのリンクを押すと、ページを読み込み直さずに、URLと段落の文字が`/about`に変わります。戻るボタンを押したときも同じ`handler()`が動き、どちらも`/`に戻ります。
+
+このブログのページ遷移も、Navigation APIで動いています。リンクも戻るボタンも1つのイベントで扱えるので、これを土台にした新しい時代のルーターが作られるのを楽しみにしています。
+
+## Temporal
+
+<BrowserSupportStatus featureId="temporal" />
+
+[Temporal](/blog/temporal)は、`Date`に代わって日付と時刻を扱う、JavaScriptの新しい組み込みオブジェクトです。1か月後の日付や2つの日付の間の日数、別のタイムゾーンでの時刻を、ミリ秒の計算に直さずに求められます。
+
+`Date`で日付を計算すると、月末の日付がずれたり、関数に渡した値が書き換わったりします。どれもエラーにならないので、日付の計算をライブラリに任せることも多くありました。Temporalでは、1か月後を`add({ months: 1 })`とそのまま書けて、元の値も書き換わりません。
+
+```html demo="temporal-month"
+<label>
+  日付
+  <input id="date" type="date" value="2026-10-31" min="1000-01-01" max="9999-12-31" />
+</label>
+<dl>
+  <dt>DateのsetMonth()</dt>
+  <dd id="date-result"></dd>
+  <dt>Temporalのadd()</dt>
+  <dd id="temporal-result"></dd>
+</dl>
+```
+
+```css demo="temporal-month"
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+}
+
+dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+```
+
+```js demo="temporal-month" selected
+const input = document.querySelector('#date');
+const dateResult = document.querySelector('#date-result');
+const temporalResult = document.querySelector('#temporal-result');
+
+const pad = (value) => String(value).padStart(2, '0');
+
+function render() {
+  if (input.value === '' || !input.validity.valid) {
+    dateResult.textContent = '-';
+    temporalResult.textContent = '-';
+    return;
+  }
+
+  const [year, month, day] = input.value.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  /* [!hl] */
+  date.setMonth(date.getMonth() + 1);
+  dateResult.textContent = [
+    date.getFullYear(),
+    pad(date.getMonth() + 1),
+    pad(date.getDate()),
+  ].join('-');
+
+  const plainDate = Temporal.PlainDate.from(input.value);
+  /* [!hl] */
+  temporalResult.textContent = plainDate.add({ months: 1 }).toString();
+}
+
+input.addEventListener('input', render);
+render();
+```
+
+10月31日の1か月後は、`Date`では12月1日に、Temporalでは11月30日になります。`setMonth()`は月の数字だけを11月に替えるので、11月31日を指定したことになり、1日はみ出します。日付を10月15日に変えると、どちらも11月15日です。
+
+Temporalは、日付だけの値やタイムゾーンを持つ日時を、別々のオブジェクトで表します。次の図は、東京の2026年12月20日9時を例に、8つのオブジェクトの関係をまとめたものです。
+
+<TemporalObjects />
+
+生年月日は`Temporal.PlainDate`、海外の人と集まる会議の日時は`Temporal.ZonedDateTime`のように、扱う値に合うオブジェクトを選びます。`Date`から年や時刻を取り出せるのは、UTCと実行環境のタイムゾーンだけでした。`Temporal.ZonedDateTime`には`Asia/Tokyo`のように地域を指定でき、サマータイムの切り替わりも計算に入ります。
+
+Day.jsのようなライブラリを使うときは、ライブラリの値と`Date`を行き来する変換にも気を使ってきました。これからは、日付だけの値もタイムゾーンを持つ日時も、ライブラリを入れずに標準のオブジェクトのまま扱えます。何を表す値かはオブジェクトの名前で、どんな計算かは`add()`や`until()`といったメソッドの名前で、読む人に直感的に伝わります。
+
+## ページをまたぐView Transitions
+
+<BrowserSupportStatus featureId="cross-document-view-transitions" />
+
+[`@view-transition`](/blog/cross-document-view-transitions)は、同じオリジンの別のページへ移るときに、前のページから次のページへアニメーションで切り替えるCSSのアットルールです。
+
+Baseline 2025に入った[View Transition API](/blog/view-transitions)の`document.startViewTransition()`は、1つのページの中でDOMを書き換えるときにアニメーションを付けます。リンクを押すたびに別のHTMLを読み込むサイトでは、次のページが表示される前にJavaScriptが止まるので、この方法を使えませんでした。`@view-transition`を両方のページのCSSに書くと、JavaScriptがなくても切り替えがクロスフェードになります。
+
+```css title="style.css"
+@view-transition {
+  /* [!hl] */
+  navigation: auto;
+}
+```
+
+両方のページで同じ`view-transition-name`を付けた要素は、前のページでの位置と大きさから、次のページでの位置と大きさへ動きます。
+
+```html title="index.html"
+<a href="cat.html">
+  <img src="cat.jpg" alt="窓辺の猫" width="120" height="80" style="view-transition-name: cat" />
+</a>
+```
+
+```html title="cat.html"
+<img src="cat.jpg" alt="窓辺の猫" width="600" height="400" style="view-transition-name: cat" />
+```
+
+一覧で猫の画像を押すと、小さな画像が大きくなりながら、`cat.html`の画像の位置まで移動します。
+
+<Video src={morphVideo} caption="一覧で猫の画像を押してcat.htmlへ移り、一覧へ戻ったときの切り替え" width={616} height={520} />
+
+SPAにしなくても、異なるページの間にアニメーションを付けられるようになり、表現の幅が広がりました。
+
+## HTML
+
+### `closedby`でダイアログの閉じ方を決める
+
+<BrowserSupportStatus featureId="dialog-closedby" />
+
+[`closedby`属性](/blog/dialog-closedby)は、`<dialog>`要素をユーザーのどの操作で閉じるかを決めます。`closedby="any"`と書いたダイアログは、JavaScriptを書かなくても外側のクリックで閉じます。
+
+```html demo="closedby" selected
+<button commandfor="dialog" command="show-modal">ダイアログを開く</button>
+
+<!-- [!hl] -->
+<dialog id="dialog" closedby="any">
+  <p>外側をクリックすると閉じます。</p>
+  <button commandfor="dialog" command="close">閉じる</button>
+</dialog>
+```
+
+```css demo="closedby"
+/* 開いたダイアログが収まる高さを取る */
+body {
+  min-height: 10rem;
+}
+```
+
+ボタンでダイアログを開き、外側をクリックするか`Escape`キーを押すと閉じます。
+
+### `popover="hint"`でツールチップを作る
+
+<BrowserSupportStatus featureId="popover-hint" />
+
+[`popover="hint"`](/blog/popover)は、開いているメニューを閉じずに開くポップオーバーで、ツールチップに使います。
+
+```html demo="popover-hint" selected
+<button popovertarget="menu">表示</button>
+<div id="menu" popover>一覧、カード、表</div>
+
+<button id="save" aria-describedby="tip">保存</button>
+<!-- [!hl] -->
+<div id="tip" popover="hint" role="tooltip">変更を保存します</div>
+```
+
+```css demo="popover-hint"
+#menu {
+  position-area: bottom span-right;
+}
+
+#tip {
+  position-area: top;
+}
+/* [!fold] */
+
+#menu,
+#tip {
+  margin: 0.25rem 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid;
+  border-radius: 0.5rem;
+}
+
+/* 開いたメニューとツールチップが収まる高さを取る */
+body {
+  display: flex;
+  justify-content: center;
+  align-items: start;
+  gap: 1rem;
+  padding-top: 4rem;
+  min-height: 9rem;
+}
+/* [!fold-end] */
+```
+
+```js demo="popover-hint"
+const button = document.querySelector('#save');
+const tip = document.querySelector('#tip');
+
+const show = () => tip.showPopover({ source: button });
+const hide = () => tip.hidePopover();
+
+button.addEventListener('mouseenter', show);
+button.addEventListener('focus', show);
+button.addEventListener('mouseleave', hide);
+button.addEventListener('blur', hide);
+```
+
+表示を押してメニューを開き、保存にポインターを重ねると、メニューが開いたままツールチップが出ます。
+
+### `autocorrect`で入力欄の自動修正を止める
+
+<BrowserSupportStatus featureId="autocorrect" />
+
+[`autocorrect`](/blog/autocorrect)属性に`off`を書くと、ユーザー名やコードの入力欄で、入力中の単語が置き換えられなくなります。
+
+```html
+<label for="handle">ユーザー名</label>
+<input id="handle" name="handle" type="text" autocorrect="off" />
+```
+
+### `blocking="render"`で画面のちらつきを防ぐ
+
+<BrowserSupportStatus featureId="blocking-render" />
+
+[`blocking="render"`](/blog/blocking-render)を付けたスクリプトやスタイルシートは、準備が終わるまで最初の描画を待たせます。書き換える前の画面が一瞬見えるのを防げます。
+
+```html
+<head>
+  <script defer blocking="render" src="experiment.js"></script>
+</head>
+```
+
+### `<link rel="expect">`で要素がそろうまで描画を待つ
+
+<BrowserSupportStatus featureId="link-rel-expect" />
+
+[`<link rel="expect">`](/blog/blocking-render)は、`blocking="render"`と一緒に書き、指定した`id`の要素がパースされるまで最初の描画を待たせます。
+
+```html
+<head>
+  <!-- [!hl] -->
+  <link rel="expect" href="#plans" blocking="render" />
+</head>
+<body>
+  <h1>プランに申し込む</h1>
+  <ul id="plans">
+    <li>ライト</li>
+    <li>スタンダード</li>
+  </ul>
+</body>
+```
+
+見出しと`#plans`のリストが、同時に表示されます。
+
+### Multiple import mapsでimport mapを分ける
+
+<BrowserSupportStatus featureId="import-maps-multiple" />
+
+1つのページに[import mapを複数](/blog/multiple-import-maps)書けるようになり、全ページ共通のマップとページごとのマップを分けられます。
+
+```html
+<!-- 全ページ共通のマップ -->
+<script type="importmap">
+  { "imports": { "lit": "/vendor/lit.js" } }
+</script>
+
+<!-- このページだけのマップ -->
+<script type="importmap">
+  { "imports": { "chart": "/vendor/chart.js" } }
+</script>
+
+<script type="module">
+  import { html } from 'lit';
+  import { Chart } from 'chart';
+</script>
+```
+
+## CSS
+
+### アニメーションとスクロール
+
+#### スクロール駆動アニメーションで読み進めた割合を示す
+
+<BrowserSupportStatus featureId="scroll-driven-animations" />
+
+[スクロール駆動アニメーション](/blog/scroll-driven-animations)は、CSSのアニメーションを時間ではなくスクロールで進める機能です。`animation-timeline`に`scroll()`を書くとスクロールの位置で、`view()`を書くと要素の見え方でアニメーションが進みます。
+
+```html demo="scroll-progress"
+<div class="scroller">
+  <div class="progress"></div>
+  <p>段落 1</p>
+  <p>段落 2</p>
+  <p>段落 3</p>
+  <p>段落 4</p>
+  <p>段落 5</p>
+  <p>段落 6</p>
+  <p>段落 7</p>
+  <p>段落 8</p>
+</div>
+```
+
+```css demo="scroll-progress" selected
+.progress {
+  animation: grow auto linear;
+  /* [!hl] */
+  animation-timeline: scroll();
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+/* [!fold] */
+
+.progress {
+  position: sticky;
+  top: 0;
+  transform-origin: 0 50%;
+  height: 0.5rem;
+  background-color: steelblue;
+}
+
+.scroller {
+  height: 10rem;
+  overflow-y: auto;
+}
+/* [!fold-end] */
+```
+
+枠の中をスクロールすると、上のバーが読み進めた割合だけ右へ伸びます。
+
+#### `:active-view-transition-type()`で進むと戻るの動きを分ける
+
+<BrowserSupportStatus featureId="active-view-transition" />
+
+[`:active-view-transition-type()`](/blog/active-view-transition)は、View Transitionの種類ごとにスタイルを分け、進むと戻るで動きの向きを変えます。
+
+```html demo="transition-type"
+<p id="page">1</p>
+<button id="prev">戻る</button>
+<button id="next">進む</button>
+```
+
+```css demo="transition-type" selected
+/* [!hl] */
+html:active-view-transition-type(forwards)::view-transition-new(root) {
+  animation: from-right 0.4s;
+}
+/* [!hl] */
+html:active-view-transition-type(backwards)::view-transition-new(root) {
+  animation: from-left 0.4s;
+}
+
+@keyframes from-right {
+  from {
+    translate: 100% 0;
+  }
+}
+@keyframes from-left {
+  from {
+    translate: -100% 0;
+  }
+}
+/* [!fold] */
+
+#page {
+  margin: 0 0 0.5rem;
+  font-size: 2rem;
+  text-align: center;
+}
+/* [!fold-end] */
+```
+
+```js demo="transition-type"
+const page = document.querySelector('#page');
+const go = (type, diff) => {
+  document.startViewTransition({
+    update: () => {
+      page.textContent = Number(page.textContent) + diff;
+    },
+    types: [type],
+  });
+};
+document.querySelector('#next').addEventListener('click', () => go('forwards', 1));
+document.querySelector('#prev').addEventListener('click', () => go('backwards', -1));
+```
+
+進むを押すと新しい数字が右から、戻るを押すと左から入ってきます。
+
+#### `overflow-anchor`でスクロール位置の自動補正を外す
+
+<BrowserSupportStatus featureId="overflow-anchor" />
+
+[`overflow-anchor`](/blog/overflow-anchor)は、上で要素が増えたときにブラウザが行うスクロール位置の自動補正を外します。
+
+```html demo="overflow-anchor"
+<button type="button">上に項目を足す</button>
+<div class="logs">
+  <div class="log"></div>
+  <div class="log none"></div>
+</div>
+```
+
+```css demo="overflow-anchor" selected
+.none {
+  /* [!hl] */
+  overflow-anchor: none;
+}
+/* [!fold] */
+
+.logs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-block-start: 0.5rem;
+}
+
+.log {
+  height: 9rem;
+  overflow-y: auto;
+  border: 1px solid gray;
+}
+
+.log p {
+  margin: 0;
+  padding: 0.5rem;
+  border-bottom: 1px solid gray;
+}
+
+.log .added {
+  background-color: light-dark(lightyellow, darkolivegreen);
+}
+/* [!fold-end] */
+```
+
+```js demo="overflow-anchor"
+const logs = document.querySelectorAll('.log');
+
+for (const log of logs) {
+  for (let i = 1; i <= 12; i++) {
+    const item = document.createElement('p');
+    item.textContent = `項目 ${i}`;
+    log.append(item);
+  }
+  // 一番上にいるときは補正されないので、途中までスクロールしておく
+  log.scrollTop = 120;
+}
+
+document.querySelector('button').addEventListener('click', () => {
+  for (const log of logs) {
+    const added = document.createElement('p');
+    added.className = 'added';
+    added.textContent = '足した項目';
+    log.prepend(added);
+  }
+});
+```
+
+ボタンを押すと、左は見ていた項目がその場に残り、`overflow-anchor: none`を書いた右は項目が下へずれます。
+
+### サイズと値
+
+#### `field-sizing`で入力欄を内容に合わせて伸縮させる
+
+<BrowserSupportStatus featureId="field-sizing" />
+
+[`field-sizing: content`](/blog/field-sizing)を指定した入力欄は、入力された内容に合わせて伸び縮みします。`input`イベントで`scrollHeight`を読んで`height`を書き換えていたJavaScriptを、CSSの1行に置き換えられます。
+
+```html demo="field-sizing"
+<textarea>ここで改行すると、内容に合わせて高さが伸びます。</textarea>
+```
+
+```css demo="field-sizing" selected
+textarea {
+  /* [!hl] */
+  field-sizing: content;
+  width: 100%;
+  min-height: 2lh;
+  max-height: 8lh;
+  box-sizing: border-box;
+}
+```
+
+テキストエリアで改行するたびに高さが伸び、8行分を超えると中でスクロールします。
+
+#### `sibling-index()`と`sibling-count()`で要素の順番と数を使う
+
+<BrowserSupportStatus featureId="sibling-count" />
+
+JavaScriptで要素ごとに配っていた値を、CSSの関数で書けるようになりました。[`sibling-index()`](/blog/sibling-count-index)は要素が親の中で何番目かを、[`sibling-count()`](/blog/sibling-count-index)は兄弟要素の数を整数で返します。
+
+```html demo="sibling-bars"
+<div class="chart">
+  <div></div>
+  <div></div>
+  <div></div>
+  <div></div>
+  <div></div>
+</div>
+```
+
+```css demo="sibling-bars" selected
+.chart > * {
+  /* [!hl] */
+  width: calc(100% / sibling-count());
+  /* [!hl] */
+  height: calc(100% * sibling-index() / sibling-count());
+}
+/* [!fold] */
+
+.chart > * {
+  box-sizing: border-box;
+  border: 1px solid Canvas;
+  background-color: steelblue;
+}
+
+.chart {
+  display: flex;
+  align-items: end;
+  height: 8rem;
+}
+/* [!fold-end] */
+```
+
+5本のバーが幅を等分し、右へいくほど高くなります。HTMLの`<div>`を増やしたり減らしたりしても、番号を配り直さずに階段の形が保たれます。
+
+#### `progress()`で値の進み具合を0から1で求める
+
+<BrowserSupportStatus featureId="progress-function" />
+
+[`progress()`](/blog/progress-function)は、値が開始値と終了値の間のどこにあるかを0から1で返し、画面幅に応じた文字サイズを両端の値で書けます。
+
+```html demo="progress-function"
+<div class="box narrow"><p>見出しの文字</p></div>
+<div class="box wide"><p>見出しの文字</p></div>
+```
+
+```css demo="progress-function" selected
+.box {
+  container-type: inline-size;
+}
+
+.box p {
+  /* [!hl] */
+  font-size: calc(1rem + progress(100cqw, 120px, 240px) * 1rem);
+}
+/* [!fold] */
+
+.box {
+  margin-block-end: 0.5rem;
+  outline: 1px dashed gray;
+}
+
+.box p {
+  margin: 0;
+  padding-block: 0.5rem;
+}
+
+.narrow {
+  width: 120px;
+}
+
+.wide {
+  width: 240px;
+}
+/* [!fold-end] */
+```
+
+幅が120pxの上の枠では`1rem`、240pxの下の枠では`2rem`になり、その間の幅では文字の大きさも間の値になります。
+
+#### `attr()`で`data`属性の値を幅や色に使う
+
+<BrowserSupportStatus featureId="attr" />
+
+[`attr()`](/blog/attr-function)を使うと、`data`属性に書いた数値や色を、型を指定して幅や背景色に当てられます。
+
+```html demo="attr-bars" selected
+<ul class="bars">
+  <li data-value="72" data-color="#fdba74">国語</li>
+  <li data-value="45" data-color="#93c5fd">数学</li>
+  <li data-value="88" data-color="#86efac">英語</li>
+</ul>
+```
+
+```css demo="attr-bars"
+.bars li {
+  /* [!hl] */
+  width: attr(data-value %);
+  /* [!hl] */
+  background-color: attr(data-color type(<color>), gray);
+}
+/* [!fold] */
+
+.bars {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bars li {
+  box-sizing: border-box;
+  padding: 8px 12px;
+  color: #333;
+}
+/* [!fold-end] */
+```
+
+`data-value`の数値がバーの長さに、`data-color`の色がバーの色になります。
+
+#### `rch`や`ric`でルート要素の文字幅を単位にする
+
+<BrowserSupportStatus featureId="rcap" />
+
+<BrowserSupportStatus featureId="rch" />
+
+<BrowserSupportStatus featureId="rex" />
+
+<BrowserSupportStatus featureId="ric" />
+
+[`rcap`と`rch`、`rex`、`ric`](/blog/root-font-units)は、ルート要素のフォントを基準にした単位です。数字10桁分や全角20文字分の幅を、どの要素の中でも同じ長さで書けます。
+
+```html demo="rch"
+<p><span class="ch">10ch</span></p>
+<p><span class="rch">10rch</span></p>
+```
+
+```css demo="rch" selected
+p {
+  font-size: 2rem;
+}
+
+.ch {
+  width: 10ch;
+}
+
+.rch {
+  /* [!hl] */
+  width: 10rch;
+}
+/* [!fold] */
+
+p {
+  margin: 0 0 0.5rem;
+}
+
+span {
+  display: inline-block;
+  max-width: 100%;
+  background-color: skyblue;
+  color: black;
+}
+/* [!fold-end] */
+```
+
+どちらも文字の大きさは`2rem`です。`ch`の幅はその文字の大きさに合わせて広がり、`rch`の幅はルート要素の数字10桁分のままです。
+
+### 色と画像
+
+#### `contrast-color()`で読みやすい文字色を選ぶ
+
+<BrowserSupportStatus featureId="contrast-color" />
+
+[`contrast-color()`](/blog/contrast-color)は、渡した色を背景にしたときにコントラストが高くなる方の白か黒を返します。テーマカラーやユーザーが選んだ色のように背景色が後から変わる場面で、文字色をCSSの中で決められます。
+
+```html demo="contrast-color"
+<label>
+  背景色
+  <input id="picker" type="color" value="#2563eb" />
+</label>
+<button class="button" type="button">文字色は contrast-color() が決める</button>
+```
+
+```css demo="contrast-color" selected
+.button {
+  --button-bg: #2563eb;
+  background-color: var(--button-bg);
+  /* [!hl] */
+  color: contrast-color(var(--button-bg));
+}
+/* [!fold] */
+
+.button {
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+
+label {
+  display: block;
+  margin-block-end: 0.5rem;
+}
+/* [!fold-end] */
+```
+
+```js demo="contrast-color"
+const button = document.querySelector('.button');
+const picker = document.querySelector('#picker');
+
+picker.addEventListener('input', () => {
+  button.style.setProperty('--button-bg', picker.value);
+});
+```
+
+カラーピッカーで背景色を変えると、文字色が白と黒で切り替わります。
+
+#### `random()`で色や傾きをばらつかせる
+
+<BrowserSupportStatus featureId="random-function" />
+
+[`random()`](/blog/random-function)は、最小値と最大値の間からランダムな値を選びます。JavaScriptの`Math.random()`で作った値をstyle属性に書き込まなくても、要素ごとに色や傾きを変えられます。
+
+```html demo="random-notes"
+<ul class="notes">
+  <li>買い物</li>
+  <li>洗濯</li>
+  <li>読書</li>
+  <li>散歩</li>
+</ul>
+```
+
+```css demo="random-notes" selected
+.notes li {
+  /* [!hl] */
+  background-color: hsl(random(0, 360) 80% 85%);
+  /* [!hl] */
+  rotate: random(-8deg, 8deg);
+}
+/* [!fold] */
+
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0;
+  padding: 16px;
+  list-style: none;
+}
+
+.notes li {
+  padding: 24px 16px;
+  color: #333;
+}
+/* [!fold-end] */
+```
+
+付箋の色と傾きが1枚ずつ違います。結果の右上の「やり直す」を押すと例が読み込み直され、別の色と傾きになります。
+
+#### `light-dark()`で背景の画像を切り替える
+
+<BrowserSupportStatus featureId="light-dark-image" />
+
+[`light-dark()`](/blog/light-dark-image)に画像を渡せるようになりました。`url()`やグラデーションを2つ渡すと、ライトモードとダークモードの背景の画像が1つの宣言で切り替わります。
+
+```html demo="light-dark-image"
+<div class="hero day">color-scheme: light</div>
+<div class="hero night">color-scheme: dark</div>
+```
+
+```css demo="light-dark-image" selected
+.hero {
+  /* [!hl] */
+  background-image: light-dark(
+    linear-gradient(135deg, lightcyan, skyblue),
+    linear-gradient(135deg, midnightblue, black)
+  );
+}
+
+.day {
+  color-scheme: light;
+}
+
+.night {
+  color-scheme: dark;
+}
+/* [!fold] */
+
+.hero {
+  padding: 1.5rem 1rem;
+  color: CanvasText;
+}
+/* [!fold-end] */
+```
+
+同じ`.hero`のスタイルのまま、`color-scheme`に応じて上は明るいグラデーション、下は暗いグラデーションになります。
+
+#### `alpha()`で色を半透明にする
+
+<BrowserSupportStatus featureId="alpha" />
+
+[`alpha()`](/blog/alpha-function)は、色の成分と色空間を変えずに不透明度だけを差し替え、ブランドカラーからホバーの背景に使う半透明の色を作ります。
+
+```html demo="alpha"
+<div class="brand">var(--brand)</div>
+<div class="half">50%</div>
+<div class="soft">15%</div>
+```
+
+```css demo="alpha" selected
+:root {
+  --brand: oklch(65% 0.2 270);
+}
+
+.brand {
+  background-color: var(--brand);
+}
+
+.half {
+  /* [!hl] */
+  background-color: alpha(from var(--brand) / 50%);
+}
+
+.soft {
+  /* [!hl] */
+  background-color: alpha(from var(--brand) / 15%);
+}
+/* [!fold] */
+
+div {
+  padding: 0.75rem;
+}
+/* [!fold-end] */
+```
+
+`--brand`の色を1つ書くだけで、50%と15%の半透明の色も作れます。
+
+#### `shape()`で`clip-path`の図形を描く
+
+<BrowserSupportStatus featureId="shape-function" />
+
+[`shape()`](/blog/shape-function)は、`clip-path`の図形を直線や曲線のコマンドで描き、座標に`%`やCSS変数を使って要素の大きさに追従させます。
+
+```html demo="shape"
+<div class="arrow small"></div>
+<div class="arrow"></div>
+```
+
+```css demo="shape" selected
+.arrow {
+  /* [!hl] */
+  clip-path: shape(from 0% 0%, line to 100% 50%, line to 0% 100%, close);
+}
+/* [!fold] */
+
+.arrow {
+  height: 4rem;
+  margin-block-end: 0.5rem;
+  background-color: teal;
+}
+
+.small {
+  width: 40%;
+}
+/* [!fold-end] */
+```
+
+座標を`%`で書いたので、幅の違う2つの要素のどちらでも、右の端まで三角形が伸びます。
+
+#### `background-clip: border-area`でボーダーをグラデーションにする
+
+<BrowserSupportStatus featureId="background-clip-border-area" />
+
+[`background-clip: border-area`](/blog/background-clip-border-area)は、背景をボーダーの形に切り抜き、角丸や破線のボーダーをグラデーションにします。
+
+```html demo="border-area"
+<div class="card">実線のボーダー</div>
+<div class="card dashed">破線のボーダー</div>
+```
+
+```css demo="border-area" selected
+.card {
+  border: 6px solid transparent;
+  border-radius: 1.5rem;
+  background-image: linear-gradient(to right, deeppink, royalblue);
+  background-origin: border-box;
+  /* [!hl] */
+  background-clip: border-area;
+}
+
+.dashed {
+  border-style: dashed;
+}
+/* [!fold] */
+
+.card {
+  margin-block-end: 1rem;
+  padding: 0.75rem 1rem;
+}
+/* [!fold-end] */
+```
+
+ピンクから青へのグラデーションが、角丸と破線の形のままボーダーに付きます。
+
+#### `image-rendering: crisp-edges`でドット絵をぼかさず拡大する
+
+<BrowserSupportStatus featureId="crisp-edges" />
+
+[`image-rendering: crisp-edges`](/blog/crisp-edges)は、ドット絵やQRコードを、色を混ぜずにピクセルの境界を保ったまま拡大します。
+
+```html demo="crisp-edges"
+<canvas width="8" height="8"></canvas>
+<canvas width="8" height="8" class="crisp"></canvas>
+```
+
+```css demo="crisp-edges" selected
+canvas {
+  width: 8rem;
+  height: 8rem;
+}
+
+.crisp {
+  /* [!hl] */
+  image-rendering: crisp-edges;
+}
+```
+
+```js demo="crisp-edges"
+const heart = [
+  '........',
+  '.##..##.',
+  '########',
+  '########',
+  '.######.',
+  '..####..',
+  '...##...',
+  '........',
+];
+
+for (const canvas of document.querySelectorAll('canvas')) {
+  const context = canvas.getContext('2d');
+  context.fillStyle = 'tomato';
+  heart.forEach((row, y) => {
+    [...row].forEach((dot, x) => {
+      if (dot === '#') context.fillRect(x, y, 1, 1);
+    });
+  });
+}
+```
+
+8×8ピクセルのハートを128pxに拡大しています。左は輪郭がぼやけ、`crisp-edges`を書いた右はピクセルの四角い形が残ります。
+
+### 文字
+
+#### `text-box`で文字の上下の余白を削る
+
+<BrowserSupportStatus featureId="text-box" />
+
+[`text-box`](/blog/text-box)は、文字の上下に付く余白を削るプロパティです。ボタンの上下と左右に同じ`padding`を書いても、`line-height`で付いた余白とフォントが持つ余白のぶん、上下だけが広く空きます。`text-box: trim-both cap alphabetic`と書くと、2つの余白を削り、大文字の上端からベースラインまでを残します。
+
+```html demo="text-box"
+<div class="row">
+  <button type="button">Save</button>
+  <button type="button" class="trimmed">Save</button>
+  <button type="button">保存する</button>
+  <button type="button" class="trimmed">保存する</button>
+</div>
+```
+
+```css demo="text-box" selected
+button {
+  padding: 12px;
+  border: 1px solid;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.trimmed {
+  /* [!hl] */
+  text-box: trim-both cap alphabetic;
+}
+/* [!fold] */
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+button {
+  font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+  color: light-dark(black, white);
+  background: light-dark(gainsboro, dimgray);
+}
+/* [!fold-end] */
+```
+
+2つ目と4つ目が`text-box`を書いたボタンです。Saveのボタンでは、ボーダーから文字までの距離が上下とも12pxになり、左右と同じになります。
+
+#### `user-select`で選択できる文字を決める
+
+<BrowserSupportStatus featureId="user-select" />
+
+[`user-select`](/blog/user-select)は、文字を選択できるかを決めます。`none`で時刻やボタンをコピーから外し、`all`で注文番号をマウスの1クリックで選ばせます。
+
+```html demo="user-select"
+<p><time>0:12</time> 時刻は選択できません。</p>
+<p>注文番号：<span class="number">A-2031-88 4C</span></p>
+```
+
+```css demo="user-select" selected
+time {
+  /* [!hl] */
+  user-select: none;
+}
+
+.number {
+  /* [!hl] */
+  user-select: all;
+}
+/* [!fold] */
+
+time {
+  color: GrayText;
+}
+
+.number {
+  font-family: monospace;
+}
+/* [!fold-end] */
+```
+
+1行目をドラッグしても時刻は選択されません。注文番号は、マウスで1回クリックすると全体が選択されます。
+
+#### `::marker`でリストの記号を変える
+
+<BrowserSupportStatus featureId="marker" />
+
+[`::marker`](/blog/marker)は、リストの記号や番号の色とフォントを変え、`content`で記号を別の文字に差し替えます。
+
+```html demo="marker"
+<ul>
+  <li>牛乳</li>
+  <li>卵</li>
+  <li>食パン</li>
+</ul>
+```
+
+```css demo="marker" selected
+li::marker {
+  /* [!hl] */
+  content: '✓ ';
+  color: light-dark(#15803d, #4ade80);
+}
+```
+
+リストの黒い丸が、緑のチェックマークになります。
+
+#### `text-indent`でぶら下げインデントを書く
+
+<BrowserSupportStatus featureId="text-indent-hanging" />
+
+<BrowserSupportStatus featureId="text-indent-each-line" />
+
+[`text-indent`の`hanging`と`each-line`](/blog/text-indent-keywords)は、2行目以降や改行した後の行を字下げし、参考文献や注記のぶら下げインデントを書きます。
+
+```html demo="text-indent"
+<p class="hanging">※表示価格は税込みです。送料は地域によって変わり、注文を確認する画面で合計に加わります。</p>
+<p class="each-line">改行した後の行も、行の頭が下がります。<br />ここが改行した後の行です。折り返した行は下がらずに、左の端から始まります。</p>
+```
+
+```css demo="text-indent" selected
+.hanging {
+  /* [!hl] */
+  text-indent: 1em hanging;
+}
+
+.each-line {
+  /* [!hl] */
+  text-indent: 1em each-line;
+}
+/* [!fold] */
+
+p {
+  max-width: 18em;
+  margin: 0 0 1rem;
+  padding: 0.5rem;
+  border: 1px dashed gray;
+}
+/* [!fold-end] */
+```
+
+上の段落は2行目以降が`※`の幅だけ下がり、下の段落は最初の行と`<br>`の後の行が下がります。
+
+#### `ascent-override`で代わりのフォントの高さをそろえる
+
+<BrowserSupportStatus featureId="font-metric-overrides" />
+
+[`ascent-override`などのフォントの上書き](/blog/font-metric-overrides)は、代わりのフォントをWebフォントと同じ高さにして、読み込みで下の要素がずれるのを防ぎます。
+
+```html demo="ascent-override"
+<p><span>週末のコーヒー</span></p>
+<p class="override"><span>週末のコーヒー</span></p>
+```
+
+```css demo="ascent-override" selected
+@font-face {
+  font-family: 'Override';
+  src: url('/demos/baseline-2026/coffee.woff2');
+  /* [!hl] */
+  ascent-override: 166%;
+}
+
+.override {
+  font-family: 'Override';
+}
+/* [!fold] */
+
+@font-face {
+  font-family: 'Original';
+  src: url('/demos/baseline-2026/coffee.woff2');
+}
+
+p {
+  margin: 0 0 0.5rem;
+  border: 1px solid;
+  font-size: 1.5rem;
+  line-height: normal;
+}
+
+p:not([class]) {
+  font-family: 'Original';
+}
+
+span {
+  background-color: light-dark(#99f6e4, #115e59);
+}
+/* [!fold-end] */
+```
+
+どちらも同じフォントです。`ascent-override`で上の高さを増やした下の行は、文字の上が広く空きます。
+
+#### `text-decoration-skip-ink: all`で漢字の下線も途切れさせる
+
+<BrowserSupportStatus featureId="text-decoration-skip-ink-all" />
+
+[`text-decoration-skip-ink: all`](/blog/text-decoration-skip-ink-all)は、英字だけでなく漢字の下端にかかる下線も、文字と重なる箇所で途切れさせます。
+
+```html demo="skip-ink"
+<p>日本語の文章に線を引くと、漢字の下端に線が触れて読みづらくなりがちです。</p>
+<p class="all">日本語の文章に線を引くと、漢字の下端に線が触れて読みづらくなりがちです。</p>
+```
+
+```css demo="skip-ink" selected
+.all {
+  /* [!hl] */
+  text-decoration-skip-ink: all;
+}
+/* [!fold] */
+
+@font-face {
+  font-family: 'M PLUS 2';
+  src: url('/demos/baseline-2026/skip-ink.ttf');
+}
+
+p {
+  margin: 0 0 1rem;
+  font-family: 'M PLUS 2', sans-serif;
+  font-size: 1.5rem;
+  text-decoration: underline;
+}
+/* [!fold-end] */
+```
+
+上の段落は漢字に下線が重なり、`all`を書いた下の段落は漢字の下端に触れる箇所で下線が途切れます。Safariでは漢字の下で線が切れず、2つの段落が同じ見た目になります。
+
+#### `hyphenate-limit-chars`でハイフンを入れる単語を絞る
+
+<BrowserSupportStatus featureId="hyphenate-limit-chars" />
+
+[`hyphenate-limit-chars`](/blog/hyphenate-limit-chars)は、`hyphens: auto`が分ける単語の最小の文字数と、ハイフンの前後に残す最小の文字数を決めます。
+
+```html demo="hyphenate"
+<div class="columns">
+  <p lang="en">Readers notice uneven spacing in a justified paragraph, so designers enable hyphenation and then limit where words may break.</p>
+  <p lang="en" class="limited">Readers notice uneven spacing in a justified paragraph, so designers enable hyphenation and then limit where words may break.</p>
+</div>
+```
+
+```css demo="hyphenate" selected
+p {
+  hyphens: auto;
+}
+
+.limited {
+  /* [!hl] */
+  hyphenate-limit-chars: 6 3 3;
+}
+/* [!fold] */
+
+.columns {
+  display: flex;
+  gap: 1.5em;
+}
+
+p {
+  width: 9em;
+  margin: 0;
+  border-inline-end: 2px solid light-dark(#d4d4d8, #3f3f46);
+}
+/* [!fold-end] */
+```
+
+右の段落では、6文字より短い単語が分かれず、ハイフンの前後に3文字以上が残ります。
+
+#### `font-family: math`で数式用のフォントを使う
+
+<BrowserSupportStatus featureId="font-family-math" />
+
+[`font-family: math`](/blog/font-family-math)は、フォント名を書かずに、MathMLの数式やx²のような式を数式用のフォントで表示します。
+
+```html demo="font-math"
+<p>x² + y² = z²、ℕ ⊂ ℤ ⊂ ℝ</p>
+<p class="math">x² + y² = z²、ℕ ⊂ ℤ ⊂ ℝ</p>
+```
+
+```css demo="font-math" selected
+p {
+  font-family: sans-serif;
+}
+
+.math {
+  /* [!hl] */
+  font-family: math;
+}
+/* [!fold] */
+
+p {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+}
+/* [!fold-end] */
+```
+
+上が`sans-serif`、下が`math`です。下の式は、端末に入っている数式用のフォントで表示されます。
+
+#### `baseline-shift`でSVGの文字を上付きにする
+
+<BrowserSupportStatus featureId="baseline-shift" />
+
+<BrowserSupportStatus featureId="alignment-baseline" />
+
+[`baseline-shift`](/blog/baseline-shift)は、SVGの`<text>`の中で、化学式や単位の数字を上付きや下付きにします。`alignment-baseline`は、文字のどの高さを基準の線に合わせるかを選びます。
+
+```html demo="baseline-shift"
+<svg viewBox="0 0 260 48" width="260" height="48">
+  <text x="0" y="32">H<tspan class="sub">2</tspan>O</text>
+  <text x="130" y="32">10 m<tspan class="super">2</tspan></text>
+</svg>
+```
+
+```css demo="baseline-shift" selected
+.sub {
+  /* [!hl] */
+  baseline-shift: sub;
+}
+
+.super {
+  /* [!hl] */
+  baseline-shift: super;
+}
+/* [!fold] */
+
+text {
+  font-size: 28px;
+  fill: CanvasText;
+}
+
+tspan {
+  font-size: 0.7em;
+}
+/* [!fold-end] */
+```
+
+水の化学式の2が下付きに、平方メートルの2が上付きになります。`alignment-baseline`でSVGの文字の位置が変わるのは、ChromeとSafariだけです。
+
+### セレクターと条件分岐
+
+#### `@scope`でスタイルが当たる範囲を限る
+
+<BrowserSupportStatus featureId="scope" />
+
+[`@scope`](/blog/scope)は、スタイルが当たる範囲をある要素の中に限り、BEMやCSS Modulesを使わずにコンポーネントの中だけに当てます。
+
+```html demo="scope"
+<article class="card">
+  <p>カードの文章</p>
+  <div class="content">
+    <p>中に入れた別の部品の文章</p>
+  </div>
+</article>
+<p>カードの外の文章</p>
+```
+
+```css demo="scope" selected
+/* [!hl] */
+@scope (.card) to (.content) {
+  p {
+    color: light-dark(crimson, salmon);
+    font-weight: bold;
+  }
+}
+/* [!fold] */
+
+.card,
+.content {
+  padding-inline: 1rem;
+  border: 1px dashed gray;
+}
+
+.content {
+  margin-block-end: 1rem;
+}
+/* [!fold-end] */
+```
+
+赤い太字になるのはカードの文章だけです。`to`に書いた`.content`の中と、カードの外の`<p>`には当たりません。
+
+#### `:open`で開いている要素にスタイルを当てる
+
+<BrowserSupportStatus featureId="open-pseudo" />
+
+[`:open`](/blog/open-pseudo)は、開いている`<dialog>`や`<details>`、`<select>`にまとめてスタイルを当てます。
+
+```html demo="open"
+<details>
+  <summary>detailsを開く</summary>
+  <p>開いているあいだ、背景に色が付きます。</p>
+</details>
+<select aria-label="selectを開く">
+  <option>selectを開く</option>
+  <option>選択肢2</option>
+</select>
+```
+
+```css demo="open" selected
+/* [!hl] */
+:open {
+  background-color: light-dark(lavender, darkslateblue);
+}
+/* [!fold] */
+
+details {
+  margin-block-end: 1rem;
+  padding: 0.5rem;
+  border: 1px solid gray;
+}
+/* [!fold-end] */
+```
+
+`<details>`や`<select>`を開くと背景に色が付き、閉じると元に戻ります。
+
+#### `:playing`や`:paused`で再生中の見た目を変える
+
+<BrowserSupportStatus featureId="media-pseudos" />
+
+[`:playing`や`:paused`などの疑似クラス](/blog/media-pseudos)は、`<video>`や`<audio>`が再生中か一時停止中かに当たります。再生ボタンやスピナーを、イベントを使わずに出し分けられます。
+
+```html demo="media-playing"
+<div class="disc"></div>
+<audio controls loop src="/demos/baseline-2026/tone.wav"></audio>
+```
+
+```css demo="media-playing" selected
+.disc {
+  animation: spin 2s linear infinite paused;
+}
+
+/* [!hl] */
+body:has(audio:playing) .disc {
+  animation-play-state: running;
+}
+/* [!fold] */
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.disc {
+  width: 5rem;
+  height: 5rem;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  background-image: conic-gradient(teal, turquoise, teal);
+}
+
+audio {
+  width: 100%;
+}
+/* [!fold-end] */
+```
+
+再生ボタンを押すと円盤が回り、一時停止すると止まります。
+
+#### Container style queriesで親の変数に応じてスタイルを変える
+
+<BrowserSupportStatus featureId="container-style-queries" />
+
+[Container style queries](/blog/container-style-queries)は、祖先のカスタムプロパティの値を条件にスタイルを切り替え、テーマやサイズを親の変数1つで子に伝えます。
+
+```html demo="style-queries" selected
+<section style="--theme: light">
+  <p class="card">--theme: light</p>
+</section>
+<!-- [!hl] -->
+<section style="--theme: dark">
+  <p class="card">--theme: dark</p>
+</section>
+```
+
+```css demo="style-queries"
+.card {
+  background-color: white;
+  color: black;
+}
+
+/* [!hl] */
+@container style(--theme: dark) {
+  .card {
+    background-color: black;
+    color: white;
+  }
+}
+/* [!fold] */
+
+.card {
+  margin: 0 0 0.5rem;
+  padding: 1rem;
+  border: 1px solid gray;
+}
+/* [!fold-end] */
+```
+
+カードのクラスは同じまま、親の`--theme`が`dark`の下のカードだけが黒い背景になります。
+
+#### `@container`を名前だけで書く
+
+<BrowserSupportStatus featureId="container-name-queries" />
+
+[`@container`の名前だけの指定](/blog/container-name-queries)は、`container-name`で名付けた祖先の中にある要素にだけスタイルを当て、置かれた場所でカードの並びを変えます。
+
+```html demo="container-name"
+<main>
+  <div class="card"><span class="avatar"></span>本文のカード</div>
+</main>
+<aside>
+  <div class="card"><span class="avatar"></span>サイドバーのカード</div>
+</aside>
+```
+
+```css demo="container-name" selected
+aside {
+  container-name: sidebar;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+}
+
+/* [!hl] */
+@container sidebar {
+  .card {
+    flex-direction: column;
+  }
+}
+/* [!fold] */
+
+.card {
+  gap: 0.5rem;
+  margin-block-end: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid gray;
+}
+
+.avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background-color: steelblue;
+}
+/* [!fold-end] */
+```
+
+本文のカードは画像と文字が横に並び、`sidebar`と名付けた`<aside>`の中のカードは縦に並びます。
+
+#### `@supports at-rule()`でアットルールの対応を調べる
+
+<BrowserSupportStatus featureId="supports-at-rule" />
+
+[`@supports at-rule()`](/blog/supports-at-rule)は、`@scope`や`@starting-style`などのアットルールにブラウザが対応しているかを調べます。
+
+```css
+@supports at-rule(@starting-style) {
+  /* @starting-style に対応しているブラウザにだけ当たる */
+}
+```
+
+#### `revert-rule`で1つ前のルールの値に戻す
+
+<BrowserSupportStatus featureId="revert-rule" />
+
+[`revert-rule`](/blog/revert-rule)は、上書きを取り消して1つ前のルールの値に戻し、CSS変数が渡されなかったときの値に使います。
+
+```html demo="revert-rule" selected
+<button class="button">既定の色</button>
+<button class="button tinted" style="--tint: tomato">--tint: tomato</button>
+<button class="button tinted">--tintなし</button>
+```
+
+```css demo="revert-rule"
+.button {
+  background-color: royalblue;
+}
+
+.button.tinted {
+  /* [!hl] */
+  background-color: var(--tint, revert-rule);
+}
+/* [!fold] */
+
+.button {
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: white;
+}
+/* [!fold-end] */
+```
+
+`--tint`を渡さなかった3つ目のボタンは、1つ前のルールに書いた青になります。
+
+## JavaScript
+
+### 構文と組み込みオブジェクト
+
+#### `using`でリソースを自動で解放する
+
+<BrowserSupportStatus featureId="explicit-resource-management" />
+
+[`using`宣言](/blog/explicit-resource-management)は、変数を宣言したブロックを抜けるときに、その値の`[Symbol.dispose]()`を自動で呼びます。`finally`に書いていたリソースの解放を任せられ、リソースが増えても`try...finally`の入れ子が深くなりません。
+
+```js
+function objectURL(blob) {
+  const url = URL.createObjectURL(blob);
+  return {
+    url,
+    [Symbol.dispose]() {
+      URL.revokeObjectURL(url);
+    },
+  };
+}
+
+async function getImageSize(file) {
+  // [!hl]
+  using image = objectURL(file);
+  const img = new Image();
+  img.src = image.url;
+  await img.decode();
+  return { width: img.naturalWidth, height: img.naturalHeight };
+}
+```
+
+`decode()`が失敗しても`return`で抜けても、ブロックを抜けるときに`URL.revokeObjectURL()`が呼ばれます。
+
+#### `getOrInsert()`で無い値を足してから返す
+
+<BrowserSupportStatus featureId="getorinsert" />
+
+`Map`と`WeakMap`の[`getOrInsert()`と`getOrInsertComputed()`](/blog/getorinsert)は、キーが無ければ値を追加してから返し、キーがあればその値を返します。`has`と`set`、`get`の3つを呼んでいた数え上げやグループ化を、1行で書けます。
+
+```js
+const posts = [
+  { tag: 'css', title: 'field-sizing' },
+  { tag: 'js', title: 'Promise.try' },
+  { tag: 'css', title: '@scope' },
+];
+const byTag = new Map();
+for (const post of posts) {
+  // [!hl]
+  byTag.getOrInsertComputed(post.tag, () => []).push(post.title);
+}
+console.log(byTag.get('css')); // ['field-sizing', '@scope']
+```
+
+`getOrInsertComputed()`に渡した関数は、キーが無いときだけ呼ばれます。空の配列が作られるのは、タグごとに1回です。
+
+#### Top-level awaitで関数の外に`await`を書く
+
+<BrowserSupportStatus featureId="top-level-await" />
+
+[Top-level await](/blog/top-level-await)を使うと、関数の外に`await`を書き、設定の取得やWebAssemblyの初期化を待ってから値をexportできます。
+
+```js title="config.js"
+const response = await fetch('/config.json');
+
+export const config = await response.json();
+```
+
+`config.js`をimportした側は、取得が終わった`config`を受け取ります。
+
+#### `Math.sumPrecise()`で丸め誤差を残さず合計する
+
+<BrowserSupportStatus featureId="math-sum-precise" />
+
+[`Math.sumPrecise()`](/blog/math-sum-precise)は、数値の合計を足すたびの丸め誤差を残さずに求め、0.1を10回足した結果も1になります。
+
+```js
+const numbers = Array(10).fill(0.1);
+
+console.log(numbers.reduce((sum, n) => sum + n, 0)); // 0.9999999999999999
+console.log(Math.sumPrecise(numbers)); // 1
+```
+
+#### `includes()`と`join()`をイテレータで呼ぶ
+
+<BrowserSupportStatus featureId="iterator-includes" />
+
+<BrowserSupportStatus featureId="iterator-join" />
+
+[イテレータの`includes()`と`join()`](/blog/iterator-methods)は、イテレータを配列に変換せずに、値があるかを調べたり、要素をつないで文字列にしたりします。
+
+```js
+const tags = new Set(['html', 'css', 'js']);
+
+console.log(tags.values().map((tag) => tag.toUpperCase()).join(' / ')); // HTML / CSS / JS
+console.log(tags.values().map((tag) => tag.toUpperCase()).includes('CSS')); // true
+```
+
+#### `Iterator.zip()`で複数の配列を同時にループする
+
+<BrowserSupportStatus featureId="iterator-zip-zipkeyed" />
+
+[`Iterator.zip()`](/blog/iterator-zip)は、複数の配列やイテレータから同じ位置の値を組にして、インデックスを使わずに同時にループします。
+
+```js
+const names = ['あおい', 'はると'];
+const scores = [82, 95];
+
+for (const [name, score] of Iterator.zip([names, scores])) {
+  console.log(`${name}: ${score}点`);
+}
+// あおい: 82点
+// はると: 95点
+```
+
+#### `Iterator.concat()`で複数の配列を続けてループする
+
+<BrowserSupportStatus featureId="iterator-concat" />
+
+[`Iterator.concat()`](/blog/iterator-concat)は、配列やSet、ジェネレータなど複数のIterableを、配列にまとめずに順に返すイテレータを作ります。
+
+```js
+const pinned = new Set(['お知らせ']);
+const posts = ['記事A', '記事B'];
+
+for (const title of Iterator.concat(pinned, posts)) {
+  console.log(title);
+}
+// お知らせ
+// 記事A
+// 記事B
+```
+
+#### `Intl.Locale`で週の始まりや書字方向を調べる
+
+<BrowserSupportStatus featureId="intl-locale-info" />
+
+[`Intl.Locale`の`getWeekInfo()`など](/blog/intl-locale-info)は、週の始まりの曜日や書字方向を取得し、カレンダーの曜日の並びや`dir`属性を対応表なしに決めます。
+
+```js
+const locale = new Intl.Locale('ja-JP');
+
+console.log(locale.getWeekInfo()); // { firstDay: 7, weekend: [6, 7] }
+console.log(locale.getTextInfo()); // { direction: 'ltr' }
+```
+
+曜日は月曜日が1、日曜日が7です。
+
+#### テキストの`import`でファイルを文字列として読む
+
+<BrowserSupportStatus featureId="text-modules" />
+
+`with { type: 'text' }`を付けた[`import`](/blog/json-modules)は、HTMLなどのファイルを文字列として読み込みます。
+
+```js
+import template from './card.html' with { type: 'text' };
+
+console.log(template); // <article>…</article>
+```
+
+### 画面とイベント
+
+#### CSS Custom Highlight APIで文字列に色を付ける
+
+<BrowserSupportStatus featureId="highlight" />
+
+<BrowserSupportStatus featureId="highlightsfrompoint" />
+
+[CSS Custom Highlight APIと`highlightsFromPoint()`](/blog/highlight)は、DOMに要素を足さずに`Range`で指定した文字列へ色を付け、クリックした位置にあるハイライトも調べます。
+
+```html demo="custom-highlight"
+<p id="text">知らざるを知らずとなす、これ知るなり</p>
+```
+
+```css demo="custom-highlight"
+::highlight(quote) {
+  background-color: yellow;
+  color: black;
+}
+```
+
+```js demo="custom-highlight" selected
+const text = document.querySelector('#text').firstChild;
+
+const range = new Range();
+range.setStart(text, 12);
+range.setEnd(text, text.length);
+
+// [!hl]
+CSS.highlights.set('quote', new Highlight(range));
+```
+
+文の後半に黄色い背景が付きます。HTMLの`<p>`の中には、`<span>`も`<mark>`も足していません。
+
+#### `ToggleEvent.source`で押されたボタンを調べる
+
+<BrowserSupportStatus featureId="toggleevent-source" />
+
+[`ToggleEvent.source`](/blog/toggleevent-source)は、ポップオーバーを開閉したボタンを`toggle`イベントから返します。押されたボタンに合わせて中身を切り替えられます。
+
+```html demo="toggle-source"
+<button popovertarget="profile" data-name="あおい">あおい</button>
+<button popovertarget="profile" data-name="はると">はると</button>
+<div id="profile" popover></div>
+```
+
+```css demo="toggle-source"
+/* 開いたポップオーバーが収まる高さを取る */
+body {
+  min-height: 7rem;
+}
+```
+
+```js demo="toggle-source" selected
+const profile = document.querySelector('#profile');
+
+profile.addEventListener('beforetoggle', (event) => {
+  if (event.newState !== 'open') return;
+  // [!hl]
+  profile.textContent = `${event.source.dataset.name}さんのプロフィール`;
+});
+```
+
+どちらのボタンも同じポップオーバーを開き、押したボタンの名前が表示されます。
+
+#### `CloseWatcher`で自作のドロワーをEscキーに対応させる
+
+<BrowserSupportStatus featureId="closewatcher" />
+
+[`CloseWatcher`](/blog/close-watcher)は、`<dialog>`やpopoverで作っていない自作のドロワーなどを、EscキーやAndroidの戻る操作で閉じます。
+
+```html demo="close-watcher"
+<button id="open">メニューを開く</button>
+<aside id="drawer" hidden>
+  <p>Escキーを押すと閉じます。</p>
+  <button id="close">閉じる</button>
+</aside>
+```
+
+```css demo="close-watcher"
+/* [!fold] */
+#drawer {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: 12rem;
+  padding: 1rem;
+  background-color: light-dark(#f4f4f5, #27272a);
+}
+/* [!fold-end] */
+
+/* 開いたドロワーが収まる高さを取る */
+body {
+  min-height: 9rem;
+}
+```
+
+```js demo="close-watcher" selected
+const drawer = document.querySelector('#drawer');
+let watcher;
+
+document.querySelector('#open').addEventListener('click', () => {
+  if (!drawer.hidden) return;
+  drawer.hidden = false;
+  // [!hl]
+  watcher = new CloseWatcher();
+  // [!hl]
+  watcher.addEventListener('close', () => {
+    drawer.hidden = true;
+  });
+});
+
+document.querySelector('#close').addEventListener('click', () => {
+  watcher.close();
+});
+```
+
+メニューを開いて`Escape`キーを押すと閉じます。`keydown`イベントは使っていません。
+
+#### `precommitHandler`でURLが変わる前に処理を挟む
+
+<BrowserSupportStatus featureId="navigation-precommit-handlers" />
+
+[Navigation APIの`precommitHandler`](/blog/navigation)は、URLが変わる前に呼ばれます。データを取得できたときだけ遷移させたり、別のURLへリダイレクトしたりできます。
+
+```js
+event.intercept({
+  // [!hl]
+  async precommitHandler(controller) {
+    const { pathname } = new URL(event.destination.url);
+    if (pathname === '/mypage' && !(await isLoggedIn())) {
+      controller.redirect('/login');
+    }
+  },
+  handler() {
+    renderPage(location.pathname);
+  },
+});
+```
+
+ログインせずに`/mypage`へ移ろうとすると、URLが変わる前に行き先が`/login`になります。
+
+#### `event.animation`でイベントからアニメーションを操作する
+
+<BrowserSupportStatus featureId="animations-css-animation-accessors" />
+
+[`event.animation`](/blog/animation-accessors)は、`animationend`などのイベントを起こした`Animation`を返します。そのまま止めたり速めたりできます。
+
+```js
+box.addEventListener('animationstart', (event) => {
+  // 始まったアニメーションを2倍速にする
+  event.animation.playbackRate = 2;
+});
+```
+
+#### `devicePixelRatio`でcanvasをぼやけさせずに描く
+
+<BrowserSupportStatus featureId="devicepixelratio" />
+
+[`devicePixelRatio`](/blog/devicepixelratio)は、CSSの`1px`を画面の何ピクセルで表示しているかを返し、canvasを高解像度の画面でもぼやけずに描けます。
+
+```html demo="device-pixel-ratio"
+<canvas id="plain"></canvas>
+<canvas id="sharp"></canvas>
+```
+
+```css demo="device-pixel-ratio"
+canvas {
+  display: block;
+  width: 240px;
+  height: 64px;
+  margin-block-end: 0.5rem;
+  background-color: white;
+}
+```
+
+```js demo="device-pixel-ratio" selected
+function draw(canvas, scale) {
+  // [!hl]
+  canvas.width = Math.round(240 * scale);
+  // [!hl]
+  canvas.height = Math.round(64 * scale);
+
+  const context = canvas.getContext('2d');
+  // [!hl]
+  context.scale(scale, scale);
+  context.font = '20px sans-serif';
+  context.fillText(`${canvas.width} × ${canvas.height}`, 16, 40);
+}
+
+draw(document.querySelector('#plain'), 1);
+draw(document.querySelector('#sharp'), window.devicePixelRatio);
+```
+
+スマートフォンのような高解像度の画面では、上の文字はぼやけ、`devicePixelRatio`を掛けた下の文字はくっきり描かれます。
+
+#### `ariaNotify()`でスクリーンリーダーに読み上げさせる
+
+<BrowserSupportStatus featureId="arianotify" />
+
+[`ariaNotify()`](/blog/arianotify)は、`aria-live`の隠し要素を書き換えずに、保存の完了などをスクリーンリーダーに読み上げさせます。
+
+```js
+saveButton.addEventListener('click', async () => {
+  await save();
+  // [!hl]
+  saveButton.ariaNotify('下書きを保存しました');
+});
+```
+
+#### `CustomElementRegistry`を分けてカスタム要素の名前の衝突を防ぐ
+
+<BrowserSupportStatus featureId="scoped-custom-element-registries" />
+
+[`CustomElementRegistry`](/blog/scoped-custom-element-registries)をシャドウルートごとに分けられるようになりました。同じ名前のカスタム要素を、別の定義のまま1つのページで使えます。
+
+```js
+// ページ全体のx-badge
+customElements.define('x-badge', BadgeV1);
+
+// このシャドウルートの中だけのx-badge
+const registry = new CustomElementRegistry();
+registry.define('x-badge', BadgeV2);
+
+const root = panel.attachShadow({
+  mode: 'open',
+  // [!hl]
+  customElementRegistry: registry,
+});
+root.innerHTML = '<x-badge></x-badge>'; // BadgeV2
+```
+
+#### CSS Typed OMでCSSの値を数値として計算する
+
+<BrowserSupportStatus featureId="css-typed-om" />
+
+<BrowserSupportStatus featureId="numeric-factory-functions" />
+
+[CSS Typed OMと`CSS.px()`](/blog/css-typed-om)は、CSSの値を数値と単位を持つオブジェクトとして読み書きし、`px`を付け外しせずに計算や単位の変換をします。
+
+```js
+box.attributeStyleMap.set('width', CSS.px(120));
+
+const width = box.attributeStyleMap.get('width');
+console.log(width.value, width.unit); // 120 'px'
+
+box.attributeStyleMap.set('width', width.add(CSS.px(30))); // width: 150px
+```
+
+#### `EXT_texture_norm16`でWebGLに16bitの値を渡す
+
+<BrowserSupportStatus featureId="ext-texture-norm16" />
+
+[`EXT_texture_norm16`](/blog/ext-texture-norm16)は、標高データなどの16bitの値を、8bitに丸めずにシェーダーで読めるテクスチャをWebGL 2で作ります。
+
+```js
+const gl = canvas.getContext('webgl2');
+const ext = gl.getExtension('EXT_texture_norm16');
+
+// heights は標高を入れた Uint16Array
+gl.texImage2D(
+  gl.TEXTURE_2D, 0,
+  // [!hl]
+  ext.R16_EXT,
+  width, height, 0, gl.RED, gl.UNSIGNED_SHORT, heights,
+);
+```
+
+### 通信と保存とWorker
+
+#### `for await`で`fetch`のレスポンスを順に読む
+
+<BrowserSupportStatus featureId="async-iterable-streams" />
+
+`ReadableStream`を[`for await...of`](/blog/async-iterable-streams)で読めるようになりました。`fetch`のレスポンスの`body`を渡すと、リーダーを取得せずに、届いた分から順に読めます。
+
+```js
+const response = await fetch('/large.csv');
+
+for await (const chunk of response.body) {
+  console.log(`${chunk.length}バイト届いた`);
+}
+```
+
+#### Readable Byte Streamsでバッファを使い回す
+
+<BrowserSupportStatus featureId="readable-byte-streams" />
+
+[Readable Byte Streams](/blog/readable-byte-streams)は、読み取り側が確保したバッファにバイナリデータを書き込ませ、1つのバッファを使い回して読みます。
+
+```js
+const response = await fetch('/large.bin');
+const reader = response.body.getReader({ mode: 'byob' });
+
+let buffer = new ArrayBuffer(1024);
+while (true) {
+  // [!hl]
+  const { value, done } = await reader.read(new Uint8Array(buffer));
+  if (done) break;
+  console.log(`${value.length}バイト読んだ`);
+  // 返ってきたバッファを次の読み取りにも使う
+  buffer = value.buffer;
+}
+```
+
+#### `getAllRecords()`でIndexedDBからまとめて読む
+
+<BrowserSupportStatus featureId="getallrecords" />
+
+[`getAllRecords()`](/blog/indexeddb-getallrecords)は、IndexedDBからキーと値の組をまとめて取り出し、カーソルを使わずに新しい順に件数を絞ります。
+
+```js
+const store = db.transaction('notes').objectStore('notes');
+const request = store.getAllRecords({ direction: 'prev', count: 3 });
+
+request.onsuccess = () => {
+  for (const { primaryKey, value } of request.result) {
+    console.log(primaryKey, value.title);
+  }
+};
+// 5 読書
+// 4 日報
+// 3 掃除
+```
+
+#### WebTransportでサーバーと双方向に通信する
+
+<BrowserSupportStatus featureId="webtransport" />
+
+[WebTransport](/blog/webtransport)は、QUIC（HTTP/3）の上でサーバーと双方向にやり取りし、ストリームを複数開いたりデータグラムを送ったりします。
+
+```js
+const transport = new WebTransport('https://example.com:4433/chat');
+await transport.ready;
+
+const stream = await transport.createBidirectionalStream();
+const writer = stream.writable.getWriter();
+await writer.write(new TextEncoder().encode('こんにちは'));
+
+for await (const chunk of stream.readable) {
+  console.log(new TextDecoder().decode(chunk));
+}
+```
+
+#### SharedWorkerを複数のタブで共有する
+
+<BrowserSupportStatus featureId="shared-workers" />
+
+<BrowserSupportStatus featureId="js-modules-shared-workers" />
+
+[SharedWorker](/blog/shared-worker)は、同じオリジンの複数のタブからつなげるWorkerです。状態を共有して、変化を全部のタブに配れます。`type: 'module'`を渡すと、中で`import`文も使えます。
+
+```js title="page.js"
+const worker = new SharedWorker('./worker.js', { type: 'module' });
+
+worker.port.onmessage = (event) => {
+  console.log('count:', event.data);
+};
+worker.port.postMessage('increment');
+```
+
+```js title="worker.js"
+const ports = [];
+let count = 0;
+
+self.onconnect = ({ ports: [port] }) => {
+  ports.push(port);
+  port.onmessage = () => {
+    count += 1;
+    // つながっているすべてのタブに配る
+    for (const p of ports) p.postMessage(count);
+  };
+};
+```
+
+#### Service Workerで`import`文を使う
+
+<BrowserSupportStatus featureId="js-modules-service-workers" />
+
+[Service Worker](/blog/js-modules-service-workers)を登録するときに`type: 'module'`を渡すと、`sw.js`で`import`文を使えます。
+
+```js title="main.js"
+navigator.serviceWorker.register('./sw.js', { type: 'module' });
+```
+
+```js title="sw.js"
+import { cacheName } from './cache-config.js';
+```
+
+## HTTPヘッダー
+
+### Zstandardでレスポンスを圧縮する
+
+<BrowserSupportStatus featureId="zstd" />
+
+[Zstandard](/blog/zstd)は、Brotliと同程度まで小さく圧縮でき、より速く展開できる形式です。
+
+```http
+Accept-Encoding: gzip, deflate, br, zstd
+```
+
+```http
+Content-Encoding: zstd
+```
+
+ブラウザが上のヘッダーで対応を伝え、サーバーが下のヘッダーを付けて圧縮したレスポンスを返します。
+
+### Trusted TypesでDOM XSSを防ぐ
+
+<BrowserSupportStatus featureId="trusted-types" />
+
+[Trusted Types](/blog/trusted-types)は、`innerHTML`などへの生の文字列の代入をブラウザに止めさせて、DOM XSSを防ぎます。
+
+```http
+Content-Security-Policy: require-trusted-types-for 'script'
+```
+
+```js
+element.innerHTML = '<p>こんにちは</p>'; // TypeError
+```
+
+### Reporting APIでブラウザからレポートを受け取る
+
+<BrowserSupportStatus featureId="reporting" />
+
+[Reporting API](/blog/reporting)は、CSP違反のようにブラウザが検知した問題を、指定したサーバーへレポートとして送らせます。
+
+```http
+Reporting-Endpoints: default="https://example.com/reports"
+```
+
+送り先のURLに`default`という名前を付けています。CSPの`report-to`にこの名前を書くと、違反のレポートがこのURLに届きます。
+
+### CSP違反のレポートをサーバーに集める
+
+<BrowserSupportStatus featureId="reporting-csp-violations" />
+
+[CSPに違反した読み込みや実行](/blog/csp-violation-reports)のレポートを、`report-to`で指定したサーバーに集められます。
+
+```http
+Reporting-Endpoints: csp-endpoint="https://example.com/csp-reports"
+Content-Security-Policy: default-src 'self'; report-to csp-endpoint
+```
+
+### Global Privacy Controlで個人情報を売らないでほしい意思を受け取る
+
+<BrowserSupportStatus featureId="gpc" />
+
+[Global Privacy Control](/blog/global-privacy-control)は、個人情報を売ったり共有したりしないでほしいというユーザーの意思を、ブラウザがサイトに伝えます。
+
+```http
+Sec-GPC: 1
+```
+
+```js
+if (!navigator.globalPrivacyControl) {
+  loadAds();
+}
+```
+
+設定をオンにした人のリクエストにはヘッダーが付き、JavaScriptからは`true`が読めます。
+
+## WebAssembly
+
+### JSPIで同期的なコードから非同期の関数を呼ぶ
+
+<BrowserSupportStatus featureId="wasm-jspi" />
+
+[JSPI](/blog/wasm-jspi)は、JavaScriptの関数が返したPromiseの解決まで実行を止め、C++やRustの同期的なコードから`fetch()`を呼べます。
+
+```js
+// 1秒後に41を返す、Promiseを使った関数
+const getValue = () =>
+  new Promise((resolve) => setTimeout(() => resolve(41), 1000));
+
+const { instance } = await WebAssembly.instantiate(bytes, {
+  // [!hl]
+  env: { get_value: new WebAssembly.Suspending(getValue) },
+});
+// [!hl]
+const run = WebAssembly.promising(instance.exports.run);
+console.log(await run());
+```
+
+WebAssemblyの側は、`get_value`を値がすぐに返る関数と同じように呼びます。
+
+### Memory64で4GiBを超えるメモリを使う
+
+<BrowserSupportStatus featureId="wasm-memory64" />
+
+[Memory64](/blog/wasm-memory64)は、メモリのアドレスを64ビットに広げ、4GiBを超える大きなモデルやデータセットを丸ごとメモリに置けます。
+
+```wasm
+(module
+  ;; ページ数の前にi64を書くと、アドレスが64ビットになる
+  (memory (export "memory") i64 1)
+
+  (func (export "load") (param $addr i64) (result i32)
+    local.get $addr
+    i32.load))
+```
+
+### Multi-memoryで複数のメモリを使う
+
+<BrowserSupportStatus featureId="wasm-multi-memory" />
+
+[Multi-memory](/blog/wasm-multi-memory)は、1つのモジュールで複数のメモリを使い、外に見せないメモリを持てます。
+
+```wasm
+(module
+  (memory $input (export "input") 1)
+  ;; exportしていないので、JavaScriptからは見えない
+  (memory $heap 1)
+
+  (func (export "copy") (param $to i32) (param $from i32) (param $size i32)
+    local.get $to
+    local.get $from
+    local.get $size
+    memory.copy $heap $input))
+```
+
+### Relaxed SIMDで機械学習の推論を速くする
+
+<BrowserSupportStatus featureId="wasm-simd-relaxed" />
+
+[Relaxed SIMD](/blog/wasm-relaxed-simd)は、結果のわずかな違いを許す代わりに各CPUの命令をそのまま使い、機械学習の推論などを速くします。
+
+```wasm
+;; a * b + c を4つの数値でまとめて計算する
+(func (export "madd") (param $a v128) (param $b v128) (param $c v128) (result v128)
+  local.get $a
+  local.get $b
+  local.get $c
+  f32x4.relaxed_madd)
+```
+
+### Branch Hintingで分岐の進みやすい側を伝える
+
+<BrowserSupportStatus featureId="wasm-branch-hinting" />
+
+[Branch Hinting](/blog/wasm-branch-hinting)は、分岐がどちらに進みやすいかをエンジンに伝え、C++の`[[likely]]`と同じヒントをwasmに残します。
+
+```cpp
+if (cache.contains(key)) [[likely]] {
+  return cache.get(key);
+}
+return load_from_disk(key);
+```
+
+## おわりに
+
+Baseline 2026には、これまでライブラリを入れて書いていた処理を標準の機能に置き換えられるものがそろいました。メニューの位置の計算や日付の計算のためにライブラリを足す前に、ブラウザの機能で書けるかを確かめられます。

@@ -1,0 +1,26 @@
+.summary {
+  cursor: pointer;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2);
+}
+
+.icon {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--color-fg-mute);
+
+  details[open] > .summary & {
+    rotate: 90deg;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition-property: rotate;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--easing-out);
+  }
+}
