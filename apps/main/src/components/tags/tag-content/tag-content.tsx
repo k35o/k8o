@@ -5,13 +5,14 @@ import { useId } from 'react';
 import type { ComponentProps, FC } from 'react';
 
 import { BlogCard } from '@/components/blog/blog-card/blog-card';
+import { toBlogCard } from '@/components/blog/blog-card/to-blog-card';
 import { TalkCard } from '@/components/talks/talk-card/talk-card';
+import type { BlogSummary } from '@/features/blog/interface/queries';
 
 import { TagChips } from '../tag-chips/tag-chips';
 
 import styles from './tag-content.module.css';
 
-type Blog = ComponentProps<typeof BlogCard> & { id: number };
 type Talk = Omit<ComponentProps<typeof TalkCard>, 'headingType'> & {
   id: number;
 };
@@ -29,7 +30,7 @@ const describeCounts = (blogCount: number, talkCount: number): string => {
 export const TagContent: FC<{
   id: number;
   name: string;
-  blogs: readonly Blog[];
+  blogs: readonly BlogSummary[];
   talks: readonly Talk[];
   relatedTags: ReadonlyArray<{ id: number; name: string }>;
 }> = ({ id, name, blogs, talks, relatedTags }) => {
@@ -87,7 +88,7 @@ export const TagContent: FC<{
             <Heading level="h3">Blog</Heading>
             <Stack gap="md">
               {blogs.map((blog) => (
-                <BlogCard key={blog.id} {...blog} />
+                <BlogCard key={blog.id} {...toBlogCard(blog)} />
               ))}
             </Stack>
           </section>

@@ -1,10 +1,11 @@
-import type { BlogSummary } from '@/features/blog/interface/queries';
 import { matchesSearchQuery } from '@/shared/search/search-filter';
 
+import type { BlogCardItem } from '../blog-card/to-blog-card';
+
 export const filterBlogs = (
-  blogs: readonly BlogSummary[],
+  blogs: readonly BlogCardItem[],
   query: string,
-): BlogSummary[] =>
+): BlogCardItem[] =>
   blogs.filter((blog) =>
     matchesSearchQuery(query, [
       blog.title,

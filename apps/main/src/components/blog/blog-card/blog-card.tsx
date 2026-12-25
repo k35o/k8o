@@ -8,8 +8,8 @@ type BlogCardProps = {
   tags: string[];
   title: string;
   description: string | null;
-  createdAt: string;
-  updatedAt: string;
+  publishedOn: string;
+  updatedOn: string;
   readingTime?: number;
 };
 
