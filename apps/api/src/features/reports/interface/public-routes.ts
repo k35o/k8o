@@ -9,7 +9,7 @@ import { submitReports } from '../application/submit-reports.ts';
 // エラーも同じ形で送る
 const reportField = field.object({
   type: field.string(),
-  age: field.number({ required: true }),
+  age: field.number(),
   url: field.string(),
   user_agent: field.string(),
   body: field.record(field.unknown()),

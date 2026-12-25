@@ -33,7 +33,7 @@ const entriesSchema = toStandardSchema(
   field.list(
     field.object({
       title: field.string(),
-      publishedSeconds: field.number({ required: true }),
+      publishedSeconds: field.number(),
       link: field.string(),
     }),
   ),

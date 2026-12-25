@@ -11,7 +11,6 @@ import { submitBlogFeedback } from '../application/submit-feedback.ts';
 const slugParamSchema = toStandardSchema(
   field.object({
     slug: field.string({
-      required: true,
       maxLength: 200,
       pattern: BLOG_SLUG_PATTERN,
     }),

@@ -65,7 +65,7 @@ const THREAD_ID = String.raw`([0-9a-f\-]+)`;
 
 const confirmSchema = toStandardSchema(
   field.object({
-    threadIds: field.list(field.string({ required: true, pattern: THREAD_ID })),
+    threadIds: field.list(field.string({ pattern: THREAD_ID })),
   }),
 );
 

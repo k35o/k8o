@@ -18,7 +18,6 @@ const CACHE_HEADERS = {
 const featureParamSchema = toStandardSchema(
   field.object({
     featureId: field.string({
-      required: true,
       pattern: String.raw`[a-z0-9\-]{1,100}`,
     }),
   }),

@@ -1,8 +1,8 @@
 import { field } from '@k8ordo/field';
-import type { ValueOf } from '@k8ordo/field';
 import { toStandardSchema } from '@k8ordo/field/standard';
+import type { OutputOf } from '@k8ordo/field/standard';
 
-const ratioField = field.number({ required: true, min: 0, max: 1 });
+const ratioField = field.number({ min: 0, max: 1 });
 
 // 位置と大きさはページに対する割合
 const boxFields = {
@@ -34,14 +34,14 @@ const blockField = field.union('tag', {
 
 const linkField = field.object({
   // PDF が書いた値なので、http(s) だけを通す
-  href: field.string({ required: true, pattern: String.raw`https?://[\s\S]*` }),
+  href: field.string({ pattern: String.raw`https?://[\s\S]*` }),
   ...boxFields,
 });
 
 const pageField = field.object({
   // 1920w の画像の寸法
-  width: field.integer({ required: true, min: 1 }),
-  height: field.integer({ required: true, min: 1 }),
+  width: field.integer({ min: 1 }),
+  height: field.integer({ min: 1 }),
   blocks: field.list(blockField),
   // 発表者ノート。無いページは空の文字列
   notes: field.string(),
@@ -52,13 +52,13 @@ const deckField = field.object({ pages: field.list(pageField, { min: 1 }) });
 
 const deckSchema = toStandardSchema(deckField);
 
-export type PdfLine = ValueOf<typeof lineField>;
+export type PdfLine = OutputOf<typeof lineField>;
 
-export type PdfBlock = ValueOf<typeof blockField>;
+export type PdfBlock = OutputOf<typeof blockField>;
 
 export type PdfTextTag = Exclude<PdfBlock['tag'], 'img'>;
 
-export type PdfDeck = ValueOf<typeof deckField>;
+export type PdfDeck = OutputOf<typeof deckField>;
 
 export const parsePdfDeck = (value: unknown): PdfDeck => {
   const deck = deckSchema['~standard'].validate(value);
