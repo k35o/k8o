@@ -1358,7 +1358,7 @@ p {
 /* [!fold-end] */
 ```
 
-上の段落は漢字に下線が重なり、`all`を書いた下の段落は漢字の下端に触れる箇所で下線が途切れます。
+上の段落は漢字に下線が重なり、`all`を書いた下の段落は漢字の下端に触れる箇所で下線が途切れます。Safariでは漢字の下で線が切れず、2つの段落が同じ見た目になります。
 
 #### `hyphenate-limit-chars`でハイフンを入れる単語を絞る
 
@@ -1436,7 +1436,7 @@ p {
 
 <BrowserSupportStatus featureId="alignment-baseline" />
 
-[`baseline-shift`と`alignment-baseline`](/blog/baseline-shift)は、SVGの`<text>`の中で、化学式や単位の数字を上付きや下付きにします。
+[`baseline-shift`](/blog/baseline-shift)は、SVGの`<text>`の中で、化学式や単位の数字を上付きや下付きにします。同じ年にBaselineに入った`alignment-baseline`は、文字のどの高さを基準の線に合わせるかを選びます。
 
 ```html demo="baseline-shift"
 <svg viewBox="0 0 260 48" width="260" height="48">
@@ -1468,7 +1468,7 @@ tspan {
 /* [!fold-end] */
 ```
 
-水の化学式の2が下付きに、平方メートルの2が上付きになります。
+水の化学式の2が下付きに、平方メートルの2が上付きになります。`alignment-baseline`でSVGの文字の位置が変わるのは、ChromeとSafariだけです。
 
 ### セレクターと条件分岐
 
@@ -2317,6 +2317,8 @@ element.innerHTML = '<p>こんにちは</p>'; // TypeError
 ```http
 Reporting-Endpoints: default="https://example.com/reports"
 ```
+
+送り先のURLに`default`という名前を付けています。CSPの`report-to`にこの名前を書くと、違反のレポートがこのURLに届きます。
 
 ### CSP違反のレポートをサーバーに集める
 
