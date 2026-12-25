@@ -187,14 +187,14 @@ catalogs:
       specifier: 4.0.120
       version: 4.0.120
     '@better-css-modules/cli':
-      specifier: 0.7.0
-      version: 0.7.0
+      specifier: 0.8.0
+      version: 0.8.0
     '@better-css-modules/core':
-      specifier: 0.7.0
-      version: 0.7.0
+      specifier: 0.8.0
+      version: 0.8.0
     '@better-css-modules/vite':
-      specifier: 0.7.0
-      version: 0.7.0
+      specifier: 0.8.0
+      version: 0.8.0
     '@k8o/oxc-config':
       specifier: 1.1.1
       version: 1.1.1
@@ -478,13 +478,13 @@ importers:
     devDependencies:
       '@better-css-modules/cli':
         specifier: 'catalog:'
-        version: 0.7.0(typescript@7.1.2)
+        version: 0.8.0(typescript@7.1.2)
       '@better-css-modules/core':
         specifier: 'catalog:'
-        version: 0.7.0(typescript@7.1.2)
+        version: 0.8.0(typescript@7.1.2)
       '@better-css-modules/vite':
         specifier: 'catalog:'
-        version: 0.7.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.0)(typescript@7.1.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+        version: 0.8.0(typescript@7.1.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
       '@k8ordo/framework':
         specifier: 'catalog:'
         version: 5.4.0(56283b20641ade9742570fbbeb960b9d)
@@ -795,23 +795,23 @@ packages:
     resolution: {integrity: sha512-+JezpAGYSxs8/Yd+4fNxF/LkLzqd/YXn6RGpTsU4peX1EhXkUUYJ/A4fgEDh74BRCaznV/1jaN7ovUS+xN/Hbg==}
     engines: {node: '>=6.9.0'}
 
-  '@better-css-modules/cli@0.7.0':
-    resolution: {integrity: sha512-t5e3I6MG8VJA21MII53vHYUogQQO2Ttr9oA82uIkSbhfkaxR4CGBIx2JdVrvWIHBVv5+jQ0ZUbaKWCO54NBWGw==}
+  '@better-css-modules/cli@0.8.0':
+    resolution: {integrity: sha512-c/YhboeclddvVf0vsG0qkLjmOAXk8L+kYACo6wnGyxmdhXzkKNN/MC66ctmweXPxNpumMIDRo4f2v7IBOM8WUA==}
     engines: {node: '>=24'}
     hasBin: true
 
-  '@better-css-modules/core@0.7.0':
-    resolution: {integrity: sha512-tVkZZxiEm6DkbaN0WnXy+ySAgk1XZNkD7fkEtnzN4fJgKdxz/7EPOEEpVHwsLkMoCluAFLncMjGVyo6xVyIuSw==}
+  '@better-css-modules/core@0.8.0':
+    resolution: {integrity: sha512-N2drsgrquF3EfGg9KjD8bf1OkTVzLj3JqM/B2lFZCYqo+WDYpG5+87Hcz+eo4ohh09NKGp/QftzSMiQUEhIDnw==}
     engines: {node: '>=24'}
     peerDependencies:
-      typescript: '>=7.1.2'
+      typescript: ^7.1.2
       web-features: ^3.0.0
     peerDependenciesMeta:
       web-features:
         optional: true
 
-  '@better-css-modules/vite@0.7.0':
-    resolution: {integrity: sha512-iHXNcETc/Jmx06bZn+ZEHZf11pST7NaSJ4ggLhAfOxl1tUtZ6JdJeu30wbfQGFsGXhheobjK+oMK6lysaCy8Pw==}
+  '@better-css-modules/vite@0.8.0':
+    resolution: {integrity: sha512-IEVo48x2ggpKwLfbvNcL5vXSLmkL7gg314KJiefRYbi2r3mr4O6Fbfd90L+qXzhUVhni8UYARgwUgkMrINbElw==}
     engines: {node: '>=24'}
     peerDependencies:
       vite: ^8.0.0
@@ -5324,42 +5324,6 @@ packages:
     resolution: {integrity: sha512-5uKD0nqiYVzlmCRs01Fhs2BdkEgBS3SAVP6ndrBsuK42iC2+JHyxM05Rm9G8+5mkmRtzMZGY8Ct5+mliZxU/Ww==}
     engines: {node: '>=18.12.0'}
 
-  unplugin@3.7.0:
-    resolution: {integrity: sha512-GrM2uq3DQo3hvLU2FjeYhooJ8BY9N6j1Fbzgx7Pta3VVJevsD3VP4dPjZkZOS0mLvN8w9zzr9OlP+31bSMyuLw==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    peerDependencies:
-      '@farmfe/core': '*'
-      '@rsbuild/core': '*'
-      '@rspack/core': '*'
-      bun-types-no-globals: '*'
-      esbuild: '*'
-      rolldown: '*'
-      rollup: '*'
-      unloader: '*'
-      vite: '*'
-      webpack: '*'
-    peerDependenciesMeta:
-      '@farmfe/core':
-        optional: true
-      '@rsbuild/core':
-        optional: true
-      '@rspack/core':
-        optional: true
-      bun-types-no-globals:
-        optional: true
-      esbuild:
-        optional: true
-      rolldown:
-        optional: true
-      rollup:
-        optional: true
-      unloader:
-        optional: true
-      vite:
-        optional: true
-      webpack:
-        optional: true
-
   until-async@3.0.3:
     resolution: {integrity: sha512-Ix78tBf1shsd8V8zc+msjiUk8Yf6upBuqR9iTgcWTyNFkTPy7hMonnsG/W6jhu53vrNTB0VZHxSNayRHrF+Auw==}
 
@@ -5642,15 +5606,15 @@ snapshots:
 
   '@babel/runtime@7.29.19': {}
 
-  '@better-css-modules/cli@0.7.0(typescript@7.1.2)':
+  '@better-css-modules/cli@0.8.0(typescript@7.1.2)':
     dependencies:
-      '@better-css-modules/core': 0.7.0(typescript@7.1.2)
+      '@better-css-modules/core': 0.8.0(typescript@7.1.2)
       cac: 7.1.1
     transitivePeerDependencies:
       - typescript
       - web-features
 
-  '@better-css-modules/core@0.7.0(typescript@7.1.2)':
+  '@better-css-modules/core@0.8.0(typescript@7.1.2)':
     dependencies:
       '@csstools/css-syntax-patches-for-csstree': 1.1.17(css-tree@3.2.1)
       css-tree: 3.2.1
@@ -5661,23 +5625,13 @@ snapshots:
       tinyglobby: 0.2.17
       typescript: 7.1.2
 
-  '@better-css-modules/vite@0.7.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.0)(typescript@7.1.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
+  '@better-css-modules/vite@0.8.0(typescript@7.1.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
     dependencies:
-      '@better-css-modules/core': 0.7.0(typescript@7.1.2)
-      unplugin: 3.7.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+      '@better-css-modules/core': 0.8.0(typescript@7.1.2)
       vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
     transitivePeerDependencies:
-      - '@farmfe/core'
-      - '@rsbuild/core'
-      - '@rspack/core'
-      - bun-types-no-globals
-      - esbuild
-      - rolldown
-      - rollup
       - typescript
-      - unloader
       - web-features
-      - webpack
 
   '@blazediff/core@1.10.0': {}
 
@@ -9807,18 +9761,6 @@ snapshots:
       acorn: 8.19.2
       picomatch: 4.0.7
       webpack-virtual-modules: 0.6.2
-
-  unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)):
-    dependencies:
-      '@jridgewell/remapping': 2.3.5
-      '@rolldown/pluginutils': 1.1.2
-      picomatch: 4.0.7
-      webpack-virtual-modules: 0.6.2
-    optionalDependencies:
-      esbuild: 0.28.2
-      rolldown: 1.5.1
-      rollup: 4.71.0
-      vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
 
   until-async@3.0.3: {}
 
