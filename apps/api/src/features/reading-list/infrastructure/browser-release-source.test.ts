@@ -147,7 +147,9 @@ describe('fetchBrowserReleaseItems', () => {
     ])('%s JSON なら投げる', async (_, body) => {
       vi.mocked(safeFetch).mockResolvedValue(jsonResponse(body));
 
-      await expect(fetchBrowserReleaseItems(URL)).rejects.toThrow(/invalid/iu);
+      await expect(fetchBrowserReleaseItems(URL)).rejects.toThrow(
+        '版の一覧の応答の形が変わった',
+      );
     });
   });
 });

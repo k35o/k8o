@@ -1,27 +1,32 @@
+import { field } from '@k8ordo/field';
+import { toStandardSchema } from '@k8ordo/field/standard';
 import { safeFetch } from '@repo/safe-fetch';
-import * as z from 'zod';
 
 import type { FeedItem } from './feed-source.ts';
 
 const TIMEOUT_MS = 10_000;
 
 // @mdn/browser-compat-data の browsers/<ブラウザ>.json。版ごとに公開日とリリースノートの URL を持つ
-const browsersSchema = z.object({
-  browsers: z.record(
-    z.string(),
-    z.object({
-      name: z.string(),
-      releases: z.record(
-        z.string(),
-        z.object({
-          status: z.string(),
-          release_date: z.optional(z.string()),
-          release_notes: z.optional(z.string()),
+const browsersSchema = toStandardSchema(
+  field.object({
+    browsers: field.present(
+      field.record(
+        field.object({
+          name: field.present(field.string()),
+          releases: field.present(
+            field.record(
+              field.object({
+                status: field.present(field.string()),
+                release_date: field.optional(field.string()),
+                release_notes: field.optional(field.string()),
+              }),
+            ),
+          ),
         }),
       ),
-    }),
-  ),
-});
+    ),
+  }),
+);
 
 // 出荷済みの版。beta・nightly・planned はまだ出ておらず、esr は同じ版の別の配り方
 const SHIPPED_STATUSES = new Set(['current', 'retired']);
@@ -40,8 +45,11 @@ export async function fetchBrowserReleaseItems(
       `版の一覧の取得失敗: ${response.status} ${response.statusText}`,
     );
   }
-  const { browsers } = z.parse(browsersSchema, await response.json());
-  return Object.values(browsers).flatMap(({ name, releases }) =>
+  const parsed = browsersSchema['~standard'].validate(await response.json());
+  if (parsed.issues !== undefined) {
+    throw new Error('版の一覧の応答の形が変わった', { cause: parsed.issues });
+  }
+  return Object.values(parsed.value.browsers).flatMap(({ name, releases }) =>
     Object.entries(releases).flatMap(([version, release]) =>
       SHIPPED_STATUSES.has(release.status) &&
       release.release_date !== undefined &&
