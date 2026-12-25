@@ -1,5 +1,6 @@
+import { field } from '@k8ordo/field';
+import { toStandardSchema } from '@k8ordo/field/standard';
 import { safeFetch } from '@repo/safe-fetch';
-import * as z from 'zod';
 
 import type { FeedItem } from './feed-source.ts';
 
@@ -28,19 +29,32 @@ const XSSI_PREFIX = ")]}'\n";
 
 // 応答も位置で並ぶ（題・種類・…・公開日の秒・URL）。位置が変わって別の値を記事に
 // しないよう、使う位置の型を確かめて失敗にする
-const entrySchema = z.tuple(
-  [
-    z.string(),
-    z.unknown(),
-    z.unknown(),
-    z.unknown(),
-    z.unknown(),
-    z.tuple([z.number()], z.unknown()),
-    z.string(),
-  ],
-  z.unknown(),
+const entriesSchema = toStandardSchema(
+  field.present(
+    field.list(
+      field.object({
+        title: field.present(field.string()),
+        publishedSeconds: field.number({ required: true }),
+        link: field.present(field.string()),
+      }),
+    ),
+  ),
 );
-const responseSchema = z.tuple([z.array(entrySchema)], z.unknown());
+
+// 配列でないものは、その位置に値が無いものとして返し、entriesSchema に断らせる
+const at = (value: unknown, index: number): unknown =>
+  Array.isArray(value) ? value[index] : undefined;
+
+const nameEntries = (body: unknown): unknown => {
+  const entries = at(body, 0);
+  return Array.isArray(entries)
+    ? entries.map((entry) => ({
+        title: at(entry, 0),
+        publishedSeconds: at(at(entry, 5), 0),
+        link: at(entry, 6),
+      }))
+    : entries;
+};
 
 export async function fetchDevsiteBlogItems(url: string): Promise<FeedItem[]> {
   // SSRF 対策: 公開 https URL のみ許可し、リダイレクト先も都度検証する
@@ -57,15 +71,16 @@ export async function fetchDevsiteBlogItems(url: string): Promise<FeedItem[]> {
   }
   const text = await response.text();
   const parsed = text.startsWith(XSSI_PREFIX)
-    ? z.safeParse(responseSchema, JSON.parse(text.slice(XSSI_PREFIX.length)))
+    ? entriesSchema['~standard'].validate(
+        nameEntries(JSON.parse(text.slice(XSSI_PREFIX.length))),
+      )
     : undefined;
-  if (parsed?.success !== true) {
+  if (parsed === undefined || parsed.issues !== undefined) {
     throw new Error('ブログの一覧の応答の形が変わった', {
-      cause: parsed?.error,
+      cause: parsed?.issues,
     });
   }
-  const [entries] = parsed.data;
-  return entries.map(([title, , , , , [publishedSeconds], link]) => ({
+  return parsed.value.map(({ title, publishedSeconds, link }) => ({
     title,
     link,
     publishedAt: new Date(publishedSeconds * 1000).toISOString(),
