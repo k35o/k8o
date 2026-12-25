@@ -36,7 +36,22 @@ describe('buildFeatureBlogMap', () => {
       expect(buildFeatureBlogMap([blog('blog-a', [])])).toStrictEqual({});
     });
 
-    it('同じ featureId を複数の記事が持つときは、一覧で先の記事を使い、警告を出す', () => {
+    it('まとめ記事と個別の記事が同じ featureId を持つときは、並びによらず個別の記事を使い、警告を出さない', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const roundup = blog('roundup', ['feature-1', 'feature-2']);
+      const single = blog('single', ['feature-1']);
+      const expected = {
+        'feature-1': { slug: 'single', title: '題 single' },
+        'feature-2': { slug: 'roundup', title: '題 roundup' },
+      };
+
+      expect(buildFeatureBlogMap([roundup, single])).toStrictEqual(expected);
+      expect(buildFeatureBlogMap([single, roundup])).toStrictEqual(expected);
+      expect(warn).not.toHaveBeenCalled();
+      warn.mockRestore();
+    });
+
+    it('同じ数の featureId を持つ記事が重なるときは、一覧で先の記事を使い、警告を出す', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
       const result = buildFeatureBlogMap([
