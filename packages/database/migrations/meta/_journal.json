@@ -1002,6 +1002,13 @@
       "when": 1798044503856,
       "tag": "0142_font_metric_overrides_article",
       "breakpoints": true
+    },
+    {
+      "idx": 143,
+      "version": "6",
+      "when": 1798104776715,
+      "tag": "0143_baseline_2026_article",
+      "breakpoints": true
     }
   ]
 }
