@@ -84,3 +84,36 @@ export const KeepsBuildTimeOnFailure = meta.story({
     await expect(canvas.getAllByText('未対応')).toHaveLength(2);
   },
 });
+
+// 機能をまとめた記事には部品が何十個も並ぶので、読まれていない分まで api を呼ばない
+export const LoadsWhenNearViewport = meta.story({
+  decorators: [
+    (Story) => (
+      <>
+        <div style={{ height: '400vh' }} />
+        <Story />
+      </>
+    ),
+  ],
+  beforeEach: ({ msw }) => {
+    msw.use(
+      http.get(FEATURE_URL, () => {
+        requested();
+        return HttpResponse.json({ feature: latest });
+      }),
+    );
+  },
+  play: async ({ canvas }) => {
+    const buildTimeLabel = canvas.getByText('Limited availability');
+    await new Promise((resolve) => {
+      setTimeout(resolve, 300);
+    });
+    await expect(requested).not.toHaveBeenCalled();
+
+    buildTimeLabel.scrollIntoView();
+
+    await expect(
+      await canvas.findByText('Newly available'),
+    ).toBeInTheDocument();
+  },
+});
