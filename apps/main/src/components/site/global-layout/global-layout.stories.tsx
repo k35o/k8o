@@ -5,6 +5,7 @@ import preview from '../../../../.storybook/preview';
 import {
   LACKING_BASELINE_CHECKS,
   lackBaseline,
+  lackTemporal,
 } from '../browser-support-notice/lack-baseline-story';
 import { GlobalLayout } from './global-layout';
 
@@ -117,5 +118,21 @@ export const UnsupportedBrowser = meta.story({
   // VRT のスクリーンショットが撮影されるようにする
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole('alert')).toBeInTheDocument();
+  },
+});
+
+// 今年を求められなくても、ビルドで決めた著作権表示に替わるだけで、ページの残りは描く
+export const WithoutTemporal = meta.story({
+  args: { children: <p>ページの本文</p> },
+  parameters: { vrt: { skip: true } },
+  beforeEach: lackTemporal,
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByText('©︎ 2024〜2026 k8o. All Rights Reserved.'),
+    ).toBeInTheDocument();
+    await expect(canvas.getByText('ページの本文')).toBeInTheDocument();
+    await expect(
+      canvas.getByRole('heading', { level: 1, name: 'k8o' }),
+    ).toBeInTheDocument();
   },
 });

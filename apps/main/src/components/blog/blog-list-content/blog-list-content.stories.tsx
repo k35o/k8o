@@ -1,25 +1,25 @@
 import { ToastProvider } from '@k8ordo/ui';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import type { BlogSummary } from '@/features/blog/interface/queries';
-
 import preview from '../../../../.storybook/preview';
 import {
   hydrateAfterTyping,
   mountStoryUrl,
   queryInUrl,
 } from '../../../../.storybook/url-state-story';
+import type { BlogCardItem } from '../blog-card/to-blog-card';
 import { BlogListContent } from './blog-list-content';
 
-const blogs: BlogSummary[] = [
+const blogs: BlogCardItem[] = [
   {
     id: 3,
     slug: 'container-queries',
     tags: ['CSS'],
     title: 'コンテナクエリでレイアウトを切り替える',
     description: '親の大きさに合わせて部品の見た目を変えます。',
-    createdAt: '2025-03-01T00:00:00.000Z',
-    updatedAt: '2025-03-10T00:00:00.000Z',
+    year: 2025,
+    publishedOn: '2025年3月1日',
+    updatedOn: '2025年3月10日',
     readingTime: 5,
   },
   {
@@ -28,8 +28,9 @@ const blogs: BlogSummary[] = [
     tags: ['React', 'TypeScript'],
     title: 'React Hooks 入門',
     description: 'useState と useEffect を学ぶ',
-    createdAt: '2024-06-01T00:00:00.000Z',
-    updatedAt: '2024-06-20T00:00:00.000Z',
+    year: 2024,
+    publishedOn: '2024年6月1日',
+    updatedOn: '2024年6月20日',
     readingTime: 8,
   },
   {
@@ -38,8 +39,9 @@ const blogs: BlogSummary[] = [
     tags: ['CSS'],
     title: 'CSS Grid レイアウト',
     description: null,
-    createdAt: '2024-01-15T00:00:00.000Z',
-    updatedAt: '2024-01-20T00:00:00.000Z',
+    year: 2024,
+    publishedOn: '2024年1月15日',
+    updatedOn: '2024年1月20日',
     readingTime: 3,
   },
 ];

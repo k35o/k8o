@@ -7,15 +7,15 @@ import { useDeferredValue, useMemo } from 'react';
 import type { FC } from 'react';
 
 import { SearchableList } from '@/components/site/searchable-list/searchable-list';
-import type { BlogSummary } from '@/features/blog/interface/queries';
 
+import type { BlogCardItem } from '../blog-card/to-blog-card';
 import { blogListState } from './blog-list-state';
 import { filterBlogs } from './filter-blogs';
 import { groupBlogsByYear } from './group-blogs-by-year';
 import { YearSection } from './year-section';
 
 type Props = {
-  blogs: readonly BlogSummary[];
+  blogs: readonly BlogCardItem[];
 };
 
 export const BlogListContent: FC<Props> = ({ blogs }) => {

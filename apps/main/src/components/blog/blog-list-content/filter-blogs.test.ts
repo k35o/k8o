@@ -1,22 +1,22 @@
 import { describe, expect, it } from 'vitest';
 
-import type { BlogSummary } from '@/features/blog/interface/queries';
-
+import type { BlogCardItem } from '../blog-card/to-blog-card';
 import { filterBlogs } from './filter-blogs';
 
-const createBlog = (overrides: Partial<BlogSummary>): BlogSummary => ({
+const createBlog = (overrides: Partial<BlogCardItem>): BlogCardItem => ({
   id: 1,
   slug: 'slug',
   tags: [],
   title: 'タイトル',
   description: '説明',
-  createdAt: '2024-01-01T00:00:00.000Z',
-  updatedAt: '2024-01-01T00:00:00.000Z',
+  year: 2024,
+  publishedOn: '2024年1月1日',
+  updatedOn: '2024年1月1日',
   readingTime: 1,
   ...overrides,
 });
 
-const blogs: BlogSummary[] = [
+const blogs: BlogCardItem[] = [
   createBlog({
     id: 1,
     slug: 'react-hooks',

@@ -1,21 +1,18 @@
-import { dateInJapan } from '@repo/date';
-
-import type { BlogSummary } from '@/features/blog/interface/queries';
+import type { BlogCardItem } from '../blog-card/to-blog-card';
 
 export type BlogYearGroup = {
   year: number;
-  blogs: BlogSummary[];
+  blogs: BlogCardItem[];
 };
 
 export const groupBlogsByYear = (
-  blogs: readonly BlogSummary[],
+  blogs: readonly BlogCardItem[],
 ): BlogYearGroup[] => {
-  const groups = new Map<number, BlogSummary[]>();
+  const groups = new Map<number, BlogCardItem[]>();
   for (const blog of blogs) {
-    const { year } = dateInJapan(blog.createdAt);
-    const existing = groups.get(year);
+    const existing = groups.get(blog.year);
     if (existing === undefined) {
-      groups.set(year, [blog]);
+      groups.set(blog.year, [blog]);
     } else {
       existing.push(blog);
     }

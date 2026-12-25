@@ -8,6 +8,7 @@ import preview from '../../../../.storybook/preview';
 import {
   LACKING_BASELINE_CHECKS,
   lackBaseline,
+  lackTemporal,
 } from '../browser-support-notice/lack-baseline-story';
 import { RootErrorBoundary } from './root-error-boundary';
 
@@ -141,15 +142,11 @@ export const UnsupportedBrowserOnMobile = meta.story({
   },
   globals: { viewport: { value: 'mobile1' }, theme: 'dark' },
   beforeEach: () => {
-    const temporal = Object.getOwnPropertyDescriptor(globalThis, 'Temporal');
-    if (temporal === undefined) {
-      throw new Error('Temporal が無い');
-    }
-    Reflect.deleteProperty(globalThis, 'Temporal');
+    const restoreTemporal = lackTemporal();
     const restoreBaseline = lackBaseline();
     return () => {
       restoreBaseline();
-      Object.defineProperty(globalThis, 'Temporal', temporal);
+      restoreTemporal();
     };
   },
   play: async ({ canvas }) => {

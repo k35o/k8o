@@ -5,6 +5,10 @@ import { dateInJapan, formatDate } from '@repo/date';
 import type { FC } from 'react';
 
 import { BrowserOnly } from '@/components/site/browser-only/browser-only';
+import {
+  ErrorBoundary,
+  SectionBoundary,
+} from '@/components/site/error-boundary/error-boundary';
 import type { BlogLink } from '@/features/blog/interface/queries';
 import type { BrowserSupportSnapshot } from '@/features/browser-support/interface/queries';
 import { useLiveSnapshot } from '@/shared/api/live-snapshot';
@@ -41,17 +45,21 @@ export const BrowserSupportLive: FC<{
 
   return (
     <Stack gap="lg">
-      <BrowserSupportRecentChanges changes={recentChanges} />
+      <ErrorBoundary>
+        <BrowserSupportRecentChanges changes={recentChanges} />
+      </ErrorBoundary>
       {/* HTML は URL の値を知らずに描くので、一覧は骨組みを置いてブラウザでだけ描く。
           既定の値で描くと、URL の値で開いたときに全件が一度出る */}
-      <BrowserOnly fallback={<BrowserSupportFeatureListSkeleton />}>
-        <BrowserSupportFeatureList
-          blogMap={blogMap}
-          currentYear={latestYear}
-          features={features}
-          generatedAt={generatedAt}
-        />
-      </BrowserOnly>
+      <SectionBoundary>
+        <BrowserOnly fallback={<BrowserSupportFeatureListSkeleton />}>
+          <BrowserSupportFeatureList
+            blogMap={blogMap}
+            currentYear={latestYear}
+            features={features}
+            generatedAt={generatedAt}
+          />
+        </BrowserOnly>
+      </SectionBoundary>
       {/* データ基準の常時表示は鮮度の計器を兼ねる: 更新が止まればここの日付が
           古くなり、通知系が全滅していても見れば分かる。 */}
       <p className={styles.source}>

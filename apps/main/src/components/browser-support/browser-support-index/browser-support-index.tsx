@@ -1,6 +1,10 @@
 import { Heading, Stack } from '@k8ordo/ui';
 import type { FC } from 'react';
 
+import {
+  ErrorBoundary,
+  SectionBoundary,
+} from '@/components/site/error-boundary/error-boundary';
 import type { BlogLink } from '@/features/blog/interface/queries';
 import type { BrowserSupportSnapshot } from '@/features/browser-support/interface/queries';
 
@@ -17,9 +21,13 @@ export const BrowserSupportIndex: FC<{
     <Stack gap="lg">
       <div className={styles.titleRow}>
         <Heading level="h2">Browser Support</Heading>
-        <BrowserSupportHelpDialog />
+        <ErrorBoundary>
+          <BrowserSupportHelpDialog />
+        </ErrorBoundary>
       </div>
-      <BrowserSupportLive blogMap={blogMap} snapshot={snapshot} />
+      <SectionBoundary>
+        <BrowserSupportLive blogMap={blogMap} snapshot={snapshot} />
+      </SectionBoundary>
     </Stack>
   </div>
 );

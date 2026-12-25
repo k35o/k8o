@@ -1,10 +1,13 @@
 import { HostProvider } from '@k8ordo/router/host';
+import { HttpResponse, http } from 'msw/http';
 import { useState } from 'react';
 import type { ComponentProps, FC, ReactNode } from 'react';
-import { expect } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
-import { ErrorBoundary } from './error-boundary';
+import { ErrorBoundary, SectionBoundary } from './error-boundary';
+
+const receivedReports = fn<(reports: unknown) => void>();
 
 let failing = true;
 
@@ -53,8 +56,15 @@ const meta = preview.meta({
       </ErrorBoundary>
     </Navigation>
   ),
-  beforeEach: () => {
+  beforeEach: ({ msw }) => {
     failing = true;
+    receivedReports.mockClear();
+    msw.use(
+      http.post('https://api.k8o.me/public/reports', async ({ request }) => {
+        receivedReports(await request.json());
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
   },
 });
 
@@ -62,6 +72,48 @@ export const ChildFails = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByText('記事の本文')).toBeInTheDocument();
     await expect(canvas.queryByText('関連記事')).not.toBeInTheDocument();
+    await waitFor(async () => {
+      await expect(receivedReports).toHaveBeenCalledOnce();
+    });
+    await expect(receivedReports.mock.calls[0]?.[0]).toMatchObject([
+      {
+        type: 'client-error',
+        body: { message: '関連記事の描画に失敗しました' },
+      },
+    ]);
+  },
+});
+
+export const ShowsFallback = meta.story({
+  render: () => (
+    <ErrorBoundary fallback={<p>関連記事の代わり</p>}>
+      <Recommend />
+    </ErrorBoundary>
+  ),
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByText('関連記事の代わり'),
+    ).toBeInTheDocument();
+  },
+});
+
+export const SectionFails = meta.story({
+  render: () => (
+    <>
+      <p>ページの見出し</p>
+      <SectionBoundary>
+        <Recommend />
+      </SectionBoundary>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
+      'この部分を表示できませんでした',
+    );
+    await expect(
+      canvas.getByRole('button', { name: 'ページを再読み込み' }),
+    ).toBeInTheDocument();
+    await expect(canvas.getByText('ページの見出し')).toBeInTheDocument();
   },
 });
 

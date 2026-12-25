@@ -15,8 +15,8 @@ export const Primary = meta.story({
     title: 'Reactの新しいルーティングライブラリ、TanStackRouterを学ぶ',
     description:
       'Reactのルーティングには主にNextjs等のフレームワークやReact Routeが利用されます。この記事では新たなルーティング手法の選択肢としてTanStack Routerを紹介します。TanStack Routerでは最初に挙げた選択肢の使い心地を踏襲しつつ、ルーティングやサーチパラメータの型安全性や他にない便利な機能を提供します。',
-    createdAt: '2023-05-01T00:00:00.000Z',
-    updatedAt: '2023-07-13T00:00:00.000Z',
+    publishedOn: '2023年5月1日',
+    updatedOn: '2023年7月13日',
   },
 });
 
@@ -26,8 +26,8 @@ export const DisplaysTitle = meta.story({
     tags: ['React'],
     title: 'テスト記事のタイトル',
     description: 'テスト説明文',
-    createdAt: '2024-01-15T00:00:00.000Z',
-    updatedAt: '2024-02-20T00:00:00.000Z',
+    publishedOn: '2024年1月15日',
+    updatedOn: '2024年2月20日',
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -44,8 +44,8 @@ export const DisplaysTags = meta.story({
     tags: ['React', 'TypeScript', 'Next.js'],
     title: 'テスト記事',
     description: null,
-    createdAt: '2024-01-15T00:00:00.000Z',
-    updatedAt: '2024-02-20T00:00:00.000Z',
+    publishedOn: '2024年1月15日',
+    updatedOn: '2024年2月20日',
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -62,8 +62,8 @@ export const DisplaysDates = meta.story({
     tags: [],
     title: 'テスト記事',
     description: null,
-    createdAt: '2024-01-15T00:00:00.000Z',
-    updatedAt: '2024-02-20T00:00:00.000Z',
+    publishedOn: '2024年1月15日',
+    updatedOn: '2024年2月20日',
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -79,8 +79,8 @@ export const HasLinkToBlog = meta.story({
     tags: ['React'],
     title: 'ブログ記事リンクテスト',
     description: null,
-    createdAt: '2024-01-15T00:00:00.000Z',
-    updatedAt: '2024-02-20T00:00:00.000Z',
+    publishedOn: '2024年1月15日',
+    updatedOn: '2024年2月20日',
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

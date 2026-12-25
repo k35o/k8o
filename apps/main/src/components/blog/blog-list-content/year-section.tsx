@@ -1,15 +1,14 @@
 import { Heading, Stack } from '@k8ordo/ui';
 import type { FC } from 'react';
 
-import type { BlogSummary } from '@/features/blog/interface/queries';
-
 import { BlogCard } from '../blog-card/blog-card';
+import type { BlogCardItem } from '../blog-card/to-blog-card';
 
 import styles from './year-section.module.css';
 
 type Props = {
   year: number;
-  blogs: readonly BlogSummary[];
+  blogs: readonly BlogCardItem[];
 };
 
 export const YearSection: FC<Props> = ({ year, blogs }) => (
