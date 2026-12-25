@@ -7,7 +7,6 @@ import { useBaselineSupport } from '@/components/site/browser-support-notice/use
 import { ErrorBoundary } from '@/components/site/error-boundary/error-boundary';
 import { Background } from '@/components/site/global-layout/background/background';
 import type { BaselineCheckFeature } from '@/features/browser-support/interface/queries';
-import { reportClientError } from '@/shared/browser/report-client-error';
 
 import { UnsupportedBrowserScreen } from './unsupported-browser-screen';
 
@@ -53,14 +52,13 @@ const renderRootErrorScreen = (
 );
 
 // ルートレイアウトの部品の失敗は、routes/error.tsx の外で起きる。k8ordo にはそれを受ける
-// global-error も root の onUncaughtError の口も無いので、ここで受けて報告する
+// global-error も root の onUncaughtError の口も無いので、ここで受ける
 export const RootErrorBoundary: FC<{
   children: ReactNode;
   features: BaselineCheckFeature[];
 }> = ({ children, features }) => (
   <ErrorBoundary
     fallback={(error, reset) => renderRootErrorScreen(features, error, reset)}
-    onError={reportClientError}
   >
     {children}
   </ErrorBoundary>
