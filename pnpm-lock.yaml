@@ -291,9 +291,6 @@ catalogs:
     vitest:
       specifier: 5.1.2
       version: 5.1.2
-    zod:
-      specifier: 4.6.7
-      version: 4.6.7
 
 overrides:
   drizzle-kit>@esbuild-kit/esm-loader: '-'
@@ -375,9 +372,6 @@ importers:
       linkedom:
         specifier: 0.18.15
         version: 0.18.15
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
     devDependencies:
       '@hono/node-server':
         specifier: 2.1.13
