@@ -13,16 +13,16 @@ const boxFields = {
 };
 
 const lineField = field.object({
-  text: field.present(field.string()),
+  text: field.string(),
   ...boxFields,
 });
 
 const textBlockField = field.object({
-  lines: field.present(field.list(lineField)),
+  lines: field.list(lineField),
 });
 
 const blockField = field.union('tag', {
-  img: field.object({ alt: field.present(field.string()) }),
+  img: field.object({ alt: field.string() }),
   h1: textBlockField,
   h2: textBlockField,
   h3: textBlockField,
@@ -42,10 +42,10 @@ const pageField = field.object({
   // 1920w の画像の寸法
   width: field.integer({ required: true, min: 1 }),
   height: field.integer({ required: true, min: 1 }),
-  blocks: field.present(field.list(blockField)),
+  blocks: field.list(blockField),
   // 発表者ノート。無いページは空の文字列
-  notes: field.present(field.string()),
-  links: field.present(field.list(linkField)),
+  notes: field.string(),
+  links: field.list(linkField),
 });
 
 const deckField = field.object({ pages: field.list(pageField, { min: 1 }) });

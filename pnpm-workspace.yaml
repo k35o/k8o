@@ -13,14 +13,14 @@ catalog:
   '@better-css-modules/core': 0.8.0
   '@better-css-modules/vite': 0.8.0
   '@k8o/oxc-config': 1.1.1
-  '@k8ordo/color-scheme': 5.4.0
-  '@k8ordo/field': 5.4.0
-  '@k8ordo/form': 5.4.0
-  '@k8ordo/framework': 5.4.0
-  '@k8ordo/i18n': 5.4.0
-  '@k8ordo/router': 5.4.0
-  '@k8ordo/state': 5.4.0
-  '@k8ordo/ui': 5.4.0
+  '@k8ordo/color-scheme': 6.0.0
+  '@k8ordo/field': 6.0.0
+  '@k8ordo/form': 6.0.0
+  '@k8ordo/framework': 6.0.0
+  '@k8ordo/i18n': 6.0.0
+  '@k8ordo/router': 6.0.0
+  '@k8ordo/state': 6.0.0
+  '@k8ordo/ui': 6.0.0
   '@libsql/client': 0.18.0
   '@storybook/addon-a11y': 11.0.5
   '@storybook/addon-docs': 11.0.5

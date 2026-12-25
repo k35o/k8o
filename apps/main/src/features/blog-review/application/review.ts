@@ -16,20 +16,20 @@ const targetField = field.union('kind', {
   text: field.object({
     context: field.enum(['prose', 'heading', 'code'], { required: true }),
     quote: field.string({ required: true, maxLength: 5000 }),
-    prefix: field.present(field.string({ maxLength: 100 })),
-    suffix: field.present(field.string({ maxLength: 100 })),
+    prefix: field.string({ maxLength: 100 }),
+    suffix: field.string({ maxLength: 100 }),
     heading: headingField,
   }),
   block: field.object({
     label: field.string({ required: true, maxLength: 500 }),
-    text: field.present(field.string({ maxLength: 300 })),
+    text: field.string({ maxLength: 300 }),
     heading: headingField,
   }),
 });
 
 const changeField = field.object({
-  before: field.present(field.string({ maxLength: 5000 })),
-  after: field.present(field.string({ maxLength: 5000 })),
+  before: field.string({ maxLength: 5000 }),
+  after: field.string({ maxLength: 5000 }),
 });
 
 const messageField = field.union('author', {
@@ -48,17 +48,17 @@ const threadField = field.object({
   id: field.string({ required: true }),
   target: targetField,
   status: field.enum(['open', 'answered'], { required: true }),
-  messages: field.present(field.list(messageField)),
+  messages: field.list(messageField),
 });
 
 const reviewSchema = toStandardSchema(
-  field.object({ threads: field.present(field.list(threadField)) }),
+  field.object({ threads: field.list(threadField) }),
 );
 
 const replySchema = toStandardSchema(
   field.object({
-    text: field.present(field.string()),
-    changes: field.present(field.list(changeField)),
+    text: field.string(),
+    changes: field.list(changeField),
   }),
 );
 

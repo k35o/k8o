@@ -9,21 +9,17 @@ const TIMEOUT_MS = 10_000;
 // @mdn/browser-compat-data の browsers/<ブラウザ>.json。版ごとに公開日とリリースノートの URL を持つ
 const browsersSchema = toStandardSchema(
   field.object({
-    browsers: field.present(
-      field.record(
-        field.object({
-          name: field.present(field.string()),
-          releases: field.present(
-            field.record(
-              field.object({
-                status: field.present(field.string()),
-                release_date: field.optional(field.string()),
-                release_notes: field.optional(field.string()),
-              }),
-            ),
-          ),
-        }),
-      ),
+    browsers: field.record(
+      field.object({
+        name: field.string(),
+        releases: field.record(
+          field.object({
+            status: field.string(),
+            release_date: field.optional(field.string()),
+            release_notes: field.optional(field.string()),
+          }),
+        ),
+      }),
     ),
   }),
 );

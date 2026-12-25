@@ -11,7 +11,7 @@ export type PublishedVersion = {
 const TIMEOUT_MS = 10_000;
 
 const packumentSchema = toStandardSchema(
-  field.object({ time: field.present(field.record(field.string())) }),
+  field.object({ time: field.record(field.string()) }),
 );
 
 // npm のレジストリが持つ、パッケージの版ごとの公開の時刻。ホームの Activity と Artifacts が同じパッケージを読む

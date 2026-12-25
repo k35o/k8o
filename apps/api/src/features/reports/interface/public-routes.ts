@@ -8,14 +8,14 @@ import { submitReports } from '../application/submit-reports.ts';
 // ブラウザの Reporting API が application/reports+json で送る形。main のクライアントの
 // エラーも同じ形で送る
 const reportField = field.object({
-  type: field.present(field.string()),
+  type: field.string(),
   age: field.number({ required: true }),
-  url: field.present(field.string()),
-  user_agent: field.present(field.string()),
-  body: field.present(field.record(field.unknown())),
+  url: field.string(),
+  user_agent: field.string(),
+  body: field.record(field.unknown()),
 });
 
-const reportsSchema = toStandardSchema(field.present(field.list(reportField)));
+const reportsSchema = toStandardSchema(field.list(reportField));
 
 export const reportPublicRoutes = new Hono().post(
   '/',

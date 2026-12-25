@@ -38,23 +38,19 @@ const INSTRUCTIONS = [
 ].join('\n');
 
 const digestField = field.object({
-  overview: field.present(field.string()),
-  picks: field.present(
-    field.list(
-      field.object({
-        articleId: field.number({ required: true }),
-        reason: field.present(field.string()),
-      }),
-    ),
+  overview: field.string(),
+  picks: field.list(
+    field.object({
+      articleId: field.number({ required: true }),
+      reason: field.string(),
+    }),
   ),
-  topics: field.present(
-    field.list(
-      field.object({
-        kind: field.enum(READING_DIGEST_KINDS, { required: true }),
-        headline: field.present(field.string()),
-        articleIds: field.present(field.list(field.number())),
-      }),
-    ),
+  topics: field.list(
+    field.object({
+      kind: field.enum(READING_DIGEST_KINDS, { required: true }),
+      headline: field.string(),
+      articleIds: field.list(field.number()),
+    }),
   ),
 });
 
