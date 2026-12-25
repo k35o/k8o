@@ -57,30 +57,6 @@ minimumReleaseAgeExclude:
   - storybook-addon-vrt
   - storybook-addon-mock-date
   - storybook-addon-determinism
-  # TypeScript 7.1.2 の一式（2026-12-17 公開）は @better-css-modules 0.7.0 が peer に求めるので、minimumReleaseAge の 7 日を待たずに入れる。
-  # 最後に公開された typescript@7.1.2 が 2026-12-24 21:07（UTC）に成熟したら消す
-  - '@typescript/typescript-aix-ppc64@7.1.2'
-  - '@typescript/typescript-android-arm64@7.1.2'
-  - '@typescript/typescript-darwin-arm64@7.1.2'
-  - '@typescript/typescript-darwin-x64@7.1.2'
-  - '@typescript/typescript-freebsd-arm64@7.1.2'
-  - '@typescript/typescript-freebsd-x64@7.1.2'
-  - '@typescript/typescript-linux-arm@7.1.2'
-  - '@typescript/typescript-linux-arm64@7.1.2'
-  - '@typescript/typescript-linux-loong64@7.1.2'
-  - '@typescript/typescript-linux-mips64el@7.1.2'
-  - '@typescript/typescript-linux-ppc64@7.1.2'
-  - '@typescript/typescript-linux-riscv64@7.1.2'
-  - '@typescript/typescript-linux-s390x@7.1.2'
-  - '@typescript/typescript-linux-x64@7.1.2'
-  - '@typescript/typescript-netbsd-arm64@7.1.2'
-  - '@typescript/typescript-netbsd-x64@7.1.2'
-  - '@typescript/typescript-openbsd-arm64@7.1.2'
-  - '@typescript/typescript-openbsd-x64@7.1.2'
-  - '@typescript/typescript-sunos-x64@7.1.2'
-  - '@typescript/typescript-win32-arm64@7.1.2'
-  - '@typescript/typescript-win32-x64@7.1.2'
-  - 'typescript@7.1.2'
 
 # drizzle-kit 0.31.11 は @esbuild-kit/esm-loader を依存に持つが、bundle のどこからも読み込まない。
 # これが脆弱な esbuild 0.18 を固定して audit に残るので、依存ごと外す。drizzle-kit を上げたら要否を見直す
