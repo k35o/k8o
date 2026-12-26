@@ -2,6 +2,8 @@
   display: flex;
   flex-direction: column;
   gap: calc(var(--spacing) * 6);
+  /* 本物の一覧は画面よりずっと長い。骨組みが短いと、下の出典とフッターが見えてから押し下げられる */
+  min-height: 100vh;
   padding: calc(var(--spacing) * 5);
   border-radius: var(--radius-xl);
   background-color: var(--color-bg-raised);

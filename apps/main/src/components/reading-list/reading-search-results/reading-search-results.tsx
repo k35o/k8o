@@ -4,7 +4,7 @@ import type { FC } from 'react';
 
 import type { ReadingArticle } from '../reading-list-source/reading-list-source';
 import { ReadingRow } from '../reading-row/reading-row';
-import { useShownCount } from './use-shown-count';
+import { useShownCount } from '../shown-count/use-shown-count';
 
 import styles from './reading-search-results.module.css';
 
@@ -12,7 +12,10 @@ import styles from './reading-search-results.module.css';
 export const ReadingSearchResults: FC<{
   articles: readonly ReadingArticle[];
 }> = ({ articles }) => {
-  const shownCount = useShownCount(articles.length);
+  const shownCount = useShownCount(articles.length, {
+    first: 20,
+    batch: 50,
+  });
   return (
     <ul className={styles.root}>
       {articles.slice(0, shownCount).map((article) => (
