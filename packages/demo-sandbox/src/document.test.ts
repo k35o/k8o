@@ -22,7 +22,7 @@ describe('buildDemoDocument', () => {
       expect(document.indexOf(meta)).toBeLessThan(document.indexOf('<style'));
     });
 
-    it('標準モードで描かれるよう、doctype から始める', () => {
+    it('doctype から始める', () => {
       expect(buildDemoDocument(demo).startsWith('<!doctype html>')).toBe(true);
     });
 
