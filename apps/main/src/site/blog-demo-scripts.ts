@@ -47,11 +47,6 @@ const entryPlugin = (tsx: string, slugAndName: string): Plugin => ({
 const isOutput = (value: unknown): value is Rolldown.RolldownOutput =>
   typeof value === 'object' && value !== null && 'output' in value;
 
-// 例の文書は script を inline で持つので、束ねた JS の中の </script（React DOM が文字列で持つ）が
-// 文書の script を閉じないように、JS として同じ意味の <\/script に書き換える
-const escapeClosingScript = (code: string): string =>
-  code.replaceAll(/<\/(script)/giu, String.raw`<\/$1`);
-
 // tsx を、本番版の React ごと 1 本の ESM に束ねて minify する。例の iframe は origin を持たず、
 // サイトの共有のファイルを module で読めないので、React も中に入れる
 export const bundleDemoScript = async (
@@ -85,7 +80,7 @@ export const bundleDemoScript = async (
   if (!isOutput(output) || output.output.length !== 1) {
     throw new Error(`${demo.label} の tsx を 1 本の JS に束ねられなかった`);
   }
-  return escapeClosingScript(output.output[0].code);
+  return output.output[0].code;
 };
 
 export type DemoBundler = (demo: TsxDemo) => Promise<string>;

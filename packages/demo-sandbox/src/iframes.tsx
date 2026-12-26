@@ -4,7 +4,7 @@ import type { CSSProperties, FC, RefObject } from 'react';
 import { toDemoAllow } from './allow.ts';
 import { connectFrame } from './connect.ts';
 import type { ColorScheme, Connection } from './connect.ts';
-import { ORIGIN_PLACEHOLDER } from './csp.ts';
+import { ORIGIN_PLACEHOLDER } from './document-parts.ts';
 import { MESSAGE } from './messages.ts';
 import type { FrameMessage } from './messages.ts';
 import { DEMO_TRUSTED_TYPES_POLICY } from './trusted-types.ts';

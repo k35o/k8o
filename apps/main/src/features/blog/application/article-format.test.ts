@@ -273,6 +273,17 @@ describe('src/content/blog の記事の書式', () => {
     );
 
     it.each(slugs)(
+      '%s の動く例は html に script を書かない（記事の CSP は js と tsx のブロックの分だけを許すので、書いても動かない）',
+      (slug) => {
+        expect(
+          readDemos(readFileSync(blogPath(slug), 'utf8'))
+            .filter((demo) => /<script\b/iu.test(demo.html))
+            .map((demo) => demo.name),
+        ).toStrictEqual([]);
+      },
+    );
+
+    it.each(slugs)(
       '%s の動く例は prefers-color-scheme を読まない（配色は記事が postMessage で送る）',
       (slug) => {
         expect(

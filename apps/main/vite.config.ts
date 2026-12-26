@@ -5,15 +5,15 @@ import { fileURLToPath } from 'node:url';
 
 import betterCssModules from '@better-css-modules/vite';
 import { vercel } from '@k8ordo/framework/vercel';
-import { framework } from '@k8ordo/framework/vite';
+import { framework, scriptHash } from '@k8ordo/framework/vite';
 import mdx from '@mdx-js/rollup';
 import type * as buildData from '@repo/api/build-data';
+import { demoScripts } from '@repo/demo-sandbox/document';
 import rehypePreset from '@repo/mdx-preset/rehype';
 import remarkPreset from '@repo/mdx-preset/remark';
 import { defineConfig, runnerImport } from 'vite';
 import type { ConfigEnv, Plugin, UserConfigFnPromise } from 'vite';
 
-import type * as demoDocument from './src/features/blog/application/demo-document.ts';
 import type * as demos from './src/features/blog/application/demos.ts';
 import { SITE_URL } from './src/shared/site/site-url.ts';
 import { blogDemoScripts, demoBundler } from './src/site/blog-demo-scripts.ts';
@@ -25,7 +25,6 @@ import {
 } from './src/site/browser-targets.ts';
 import { demoAssetsCors } from './src/site/demo-assets.ts';
 import { restartOnNewDemoScripts } from './src/site/demo-script-restart.ts';
-import { inlineScriptHashes } from './src/site/inline-script-hashes.ts';
 import {
   blobStore,
   fillMissingPdfDecks,
@@ -86,28 +85,21 @@ const readTsxDemos = async (): Promise<TsxDemo[]> =>
     .filter(({ demo }) => demo.tsx !== '')
     .map(({ slug, demo }) => ({ slug, name: demo.name, tsx: demo.tsx }));
 
-// 記事の動く例の文書の inline の script を、どのページの CSP でも許すハッシュ（pagePolicy）。
-// 文書は route.ts と同じ関数で組み立て、tsx は route.ts が読む JS と同じ束ねた結果を使う
+// 記事の動く例の js と橋渡しの script を、どのページの CSP でも許すハッシュ（pagePolicy）。
+// tsx は route.ts が読む JS と同じ束ねた結果を使う
 const readDemoScriptHashes = async (
   bundleTsxDemo: DemoBundler,
 ): Promise<string[]> => {
-  const { buildDemoDocument } = await importWithAlias<typeof demoDocument>(
-    './src/features/blog/application/demo-document.ts',
-  );
-  const documents = await Promise.all(
+  const scripts = await Promise.all(
     (await readArticleDemos()).map(async ({ slug, demo }) =>
-      buildDemoDocument({
-        name: demo.name,
-        html: demo.html,
-        css: demo.css,
-        js:
-          demo.tsx === ''
-            ? demo.js
-            : await bundleTsxDemo({ slug, name: demo.name, tsx: demo.tsx }),
-      }),
+      demoScripts(
+        demo.tsx === ''
+          ? demo.js
+          : await bundleTsxDemo({ slug, name: demo.name, tsx: demo.tsx }),
+      ),
     ),
   );
-  return [...new Set(documents.flatMap(inlineScriptHashes))];
+  return Promise.all([...new Set(scripts.flat())].map(scriptHash));
 };
 
 // dev は書きかけの記事で例を読めなくても立ち上げ、どの例の script も許さずに始める。記事を直して保存すると

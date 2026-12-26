@@ -13,6 +13,10 @@
       "types": "./src/document.ts",
       "default": "./src/document.ts"
     },
+    "./source": {
+      "types": "./src/source.ts",
+      "default": "./src/source.ts"
+    },
     "./trusted-types": {
       "types": "./src/trusted-types.ts",
       "default": "./src/trusted-types.ts"
