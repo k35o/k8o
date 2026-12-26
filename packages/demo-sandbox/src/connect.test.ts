@@ -1,9 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Mock } from 'vitest';
 
 import { connectFrame } from './connect.ts';
+import type { Connection } from './connect.ts';
 import type { FrameMessage } from './messages.ts';
 
 type Listener = (event: object) => void;
+
+type Opened = Connection & {
+  post: Mock;
+  events: FrameMessage[];
+  receive: (data: object, source?: object) => void;
+};
 
 let listeners: Listener[] = [];
 
@@ -21,7 +29,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const open = () => {
+const open = (): Opened => {
   const post = vi.fn();
   const contentWindow = { postMessage: post };
   const events: FrameMessage[] = [];
