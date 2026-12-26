@@ -14,7 +14,7 @@ type TalkWithDeck = Talk & { deck: NonNullable<Talk['deck']> };
 
 export const getTalks = memoizeInBuild(_getTalks);
 
-// k8o.me にデッキのあるトーク。一覧・sitemap・paths と同じ 1 つの一覧から引く
+// k8o.me にデッキのあるトーク。一覧・paths と同じ 1 つの一覧から引く
 export const getTalkDecks = async (): Promise<TalkWithDeck[]> =>
   (await getTalks()).flatMap((talk) =>
     talk.deck === null ? [] : [{ ...talk, deck: talk.deck }],

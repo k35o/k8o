@@ -5,8 +5,8 @@ createdAt: 2025-08-14
 updatedAt: 2026-12-22
 ---
 
-import initTP from './_images/init-trusted-publisher.avif';
-import setTP from './_images/set-trusted-publisher.avif';
+import initTP from './_images/init-trusted-publisher.avif?img';
+import setTP from './_images/set-trusted-publisher.avif?img';
 
 # npm Trusted Publishingでトークンなしに公開する
 
@@ -148,11 +148,11 @@ OIDCを利用する場合は、`NPM_TOKEN`の設定は不要です。
 
 リリースするパッケージの`Settings`ページを開き、`Trusted Publisher`で`GitHub Actions`を選択します。
 
-<Image src={initTP} alt="Trusted Publisherの選択画面、GitHub ActionsとGitLab CI/CDの選択肢がある" width={1246} height={424} />
+<Image src={initTP} alt="Trusted Publisherの選択画面、GitHub ActionsとGitLab CI/CDの選択肢がある" />
 
 `GitHub Actions`を選択すると、`Trusted Publisher`の設定が開始されます。
 
-<Image src={setTP} alt="Trusted Publisherの設定画面、Organization or userにk35o、RepositoryにArteOdyssey、Workflow filenameにrelease.ymlを記述している" width={1566} height={1132} />
+<Image src={setTP} alt="Trusted Publisherの設定画面、Organization or userにk35o、RepositoryにArteOdyssey、Workflow filenameにrelease.ymlを記述している" />
 
 `Workflow filename`には拡張子を含めたファイル名だけを記述することに注意してください。また、`npm publish`での公開は初めは許可されていないので、`Allow npm publish`にチェックを入れます。登録した設定は、2日以内に最初の公開を成功させないと失効し、作り直しになります。
 

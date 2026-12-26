@@ -1,4 +1,3 @@
-import { SERVICE_WORKER_TRUSTED_TYPES_POLICY } from '../shared/browser/service-worker-script-url.ts';
 import { DEMO_ORIGIN_PLACEHOLDER } from '../shared/demo/demo-origin.ts';
 import { DEMO_TRUSTED_TYPES_POLICY } from '../shared/demo/demo-trusted-html.ts';
 
@@ -51,7 +50,8 @@ export const securityHeaders = (
     // 違反を集める
     'Content-Security-Policy-Report-Only': toHeaderValue([
       "require-trusted-types-for 'script'",
-      `trusted-types ${DEMO_TRUSTED_TYPES_POLICY} ${SERVICE_WORKER_TRUSTED_TYPES_POLICY}`,
+      // k8ordo-service-worker は、framework が src/service-worker.ts を登録するときに作るポリシー
+      `trusted-types ${DEMO_TRUSTED_TYPES_POLICY} k8ordo-service-worker`,
       'report-to csp-endpoint',
     ]),
     // preview と dev のレポートは、api が Origin を許可しないので受け付けられない

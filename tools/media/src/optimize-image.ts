@@ -2,7 +2,8 @@
 //
 // 実行: pnpm run -F @repo/media optimize:image <入力> <出力.avif> [--max-width <px>] [--widths <px>,<px>...]
 // --max-width を超える画像は、縦横比を保って縮める（小さい画像は広げない）。書いた画像の width と height を出す。
-// 出力より狭い --widths（既定は 640,960,1280）の幅ごとに、srcset の版 <出力の名前>.<幅>w.avif も書く。
+// 幅の狭い版は、?img で import すれば k8ordo が 640px から作るので、ふだんは要らない。それより狭い版が要る
+// アイコンのような画像にだけ --widths を渡すと、出力より狭い幅ごとに <出力の名前>.<幅>w.avif も書く。
 // 入力と出力が同じファイルなら、出力は書き直さずに版だけを書く。パスは pnpm を呼んだ場所から解く。
 
 import { stat, writeFile } from 'node:fs/promises';
@@ -17,14 +18,14 @@ const { positionals, values } = parseArgs({
   allowPositionals: true,
   options: {
     'max-width': { type: 'string' },
-    widths: { type: 'string', default: '640,960,1280' },
+    widths: { type: 'string' },
   },
 });
 
 const [inputArg, outputArg] = positionals;
 const maxWidth =
   values['max-width'] === undefined ? undefined : Number(values['max-width']);
-const widths = values.widths.split(',').map(Number);
+const widths = values.widths?.split(',').map(Number) ?? [];
 
 const isPositiveInteger = (value: number): boolean =>
   Number.isInteger(value) && value > 0;

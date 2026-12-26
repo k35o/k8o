@@ -1,18 +1,14 @@
 import '@/styles/globals.css';
 import type { LayoutProps } from '@k8ordo/framework';
 import type { ReactNode } from 'react';
-import { preload } from 'react-dom';
 
 import { WritingModeProvider } from '@/components/blog/blog-layout/writing-mode/writing-mode-context';
 import { ErrorBoundary } from '@/components/site/error-boundary/error-boundary';
 import { GlobalLayout } from '@/components/site/global-layout/global-layout';
 import { OfflineNotice } from '@/components/site/offline-notice/offline-notice';
 import { RootErrorBoundary } from '@/components/site/root-error-boundary/root-error-boundary';
-import { ServiceWorkerRegister } from '@/components/site/service-worker-register/service-worker-register';
 import { getBlogFeatureIds } from '@/features/blog/interface/queries';
 import { getBaselineChecks } from '@/features/browser-support/interface/queries';
-import latinRegularUrl from '@/styles/fonts/generated/latin-450.woff2?url';
-import latinBoldUrl from '@/styles/fonts/generated/latin-700.woff2?url';
 
 import styles from '../components/site/root-layout.module.css';
 
@@ -21,15 +17,6 @@ export default async function RootLayout({
 }: LayoutProps<'/'>): Promise<ReactNode> {
   const baselineChecks = await getBaselineChecks(await getBlogFeatureIds());
   const gaId = process.env['GOOGLE_ANALYTICS_ID'];
-  // 英数字は OS の書体と幅が違い、描いたあとで差し替わると折り返しが変わって layout-shift が出る。
-  // preload が無いと、初めての訪問では CSS を読んでからフォントを取りに行き、最初の表示に間に合わない。
-  // 日本語の字は差し替わっても幅が変わらず、一緒に preload すると帯域を取り合って最初の表示が遅れるので、
-  // 英数字のファイルだけにする。
-  // <link rel="preload"> を描くと、React がその要素とは別に同じ preload を head に書き、
-  // 2 本になる。@font-face のフォントは CORS で読むので、crossOrigin が無いと別の要求になる
-  for (const url of [latinRegularUrl, latinBoldUrl]) {
-    preload(url, { as: 'font', crossOrigin: 'anonymous', type: 'font/woff2' });
-  }
 
   return (
     <html lang="ja">
@@ -71,9 +58,6 @@ export default async function RootLayout({
           </GlobalLayout>
           <ErrorBoundary>
             <OfflineNotice />
-          </ErrorBoundary>
-          <ErrorBoundary>
-            <ServiceWorkerRegister />
           </ErrorBoundary>
         </RootErrorBoundary>
         {/* /_vercel/speed-insights/script.js は Vercel だけが配るので、vite dev では読まない */}

@@ -7,7 +7,7 @@ featureIds:
   - text-decoration-inset
 ---
 
-import adjacentLinks025em from './_images/adjacent-links-025em.avif';
+import adjacentLinks025em from './_images/adjacent-links-025em.avif?img';
 
 # text-decoration-insetで下線の長さを変える
 
@@ -183,8 +183,6 @@ select.addEventListener('change', () => {
 <Image
   src={adjacentLinks025em}
   alt="隣り合う3つのリンクにtext-decoration-inset: 0.25emを指定した下線を、Chrome、Firefox、Safariで並べた図。Chromeだけ線が1本につながっている"
-  width={1920}
-  height={264}
 />
 
 FirefoxとSafariはリンクごとに両端を縮めるので、線の間が0.5emずつ空きます。Chromeは、色と`text-decoration-inset`の値がそろった線が隣り合うと1本の線として扱い、全体の両端だけを縮めるので、3本の線はつながったままです。仕様は、値を要素ごとの線にかけるFirefoxとSafariの動きを期待しています。隣り合う下線を分けるときは、長さではなく`auto`を使います。
