@@ -18,6 +18,7 @@ import { handlers } from '../src/mocks/handlers';
 import { resetLiveSnapshots } from '../src/shared/api/live-snapshot';
 import '../src/i18n';
 
+import 'virtual:k8ordo/fonts.css';
 import '../src/styles/globals.css';
 import './preview.css';
 

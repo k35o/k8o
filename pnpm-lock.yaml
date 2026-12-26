@@ -515,9 +515,6 @@ importers:
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
-      '@types/subset-font':
-        specifier: 2.3.0
-        version: 2.3.0
       '@typescript/typescript6':
         specifier: 'catalog:'
         version: 6.0.2
@@ -3403,9 +3400,6 @@ packages:
 
   '@types/set-cookie-parser@2.4.10':
     resolution: {integrity: sha512-GGmQVGpQWUe5qglJozEjZV/5dyxbOOZ0LHe/lqyWssB88Y4svNfst0uqBVscdDeIKl5Jy5+aPSvy7mI9tYRguw==}
-
-  '@types/subset-font@2.3.0':
-    resolution: {integrity: sha512-+u2CzLEE7ZReuBP0Mfz0tBydVZvWESmZpBbL7sc+J+qB9ImNp1QmOptMe28uXj2aRPDoQhQF3dubXMgwo56gIg==}
 
   '@types/unist@2.0.11':
     resolution: {integrity: sha512-CmBKiL6NNo/OqgmMn95Fk9Whlp2mtvIv+KNpQKN2F4SjvrEesubTRWGYSg+BnWZOnlCaSTU1sMpsBOzgbYhnsA==}
@@ -7305,10 +7299,6 @@ snapshots:
       csstype: 3.2.4
 
   '@types/set-cookie-parser@2.4.10':
-    dependencies:
-      '@types/node': 26.6.12
-
-  '@types/subset-font@2.3.0':
     dependencies:
       '@types/node': 26.6.12
 
