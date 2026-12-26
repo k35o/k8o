@@ -65,7 +65,7 @@ describe('securityHeaders', () => {
         directivesOf(production['Content-Security-Policy-Report-Only']),
       ).toStrictEqual([
         "require-trusted-types-for 'script'",
-        'trusted-types k8o-demo k8o-service-worker',
+        'trusted-types k8o-demo k8ordo-service-worker',
         'report-to csp-endpoint',
       ]);
     });
@@ -196,12 +196,9 @@ const createdPolicyNames = appSourceFiles.flatMap((file) =>
 describe('Trusted Types の policy', () => {
   describe('正常系', () => {
     // default の policy は sink に渡した文字列をそこで変換し、違反として上がらなくなる
-    it('作る policy は、例の文書と Service Worker の登録の 2 つだけにし、default は作らない', () => {
+    it('k8o が作る policy は例の文書のものだけにし、default は作らない', () => {
       expect(new Set(createdPolicyNames)).toStrictEqual(
-        new Set([
-          'DEMO_TRUSTED_TYPES_POLICY',
-          'SERVICE_WORKER_TRUSTED_TYPES_POLICY',
-        ]),
+        new Set(['DEMO_TRUSTED_TYPES_POLICY']),
       );
     });
   });

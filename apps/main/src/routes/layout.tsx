@@ -8,7 +8,6 @@ import { ErrorBoundary } from '@/components/site/error-boundary/error-boundary';
 import { GlobalLayout } from '@/components/site/global-layout/global-layout';
 import { OfflineNotice } from '@/components/site/offline-notice/offline-notice';
 import { RootErrorBoundary } from '@/components/site/root-error-boundary/root-error-boundary';
-import { ServiceWorkerRegister } from '@/components/site/service-worker-register/service-worker-register';
 import { getBlogFeatureIds } from '@/features/blog/interface/queries';
 import { getBaselineChecks } from '@/features/browser-support/interface/queries';
 import latinRegularUrl from '@/styles/fonts/generated/latin-450.woff2?url';
@@ -71,9 +70,6 @@ export default async function RootLayout({
           </GlobalLayout>
           <ErrorBoundary>
             <OfflineNotice />
-          </ErrorBoundary>
-          <ErrorBoundary>
-            <ServiceWorkerRegister />
           </ErrorBoundary>
         </RootErrorBoundary>
         {/* /_vercel/speed-insights/script.js は Vercel だけが配るので、vite dev では読まない */}
