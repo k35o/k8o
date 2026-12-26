@@ -18,9 +18,13 @@
     /* 注釈付きブロックだけ、全行の左に ＋/－ マーカーと注釈バー用の gutter を
        確保してコード本体のインデントを揃える。注釈が無いブロックは gutter を
        置かず、ラベルとコードの開始位置を揃える */
+    :scope[data-annotated] {
+      --code-annotate-gutter: 1.2em;
+    }
+
     :scope[data-annotated] .line {
       position: relative;
-      padding-inline-start: 1.2em;
+      padding-inline-start: var(--code-annotate-gutter);
     }
 
     /* 注釈の行の 100% は code の幅なので、code をいちばん長い行まで広げ、

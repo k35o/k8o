@@ -600,6 +600,9 @@ importers:
       '@types/hast':
         specifier: 3.0.5
         version: 3.0.5
+      linkedom:
+        specifier: 0.18.15
+        version: 0.18.15
       unified:
         specifier: 11.0.5
         version: 11.0.5
