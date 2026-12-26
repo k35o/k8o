@@ -122,7 +122,7 @@ describe('judgeFeatureImport', () => {
     test('shared も features の外として扱う', () => {
       expect(
         judgeFeatureImport(
-          file('apps/main/src/shared/site/sitemap.ts'),
+          file('apps/main/src/shared/site/tag-contents.ts'),
           '@/features/blog/application/blogs',
         ),
       ).toBe('outsideInterfaceOnly');
