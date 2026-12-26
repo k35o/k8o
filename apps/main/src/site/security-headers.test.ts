@@ -177,9 +177,7 @@ describe('Trusted Types の policy', () => {
   describe('正常系', () => {
     // default の policy は sink に渡した文字列をそこで変換し、違反として上がらなくなる
     it('k8o が作る policy は例の文書のものだけにし、default は作らない', () => {
-      expect(new Set(createdPolicyNames)).toStrictEqual(
-        new Set(['DEMO_TRUSTED_TYPES_POLICY']),
-      );
+      expect(createdPolicyNames).toStrictEqual(['DEMO_TRUSTED_TYPES_POLICY']);
     });
   });
 });
