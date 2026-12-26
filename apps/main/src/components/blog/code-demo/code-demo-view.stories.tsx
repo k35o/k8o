@@ -4,7 +4,6 @@ import { expect, waitFor, within } from 'storybook/test';
 import { CodeBlock } from '@/components/site/code-block/code-block';
 import { CodeGroup } from '@/components/site/code-block/code-group';
 import { buildDemoDocument } from '@/features/blog/application/demo-document';
-import { DEMO_ORIGIN_PLACEHOLDER } from '@/shared/demo/demo-origin';
 
 import preview from '../../../../.storybook/preview';
 import { CodeDemoView } from './code-demo-view';
@@ -17,7 +16,7 @@ const demo = {
   name: 'message',
   html: '<p class="message">HTML のまま</p>',
   css: '.message {\n  color: light-dark(#7c3aed, #a78bfa);\n}',
-  script: "document.querySelector('.message').textContent = 'JS が書き換えた';",
+  js: "document.querySelector('.message').textContent = 'JS が書き換えた';",
 };
 
 // Storybook には例の route が無いので、同じ文書を data: の URL から fetch する
@@ -25,7 +24,7 @@ const fetched = buildDemoDocument(demo);
 const src = `data:text/plain;charset=utf-8,${encodeURIComponent(fetched)}`;
 // 記事は、読んだ文書の CSP の origin の置き場を自分の origin にして描く
 const demoDocument = fetched.replaceAll(
-  DEMO_ORIGIN_PLACEHOLDER,
+  'https://k8o-demo-origin.invalid',
   window.location.origin,
 );
 
@@ -33,7 +32,7 @@ const demoDocument = fetched.replaceAll(
 const blocks = [
   { lang: 'html', code: demo.html },
   { lang: 'css', code: demo.css },
-  { lang: 'js', code: demo.script },
+  { lang: 'js', code: demo.js },
 ].map(({ lang, code }) => (
   <div className="code-annotate-block" data-label={lang} key={lang}>
     <CodeBlock className="shiki" data-lang={lang}>

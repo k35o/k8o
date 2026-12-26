@@ -1,14 +1,10 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cwd } from 'node:process';
 
 import { describe, expect, it } from 'vitest';
 
-import {
-  DEMO_META_CONTENT_SECURITY_POLICY,
-  pagePolicy,
-  securityHeaders,
-} from './security-headers';
+import { pagePolicy, securityHeaders } from './security-headers';
 
 const directivesOf = (policy: string | undefined): string[] =>
   (policy ?? '')
@@ -101,35 +97,16 @@ describe('securityHeaders', () => {
   });
 
   describe('エッジケース', () => {
+    it('記事は例の URL を iframe に埋め込まずに fetch で読むので、ページの connect-src が自分のオリジンを許す', () => {
+      expect(directive(csp, 'connect-src')).toContain("'self'");
+    });
+
     it('dev は Toolbar が差し込まれないので、vercel.live を許さない', () => {
       expect(directive(devCsp, 'frame-src')).toBe("frame-src 'none'");
     });
 
     it('dev は、Safari が localhost の http まで https に上げないよう、upgrade-insecure-requests を付けない', () => {
       expect(directive(devCsp, 'upgrade-insecure-requests')).toBeUndefined();
-    });
-  });
-});
-
-describe('DEMO_META_CONTENT_SECURITY_POLICY', () => {
-  describe('正常系', () => {
-    it('例の inline の script と style だけを動かし、読みに行けるのはサイトの画像・音源・フォントだけにする', () => {
-      expect(directivesOf(DEMO_META_CONTENT_SECURITY_POLICY)).toStrictEqual([
-        "default-src 'none'",
-        "script-src 'unsafe-inline'",
-        "style-src 'unsafe-inline'",
-        'img-src https://k8o-demo-origin.invalid blob:',
-        'media-src https://k8o-demo-origin.invalid',
-        'font-src https://k8o-demo-origin.invalid',
-        "base-uri 'none'",
-        "form-action 'none'",
-      ]);
-    });
-  });
-
-  describe('エッジケース', () => {
-    it('記事は例の URL を iframe に埋め込まずに fetch で読むので、ページの connect-src が自分のオリジンを許す', () => {
-      expect(directive(csp, 'connect-src')).toContain("'self'");
     });
   });
 });
@@ -171,20 +148,27 @@ describe('pagePolicy', () => {
   });
 });
 
-const srcDir = join(cwd(), 'src');
+const repoRoot = join(cwd(), '../..');
 
-const appSourceFiles = readdirSync(srcDir, {
-  recursive: true,
-  encoding: 'utf8',
-}).filter((file) =>
-  /^(?!content\/)(?!.*\.(?:test|d)\.tsx?$).*\.tsx?$/u.test(file),
-);
+// パッケージの中で作った policy の値も、アプリのどの sink にも通る。アプリと、packages/ の全部を見る
+const sourceFiles = [
+  join(repoRoot, 'apps/main/src'),
+  ...readdirSync(join(repoRoot, 'packages')).map((name) =>
+    join(repoRoot, 'packages', name, 'src'),
+  ),
+]
+  .filter((dir) => existsSync(dir))
+  .flatMap((dir) =>
+    readdirSync(dir, { recursive: true, encoding: 'utf8' })
+      .filter((file) =>
+        /^(?!content\/)(?!.*\.(?:test|d)\.tsx?$).*\.tsx?$/u.test(file),
+      )
+      .map((file) => join(dir, file)),
+  );
 
-const createdPolicyNames = appSourceFiles.flatMap((file) =>
+const createdPolicyNames = sourceFiles.flatMap((file) =>
   Array.from(
-    readFileSync(join(srcDir, file), 'utf8').matchAll(
-      /createPolicy\(\s*([^,)\s]+)/gu,
-    ),
+    readFileSync(file, 'utf8').matchAll(/createPolicy\(\s*([^,)\s]+)/gu),
     (match) => match[1],
   ),
 );

@@ -124,7 +124,7 @@ export const findBlogDemoDocument = async (
     name: demo.name,
     html: demo.html,
     css: demo.css,
-    script: await demoScriptOf(slug, demo),
+    js: await demoScriptOf(slug, demo),
   });
 };
 

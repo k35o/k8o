@@ -29,6 +29,7 @@
     "@repo/baseline": "workspace:*",
     "@repo/code-highlight": "workspace:*",
     "@repo/date": "workspace:*",
+    "@repo/demo-sandbox": "workspace:*",
     "@repo/feed": "workspace:*",
     "@repo/mdx-preset": "workspace:*",
     "@repo/og": "workspace:*",
