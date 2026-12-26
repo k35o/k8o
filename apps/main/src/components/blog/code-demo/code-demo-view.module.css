@@ -25,8 +25,22 @@
 
 .detailBar {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: calc(var(--spacing) * 2);
   margin-block-end: calc(var(--spacing) * 2);
+}
+
+.hint {
+  flex: 1;
+  color: var(--color-fg-mute);
+  font-size: var(--font-size-xs);
+}
+
+@media (width < 48rem) {
+  .hintDetail {
+    display: none;
+  }
 }
 
 .detail {

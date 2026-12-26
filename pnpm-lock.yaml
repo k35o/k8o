@@ -418,6 +418,9 @@ importers:
       '@repo/baseline':
         specifier: workspace:*
         version: link:../../packages/baseline
+      '@repo/code-editor':
+        specifier: workspace:*
+        version: link:../../packages/code-editor
       '@repo/code-highlight':
         specifier: workspace:*
         version: link:../../packages/code-highlight

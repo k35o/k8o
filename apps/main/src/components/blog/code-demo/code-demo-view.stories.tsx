@@ -1,5 +1,8 @@
-import { MaximizeIcon, RefreshIcon, XIcon } from '@k8ordo/ui/icons';
+import { MaximizeIcon, RefreshIcon, UndoIcon, XIcon } from '@k8ordo/ui/icons';
+import { Fragment } from 'react';
+import type { ReactNode } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
+import type { queries, UserEventObject } from 'storybook/test';
 
 import { CodeBlock } from '@/components/site/code-block/code-block';
 import { CodeGroup } from '@/components/site/code-block/code-group';
@@ -24,26 +27,71 @@ const demo = {
 const toSrc = (source: typeof demo): string =>
   `data:text/plain;charset=utf-8,${encodeURIComponent(buildDemoDocument(source))}`;
 // 記事は、読んだ文書の CSP の origin の置き場を自分の origin にして描く
-const demoDocument = buildDemoDocument(demo).replaceAll(
-  'https://k8o-demo-origin.invalid',
-  window.location.origin,
-);
+const toSrcdoc = (source: typeof demo): string =>
+  buildDemoDocument(source).replaceAll(
+    'https://k8o-demo-origin.invalid',
+    window.location.origin,
+  );
+const demoDocument = toSrcdoc(demo);
 
-// rehype が出力する形に合わせ、data-label を持つ div で pre を包む
-const blocks = [
-  { lang: 'html', code: demo.html },
-  { lang: 'css', code: demo.css },
-  { lang: 'js', code: demo.js },
-].map(({ lang, code }) => (
+const tokenStyle = { color: '#7c3aed', '--shiki-dark': '#a78bfa' };
+
+// rehype が出力する形に合わせ、data-label を持つ div で pre を包み、行ごとに色の付いた字を並べる
+const renderBlock = (lang: string, code: string): ReactNode => (
   <div className="code-annotate-block" data-label={lang} key={lang}>
     <CodeBlock className="shiki" data-lang={lang}>
-      <code>{code}</code>
+      <code>
+        {code.split('\n').map((line, index) => (
+          <Fragment key={line}>
+            {index > 0 && '\n'}
+            <span className="line">
+              <span style={tokenStyle}>{line}</span>
+            </span>
+          </Fragment>
+        ))}
+      </code>
     </CodeBlock>
   </div>
-));
+);
 
 const frameOf = (canvasElement: HTMLElement): HTMLIFrameElement =>
   within(canvasElement).getByTitle<HTMLIFrameElement>('message の結果');
+
+type Canvas = ReturnType<typeof within<typeof queries>>;
+
+// 広げて、書き換える欄に入れ替わるまで待つ
+const openDetail = async (
+  canvas: Canvas,
+  user: UserEventObject,
+): Promise<Canvas> => {
+  await user.click(canvas.getByRole('button', { name: '広げて試す' }));
+  const dialog = await canvas.findByRole('dialog', {
+    name: '動く例を広げて試す',
+  });
+  const detail = within(dialog);
+  // 欄は押してから読むので、冷えた Vite では既定の1秒を超えることがある
+  await detail.findByLabelText('html のコード', undefined, { timeout: 5000 });
+  return detail;
+};
+
+const replaceCode = async (
+  detail: Canvas,
+  user: UserEventObject,
+  { lang, code }: { lang: 'html' | 'css'; code: string },
+): Promise<void> => {
+  await user.click(detail.getByRole('tab', { name: lang }));
+  await user.clear(detail.getByLabelText(`${lang} のコード`));
+  await user.paste(code);
+};
+
+// 新しい結果は、準備ができるまで隠れている。撮った画面が揺れないように、見えるまで待つ
+const expectResult = async (detail: Canvas, srcdoc: string): Promise<void> => {
+  await waitFor(async () => {
+    const frame = detail.getByTitle('message の結果');
+    await expect(frame).toBeVisible();
+    await expect(frame).toHaveAttribute('srcdoc', srcdoc);
+  });
+};
 
 const meta = preview.meta({
   title: 'app/blog/code-demo',
@@ -51,10 +99,19 @@ const meta = preview.meta({
   args: {
     name: demo.name,
     src: toSrc(demo),
-    replayIcon: <RefreshIcon size="sm" />,
-    expandIcon: <MaximizeIcon size="sm" />,
-    closeIcon: <XIcon size="sm" />,
-    children: <CodeGroup>{blocks}</CodeGroup>,
+    icons: {
+      close: <XIcon size="sm" />,
+      expand: <MaximizeIcon size="sm" />,
+      replay: <RefreshIcon size="sm" />,
+      reset: <UndoIcon size="sm" />,
+    },
+    children: (
+      <CodeGroup>
+        {renderBlock('html', demo.html)}
+        {renderBlock('css', demo.css)}
+        {renderBlock('js', demo.js)}
+      </CodeGroup>
+    ),
   },
   // iframe の中は記事の例で、sandbox の中に axe は入れない。問い合わせたままやり直しで frame を
   // 作り直すと、axe の frame への問い合わせが落ちる
@@ -168,24 +225,267 @@ export const AllowsDeclaredPermissions = meta.story({
 });
 
 export const OpensDetail = meta.story({
-  play: async ({ canvasElement, userEvent }) => {
-    await userEvent.click(
-      within(canvasElement).getByRole('button', { name: '広げて見る' }),
-    );
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
 
-    const detail = await within(canvasElement).findByRole('dialog', {
-      name: '動く例を広げて表示',
-    });
+    for (const lang of ['html', 'css', 'js'] as const) {
+      await expect(detail.getByLabelText(`${lang} のコード`)).toHaveValue(
+        demo[lang],
+      );
+    }
+    await expect(detail.getByLabelText('js のコード')).toHaveAttribute(
+      'readonly',
+    );
+    // 欄の下に敷いた字には、記事のコードと同じ色が付く
+    await expect(detail.getByText(demo.html, { selector: 'span' })).toHaveStyle(
+      { color: 'rgb(124, 58, 237)' },
+    );
+    await expect(detail.getByRole('button', { name: '閉じる' })).toHaveFocus();
+    await expectResult(detail, demoDocument);
+    const frame = detail.getByTitle<HTMLIFrameElement>('message の結果');
+    await expect(frame).toHaveAttribute('sandbox', 'allow-scripts allow-forms');
+    await expect(frame.contentDocument).toBeNull();
+  },
+});
+
+export const OpensFirstLanguageInArticle = meta.story({
+  args: {
+    src: toSrc({ ...demo, js: '' }),
+    children: (
+      <CodeGroup>
+        {renderBlock('css', demo.css)}
+        {renderBlock('html', demo.html)}
+      </CodeGroup>
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+
     await expect(
-      within(detail)
-        .getAllByRole('tab')
-        .map((tab) => tab.textContent),
-    ).toStrictEqual(['html', 'css', 'js']);
+      detail.getAllByRole('tab').map((tab) => tab.textContent),
+    ).toStrictEqual(['css', 'html']);
+    await expect(detail.getByRole('tab', { name: 'css' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expectResult(detail, toSrcdoc({ ...demo, js: '' }));
+  },
+});
+
+export const ReloadsDetailOnReplay = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    await expectResult(detail, demoDocument);
+    const before = detail.getByTitle('message の結果');
+    const stage = before.parentElement as HTMLElement;
+    const seen: string[][] = [];
+    const observer = new MutationObserver(() => {
+      seen.push(
+        Array.from(
+          stage.children,
+          (frame) => getComputedStyle(frame).visibility,
+        ),
+      );
+    });
+    observer.observe(stage, { childList: true });
+
+    await userEvent.click(detail.getByRole('button', { name: 'やり直す' }));
+
+    await waitFor(async () => {
+      await expect(before).not.toBeInTheDocument();
+    });
+    observer.disconnect();
+    // 新しい結果の準備ができるまで、前の結果を見せておく
+    await expect(seen).toStrictEqual([['visible', 'hidden'], ['visible']]);
+    await expectResult(detail, demoDocument);
+  },
+});
+
+export const RunsEditedHtml = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    const html = '<p>書き換えた</p>';
+    await replaceCode(detail, userEvent, { lang: 'html', code: html });
+
+    await expectResult(detail, toSrcdoc({ ...demo, html }));
+    // 記事の js が探す要素を消したので、例の中で落ちる
+    await expect(
+      await detail.findByText(/^js 1 行目: TypeError/u),
+    ).toBeVisible();
+  },
+});
+
+export const ShowsBlockedResource = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    await expectResult(detail, demoDocument);
+    const frame = detail.getByTitle('message の結果');
+    await replaceCode(detail, userEvent, {
+      lang: 'css',
+      code: "@import url('https://example.com/a.css');",
+    });
+
+    await expect(
+      await detail.findByText(
+        '外との通信や読み込みは、この欄ではできません（https://example.com/a.css）',
+      ),
+    ).toBeVisible();
+    // css だけなら、例を読み直さない
+    await expect(detail.getByTitle('message の結果')).toBe(frame);
+  },
+});
+
+export const KeepsNoticeWhileTyping = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    await expectResult(detail, demoDocument);
+    await replaceCode(detail, userEvent, {
+      lang: 'css',
+      code: "@import 'https://example.com/a",
+    });
+    await detail.findByText(/example\.com\/a）$/u);
+    const log = detail.getByRole('log');
+    const field = detail.getByLabelText<HTMLTextAreaElement>('css のコード');
+
+    // userEvent は打ったあとに待ち、その間に次の知らせが届くので、届く前を見られない
+    field.setRangeText('b', field.value.length, field.value.length, 'end');
+    field.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    const { childElementCount } = log;
+
+    await expect(childElementCount).toBe(1);
+    await expect(await detail.findByText(/example\.com\/ab）$/u)).toBeVisible();
+    await expect(detail.getAllByRole('listitem')).toHaveLength(1);
+  },
+});
+
+export const DropsNoticeOfRemovedCss = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    const html = `${demo.html}<img alt="" src="https://example.com/a.png">`;
+    await replaceCode(detail, userEvent, { lang: 'html', code: html });
+    await replaceCode(detail, userEvent, {
+      lang: 'css',
+      code: "@import 'https://example.com/a.css';",
+    });
+    await detail.findByText(/a\.png）$/u);
+    await detail.findByText(/a\.css）$/u);
+
+    await replaceCode(detail, userEvent, { lang: 'css', code: demo.css });
+
+    await waitFor(async () => {
+      await expect(detail.queryByText(/a\.css）$/u)).toBeNull();
+    });
+    // html は読み直していないので、html の分は届き直さない
+    await expect(detail.getByText(/a\.png）$/u)).toBeVisible();
+  },
+});
+
+export const RestoresOriginalCode = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    const reset = detail.getByRole('button', { name: '元のコードに戻す' });
+    await expect(reset).toHaveAttribute('aria-disabled', 'true');
+    await replaceCode(detail, userEvent, { lang: 'html', code: '<p>例</p>' });
+    await detail.findByText(/^js 1 行目: TypeError/u);
+
+    await userEvent.click(reset);
+
+    await expect(detail.getByLabelText('html のコード')).toHaveValue(demo.html);
+    await expectResult(detail, demoDocument);
+    await expect(detail.queryByText(/^js 1 行目/u)).toBeNull();
+    await expect(reset).toHaveAttribute('aria-disabled', 'true');
+    await expect(reset).toHaveFocus();
+  },
+});
+
+export const KeepsEditedCodeOnReopen = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    const html = '<p class="message">書き換えた</p>';
+    await replaceCode(detail, userEvent, { lang: 'html', code: html });
+    await userEvent.click(detail.getByRole('button', { name: '閉じる' }));
+
+    const reopened = await openDetail(canvas, userEvent);
+
+    await expect(reopened.getByLabelText('html のコード')).toHaveValue(html);
+    await expectResult(reopened, toSrcdoc({ ...demo, html }));
+  },
+});
+
+export const AddsMissingLanguage = meta.story({
+  args: {
+    src: toSrc({ ...demo, css: '', js: '' }),
+    children: <CodeGroup>{renderBlock('html', demo.html)}</CodeGroup>,
+  },
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+
+    await expect(
+      detail.getAllByRole('tab').map((tab) => tab.textContent),
+    ).toStrictEqual(['html', 'css']);
+    await userEvent.click(detail.getByRole('tab', { name: 'css' }));
     await waitFor(async () => {
       await expect(
-        within(detail).getByTitle<HTMLIFrameElement>('message の結果'),
-      ).toHaveAttribute('srcdoc', demoDocument);
+        detail.getByPlaceholderText('ここに css を書けます'),
+      ).toBeVisible();
     });
+    await expectResult(detail, toSrcdoc({ ...demo, css: '', js: '' }));
+  },
+});
+
+export const KeepsBundledCodeReadOnly = meta.story({
+  args: {
+    children: (
+      <CodeGroup>{renderBlock('tsx', 'export default App;')}</CodeGroup>
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '広げて試す' }));
+
+    const detail = within(
+      await canvas.findByRole('dialog', { name: '動く例を広げて試す' }),
+    );
+    await waitFor(async () => {
+      await expect(
+        detail.getByText('この例のコードは書き換えられません。'),
+      ).toBeVisible();
+    });
+    await expect(detail.queryByRole('textbox')).toBeNull();
+  },
+});
+
+export const KeepsIndentOnEnter = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    await replaceCode(detail, userEvent, { lang: 'css', code: '  p {' });
+
+    await userEvent.keyboard('{Enter}');
+
+    await expect(detail.getByLabelText('css のコード')).toHaveValue(
+      '  p {\n    ',
+    );
+    await expectResult(detail, demoDocument);
+  },
+});
+
+export const FollowsCaretMovedByKey = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    await replaceCode(detail, userEvent, {
+      lang: 'css',
+      code: 'p {}\n'.repeat(60),
+    });
+    const box = detail
+      .getByLabelText('css のコード')
+      .closest('.code-editor')?.parentElement;
+
+    await userEvent.keyboard('{End}');
+    await expect(box?.scrollTop).toBeGreaterThan(1000);
+    await userEvent.keyboard('{Home}');
+    // 最初の行の頭まで戻る（1行は 28px）
+    await expect(box?.scrollTop).toBeLessThan(28);
+
+    await expectResult(detail, demoDocument);
   },
 });
 
