@@ -287,3 +287,13 @@ export const RendersFragmentDayFirst = meta.story({
     ).toBeLessThan(window.innerHeight);
   },
 });
+
+// エッジケース: fragment が % だけのように復号できない文字列でも、一覧を先頭から描く
+export const IgnoresMalformedFragment = meta.story({
+  parameters: { hash: '#%', vrt: { skip: true } },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findAllByRole('heading', { level: 3 }),
+    ).toHaveLength(2);
+  },
+});

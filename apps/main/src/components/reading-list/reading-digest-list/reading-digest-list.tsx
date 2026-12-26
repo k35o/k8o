@@ -127,7 +127,7 @@ const FIRST_DAYS = 5;
 const BATCH_DAYS = 10;
 
 const fragmentDayIndex = (days: readonly ReadingDay[]): number => {
-  const date = decodeURIComponent(location.hash.slice(1));
+  const date = location.hash.slice(1);
   return days.findIndex((day) => day.date === date);
 };
 
