@@ -36,10 +36,8 @@ export const securityHeaders = (
       "font-src 'self'",
       "worker-src 'self' blob:",
       `connect-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://api.k8o.me${isDev ? ' https://api.k8o.localhost:* https://*.api.k8o.localhost:*' : ''}`,
-      [
-        "frame-src 'self' https://codepen.io https://www.googletagmanager.com",
-        ...toolbarOf(environment),
-      ].join(' '),
+      // 記事の動く例は srcdoc で描くので、URL を読み込む iframe は無い
+      `frame-src ${toolbarOf(environment).join(' ') || "'none'"}`,
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
