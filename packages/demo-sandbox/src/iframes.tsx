@@ -48,8 +48,7 @@ const useConnection = ({
   });
   const notify = useEffectEvent(onEvent);
 
-  // useEffect だと、画面を描いたあとになって、その前に届いた合図を取りこぼす。Suspense で隠れて戻ったときも
-  // 走り直さず、隠れているあいだに読み終えた例に配色が届かない
+  // useEffect だと、つなぐのが画面を描いたあとになって、その前に届いた合図を取りこぼす
   useLayoutEffect(() => {
     if (frame.current === null) return undefined;
     const connected = connectFrame(frame.current, (event) => {
@@ -62,6 +61,8 @@ const useConnection = ({
     };
   }, []);
 
+  // 上のつなぎは、Suspense で隠れると外れ、戻るとつなぎ直す。ここが useEffect だと戻ったときに走り直さず、
+  // 隠れているあいだに読み終えた例に配色が届かない
   useLayoutEffect(() => {
     sendColorScheme();
   }, [colorScheme]);
