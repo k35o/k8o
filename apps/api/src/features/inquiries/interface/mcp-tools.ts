@@ -28,14 +28,12 @@ export const registerInquiryTools = (server: McpServer): void => {
       ),
       outputSchema: toStandardSchema(
         field.object({
-          total: field.number({ required: true }),
+          total: field.number(),
           items: field.list(
             field.object({
-              id: field.number({ required: true }),
+              id: field.number(),
               receivedAt: field.string(),
-              kind: field.enum(['contact', 'blog_feedback'], {
-                required: true,
-              }),
+              kind: field.enum(['contact', 'blog_feedback']),
               blogSlug: field.nullable(field.string()),
               feedbackLabel: field.nullable(field.string()),
               untrustedMessage: field.nullable(field.string()),

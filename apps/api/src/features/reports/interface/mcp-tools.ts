@@ -32,13 +32,13 @@ export const registerReportTools = (server: McpServer): void => {
           typeCounts: field.list(
             field.object({
               type: field.string(),
-              count: field.number({ required: true }),
+              count: field.number(),
             }),
           ),
-          total: field.number({ required: true }),
+          total: field.number(),
           items: field.list(
             field.object({
-              id: field.number({ required: true }),
+              id: field.number(),
               receivedAt: field.string(),
               type: field.string(),
               url: field.string(),

@@ -6,4 +6,4 @@ import type { Field, TextData } from '@k8ordo/field';
  * 1 字と数えるように正規表現で字数を限る
  */
 export const requiredText = (maxLength: number): Field<string, TextData> =>
-  field.string({ required: true, pattern: `[\\s\\S]{1,${maxLength}}` });
+  field.string({ pattern: `[\\s\\S]{1,${maxLength}}` });

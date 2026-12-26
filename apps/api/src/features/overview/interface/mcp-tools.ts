@@ -17,30 +17,30 @@ export const registerOverviewTools = (server: McpServer): void => {
       outputSchema: toStandardSchema(
         field.object({
           blogs: field.object({
-            published: field.number({ required: true }),
-            drafts: field.number({ required: true }),
-            totalViews: field.number({ required: true }),
+            published: field.number(),
+            drafts: field.number(),
+            totalViews: field.number(),
           }),
           inquiries: field.object({
-            total: field.number({ required: true }),
+            total: field.number(),
             latestReceivedAt: field.nullable(field.string()),
           }),
           push: field.object({
-            subscribers: field.number({ required: true }),
+            subscribers: field.number(),
             lastSend: field.nullable(
               field.object({
                 sentAt: field.string(),
-                succeeded: field.number({ required: true }),
-                failed: field.number({ required: true }),
+                succeeded: field.number(),
+                failed: field.number(),
               }),
             ),
           }),
           readingList: field.object({
-            articles: field.number({ required: true }),
-            sources: field.number({ required: true }),
+            articles: field.number(),
+            sources: field.number(),
             latestPublishedAt: field.nullable(field.string()),
-            unsummarized: field.number({ required: true }),
-            summaryGaveUp: field.number({ required: true }),
+            unsummarized: field.number(),
+            summaryGaveUp: field.number(),
           }),
           browserSupport: field.object({
             dataset: field.nullable(

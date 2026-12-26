@@ -30,14 +30,12 @@ const XSSI_PREFIX = ")]}'\n";
 // 応答も位置で並ぶ（題・種類・…・公開日の秒・URL）。位置が変わって別の値を記事に
 // しないよう、使う位置の型を確かめて失敗にする
 const entriesSchema = toStandardSchema(
-  field.present(
-    field.list(
-      field.object({
-        title: field.present(field.string()),
-        publishedSeconds: field.number({ required: true }),
-        link: field.present(field.string()),
-      }),
-    ),
+  field.list(
+    field.object({
+      title: field.string(),
+      publishedSeconds: field.number(),
+      link: field.string(),
+    }),
   ),
 );
 

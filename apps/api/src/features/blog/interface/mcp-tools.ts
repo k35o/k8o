@@ -32,14 +32,14 @@ export const registerBlogTools = (server: McpServer): void => {
       ),
       outputSchema: toStandardSchema(
         field.object({
-          total: field.number({ required: true }),
+          total: field.number(),
           items: field.list(
             field.object({
               slug: field.string(),
               published: field.boolean(),
               createdAt: field.string(),
-              views: field.number({ required: true }),
-              feedbackCount: field.number({ required: true }),
+              views: field.number(),
+              feedbackCount: field.number(),
               tags: field.list(field.string()),
             }),
           ),

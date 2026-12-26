@@ -675,9 +675,11 @@ describe('MCP の tool', () => {
         { page: 0 },
         { page: 1.5 },
         { page: '2' },
+        { page: null },
         { page: Number.MAX_SAFE_INTEGER + 1 },
         { pageSize: 0 },
         { pageSize: 51 },
+        { status: null },
       ])('受け取らない引数 %o なら検索せずにエラーを返す', async (args) => {
         const result = await client.callTool({
           name: 'list_blog_stats',

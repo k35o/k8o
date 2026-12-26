@@ -21,10 +21,10 @@ export const registerReadingListTools = (server: McpServer): void => {
         field.object({
           sources: field.list(
             field.object({
-              id: field.number({ required: true }),
+              id: field.number(),
               title: field.string(),
               url: field.string(),
-              type: field.enum(ARTICLE_SOURCE_TYPES, { required: true }),
+              type: field.enum(ARTICLE_SOURCE_TYPES),
               createdAt: field.string(),
             }),
           ),

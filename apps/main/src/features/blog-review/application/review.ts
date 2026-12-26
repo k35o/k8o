@@ -1,7 +1,6 @@
 import { field } from '@k8ordo/field';
-import type { ValueOf } from '@k8ordo/field';
 import { toStandardSchema } from '@k8ordo/field/standard';
-import type { StandardSchema } from '@k8ordo/field/standard';
+import type { OutputOf, StandardSchema } from '@k8ordo/field/standard';
 
 export const REVIEW_API_PATH = '/__blog-review';
 
@@ -14,32 +13,32 @@ const headingField = field.nullable(field.string({ maxLength: 200 }));
 
 const targetField = field.union('kind', {
   text: field.object({
-    context: field.enum(['prose', 'heading', 'code'], { required: true }),
+    context: field.enum(['prose', 'heading', 'code']),
     quote: field.string({ required: true, maxLength: 5000 }),
-    prefix: field.present(field.string({ maxLength: 100 })),
-    suffix: field.present(field.string({ maxLength: 100 })),
+    prefix: field.string({ maxLength: 100 }),
+    suffix: field.string({ maxLength: 100 }),
     heading: headingField,
   }),
   block: field.object({
     label: field.string({ required: true, maxLength: 500 }),
-    text: field.present(field.string({ maxLength: 300 })),
+    text: field.string({ maxLength: 300 }),
     heading: headingField,
   }),
 });
 
 const changeField = field.object({
-  before: field.present(field.string({ maxLength: 5000 })),
-  after: field.present(field.string({ maxLength: 5000 })),
+  before: field.string({ maxLength: 5000 }),
+  after: field.string({ maxLength: 5000 }),
 });
 
 const messageField = field.union('author', {
   owner: field.object({
     text: textField,
-    createdAt: field.string({ required: true }),
+    createdAt: field.string(),
   }),
   claude: field.object({
     text: textField,
-    createdAt: field.string({ required: true }),
+    createdAt: field.string(),
     changes: field.optional(field.list(changeField)),
   }),
 });
@@ -47,18 +46,18 @@ const messageField = field.union('author', {
 const threadField = field.object({
   id: field.string({ required: true }),
   target: targetField,
-  status: field.enum(['open', 'answered'], { required: true }),
-  messages: field.present(field.list(messageField)),
+  status: field.enum(['open', 'answered']),
+  messages: field.list(messageField),
 });
 
 const reviewSchema = toStandardSchema(
-  field.object({ threads: field.present(field.list(threadField)) }),
+  field.object({ threads: field.list(threadField) }),
 );
 
 const replySchema = toStandardSchema(
   field.object({
-    text: field.present(field.string()),
-    changes: field.present(field.list(changeField)),
+    text: field.string(),
+    changes: field.list(changeField),
   }),
 );
 
@@ -68,10 +67,10 @@ const openInputSchema = toStandardSchema(
 
 const messageInputSchema = toStandardSchema(field.object({ text: textField }));
 
-export type ReviewTarget = ValueOf<typeof targetField>;
+export type ReviewTarget = OutputOf<typeof targetField>;
 
 /** Claude が直した1か所。直す前と直したあとの MDX の抜粋 */
-export type ReviewChange = ValueOf<typeof changeField>;
+export type ReviewChange = OutputOf<typeof changeField>;
 
 type OwnerMessage = { author: 'owner'; text: string; createdAt: string };
 
@@ -127,7 +126,7 @@ const isIsoTime = (value: string): boolean =>
   !Number.isNaN(Date.parse(value)) && new Date(value).toISOString() === value;
 
 const readMessage = (
-  message: ValueOf<typeof messageField>,
+  message: OutputOf<typeof messageField>,
   path: Path,
 ): ReviewMessage => {
   if (!isIsoTime(message.createdAt)) {
@@ -142,7 +141,7 @@ const readMessage = (
 };
 
 const readThread = (
-  { id, target, status, messages }: ValueOf<typeof threadField>,
+  { id, target, status, messages }: OutputOf<typeof threadField>,
   index: number,
 ): ReviewThread => {
   const path = ['threads', index, 'messages'];

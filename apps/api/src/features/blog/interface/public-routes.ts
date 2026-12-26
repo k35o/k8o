@@ -11,7 +11,6 @@ import { submitBlogFeedback } from '../application/submit-feedback.ts';
 const slugParamSchema = toStandardSchema(
   field.object({
     slug: field.string({
-      required: true,
       maxLength: 200,
       pattern: BLOG_SLUG_PATTERN,
     }),
@@ -23,9 +22,7 @@ const feedbackSchema = toStandardSchema(
     // 画面が送るのは「良い（1）」と「悪い（2）」だけ
     feedbackId: field.nullable(field.enum([1, 2])),
     // requiredText と同じく、絵文字を 1 字と数えるように正規表現で 500 字に限る
-    comment: field.present(
-      field.string({ pattern: String.raw`[\s\S]{0,500}` }),
-    ),
+    comment: field.string({ pattern: String.raw`[\s\S]{0,500}` }),
   }),
 );
 
