@@ -39,10 +39,8 @@ describe('securityHeaders', () => {
       );
     });
 
-    it('本番は、自分のオリジンのほかに codepen と GA だけを埋め込む', () => {
-      expect(directive(csp, 'frame-src')).toBe(
-        "frame-src 'self' https://codepen.io https://www.googletagmanager.com",
-      );
+    it('本番は、どの URL も iframe に埋め込まない', () => {
+      expect(directive(csp, 'frame-src')).toBe("frame-src 'none'");
     });
 
     it('自分のオリジンのほかに GA のタグと計測と api にだけ接続する', () => {
@@ -85,7 +83,7 @@ describe('securityHeaders', () => {
         "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://vercel.live",
       );
       expect(directive(previewCsp, 'frame-src')).toBe(
-        "frame-src 'self' https://codepen.io https://www.googletagmanager.com https://vercel.live",
+        'frame-src https://vercel.live',
       );
     });
 
@@ -104,9 +102,7 @@ describe('securityHeaders', () => {
 
   describe('エッジケース', () => {
     it('dev は Toolbar が差し込まれないので、vercel.live を許さない', () => {
-      expect(directive(devCsp, 'frame-src')).toBe(
-        "frame-src 'self' https://codepen.io https://www.googletagmanager.com",
-      );
+      expect(directive(devCsp, 'frame-src')).toBe("frame-src 'none'");
     });
 
     it('dev は、Safari が localhost の http まで https に上げないよう、upgrade-insecure-requests を付けない', () => {
