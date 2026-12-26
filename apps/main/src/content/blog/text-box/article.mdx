@@ -7,9 +7,9 @@ featureIds:
   - text-box
 ---
 
-import buttonPadding from './_images/button-padding.avif';
-import negativeMargin from './_images/negative-margin.avif';
-import textBoxEdges from './_images/text-box-edges.avif';
+import buttonPadding from './_images/button-padding.avif?img';
+import negativeMargin from './_images/negative-margin.avif?img';
+import textBoxEdges from './_images/text-box-edges.avif?img';
 
 # text-boxで文字の上下の余白を消して中央にそろえる
 
@@ -24,8 +24,6 @@ import textBoxEdges from './_images/text-box-edges.avif';
 <Image
   src={buttonPadding}
   alt="上下と左右にpadding: 12pxを書いたボタンに2つの余白を塗り、ボーダーから文字までの距離を示した図"
-  width={1920}
-  height={728}
   loading="eager"
 />
 
@@ -83,8 +81,6 @@ button {
 <Image
   src={textBoxEdges}
   alt="ヒラギノ角ゴのHxg永の1行に、フォントが決める位置の線とline-heightで付いた余白の帯を重ねた図"
-  width={1920}
-  height={895}
 />
 
 黄色の帯は`line-height`で付いた余白で、この記事では`line-height`の余白と呼びます。灰色の帯はフォントが文字の上と下に持つ余白で、フォントの余白と呼びます。灰色の帯の上端はフォントのascent、下端はdescentの位置です。図には、線との関係が分かる4つの文字を並べました。
@@ -99,8 +95,6 @@ button {
 <Image
   src={negativeMargin}
   alt="何もしない要素、line-height: 1の要素、負のmarginを書いたヒラギノ角ゴとM PLUS 2の要素を、2行の文章で並べた図"
-  width={1920}
-  height={830}
 />
 
 ヒラギノ角ゴでは、`line-height: 1`にすると`line-height`の余白が消えます。ただ、フォントの余白は残るので、要素の端と破線の間は無くなりません。1行目と2行目の間も詰まります。

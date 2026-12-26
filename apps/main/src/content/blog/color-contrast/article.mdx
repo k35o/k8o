@@ -5,8 +5,8 @@ createdAt: 2024-02-12
 updatedAt: 2026-11-09
 ---
 
-import luminanceVsLightness from './_images/luminance-vs-lightness.avif';
-import powByTwoPointFour from './_images/pow-by-two-point-four.avif';
+import luminanceVsLightness from './_images/luminance-vs-lightness.avif?img';
+import powByTwoPointFour from './_images/pow-by-two-point-four.avif?img';
 
 # コントラスト比の計算式と相対輝度の求め方
 
@@ -48,8 +48,6 @@ sRGBの値は、人間の視覚が明るさを非線形に捉える特性に合�
 <Image
   src={luminanceVsLightness}
   alt="輝度に対しての物理的な明るさと人間が感じる明るさを図示したグラフ"
-  width={1920}
-  height={1223}
 />
 [^2]
 
@@ -58,8 +56,6 @@ sRGBの値は、人間の視覚が明るさを非線形に捉える特性に合�
 <Image
   src={powByTwoPointFour}
   alt="y=xの2.4乗をxの範囲が0から1で表記したグラフ"
-  width={1392}
-  height={1372}
 />
 ただし、$0.04045$以下の暗い色ではべき乗の曲線がほぼ平らになり、値の違いが輝度にほとんど表れません。そのため、この範囲だけは$12.92$で割る直線の式にしています。
 

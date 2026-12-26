@@ -1,9 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { cwd } from 'node:process';
 
-import { imageSizeFromFile } from 'image-size/fromFile';
 import type { Nodes } from 'mdast';
 import { describe, expect, it } from 'vitest';
 
@@ -53,76 +52,21 @@ const attributeValue = (
   return undefined;
 };
 
-type ArticleImage = {
-  src: string | undefined;
-  width: string | undefined;
-  height: string | undefined;
-};
-
-const collectImages = (node: Nodes): ArticleImage[] => {
+const collectImageSources = (node: Nodes): Array<string | undefined> => {
   const children =
     'children' in node
-      ? node.children.flatMap((child) => collectImages(child))
+      ? node.children.flatMap((child) => collectImageSources(child))
       : [];
-  if (
-    (node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement') &&
+  return (node.type === 'mdxJsxFlowElement' ||
+    node.type === 'mdxJsxTextElement') &&
     (node.name === 'Image' || node.name === 'FloatImage')
-  ) {
-    return [
-      {
-        src: attributeValue(node, 'src'),
-        width: attributeValue(node, 'width'),
-        height: attributeValue(node, 'height'),
-      },
-      ...children,
-    ];
-  }
-  return children;
+    ? [attributeValue(node, 'src'), ...children]
+    : children;
 };
 
 const imageSlugs = slugs.filter(
-  (slug) => collectImages(parse(slug)).length > 0,
+  (slug) => collectImageSources(parse(slug)).length > 0,
 );
-
-// 実寸の比から片方の辺を丸めて決めたなら、ずれは丸めの半分に収まる
-const isSameAspectRatio = (
-  width: number,
-  height: number,
-  actual: { width: number; height: number },
-): boolean =>
-  Math.abs(width * actual.height - height * actual.width) <=
-  Math.max(actual.width, actual.height) / 2;
-
-const imageMismatches = async (slug: string): Promise<string[]> => {
-  const imports = defaultImports(slug);
-  const mismatches: string[] = [];
-  for (const image of collectImages(parse(slug))) {
-    const source = image.src === undefined ? undefined : imports.get(image.src);
-    const width = Number(image.width);
-    const height = Number(image.height);
-    if (
-      source === undefined ||
-      !Number.isInteger(width) ||
-      !Number.isInteger(height) ||
-      width <= 0 ||
-      height <= 0
-    ) {
-      mismatches.push(
-        `src=${String(image.src)} width=${String(image.width)} height=${String(image.height)}`,
-      );
-      continue;
-    }
-    const actual = await imageSizeFromFile(
-      join(dirname(blogPath(slug)), source),
-    );
-    if (!isSameAspectRatio(width, height, actual)) {
-      mismatches.push(
-        `${source}: ${String(width)}×${String(height)}（実寸 ${String(actual.width)}×${String(actual.height)}）`,
-      );
-    }
-  }
-  return mismatches;
-};
 
 const linkCardMetadataHrefs = new Set(
   Object.keys(
@@ -177,10 +121,17 @@ describe('src/content/blog の記事', () => {
       ).toStrictEqual([]);
     });
 
+    // MDX の props は型検査が効かず、?img を忘れると幅と高さの無い img を描く
     it.each(imageSlugs)(
-      '%s の Image と FloatImage は、画像の実寸と同じ縦横比の width と height を持つ',
-      async (slug) => {
-        expect(await imageMismatches(slug)).toStrictEqual([]);
+      '%s の Image と FloatImage には、?img を付けて import した画像を渡す',
+      (slug) => {
+        const imports = defaultImports(slug);
+
+        expect(
+          collectImageSources(parse(slug))
+            .map((name) => imports.get(name ?? '') ?? name)
+            .filter((source) => source?.endsWith('?img') !== true),
+        ).toStrictEqual([]);
       },
     );
 

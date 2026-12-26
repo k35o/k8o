@@ -70,6 +70,7 @@
     "msw-storybook-addon": "3.0.3",
     "oxc-transform-react": "catalog:",
     "playwright": "1.66.0",
+    "sharp": "0.35.6",
     "storybook": "catalog:",
     "storybook-addon-determinism": "catalog:",
     "storybook-addon-mock-date": "catalog:",

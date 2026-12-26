@@ -542,6 +542,9 @@ importers:
       playwright:
         specifier: 1.66.0
         version: 1.66.0
+      sharp:
+        specifier: 0.35.6
+        version: 0.35.6(@types/node@26.6.12)
       storybook:
         specifier: 'catalog:'
         version: 11.0.5(@types/react@19.3.4)(react@19.3.1)
