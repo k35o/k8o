@@ -1,0 +1,72 @@
+/* 色は @k8ordo/ui のトークンを参照する。textarea の字を透明にして、同じ位置に色の付いた行を敷く。字の大きさ・行の
+   高さ・余白・折り返しが1つでも違うと、カーソルが字からずれる */
+@layer components {
+  .code-editor {
+    display: grid;
+  }
+
+  .code-editor-input,
+  .code-editor-paint {
+    box-sizing: border-box;
+    grid-area: 1 / 1;
+    inline-size: max-content;
+    min-inline-size: 100%;
+    margin: 0;
+    padding: 0.5rem 1.25rem 1rem;
+    border: 0;
+    font-family: var(--font-family-mono);
+    /* iOS は、16px より小さい入力欄に触れると画面を拡大する */
+    font-size: var(--font-size-md);
+    line-height: 1.75rem;
+    letter-spacing: normal;
+    tab-size: 2;
+    white-space: pre;
+  }
+
+  .code-editor-paint > code {
+    display: block;
+    font: inherit;
+  }
+
+  /* 行の印を置く幅。使う側が入れる。書き換えて印の外れた行にも、入力欄にも同じ幅を空ける */
+  .code-editor-line {
+    padding-inline-start: var(--code-editor-gutter, 0px);
+  }
+
+  /* 敷いた行が描き直されるのを待たず、打った字で欄を広げる。待つと、Chromium は変換中の字や貼り付けた字を追いかけられない。
+     箱の高さまでは格子が伸ばす。min-block-size: 100% と書くと、Safari では字を減らしても欄が縮まない */
+  .code-editor-input {
+    field-sizing: content;
+    padding-inline-start: calc(1.25rem + var(--code-editor-gutter, 0px));
+    overflow: hidden;
+    resize: none;
+    background-color: transparent;
+    color: transparent;
+    caret-color: var(--color-fg-base);
+    outline: none;
+  }
+
+  .code-editor-input::placeholder {
+    color: var(--color-fg-mute);
+  }
+
+  /* 変換中の下線は字の色で引かれることがあり、字が透明なままだと見えない */
+  .code-editor[data-composing] .code-editor-input {
+    color: var(--color-fg-base);
+  }
+
+  .code-editor[data-composing] .code-editor-paint {
+    visibility: hidden;
+  }
+
+  /* 強制カラーの透明な字は、Chromium では色に置き換わって敷いた行と重なり、Firefox では透明のまま残る */
+  @media (forced-colors: active) {
+    .code-editor-input {
+      color: var(--color-system-canvas-text);
+    }
+
+    .code-editor-paint {
+      visibility: hidden;
+    }
+  }
+}
