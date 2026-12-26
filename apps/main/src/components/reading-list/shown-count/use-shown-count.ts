@@ -6,9 +6,6 @@ import {
   useSyncExternalStore,
 } from 'react';
 
-const FIRST_PAINT_COUNT = 20;
-const BATCH_COUNT = 50;
-
 const subscribeNavigation = (onChange: () => void): (() => void) => {
   // navigation.transition は、navigatesuccess と navigateerror を配り終えてから null になる
   const onSettled = (): void => {
@@ -29,20 +26,23 @@ const isTraversing = (): boolean =>
 
 /**
  * 一覧の先頭から描く件数。数百件を一度に描くと、DOM を作るのも並べるのも 1 つの長いタスクになるので、
- * 初めは画面を埋める先頭だけを描き、残りはフレームごとに次の件数を足して、短いタスクに分けて描く。
+ * 初めは画面を埋める先頭の first 件だけを描き、残りはフレームごとに batch 件ずつ足して、短いタスクに分けて描く。
  * 戻る・進むでは、ルーターが描いた直後に前のスクロールの位置へ戻すので、全件を一度に描いて高さをそろえる
  */
-export const useShownCount = (total: number): number => {
+export const useShownCount = (
+  total: number,
+  { first, batch }: { first: number; batch: number },
+): number => {
   const traversing = useSyncExternalStore(subscribeNavigation, isTraversing);
   const [count, setCount] = useState(
-    traversing ? Number.POSITIVE_INFINITY : FIRST_PAINT_COUNT,
+    traversing ? Number.POSITIVE_INFINITY : first,
   );
   const isAllShown = count >= total;
   // transition の更新は、描き終える前に同じ state へ重ねたものとまとめて描かれる。前の分を描き終える前に
   // 次のフレームが来ても 1 回分だけ足すよう、足す前の値を描き終えた件数から取る
   const addBatch = useEffectEvent((): void => {
     startTransition(() => {
-      setCount(count + BATCH_COUNT);
+      setCount(count + batch);
     });
   });
   useEffect(() => {

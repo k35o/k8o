@@ -1,8 +1,9 @@
 import { Router, defineRoutes } from '@k8ordo/router';
 import { useState } from 'react';
 import type { FC, ReactNode } from 'react';
-import { expect, spyOn, waitFor } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 
+import { advanceFrame, holdFrames } from '../../../../.storybook/held-frames';
 import preview from '../../../../.storybook/preview';
 import { mountStoryUrl } from '../../../../.storybook/url-state-story';
 import type { ReadingArticle } from '../reading-list-source/reading-list-source';
@@ -27,38 +28,6 @@ const series = seriesOf(30);
 
 // 先頭の 20 件のあと、50 件ずつ 2 回足して描き終える
 const longSeries = seriesOf(120);
-
-// 一覧はフレームごとに描き足すので、フレームを止めて Story の手で 1 つずつ進める
-let heldFrames = new Map<number, FrameRequestCallback>();
-
-const holdFrames = (): (() => void) => {
-  let lastId = 0;
-  heldFrames = new Map();
-  const request = spyOn(window, 'requestAnimationFrame').mockImplementation(
-    (callback) => {
-      lastId += 1;
-      heldFrames.set(lastId, callback);
-      return lastId;
-    },
-  );
-  const cancel = spyOn(window, 'cancelAnimationFrame').mockImplementation(
-    (id) => {
-      heldFrames.delete(id);
-    },
-  );
-  return () => {
-    request.mockRestore();
-    cancel.mockRestore();
-  };
-};
-
-const advanceFrame = (): void => {
-  const callbacks = [...heldFrames.values()];
-  heldFrames = new Map();
-  for (const callback of callbacks) {
-    callback(performance.now());
-  }
-};
 
 // 描き直しが続くなら、この間に終わる
 const settle = async (): Promise<void> =>

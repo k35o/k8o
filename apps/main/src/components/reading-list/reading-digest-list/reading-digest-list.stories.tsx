@@ -1,5 +1,6 @@
 import { expect, spyOn, waitFor, within } from 'storybook/test';
 
+import { advanceFrame, holdFrames } from '../../../../.storybook/held-frames';
 import preview from '../../../../.storybook/preview';
 import { mountStoryUrl } from '../../../../.storybook/url-state-story';
 import type {
@@ -84,6 +85,16 @@ const days: ReadingDay[] = [
     remainingArticles: [spatial],
   },
 ];
+
+// 2026-11-30 から 1 日ずつさかのぼる 20 日
+const manyDays: ReadingDay[] = Array.from({ length: 20 }, (_, index) => ({
+  date: `2026-11-${String(30 - index)}`,
+  articleCount: 1,
+  overview: null,
+  picks: [],
+  topics: [],
+  remainingArticles: [{ ...spatial, id: 100 + index }],
+}));
 
 const meta = preview.meta({
   title: 'app/reading-list/reading-digest-list',
@@ -230,5 +241,49 @@ export const ScrollsToFragmentDay = meta.story({
     await waitFor(async () => {
       await expect(scrolledTo).toStrictEqual([day]);
     });
+  },
+});
+
+// 初めは先頭の 5 日だけを描き、フレームが来るたびに 10 日ずつ足す
+export const AddsDaysPerFrame = meta.story({
+  args: { days: manyDays },
+  parameters: { vrt: { skip: true } },
+  beforeEach: holdFrames,
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findAllByRole('heading', { level: 3 }),
+    ).toHaveLength(5);
+
+    advanceFrame();
+    await waitFor(async () => {
+      await expect(canvas.getAllByRole('heading', { level: 3 })).toHaveLength(
+        15,
+      );
+    });
+
+    advanceFrame();
+    await waitFor(async () => {
+      await expect(canvas.getAllByRole('heading', { level: 3 })).toHaveLength(
+        20,
+      );
+    });
+    await expect(
+      canvas.getByRole('heading', { name: /11月11日\(水\)/u }),
+    ).toBeInTheDocument();
+  },
+});
+
+// fragment の日が先頭の 5 日より後ろなら、その日と、画面の上端まで送るための続きの 4 日も初めから描く
+export const RendersFragmentDayFirst = meta.story({
+  args: { days: manyDays },
+  parameters: { hash: '#2026-11-21', vrt: { skip: true } },
+  beforeEach: holdFrames,
+  play: async ({ canvas, canvasElement }) => {
+    await expect(
+      await canvas.findAllByRole('heading', { level: 3 }),
+    ).toHaveLength(14);
+    await expect(
+      dayOf(canvasElement, /11月21日\(土\)/u).getBoundingClientRect().top,
+    ).toBeLessThan(window.innerHeight);
   },
 });
