@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cwd } from 'node:process';
 
+import { tokens } from '@k8ordo/ui/tokens';
 import { describe, expect, it } from 'vitest';
 
 import { THEME_COLOR } from './theme-color';
@@ -15,10 +16,20 @@ const tsxFiles = readdirSync(srcDir, {
 
 describe('THEME_COLOR', () => {
   describe('正常系', () => {
-    it('明るいテーマは :root の、暗いテーマは :root color-scheme: dark の bg-surface の色を、CSS の oklch() で返す', () => {
+    it('明るいテーマと暗いテーマの bg-surface のトークンと同じ色である', () => {
+      const [root] = tokens.resolutionOrder[0].sources;
+      const dark = tokens.resolutionOrder.find(
+        (entry) => entry.name === ':root color-scheme: dark',
+      );
+
+      expect(root['color-bg-surface'].$value).toBe('{gray-50}');
+      expect(dark).toHaveProperty(
+        ['contexts', 'on', 0, 'color-bg-surface', '$value'],
+        '{gray-950}',
+      );
       expect(THEME_COLOR).toStrictEqual({
-        light: 'oklch(0.975 0.001 235)',
-        dark: 'oklch(0.18 0.001 235)',
+        light: `oklch(${root['gray-50'].$value.components.join(' ')})`,
+        dark: `oklch(${root['gray-950'].$value.components.join(' ')})`,
       });
     });
 
