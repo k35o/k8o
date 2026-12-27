@@ -24,6 +24,7 @@ import {
   emitBrowserTargetsVersion,
 } from './src/site/browser-targets.ts';
 import { demoAssetsCors } from './src/site/demo-assets.ts';
+import { demoRunnerDev } from './src/site/demo-runner-dev.ts';
 import { restartOnNewDemoScripts } from './src/site/demo-script-restart.ts';
 import {
   blobStore,
@@ -261,6 +262,7 @@ const config: UserConfigFnPromise = async ({ command, isPreview }) => {
       ),
       blogReviewApi,
       demoAssetsCors,
+      demoRunnerDev,
       buildTargets === null
         ? null
         : emitBrowserTargetsVersion(buildTargets.upstreamVersion),

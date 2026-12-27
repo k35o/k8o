@@ -1,5 +1,7 @@
 import { DEMO_TRUSTED_TYPES_POLICY } from '@repo/demo-sandbox/trusted-types';
 
+import { DEMO_RUNNER_URL } from '../shared/demo/demo-runner-url.ts';
+
 export type DeployTarget = 'preview' | 'production';
 
 type SiteEnvironment = 'development' | DeployTarget;
@@ -34,8 +36,11 @@ export const securityHeaders = (
       "font-src 'self'",
       "worker-src 'self' blob:",
       `connect-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://api.k8o.me${isDev ? ' https://api.k8o.localhost:* https://*.api.k8o.localhost:*' : ''}`,
-      // 記事の動く例は srcdoc で描くので、URL を読み込む iframe は無い
-      `frame-src ${toolbarOf(environment).join(' ') || "'none'"}`,
+      // 読者が書き換えた js を動かすページ。dev では、dev のサーバーが配る（demo-runner-dev.ts）
+      [
+        `frame-src ${isDev ? "'self'" : new URL(DEMO_RUNNER_URL).origin}`,
+        ...toolbarOf(environment),
+      ].join(' '),
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
