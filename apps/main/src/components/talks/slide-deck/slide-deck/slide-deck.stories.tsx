@@ -401,6 +401,11 @@ const expectOnlyDeckTakesFocus = async (
   ).toBe(true);
 };
 
+const centerOf = (element: Element): [number, number] => {
+  const { x, y, width, height } = element.getBoundingClientRect();
+  return [x + width / 2, y + height / 2];
+};
+
 export const SiteUnderViewerTakesNoFocus = meta.story({
   parameters: { hash: '#2', vrt: { skip: true } },
   decorators: [inGlobalLayout],
@@ -472,6 +477,28 @@ export const FocusStaysOnNavAtTheEnd = meta.story({
     });
     await expect(next).toHaveAttribute('aria-disabled', 'true');
     await expect(next).toHaveFocus();
+  },
+});
+
+export const PresenterOnNarrowScreen = meta.story({
+  parameters: {
+    query: 'mode=presenter&session=story-session',
+    vrt: { skip: true },
+  },
+  decorators: [inNarrowScreen],
+  play: async ({ canvas }) => {
+    const nextSlide = await canvas.findByRole('heading', {
+      name: 'スライド機能のご紹介',
+    });
+
+    const { width, height } = nextSlide.getBoundingClientRect();
+    await expect(width).toBeGreaterThan(0);
+    await expect(height).toBeGreaterThan(0);
+    await expect(
+      canvas
+        .getByRole('region', { name: '次のスライド' })
+        .contains(document.elementFromPoint(...centerOf(nextSlide))),
+    ).toBe(true);
   },
 });
 
