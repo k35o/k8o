@@ -1,5 +1,4 @@
 import { field } from '@k8ordo/field';
-import { toStandardSchema } from '@k8ordo/field/standard';
 import { Hono } from 'hono';
 
 import { validate } from '../../../shared/http/validate.ts';
@@ -15,11 +14,9 @@ const reportField = field.object({
   body: field.record(field.unknown()),
 });
 
-const reportsSchema = toStandardSchema(field.list(reportField));
-
 export const reportPublicRoutes = new Hono().post(
   '/',
-  validate('json', reportsSchema),
+  validate('json', field.list(reportField)),
   async (c) => {
     await submitReports(c.req.valid('json'));
     return c.body(null, 204);

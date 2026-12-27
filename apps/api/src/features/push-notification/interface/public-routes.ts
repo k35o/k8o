@@ -1,5 +1,5 @@
 import { field } from '@k8ordo/field';
-import { toStandardSchema } from '@k8ordo/field/standard';
+import { parse } from '@k8ordo/field/standard';
 import { Hono } from 'hono';
 import { validator } from 'hono/validator';
 
@@ -16,23 +16,22 @@ import {
 const endpointInput = requiredText(2048);
 const keyInput = requiredText(256);
 
-const subscribeSchema = toStandardSchema(
-  field.object({
-    endpoint: endpointInput,
-    keys: field.object({ p256dh: keyInput, auth: keyInput }),
-  }),
-);
+const subscribeField = field.object({
+  endpoint: endpointInput,
+  keys: field.object({ p256dh: keyInput, auth: keyInput }),
+});
 
-const unsubscribeSchema = toStandardSchema(
-  field.object({ endpoint: endpointInput, auth: keyInput }),
-);
+const unsubscribeField = field.object({
+  endpoint: endpointInput,
+  auth: keyInput,
+});
 
 export const pushSubscriptionPublicRoutes = new Hono()
   .post(
     '/',
     validator('json', async (value, c) => {
-      const parsed = subscribeSchema['~standard'].validate(value);
-      if (parsed.issues !== undefined) {
+      const parsed = parse(subscribeField, value);
+      if (!parsed.success) {
         return c.json({ ok: false, error: 'invalid_request' } as const, 400);
       }
       const rejection = await rejectSubscription(parsed.value);
@@ -46,7 +45,7 @@ export const pushSubscriptionPublicRoutes = new Hono()
       return c.body(null, 204);
     },
   )
-  .delete('/', validate('json', unsubscribeSchema), async (c) => {
+  .delete('/', validate('json', unsubscribeField), async (c) => {
     const { endpoint, auth } = c.req.valid('json');
     await unsubscribe(endpoint, auth);
     return c.body(null, 204);

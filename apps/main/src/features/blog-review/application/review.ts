@@ -1,6 +1,7 @@
 import { field } from '@k8ordo/field';
-import { toStandardSchema } from '@k8ordo/field/standard';
-import type { OutputOf, StandardSchema } from '@k8ordo/field/standard';
+import type { Field } from '@k8ordo/field';
+import { parse } from '@k8ordo/field/standard';
+import type { OutputOf } from '@k8ordo/field/standard';
 
 export const REVIEW_API_PATH = '/__blog-review';
 
@@ -50,22 +51,16 @@ const threadField = field.object({
   messages: field.list(messageField),
 });
 
-const reviewSchema = toStandardSchema(
-  field.object({ threads: field.list(threadField) }),
-);
+const reviewField = field.object({ threads: field.list(threadField) });
 
-const replySchema = toStandardSchema(
-  field.object({
-    text: field.string(),
-    changes: field.list(changeField),
-  }),
-);
+const replyField = field.object({
+  text: field.string(),
+  changes: field.list(changeField),
+});
 
-const openInputSchema = toStandardSchema(
-  field.object({ target: targetField, text: textField }),
-);
+const openInputField = field.object({ target: targetField, text: textField });
 
-const messageInputSchema = toStandardSchema(field.object({ text: textField }));
+const messageInputField = field.object({ text: textField });
 
 export type ReviewTarget = OutputOf<typeof targetField>;
 
@@ -107,12 +102,12 @@ const refuse = (path: Path, reason: string): never => {
   throw new ReviewShapeError(`${JSON.stringify(path)} ${reason}`);
 };
 
-const readShape = <Value>(
-  schema: StandardSchema<unknown, Value>,
+const readShape = <F extends Field>(
+  shapeField: F,
   value: unknown,
-): Value => {
-  const shape = schema['~standard'].validate(value);
-  if (shape.issues === undefined) {
+): OutputOf<F> => {
+  const shape = parse(shapeField, value);
+  if (shape.success) {
     return shape.value;
   }
   throw new ReviewShapeError(
@@ -160,18 +155,18 @@ const readThread = (
 };
 
 export const parseReview = (value: unknown): Review => ({
-  threads: readShape(reviewSchema, value).threads.map(readThread),
+  threads: readShape(reviewField, value).threads.map(readThread),
 });
 
 export const parseMessageInput = (value: unknown): { text: string } =>
-  readShape(messageInputSchema, value);
+  readShape(messageInputField, value);
 
 export const parseOpenInput = (
   value: unknown,
-): { target: ReviewTarget; text: string } => readShape(openInputSchema, value);
+): { target: ReviewTarget; text: string } => readShape(openInputField, value);
 
 export const parseReviewReply = (value: unknown): ReviewReply => {
-  const { text, changes } = readShape(replySchema, value);
+  const { text, changes } = readShape(replyField, value);
   return { ...parseMessageInput({ text: text.trim() }), changes };
 };
 

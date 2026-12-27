@@ -1,5 +1,5 @@
 import { field } from '@k8ordo/field';
-import { toStandardSchema } from '@k8ordo/field/standard';
+import { parse } from '@k8ordo/field/standard';
 import { safeFetch } from '@repo/safe-fetch';
 
 import type { FeedItem } from './feed-source.ts';
@@ -29,17 +29,15 @@ const XSSI_PREFIX = ")]}'\n";
 
 // 応答も位置で並ぶ（題・種類・…・公開日の秒・URL）。位置が変わって別の値を記事に
 // しないよう、使う位置の型を確かめて失敗にする
-const entriesSchema = toStandardSchema(
-  field.list(
-    field.object({
-      title: field.string(),
-      publishedSeconds: field.number(),
-      link: field.string(),
-    }),
-  ),
+const entriesField = field.list(
+  field.object({
+    title: field.string(),
+    publishedSeconds: field.number(),
+    link: field.string(),
+  }),
 );
 
-// 配列でないものは、その位置に値が無いものとして返し、entriesSchema に断らせる
+// 配列でないものは、その位置に値が無いものとして返し、entriesField に断らせる
 const at = (value: unknown, index: number): unknown =>
   Array.isArray(value) ? value[index] : undefined;
 
@@ -69,11 +67,12 @@ export async function fetchDevsiteBlogItems(url: string): Promise<FeedItem[]> {
   }
   const text = await response.text();
   const parsed = text.startsWith(XSSI_PREFIX)
-    ? entriesSchema['~standard'].validate(
+    ? parse(
+        entriesField,
         nameEntries(JSON.parse(text.slice(XSSI_PREFIX.length))),
       )
     : undefined;
-  if (parsed === undefined || parsed.issues !== undefined) {
+  if (parsed === undefined || !parsed.success) {
     throw new Error('ブログの一覧の応答の形が変わった', {
       cause: parsed?.issues,
     });

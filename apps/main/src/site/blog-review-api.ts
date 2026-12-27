@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import { field } from '@k8ordo/field';
-import { toStandardSchema } from '@k8ordo/field/standard';
+import { parse } from '@k8ordo/field/standard';
 import type { Plugin } from 'vite';
 
 import {
@@ -48,9 +48,12 @@ type ReviewRequest = {
 
 type ReviewResponse = { status: number; body: unknown };
 
-const inputOf = <T>(parse: (body: unknown) => T, body: unknown): T | null => {
+const inputOf = <T>(
+  parseInput: (body: unknown) => T,
+  body: unknown,
+): T | null => {
   try {
-    return parse(body);
+    return parseInput(body);
   } catch (error) {
     if (error instanceof ReviewShapeError) {
       return null;
@@ -63,15 +66,13 @@ const SLUG = '([a-z0-9-]+)';
 // field の pattern は v フラグの正規表現なので、文字クラスの - を逃がす
 const THREAD_ID = String.raw`([0-9a-f\-]+)`;
 
-const confirmSchema = toStandardSchema(
-  field.object({
-    threadIds: field.list(field.string({ pattern: THREAD_ID })),
-  }),
-);
+const confirmField = field.object({
+  threadIds: field.list(field.string({ pattern: THREAD_ID })),
+});
 
 const threadIdsOf = (body: unknown): string[] | null => {
-  const parsed = confirmSchema['~standard'].validate(body);
-  return parsed.issues === undefined ? parsed.value.threadIds : null;
+  const parsed = parse(confirmField, body);
+  return parsed.success ? parsed.value.threadIds : null;
 };
 
 const REVIEW_ROUTE = new RegExp(`^/${SLUG}$`, 'u');

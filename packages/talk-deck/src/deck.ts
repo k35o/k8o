@@ -1,5 +1,5 @@
 import { field } from '@k8ordo/field';
-import { toStandardSchema } from '@k8ordo/field/standard';
+import { parse } from '@k8ordo/field/standard';
 import type { OutputOf } from '@k8ordo/field/standard';
 
 const ratioField = field.number({ min: 0, max: 1 });
@@ -50,8 +50,6 @@ const pageField = field.object({
 
 const deckField = field.object({ pages: field.list(pageField, { min: 1 }) });
 
-const deckSchema = toStandardSchema(deckField);
-
 export type PdfLine = OutputOf<typeof lineField>;
 
 export type PdfBlock = OutputOf<typeof blockField>;
@@ -71,8 +69,8 @@ const unwrapGoogleRedirect = (href: string): string => {
 };
 
 export const parsePdfDeck = (value: unknown): PdfDeck => {
-  const deck = deckSchema['~standard'].validate(value);
-  if (deck.issues === undefined) {
+  const deck = parse(deckField, value);
+  if (deck.success) {
     return {
       pages: deck.value.pages.map((page) => ({
         ...page,
