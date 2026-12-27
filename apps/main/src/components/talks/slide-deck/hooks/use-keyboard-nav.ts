@@ -6,6 +6,10 @@ const NEXT_KEYS = new Set(['ArrowRight', 'ArrowDown', 'PageDown', ' ']);
 const PREV_KEYS = new Set(['ArrowLeft', 'ArrowUp', 'PageUp']);
 const FULLSCREEN_KEYS = new Set(['f', 'F']);
 
+// フォーカスのある操作を、Space はブラウザが押す
+const isPressedBySpace = (target: EventTarget | null): boolean =>
+  target instanceof Element && target.closest('button, summary') !== null;
+
 export const useKeyboardNav = ({
   onNext,
   onPrev,
@@ -30,6 +34,7 @@ export const useKeyboardNav = ({
         return;
       }
     }
+    if (event.key === ' ' && isPressedBySpace(target)) return;
     if (NEXT_KEYS.has(event.key)) {
       event.preventDefault();
       onNext();

@@ -1,0 +1,27 @@
+{
+  "name": "@repo/code-editor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "色を付けた元のコードを下に敷いた、コードの入力欄",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/code-editor.tsx",
+      "default": "./src/code-editor.tsx"
+    },
+    "./styles.css": "./styles/code-editor.css"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "@types/react": "catalog:",
+    "vitest": "catalog:"
+  }
+}

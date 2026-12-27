@@ -27,6 +27,7 @@
     "@k8ordo/ui": "catalog:",
     "@repo/api": "workspace:*",
     "@repo/baseline": "workspace:*",
+    "@repo/code-editor": "workspace:*",
     "@repo/code-highlight": "workspace:*",
     "@repo/date": "workspace:*",
     "@repo/demo-sandbox": "workspace:*",

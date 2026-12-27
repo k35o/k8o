@@ -4,21 +4,27 @@ import { MESSAGE, readFrameMessage } from './messages.ts';
 
 describe('readFrameMessage', () => {
   describe('正常系', () => {
-    it('ready と height を読む', () => {
-      expect(readFrameMessage({ type: MESSAGE.ready })).toStrictEqual({
-        type: MESSAGE.ready,
-      });
-      expect(
-        readFrameMessage({ type: MESSAGE.height, height: 56 }),
-      ).toStrictEqual({ type: MESSAGE.height, height: 56 });
+    it.each([
+      { type: MESSAGE.ready },
+      { type: MESSAGE.height, height: 56 },
+      { type: MESSAGE.error, message: 'だめ', line: 3 },
+      { type: MESSAGE.error, message: 'だめ', line: undefined },
+      { type: MESSAGE.blocked, by: 'navigation', what: '/about' },
+    ])('%o を読む', (message) => {
+      expect(readFrameMessage(message)).toStrictEqual(message);
     });
   });
 
   describe('異常系', () => {
-    it('形の違う値は読まない', () => {
-      expect(readFrameMessage(MESSAGE.ready)).toBeUndefined();
-      expect(readFrameMessage(null)).toBeUndefined();
-      expect(readFrameMessage({ type: 'other' })).toBeUndefined();
+    it.each([
+      MESSAGE.ready,
+      null,
+      { type: 'other' },
+      { type: MESSAGE.error, message: 1 },
+      { type: MESSAGE.blocked, by: 'navigation' },
+      { type: MESSAGE.blocked, what: '/about' },
+    ])('形の違う値（%o）は読まない', (message) => {
+      expect(readFrameMessage(message)).toBeUndefined();
     });
 
     it('数でない、負の、有限でない高さは読まない', () => {
@@ -27,6 +33,22 @@ describe('readFrameMessage', () => {
           readFrameMessage({ type: MESSAGE.height, height }),
         ).toBeUndefined();
       }
+    });
+  });
+
+  describe('エッジケース', () => {
+    it('長い行き先は、200字で切る', () => {
+      expect(
+        readFrameMessage({
+          type: MESSAGE.blocked,
+          by: 'navigation',
+          what: 'あ'.repeat(201),
+        }),
+      ).toStrictEqual({
+        type: MESSAGE.blocked,
+        by: 'navigation',
+        what: 'あ'.repeat(200),
+      });
     });
   });
 });

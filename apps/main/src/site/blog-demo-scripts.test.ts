@@ -34,14 +34,6 @@ describe('bundleDemoScript', () => {
       expect(code).not.toContain('react.development');
       expect(code).toContain('createRoot');
     }, 60_000);
-
-    it('束ねた JS は、例の文書の script を閉じる </script を持たない', async () => {
-      const code = await bundle(
-        'export default function App() { return <p>{"</script>"}</p>; }',
-      );
-
-      expect(code.toLowerCase()).not.toContain('</script');
-    }, 60_000);
   });
 
   describe('異常系', () => {

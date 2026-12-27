@@ -58,10 +58,28 @@ export type PdfTextTag = Exclude<PdfBlock['tag'], 'img'>;
 
 export type PdfDeck = OutputOf<typeof deckField>;
 
+// Google スライドが PDF に書くリンクは google.com/url?q=<行き先> の転送を通る。行き先を直に指すようにほどく
+const unwrapGoogleRedirect = (href: string): string => {
+  const { host, pathname, searchParams } = new URL(href);
+  if (host !== 'www.google.com' || pathname !== '/url') return href;
+  const target = URL.parse(searchParams.get('q') ?? '');
+  return target?.protocol === 'https:' || target?.protocol === 'http:'
+    ? target.href
+    : href;
+};
+
 export const parsePdfDeck = (value: unknown): PdfDeck => {
   const deck = parse(deckField, value);
   if (deck.success) {
-    return deck.value;
+    return {
+      pages: deck.value.pages.map((page) => ({
+        ...page,
+        links: page.links.map((link) => ({
+          ...link,
+          href: unwrapGoogleRedirect(link.href),
+        })),
+      })),
+    };
   }
   throw new TypeError(
     `デッキを読めません: ${deck.issues

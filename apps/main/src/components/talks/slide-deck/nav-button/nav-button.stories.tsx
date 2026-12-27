@@ -43,7 +43,7 @@ export const Disabled = meta.story({
   play: async ({ args, canvasElement, userEvent }) => {
     const canvas = within(canvasElement);
     const button = canvas.getByRole('button', { name: '次のスライド' });
-    await expect(button).toBeDisabled();
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
     await userEvent.click(button);
     await expect(args.onAction).not.toHaveBeenCalled();
   },

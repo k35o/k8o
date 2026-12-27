@@ -2,6 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-index-modal);
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: calc(var(--spacing) * 2);
@@ -50,11 +51,16 @@
   display: grid;
   min-height: 0;
   flex: 1;
-  grid-template-columns: repeat(1, minmax(0, 1fr));
-  grid-template-rows: 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, auto) minmax(0, auto) minmax(0, 1fr);
   gap: calc(var(--spacing) * 4);
 
-  @media (width >= 64rem) {
+  @container (width >= 38rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  @container (width >= 62rem) {
     grid-template-columns: 2fr 1fr;
     grid-template-rows: 2fr 1fr;
   }
@@ -70,7 +76,15 @@
 }
 
 .current {
-  @media (width >= 64rem) {
+  aspect-ratio: 16 / 9;
+
+  @container (width >= 38rem) {
+    grid-column: span 2 / span 2;
+    aspect-ratio: auto;
+  }
+
+  @container (width >= 62rem) {
+    grid-column: auto;
     grid-row: span 2 / span 2;
   }
 }
@@ -88,12 +102,10 @@
   overflow: hidden;
 }
 
-/* 次のスライドは枠の高さいっぱいに取らず、見出しのすぐ下に置く */
+/* 次のスライドは枠の高さいっぱいに取らず、見出しのすぐ下に置く。枠が低ければ縮む */
 .nextSlot {
-  @media (width >= 64rem) {
-    flex: none;
-    aspect-ratio: 16 / 9;
-  }
+  flex: initial;
+  aspect-ratio: 16 / 9;
 }
 
 .end {

@@ -8,6 +8,7 @@ import type { Slide } from '@/components/talks/split-slides/split-slides';
 
 import { DeckPresenter } from '../deck-presenter/deck-presenter';
 import { DeckPrint } from '../deck-print/deck-print';
+import { DeckPlaceholder } from '../deck-viewer/deck-placeholder';
 import { DeckViewer } from '../deck-viewer/deck-viewer';
 import { slideDeckState } from './deck-state';
 
@@ -52,9 +53,10 @@ const Deck: FC<Props> = ({ slug, title, slides, qrUrl, bleed = false }) => {
 };
 
 // static mode の HTML は URL の state を既定値で描くので、HTML に描くと発表者のタブで観覧の画面が
-// 一度出る。表示する枚も URL の hash で決まりブラウザでしか分からないので、デッキはブラウザでだけ描く
+// 一度出る。表示する枚も URL の hash で決まりブラウザでしか分からないので、デッキはブラウザでだけ描き、
+// HTML にはどちらの画面でもない、題と戻るリンクだけの枠を置く
 export const SlideDeck: FC<Props> = (props) => (
-  <BrowserOnly>
+  <BrowserOnly fallback={<DeckPlaceholder title={props.title} />}>
     <Deck {...props} />
   </BrowserOnly>
 );
