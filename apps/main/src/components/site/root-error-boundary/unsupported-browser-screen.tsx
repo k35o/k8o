@@ -2,11 +2,9 @@ import { Heading } from '@k8ordo/ui';
 import type { CoreBrowser } from '@repo/baseline/core-browsers';
 import type { FC } from 'react';
 
-import { ChromeIcon } from '@/components/site/brand-icons/chrome-icon';
-import { EdgeIcon } from '@/components/site/brand-icons/edge-icon';
-import { FirefoxIcon } from '@/components/site/brand-icons/firefox-icon';
+import { BrowserLogo } from '@/components/site/brand-icons/browser-logo/browser-logo';
+import type { BrowserName } from '@/components/site/brand-icons/browser-logo/browser-logo';
 import { Logo } from '@/components/site/brand-icons/logo';
-import { SafariIcon } from '@/components/site/brand-icons/safari-icon';
 import { BrowserFamilyList } from '@/components/site/browser-support-status/browser-family-list';
 import { Background } from '@/components/site/global-layout/background/background';
 import {
@@ -19,13 +17,12 @@ import styles from './unsupported-browser-screen.module.css';
 
 const BROWSERS: Array<{
   browser: CoreBrowser;
-  label: string;
-  Icon: typeof ChromeIcon;
+  label: BrowserName;
 }> = [
-  { browser: 'safari', label: 'Safari', Icon: SafariIcon },
-  { browser: 'chrome', label: 'Chrome', Icon: ChromeIcon },
-  { browser: 'edge', label: 'Edge', Icon: EdgeIcon },
-  { browser: 'firefox', label: 'Firefox', Icon: FirefoxIcon },
+  { browser: 'safari', label: 'Safari' },
+  { browser: 'chrome', label: 'Chrome' },
+  { browser: 'edge', label: 'Edge' },
+  { browser: 'firefox', label: 'Firefox' },
 ];
 
 export const UnsupportedBrowserScreen: FC<{
@@ -57,10 +54,10 @@ export const UnsupportedBrowserScreen: FC<{
         </p>
       </header>
       <ul className={styles.browsers}>
-        {BROWSERS.map(({ browser, label, Icon }) => (
+        {BROWSERS.map(({ browser, label }) => (
           <li className={styles.browser} key={browser}>
             <span className={styles.browserIcon}>
-              <Icon size="lg" />
+              <BrowserLogo name={label} size="lg" />
             </span>
             <div>
               <p className={styles.browserName}>{label}</p>
