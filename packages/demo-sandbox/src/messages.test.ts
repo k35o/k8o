@@ -10,6 +10,7 @@ describe('readFrameMessage', () => {
       { type: MESSAGE.error, message: 'だめ', line: 3 },
       { type: MESSAGE.error, message: 'だめ', line: undefined },
       { type: MESSAGE.blocked, by: 'navigation', what: '/about' },
+      { type: MESSAGE.runnerReady },
     ])('%o を読む', (message) => {
       expect(readFrameMessage(message)).toStrictEqual(message);
     });
@@ -37,18 +38,29 @@ describe('readFrameMessage', () => {
   });
 
   describe('エッジケース', () => {
-    it('長い行き先は、200字で切る', () => {
+    it('数でない行は、行の無いエラーとして読む', () => {
       expect(
-        readFrameMessage({
-          type: MESSAGE.blocked,
-          by: 'navigation',
-          what: 'あ'.repeat(201),
-        }),
+        readFrameMessage({ type: MESSAGE.error, message: 'だめ', line: '3' }),
       ).toStrictEqual({
-        type: MESSAGE.blocked,
-        by: 'navigation',
-        what: 'あ'.repeat(200),
+        type: MESSAGE.error,
+        message: 'だめ',
+        line: undefined,
       });
+    });
+
+    it.each([
+      [500, 'あ'.repeat(500)],
+      [501, `${'あ'.repeat(500)}…`],
+    ])('%i字のエラーの文と行き先は、500字までを読む', (length, text) => {
+      const sent = 'あ'.repeat(length);
+
+      expect([
+        readFrameMessage({ type: MESSAGE.error, message: sent }),
+        readFrameMessage({ type: MESSAGE.blocked, by: 'call', what: sent }),
+      ]).toStrictEqual([
+        { type: MESSAGE.error, message: text, line: undefined },
+        { type: MESSAGE.blocked, by: 'call', what: text },
+      ]);
     });
   });
 });

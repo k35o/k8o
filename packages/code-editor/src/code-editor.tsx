@@ -42,6 +42,8 @@ type Props = {
   original: readonly CodeLine[];
   isReadOnly: boolean;
   onChange: (code: string) => void;
+  // ⌘/Ctrl + Enter を押したとき
+  onSubmit: () => void;
 };
 
 // 高さは、囲む箱（display: grid）いっぱいに伸びる。字の無い所を押しても入力できるように、箱の高さは使う側が決める。
@@ -53,6 +55,7 @@ export const CodeEditor: FC<Props> = ({
   original,
   isReadOnly,
   onChange,
+  onSubmit,
 }) => {
   const [isComposing, setIsComposing] = useState(false);
   return (
@@ -74,6 +77,17 @@ export const CodeEditor: FC<Props> = ({
           setIsComposing(/\P{ASCII}/u.test(event.data));
         }}
         onInput={keepIndent}
+        onKeyDown={(event) => {
+          if (
+            event.key !== 'Enter' ||
+            !(event.metaKey || event.ctrlKey) ||
+            event.nativeEvent.isComposing
+          ) {
+            return;
+          }
+          event.preventDefault();
+          onSubmit();
+        }}
         onSelect={revealCaret}
         placeholder={placeholder}
         readOnly={isReadOnly}

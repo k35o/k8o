@@ -39,6 +39,23 @@ describe('toLiveDemoEvent', () => {
   });
 
   describe('異常系', () => {
+    it('読めない js は、js の中の行のまま知らせる', () => {
+      expect(
+        toLiveDemoEvent({ type: 'unreadable', message: 'だめ', line: 2 }, run),
+      ).toStrictEqual({ type: 'unreadable', message: 'だめ', line: 2 });
+    });
+
+    it.each(['unreachable', 'stuck'] as const)(
+      '動かせなかったとき（%s）は、固まったプロセスが消える10秒より長く待つように知らせる',
+      (reason) => {
+        expect(toLiveDemoEvent({ type: 'failed', reason }, run)).toStrictEqual({
+          type: 'failed',
+          reason,
+          retryAfterMs: 11_000,
+        });
+      },
+    );
+
     it.each([undefined, 3, 10])(
       'js の行ではないエラー（%s）には、行を付けない',
       (line) => {
@@ -52,15 +69,28 @@ describe('toLiveDemoEvent', () => {
   });
 
   describe('エッジケース', () => {
-    it('準備ができた合図・高さ・ResizeObserver の繰り越しは、見せる知らせにしない', () => {
+    it('Firefox の例外の文から、js の URL と、その後ろを落とす', () => {
+      const text =
+        '[Exception... "Blocked."  nsresult: "0x805e0006 (NS_ERROR_CONTENT_BLOCKED)"';
+
+      expect(
+        error(
+          `${text}  location: "JS frame :: data:text/javascript,a%20 :: a :: line 1"  data: no]`,
+          11,
+        ),
+      ).toStrictEqual({ type: 'error', message: `${text}]`, line: 1 });
+    });
+
+    it('準備・高さ・エラーとしても届く WebAssembly の違反・ResizeObserver の繰り越しは、知らせにしない', () => {
       expect([
         toLiveDemoEvent({ type: MESSAGE.ready }, run),
         toLiveDemoEvent({ type: MESSAGE.height, height: 56 }, run),
+        blocked('script-src', 'wasm-eval'),
         error(
           'ResizeObserver loop completed with undelivered notifications.',
           0,
         ),
-      ]).toStrictEqual([undefined, undefined, undefined]);
+      ]).toStrictEqual([undefined, undefined, undefined, undefined]);
     });
   });
 });

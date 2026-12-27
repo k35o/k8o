@@ -1,12 +1,14 @@
 'use client';
 
 import { useColorScheme } from '@k8ordo/color-scheme';
+import { useAppState } from '@k8ordo/state';
 import { Button, CopyButton } from '@k8ordo/ui';
 import { CodeEditor } from '@repo/code-editor';
 import type { CodeLine } from '@repo/code-editor';
 import { LiveDemo } from '@repo/demo-sandbox/live-demo';
 import type { LiveDemoEvent } from '@repo/demo-sandbox/live-demo';
 import { prepareRun } from '@repo/demo-sandbox/run';
+import type { Run } from '@repo/demo-sandbox/run';
 import type { DemoSource } from '@repo/demo-sandbox/source';
 import { useEffect, useEffectEvent, useState } from 'react';
 import type { FC, ReactNode } from 'react';
@@ -15,8 +17,13 @@ import { CodeGroup } from '@/components/site/code-block/code-group';
 import { cn } from '@/shared/class-name/cn';
 
 import { ResultToolbar } from './demo-result';
-import { describeProblem } from './describe-live-demo';
-import { isWritten } from './is-written';
+import {
+  describeProblem,
+  describeUnreadable,
+  FAILURE_TEXT,
+} from './describe-live-demo';
+import { findUrls } from './find-urls';
+import { runnerState } from './runner-state';
 
 import '@repo/code-editor/styles.css';
 import viewStyles from './code-demo-view.module.css';
@@ -33,13 +40,6 @@ export type PaintedCode = {
   selected: string | undefined;
 };
 
-type Problem = {
-  // 止めた読み込みの行き先。ほかの知らせと、行き先の分からないものは空
-  resource: string;
-  // 届いたときの css
-  css: string;
-};
-
 export type DemoEditorProps = {
   name: string;
   allow?: string | undefined;
@@ -50,7 +50,8 @@ export type DemoEditorProps = {
   draft: DemoSource;
   onDraftChange: (draft: DemoSource) => void;
   painted: ReadonlyMap<string | undefined, PaintedCode>;
-  icons: Record<'replay' | 'reset', ReactNode>;
+  runnerUrl: string;
+  icons: Record<'replay' | 'reset' | 'run', ReactNode>;
 };
 
 export const DemoEditor: FC<DemoEditorProps> = ({
@@ -61,32 +62,55 @@ export const DemoEditor: FC<DemoEditorProps> = ({
   draft,
   onDraftChange,
   painted,
+  runnerUrl,
   icons,
 }) => {
   const [{ scheme }] = useColorScheme();
-  const [run, setRun] = useState(() => prepareRun(demoDocument, draft));
-  // 画面に出す文ごとに持つ
-  const [problems, setProblems] = useState<ReadonlyMap<string, Problem>>(
+  const [{ isResting }, updateRunner] = useAppState(runnerState);
+  // 書き換えた js は、押すまで動かさない。広げ直したときも、記事の js から始める
+  const [run, setRun] = useState(() =>
+    prepareRun(demoDocument, { ...draft, js: original.js }),
+  );
+  // 画面に出す文ごとに、止めたものの行き先を持つ。エラーでは空
+  const [problems, setProblems] = useState<ReadonlyMap<string, string>>(
     () => new Map(),
   );
+  // run を作ってから css に書いた URL。消したものも持つ
+  const [cssUrls, setCssUrls] = useState<ReadonlySet<string>>(() =>
+    findUrls(draft.css),
+  );
+  // 書き換えた js が動いていない理由
+  const [notice, setNotice] = useState(
+    draft.js === original.js
+      ? ''
+      : '今の結果は、書き換えた JS を使っていません。js の欄の「実行」を押すと動かします。',
+  );
+  // 権限を渡す例の js は、書き換えて動かすと権限を失い、例が成り立たない
+  const canRun = allow === undefined;
 
   const start = (source: DemoSource): void => {
     setProblems(new Map());
+    setCssUrls(findUrls(source.css));
     setRun(prepareRun(demoDocument, source));
   };
 
-  // css は例を読み直さずに差し替わるので、前の css のときに届いて、もう書いていない読み込みの知らせだけを落とす
-  const dropStale = (all: ReadonlyMap<string, Problem>): Map<string, Problem> =>
-    new Map(
-      [...all].filter(
-        ([, { resource, css }]) =>
-          resource === '' || css === draft.css || isWritten(resource, draft),
-      ),
+  const execute = (): void => {
+    if (isResting) return;
+    setNotice('');
+    start(draft);
+  };
+
+  // css は例を読み直さずに差し替わるので、css から消した行き先の知らせだけを落とす。ほかの知らせは、落とすと届き直さない
+  const dropStale = (all: ReadonlyMap<string, string>): Map<string, string> => {
+    const written = findUrls(run.html, draft.css, run.js);
+    return new Map(
+      [...all].filter(([, what]) => !cssUrls.has(what) || written.has(what)),
     );
+  };
 
   const settle = useEffectEvent((): void => {
     if (run.html === draft.html) setProblems(dropStale);
-    else start(draft);
+    else start({ ...draft, js: run.js });
   });
   // html は例を最初から動かし直すので、打ち終えるまで待つ。css から消えた読み込みの知らせも、打つたびに落とすと
   // 次の知らせが届くまで一覧が縮み、結果の枠の高さが揺れるので、次が届くか、打ち終えるまで残す
@@ -99,19 +123,31 @@ export const DemoEditor: FC<DemoEditorProps> = ({
     };
   }, [draft.html, draft.css]);
 
-  const handle = (event: LiveDemoEvent): void => {
-    const resource =
-      event.type === 'blocked' && event.kind === 'resource' ? event.what : '';
-    setProblems((all) =>
-      dropStale(all).set(describeProblem(event), { resource, css: draft.css }),
-    );
+  const handle = (event: LiveDemoEvent, shown: Run | undefined): void => {
+    if (event.type === 'failed') {
+      setNotice(FAILURE_TEXT[event.reason]);
+      start({ ...draft, js: original.js });
+      updateRunner({ isResting: true });
+      setTimeout(() => {
+        updateRunner({ isResting: false });
+      }, event.retryAfterMs);
+      return;
+    }
+    if (event.type === 'unreadable') {
+      // 見えている run にそのまま戻す。作り直すと、例が最初から動き直す
+      if (shown?.html === draft.html) setRun(shown);
+      else start({ ...draft, js: shown?.js ?? original.js });
+      setNotice(describeUnreadable(event));
+      return;
+    }
+    const text = describeProblem(event, run.js === draft.js);
+    const what = event.type === 'blocked' ? event.what : '';
+    setProblems((all) => dropStale(new Map(all).set(text, what)));
   };
 
   // 記事に描いた順に並べ、記事に無い言語は後ろに足す
   const order = [...painted.keys(), ...LANGS];
-  const langs = LANGS.filter(
-    (lang) => lang !== 'js' || original.js !== '',
-  ).toSorted((a, b) => order.indexOf(a) - order.indexOf(b));
+  const langs = LANGS.toSorted((a, b) => order.indexOf(a) - order.indexOf(b));
 
   return (
     <div className={cn(viewStyles.detail, styles.panes)}>
@@ -125,6 +161,7 @@ export const DemoEditor: FC<DemoEditorProps> = ({
         <CodeGroup>
           {langs.map((lang) => {
             const code = painted.get(lang);
+            const isReadOnly = lang === 'js' && !canRun;
             return (
               <div
                 className={cn('code-annotate-block', styles.block)}
@@ -134,6 +171,20 @@ export const DemoEditor: FC<DemoEditorProps> = ({
                 key={lang}
               >
                 <div className={styles.tools}>
+                  {lang === 'js' && canRun && (
+                    <Button
+                      aria-disabled={isResting}
+                      color="primary"
+                      onClick={execute}
+                      size="sm"
+                      startIcon={icons.run}
+                    >
+                      実行
+                      <span className={styles.shortcut}>
+                        （⌘/Ctrl + Enter）
+                      </span>
+                    </Button>
+                  )}
                   <CopyButton
                     iconOnly
                     label="コードをコピー"
@@ -145,11 +196,21 @@ export const DemoEditor: FC<DemoEditorProps> = ({
                   <div className={styles.editor}>
                     <CodeEditor
                       code={draft[lang]}
-                      isReadOnly={lang === 'js'}
+                      isReadOnly={isReadOnly}
                       label={`${lang} のコード`}
                       onChange={(text) => {
+                        if (lang === 'css') {
+                          setCssUrls((all) => all.union(findUrls(text)));
+                        }
+                        if (
+                          lang === 'js' &&
+                          (text === original.js || text === run.js)
+                        ) {
+                          setNotice('');
+                        }
                         onDraftChange({ ...draft, [lang]: text });
                       }}
+                      onSubmit={execute}
                       original={code?.lines ?? []}
                       placeholder={`ここに ${lang} を書けます`}
                     />
@@ -165,12 +226,14 @@ export const DemoEditor: FC<DemoEditorProps> = ({
           actions={
             // 押したボタンを disabled にするとフォーカスが落ちるので、aria-disabled で押せなくする
             <Button
-              aria-disabled={LANGS.every(
-                (lang) => draft[lang] === original[lang],
-              )}
+              aria-disabled={
+                run.js === original.js &&
+                LANGS.every((lang) => draft[lang] === original[lang])
+              }
               color="base"
               onClick={() => {
                 onDraftChange(original);
+                setNotice('');
                 start(original);
               }}
               size="sm"
@@ -181,10 +244,20 @@ export const DemoEditor: FC<DemoEditorProps> = ({
             </Button>
           }
           onReplay={() => {
-            start(draft);
+            start({ ...draft, js: run.js });
           }}
           replayIcon={icons.replay}
         />
+        {/* 読み上げは、先に置いてあった領域の中身が変わったときに起きる。1つにまとめると、待ちが終わったときに、
+            上の案内がもう一度読まれる */}
+        <div role="status">
+          {notice !== '' && <p className={styles.notice}>{notice}</p>}
+        </div>
+        <div role="status">
+          {isResting && canRun && (
+            <p className={styles.notice}>10秒ほど待つと、また実行できます。</p>
+          )}
+        </div>
         <LiveDemo
           className={styles.stage}
           colorScheme={scheme}
@@ -192,9 +265,9 @@ export const DemoEditor: FC<DemoEditorProps> = ({
           onEvent={handle}
           permissions={allow}
           run={run}
+          runnerUrl={runnerUrl}
           title={`${name} の結果`}
         />
-        {/* 読み上げは、先に置いてあった領域の中身が変わったときに起きる */}
         <div
           aria-label="書き換えたコードのエラー"
           className={styles.log}

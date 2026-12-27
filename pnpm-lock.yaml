@@ -669,6 +669,9 @@ importers:
 
   packages/demo-sandbox:
     dependencies:
+      acorn:
+        specifier: 8.19.2
+        version: 8.19.2
       react:
         specifier: 'catalog:'
         version: 19.3.1

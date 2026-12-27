@@ -3,8 +3,9 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { cwd } from 'node:process';
 
+import { prepareRun } from '@repo/demo-sandbox/run';
 import { readDemoSource } from '@repo/demo-sandbox/source';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { buildDemoDocument } from './demo-document';
 import { readDemos } from './demos';
@@ -38,6 +39,10 @@ const articleDemos = readdirSync(join(cwd(), 'src/content/blog'))
       ({ name, html, css, js }) => ({ slug, name, html, css, js }),
     ),
   );
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('buildDemoDocument', () => {
   describe('正常系', () => {
@@ -82,5 +87,25 @@ describe('buildDemoDocument', () => {
         }
       },
     );
+
+    it('記事のどの例の js も、書き換えると実行できる（終わらない処理を止める acorn が読める構文で書く）', async () => {
+      vi.stubGlobal('location', { origin: 'https://k8o.me' });
+
+      const results = await Promise.all(
+        articleDemos.map(async ({ slug, name, html, css, js }) => {
+          const source = { html, css, js };
+          const run = prepareRun(buildDemoDocument({ name, ...source }), {
+            ...source,
+            js: `${js}\n`,
+          });
+          return { slug, name, document: await run.document };
+        }),
+      );
+
+      expect(results.length).toBeGreaterThan(100);
+      expect(
+        results.filter(({ document }) => typeof document !== 'string'),
+      ).toStrictEqual([]);
+    });
   });
 });

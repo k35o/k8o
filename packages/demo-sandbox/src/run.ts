@@ -1,31 +1,103 @@
+import { READY_SCRIPT, RUNNER_DEMO_SCRIPT } from './bridge.ts';
 import {
-  BETWEEN_CSS_AND_JS,
   joinDocument,
+  ORIGIN_PLACEHOLDER,
   splitDocument,
 } from './document-parts.ts';
-import type { DemoSource } from './document-parts.ts';
+import type { DemoSource, DocumentParts } from './document-parts.ts';
+
+// 見張りを入れられなかった js。どこでも動かさない
+export type UnreadableJs = { message: string; line: number | undefined };
+
+// 実行ページへ送る文書。見張りのファイルを読めなければ（公開し直したあとの古いタブなど）undefined
+export type RunnerDocument = Promise<string | UnreadableJs | undefined>;
 
 // 1回ぶんの実行。同じコードで動かし直すときも、新しく作る
 export type Run = {
   id: string;
   html: string;
-  document: string;
-  // 文書の中で js の1行目より前にある行の数
+  js: string;
+  // 文書の中で js の1行目より前にある行の数。js を別に読ませる実行ページでは0
   scriptLine: number;
+} & (
+  | { place: 'srcdoc'; document: string }
+  | { place: 'runner'; document: RunnerDocument }
+);
+
+// srcdoc と同じく html に書いた script を動かさないように、橋渡しと js の script にだけ nonce を付ける。
+// js は文書に直に書かず、data: の URL から読ませる。直に書くと、Safari が、イベントやタイマーの中で起きたエラーの文と行を伏せる。
+// ready を送る橋渡しより先に動かし、固まった js からは ready が届かないようにする。js の頭でも ready を送るのは、js が最初の
+// 処理でページを移ろうとすると、Chromium がそのあとの橋渡しを動かさないため
+const forRunner = (parts: DocumentParts, js: string): DocumentParts => {
+  const nonce = crypto.randomUUID();
+  const mark = (text: string): string =>
+    text.replaceAll('<script', `<script nonce="${nonce}"`);
+  const url = `data:text/javascript;charset=utf-8,${encodeURIComponent(READY_SCRIPT + js.toWellFormed())}`;
+  return {
+    ...parts,
+    beforeCss: mark(
+      parts.beforeCss
+        .replace("script-src 'unsafe-inline'", `script-src 'nonce-${nonce}'`)
+        .replace(
+          '<script>',
+          `<script>\n${RUNNER_DEMO_SCRIPT}\n</script>\n<script>`,
+        )
+        .replace(
+          '<script type="module">',
+          `<script type="module" src="${url}"></script>\n<script type="module">`,
+        ),
+    ),
+    beforeJs: mark(parts.beforeJs),
+    js: '',
+  };
 };
 
-// 書き換えた html と css を、buildDemoDocument が書いた文書に入れる。js は、埋め込む側の CSP がハッシュで許した
-// 字のまま動かす
-export const prepareRun = (
-  document: string,
-  { html, css }: Pick<DemoSource, 'html' | 'css'>,
-): Run => {
-  const parts = splitDocument(document);
+// acorn の構文エラーは、文の終わりに「(行:桁)」を付ける。入れ子が深すぎる js では、行の無いスタックのあふれになる
+const SYNTAX_ERROR = /^(?<message>.*) \((?<line>\d+):\d+\)$/su;
+
+const limitTime = async (
+  js: string,
+): Promise<string | UnreadableJs | undefined> => {
+  const loaded = await import('./time-limit.ts').catch(() => undefined);
+  if (loaded === undefined) return undefined;
+  try {
+    return loaded.addTimeLimit(js);
+  } catch (error) {
+    const text = String(error);
+    const { message = text, line } = SYNTAX_ERROR.exec(text)?.groups ?? {};
+    return { message, line: line === undefined ? undefined : Number(line) };
+  }
+};
+
+const buildRunnerDocument = async (parts: DocumentParts): RunnerDocument => {
+  const js = await limitTime(parts.js);
+  return typeof js === 'string'
+    ? joinDocument(forRunner(parts, js)).replaceAll(
+        ORIGIN_PLACEHOLDER,
+        location.origin,
+      )
+    : js;
+};
+
+// document は buildDemoDocument が書いた文書。js が元のままなら、埋め込む側の CSP がハッシュで許した字のまま srcdoc で
+// 動かす。書き換えた js は、1秒たっても終わらない処理を止める見張りを入れて、実行ページで動かす
+export const prepareRun = (document: string, source: DemoSource): Run => {
+  const original = splitDocument(document);
+  const parts = { ...original, ...source };
+  const { html, css, js } = source;
+  const run = { id: crypto.randomUUID(), html, js };
+  if (js !== original.js) {
+    return {
+      ...run,
+      scriptLine: 0,
+      place: 'runner',
+      document: buildRunnerDocument(parts),
+    };
+  }
   return {
-    id: crypto.randomUUID(),
-    html,
-    document: joinDocument({ ...parts, html, css }),
-    scriptLine:
-      (parts.beforeCss + css + BETWEEN_CSS_AND_JS).split('\n').length - 1,
+    ...run,
+    scriptLine: (parts.beforeCss + css + parts.beforeJs).split('\n').length - 1,
+    place: 'srcdoc',
+    document: joinDocument(parts),
   };
 };

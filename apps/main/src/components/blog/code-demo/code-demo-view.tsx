@@ -20,6 +20,7 @@ type Props = {
   src: string;
   // コードブロックのメタの allow に書いた、例に渡す権限
   allow?: string | undefined;
+  runnerUrl: string;
   icons: DemoEditorProps['icons'] & Record<'close' | 'expand', ReactNode>;
   children?: ReactNode;
 };
@@ -63,6 +64,7 @@ export const CodeDemoView: FC<Props> = ({
   name,
   src,
   allow,
+  runnerUrl,
   icons,
   children,
 }) => {
@@ -175,7 +177,9 @@ export const CodeDemoView: FC<Props> = ({
             <div className={styles.detailBar}>
               {editor !== undefined && (
                 <p className={styles.hint}>
-                  html と css を書き換えて試せます。
+                  {allow === undefined
+                    ? 'コードを書き換えて試せます。'
+                    : 'html と css を書き換えて試せます。'}
                   <span className={styles.hintDetail}>
                     書き換えは、このページを開いているあいだだけ残ります。
                   </span>
@@ -219,6 +223,7 @@ export const CodeDemoView: FC<Props> = ({
                   onDraftChange={setDraft}
                   original={editor.original}
                   painted={editor.painted}
+                  runnerUrl={runnerUrl}
                 />
               ))}
           </Dialog>
