@@ -22,10 +22,9 @@ const meta = preview.meta({
 
 export const Primary = meta.story();
 
-// Tab の最初の止まり先がスキップリンクで、押すと main へ移り、次の Tab が main の中から始まる。
-// 字はフォーカスしているあいだだけ描き、名前は描かないあいだも同じ字から出る
+// Tab の最初の止まり先がスキップリンクで、行き先は main。押したあとの Tab が main の中から始まるのは
+// ブラウザの働きで、userEvent.tab() はそれをまねないので、ここでは見ない。字はフォーカスしているあいだだけ描き、名前は描かないあいだも同じ字から出る
 export const SkipLink = meta.story({
-  args: { children: <button type="button">本文のボタン</button> },
   parameters: { vrt: { skip: true } },
   play: async ({ canvas, userEvent }) => {
     const skipLink = canvas.getByRole('link', { name: '本文へ移動' });
@@ -40,14 +39,21 @@ export const SkipLink = meta.story({
     await expect(skipLink.getBoundingClientRect().width).toBeGreaterThan(1);
 
     await userEvent.keyboard('{Enter}');
-    await expect(canvas.getByRole('main')).toHaveFocus();
+    await expect(document.querySelector(':target')).toBe(
+      canvas.getByRole('main'),
+    );
     await expect(label).not.toBeVisible();
     await expect(skipLink.getBoundingClientRect().width).toBe(1);
+  },
+});
 
-    await userEvent.tab();
-    await expect(
-      canvas.getByRole('button', { name: '本文のボタン' }),
-    ).toHaveFocus();
+// main がフォーカスを受けると、本文を押したあとの Tab が、押した所ではなく本文の先頭へ戻る
+export const ClickingBodyKeepsTabOrder = meta.story({
+  args: { children: <p>ページの本文</p> },
+  parameters: { vrt: { skip: true } },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByText('ページの本文'));
+    await expect(canvas.getByRole('main')).not.toHaveFocus();
   },
 });
 
