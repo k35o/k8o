@@ -13,6 +13,14 @@
       "types": "./src/document.ts",
       "default": "./src/document.ts"
     },
+    "./live-demo": {
+      "types": "./src/live-demo.tsx",
+      "default": "./src/live-demo.tsx"
+    },
+    "./run": {
+      "types": "./src/run.ts",
+      "default": "./src/run.ts"
+    },
     "./source": {
       "types": "./src/source.ts",
       "default": "./src/source.ts"

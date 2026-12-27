@@ -8,14 +8,39 @@ import type { FC, ReactNode, Ref } from 'react';
 
 import styles from './demo-result.module.css';
 
-type Props = {
-  name: string;
-  allow?: string | undefined;
-  demoDocument?: string | undefined;
+type ToolbarProps = {
   replayIcon: ReactNode;
   onReplay: () => void;
   // やり直すの前に並べるボタン
   actions?: ReactNode;
+};
+
+export const ResultToolbar: FC<ToolbarProps> = ({
+  replayIcon,
+  onReplay,
+  actions,
+}) => (
+  <div className={styles.toolbar}>
+    <span className={styles.label}>結果</span>
+    <div className={styles.actions}>
+      {actions}
+      <Button
+        color="base"
+        onClick={onReplay}
+        size="sm"
+        startIcon={replayIcon}
+        variant="skeleton"
+      >
+        やり直す
+      </Button>
+    </div>
+  </div>
+);
+
+type Props = ToolbarProps & {
+  name: string;
+  allow?: string | undefined;
+  demoDocument?: string | undefined;
   ref?: Ref<HTMLDivElement>;
 };
 
@@ -33,24 +58,14 @@ export const DemoResult: FC<Props> = ({
 
   return (
     <div className={styles.root} ref={ref}>
-      <div className={styles.toolbar}>
-        <span className={styles.label}>結果</span>
-        <div className={styles.actions}>
-          {actions}
-          <Button
-            color="base"
-            onClick={() => {
-              setRunCount((count) => count + 1);
-              onReplay();
-            }}
-            size="sm"
-            startIcon={replayIcon}
-            variant="skeleton"
-          >
-            やり直す
-          </Button>
-        </div>
-      </div>
+      <ResultToolbar
+        actions={actions}
+        onReplay={() => {
+          setRunCount((count) => count + 1);
+          onReplay();
+        }}
+        replayIcon={replayIcon}
+      />
       <DemoFrame
         attempt={runCount}
         className={styles.preview}

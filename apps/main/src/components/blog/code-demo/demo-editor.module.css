@@ -1,0 +1,82 @@
+@media (width < 64rem) {
+  .panes {
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.scroller {
+  container-type: size;
+
+  &:has(textarea:focus-visible) {
+    outline: 2px solid var(--color-border-info);
+  }
+}
+
+/* タブの帯の下から下の角丸の手前までに広げ、縦にも横にもこの中で動かす。縦だけを外の欄で動かすと、横のスクロール
+   バーがコードの最後の行の下にしか出ない */
+.editor {
+  display: grid;
+  block-size: calc(100cqb - var(--spacing) * 12);
+  overflow: auto;
+
+  /* 長い行のあとで改行したときに、ほかの行の頭が左に隠れたままにならない幅 */
+  scroll-padding-inline: calc(var(--spacing) * 16);
+
+  /* iPhone の Safari は、キーボードを出しているあいだ、縮めたアドレスを欄の下の端に重ねる。打っている行を、隠れない
+     高さまで上げる */
+  @media (pointer: coarse) {
+    scroll-padding-block-end: calc(var(--spacing) * 4);
+  }
+}
+
+.block {
+  /* 注釈の付いた行（@repo/code-highlight）と同じ幅を、入力欄の行の頭にも空ける */
+  --code-editor-gutter: var(--code-annotate-gutter, 0px);
+}
+
+/* better-css-modules-disable-next-line pure/global -- annotate.css の @scope の余白は、同じ詳細度なら外の規則に勝つ */
+.block:global(.code-annotate-block) {
+  margin-block: 0;
+}
+
+/* コピーのボタンは、タブの帯の上に重ねる */
+.tools {
+  position: relative;
+  z-index: var(--z-index-raised);
+  display: flex;
+  float: inline-end;
+  margin-block-start: calc(var(--spacing) * -8.5);
+  margin-inline-end: calc(var(--spacing) * 2);
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--spacing) * 2);
+}
+
+/* 低い画面でエラーが出ても例を潰さず、結果の欄ごと縦に動かす */
+.stage {
+  flex: 1;
+  min-block-size: calc(var(--spacing) * 20);
+  margin-block-start: calc(var(--spacing) * 2);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-base);
+}
+
+.log {
+  flex-shrink: 0;
+  max-block-size: 40%;
+  overflow: auto;
+}
+
+.problems {
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  color: var(--color-fg-error);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-md);
+}

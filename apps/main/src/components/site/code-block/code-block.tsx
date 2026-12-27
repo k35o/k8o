@@ -1,6 +1,7 @@
 'use client';
 
 import { CopyButton } from '@k8ordo/ui';
+import { readLines } from '@repo/code-highlight/lines';
 import { useRef } from 'react';
 import type { ComponentProps, FC } from 'react';
 
@@ -25,12 +26,9 @@ export const CodeBlock: FC<Props> = ({
   const readCode = (): string => {
     const code = preRef.current?.querySelector('code');
     if (!code) return '';
-    // 注釈のコールアウト行はコピー対象から除外する
-    const lines = code.querySelectorAll(
-      '.line:not(.code-annotate-callout-line)',
-    );
+    const lines = readLines(code);
     return lines.length > 0
-      ? Array.from(lines, (line) => line.textContent).join('\n')
+      ? lines.map(({ text }) => text).join('\n')
       : code.textContent;
   };
 
@@ -53,6 +51,7 @@ export const CodeBlock: FC<Props> = ({
         {...rest}
         // writing-h はデザインシステムのグローバルクラス。縦書きの中でもコードは横書きに固定する
         className={cn('writing-h', styles.root, className)}
+        data-lang={lang}
         ref={preRef}
       >
         {children}

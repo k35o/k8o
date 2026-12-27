@@ -28,6 +28,8 @@ type Props = {
   title: string;
   permissions?: string | undefined;
   colorScheme: ColorScheme;
+  // 書き換えた css。渡すと、文書を読み直さずに差し替える
+  css?: string | undefined;
   onEvent: (event: FrameMessage) => void;
   className?: string | undefined;
   style?: CSSProperties | undefined;
@@ -35,16 +37,17 @@ type Props = {
 
 const useConnection = ({
   colorScheme,
+  css,
   onEvent,
 }: Pick<
   Props,
-  'colorScheme' | 'onEvent'
+  'colorScheme' | 'css' | 'onEvent'
 >): RefObject<HTMLIFrameElement | null> => {
   const frame = useRef<HTMLIFrameElement>(null);
   const connection = useRef<Connection>(null);
 
-  const sendColorScheme = useEffectEvent((): void => {
-    connection.current?.sendColorScheme(colorScheme);
+  const sendLatest = useEffectEvent((): void => {
+    connection.current?.send({ colorScheme, css });
   });
   const notify = useEffectEvent(onEvent);
 
@@ -52,7 +55,7 @@ const useConnection = ({
   useLayoutEffect(() => {
     if (frame.current === null) return undefined;
     const connected = connectFrame(frame.current, (event) => {
-      if (event.type === MESSAGE.ready) sendColorScheme();
+      if (event.type === MESSAGE.ready) sendLatest();
       notify(event);
     });
     connection.current = connected;
@@ -62,10 +65,10 @@ const useConnection = ({
   }, []);
 
   // 上のつなぎは、Suspense で隠れると外れ、戻るとつなぎ直す。ここが useEffect だと戻ったときに走り直さず、
-  // 隠れているあいだに読み終えた例に配色が届かない
+  // 隠れているあいだに読み終えた例に、配色も css も届かない
   useLayoutEffect(() => {
-    sendColorScheme();
-  }, [colorScheme]);
+    sendLatest();
+  }, [colorScheme, css]);
 
   return frame;
 };
@@ -75,10 +78,11 @@ export const SrcdocFrame: FC<Props> = ({
   title,
   permissions,
   colorScheme,
+  css,
   onEvent,
   ...look
 }) => {
-  const frame = useConnection({ colorScheme, onEvent });
+  const frame = useConnection({ colorScheme, css, onEvent });
   // 許可した値は作るたびに別の値になり、描くたびに作ると、React が srcdoc を入れ直して例が最初から動く
   const [loaded, setLoaded] = useState<{
     document: string;

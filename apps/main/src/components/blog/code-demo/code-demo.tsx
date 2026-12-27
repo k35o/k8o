@@ -1,5 +1,5 @@
 import { href } from '@k8ordo/framework';
-import { MaximizeIcon, RefreshIcon, XIcon } from '@k8ordo/ui/icons';
+import { MaximizeIcon, RefreshIcon, UndoIcon, XIcon } from '@k8ordo/ui/icons';
 import type { FC, ReactNode } from 'react';
 
 import { CodeDemoView } from './code-demo-view';
@@ -15,10 +15,13 @@ type Props = {
 export const CodeDemo: FC<Props> = ({ slug, name, allow, children }) => (
   <CodeDemoView
     allow={allow}
-    closeIcon={<XIcon size="sm" />}
-    expandIcon={<MaximizeIcon size="sm" />}
+    icons={{
+      close: <XIcon size="sm" />,
+      expand: <MaximizeIcon size="sm" />,
+      replay: <RefreshIcon size="sm" />,
+      reset: <UndoIcon size="sm" />,
+    }}
     name={name}
-    replayIcon={<RefreshIcon size="sm" />}
     src={href('/blog/:slug/demos/:demo/document.txt', { slug, demo: name })}
   >
     {children}

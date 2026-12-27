@@ -19,7 +19,9 @@ const createCalloutLine = (text: string, indent: number): Element => ({
   properties: {
     class: 'line code-annotate-callout-line',
     ...(indent > 0
-      ? { style: `padding-inline-start: calc(1.2em + ${indent}ch);` }
+      ? {
+          style: `padding-inline-start: calc(var(--code-annotate-gutter) + ${indent}ch);`,
+        }
       : {}),
   },
   children: [
