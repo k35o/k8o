@@ -85,7 +85,8 @@ export const HasLinkToBlog = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const link = canvas.getByRole('link');
+    // 説明やタグ、日付はリンクの名前に入れない
+    const link = canvas.getByRole('link', { name: 'ブログ記事リンクテスト' });
     await expect(link).toHaveAttribute('href', '/blog/my-blog-post');
   },
 });
