@@ -10,7 +10,7 @@ import type { Slide } from '@/components/talks/split-slides/split-slides';
 
 import { useDeckController } from '../hooks/use-deck-controller';
 import { useIsFullscreen } from '../hooks/use-is-fullscreen';
-import { useBroadcastViewerHeartbeat } from '../hooks/use-presenter-lifecycle';
+import { useHoldViewerLock } from '../hooks/use-presenter-lifecycle';
 import { NavButton } from '../nav-button/nav-button';
 import { ProgressBar } from '../progress-bar/progress-bar';
 import { coverSite } from '../slide-deck/cover-site';
@@ -48,7 +48,7 @@ export const DeckViewer: FC<{
     }
     return generated;
   });
-  useBroadcastViewerHeartbeat({ slug, sessionId });
+  useHoldViewerLock({ slug, sessionId });
   const current = slides[index] ?? slides[0];
   const presenterHref = slideDeckState.href(href('/talks/:slug', { slug }), {
     mode: 'presenter',

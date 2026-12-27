@@ -49,6 +49,9 @@ const counterOf = (canvasElement: HTMLElement): Element | null =>
 const CHANNEL = 'slides:sample-deck';
 const MARK = 'mark';
 
+const viewerLockOf = (session: string): string =>
+  `slides-viewer:sample-deck:${session}`;
+
 // 何も届かないことは待っても分からない。同じ文書の BroadcastChannel は送った順に届けるので、
 // act のあとに別のチャンネルから送った印が届けば、act の中でデッキが送ったものも届いている
 const sentDuring = async (act: () => Promise<void>): Promise<unknown[]> => {
@@ -577,20 +580,32 @@ export const OpenPresenterTab = meta.story({
   },
 });
 
-export const PresenterListensToSession = meta.story({
+// 発表者のタブは、URL の session のロックが空くのを待って観覧のタブが閉じたことを知る
+export const PresenterWaitsForSession = meta.story({
   parameters: {
     query: 'mode=presenter&session=story-session',
     hash: '#2',
     vrt: { skip: true },
   },
-  beforeEach: () => {
-    spyOn(globalThis, 'BroadcastChannel');
+  beforeEach: async () => {
+    const { promise, resolve } = Promise.withResolvers<undefined>();
+    const { promise: held, resolve: onHeld } =
+      Promise.withResolvers<undefined>();
+    void navigator.locks.request(viewerLockOf('story-session'), async () => {
+      onHeld(undefined);
+      return promise;
+    });
+    await held;
+    return () => {
+      resolve(undefined);
+    };
   },
   play: async ({ canvas }) => {
     await canvas.findByRole('region', { name: '現在のスライド' });
 
-    await expect(BroadcastChannel).toHaveBeenCalledWith(
-      'slides-lifecycle:sample-deck:story-session',
+    const { pending = [] } = await navigator.locks.query();
+    await expect(pending.map(({ name }) => name)).toContain(
+      viewerLockOf('story-session'),
     );
   },
 });
@@ -656,10 +671,7 @@ export const NavigateWhenSessionStorageIsFull = meta.story({
 
 export const OpenPresenterTabWithoutSessionStorage = meta.story({
   parameters: { vrt: { skip: true } },
-  beforeEach: () => {
-    denySessionStorage();
-    spyOn(globalThis, 'BroadcastChannel');
-  },
+  beforeEach: denySessionStorage,
   play: async ({ canvas }) => {
     const open = spyOn(window, 'open').mockReturnValue(null);
     await canvas.findByRole('heading', {
@@ -675,9 +687,9 @@ export const OpenPresenterTabWithoutSessionStorage = meta.story({
       location.origin,
     ).searchParams.get('session');
     await expect(session).toMatch(/^[\da-f-]{36}$/u);
-    // 発表者のタブは URL の session の名前で観覧のタブの生存を聞く
-    await expect(BroadcastChannel).toHaveBeenCalledWith(
-      `slides-lifecycle:sample-deck:${session ?? ''}`,
+    const { held = [] } = await navigator.locks.query();
+    await expect(held.map(({ name }) => name)).toContain(
+      viewerLockOf(session ?? ''),
     );
   },
 });
