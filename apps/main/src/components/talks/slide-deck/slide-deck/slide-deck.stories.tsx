@@ -432,6 +432,22 @@ export const SpacePressesFocusedButton = meta.story({
   },
 });
 
+export const FocusStaysOnNavAtTheEnd = meta.story({
+  parameters: { hash: '#2', vrt: { skip: true } },
+  play: async ({ canvas, canvasElement }) => {
+    const next = await canvas.findByRole('button', { name: '次のスライド' });
+    next.focus();
+
+    await userEvent.keyboard('{Enter}');
+
+    await waitFor(async () => {
+      await expect(counterOf(canvasElement)).toHaveTextContent('3 / 3');
+    });
+    await expect(next).toHaveAttribute('aria-disabled', 'true');
+    await expect(next).toHaveFocus();
+  },
+});
+
 export const KeepUrlWhileLeaving = meta.story({
   parameters: { vrt: { skip: true } },
   play: async ({ canvas, canvasElement }) => {
