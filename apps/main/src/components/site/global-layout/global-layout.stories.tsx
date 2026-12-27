@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
 import {
@@ -54,6 +54,71 @@ export const ClickingBodyKeepsTabOrder = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByText('ページの本文'));
     await expect(canvas.getByRole('main')).not.toHaveFocus();
+  },
+});
+
+const LONG_PAGE = <div style={{ height: '300vh' }}>長いページ</div>;
+
+const scrollDown = async (bar: Element | null): Promise<void> => {
+  window.scrollTo({ top: 600, behavior: 'instant' });
+  await waitFor(async () => {
+    await expect(bar).toHaveAttribute('data-scrolling-down', 'true');
+  });
+  await Promise.all(
+    (bar?.getAnimations() ?? []).map((animation) => animation.finished),
+  );
+};
+
+const scrollBack = (): void => {
+  window.scrollTo({ top: 0, behavior: 'instant' });
+};
+
+// 下へスクロールするとヘッダーは隠れるが、Lab のパネルを開いているあいだは残る
+export const HeaderStaysWhileLabIsOpen = meta.story({
+  args: { children: LONG_PAGE },
+  globals: { viewport: { value: 'desktop' } },
+  parameters: { vrt: { skip: true } },
+  afterEach: scrollBack,
+  play: async ({ canvas, userEvent }) => {
+    const header = canvas.getByRole('banner');
+    await scrollDown(header);
+    await expect(header.getBoundingClientRect().bottom).toBeLessThanOrEqual(0);
+
+    scrollBack();
+    await waitFor(async () => {
+      await expect(header).toHaveAttribute('data-scrolling-down', 'false');
+    });
+    await userEvent.click(canvas.getByRole('button', { name: 'Lab' }));
+    await canvas.findByRole('dialog', { name: 'Lab' });
+    await scrollDown(header);
+    await expect(header.getBoundingClientRect().top).toBe(0);
+  },
+});
+
+// 狭い幅では、ドックが同じように振る舞う
+export const DockStaysWhileLabIsOpen = meta.story({
+  args: { children: LONG_PAGE },
+  globals: { viewport: { value: 'mobile1' } },
+  parameters: { vrt: { skip: true } },
+  afterEach: scrollBack,
+  play: async ({ canvas, userEvent }) => {
+    const nav = canvas.getByRole('navigation', { name: 'メイン' });
+    const dock = nav.parentElement;
+    await scrollDown(dock);
+    await expect(nav.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      window.innerHeight,
+    );
+
+    scrollBack();
+    await waitFor(async () => {
+      await expect(dock).toHaveAttribute('data-scrolling-down', 'false');
+    });
+    await userEvent.click(canvas.getByRole('button', { name: 'Lab' }));
+    await canvas.findByRole('dialog', { name: 'Lab' });
+    await scrollDown(dock);
+    await expect(nav.getBoundingClientRect().bottom).toBeLessThan(
+      window.innerHeight,
+    );
   },
 });
 
