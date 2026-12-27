@@ -14,7 +14,12 @@ export const ToggleTheme: FC = () => {
     <IconButton
       label="テーマを切り替える"
       onClick={() => {
-        update({ preference: scheme === 'dark' ? 'light' : 'dark' });
+        const next = scheme === 'dark' ? 'light' : 'dark';
+        const system = matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark'
+          : 'light';
+        // OS と同じ配色を保存すると、あとで OS を切り替えてもサイトがついていかなくなる
+        update({ preference: next === system ? undefined : next });
       }}
     >
       <span className={styles.moon}>

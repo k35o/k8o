@@ -33,21 +33,28 @@ export const ClickToggle = meta.story({
   },
 });
 
-export const ClickToggleFromDark = meta.story({
-  parameters: { theme: 'dark' },
+// OS と同じ配色へ戻すと、保存した選択を消して、OS の配色に従う状態へ戻る
+export const FollowsSystemAgain = meta.story({
+  parameters: { theme: 'system', vrt: { skip: true } },
   play: async ({ canvas, userEvent }) => {
-    await expect(document.documentElement).toHaveAttribute(
+    const toggleButton = canvas.getByRole('button', {
+      name: 'テーマを切り替える',
+    });
+    await expect(document.documentElement).not.toHaveAttribute(
       'data-color-scheme',
-      'dark',
-    );
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'テーマを切り替える' }),
     );
 
+    await userEvent.click(toggleButton);
     await waitFor(async () => {
       await expect(document.documentElement).toHaveAttribute(
         'data-color-scheme',
-        'light',
+      );
+    });
+
+    await userEvent.click(toggleButton);
+    await waitFor(async () => {
+      await expect(document.documentElement).not.toHaveAttribute(
+        'data-color-scheme',
       );
     });
   },
