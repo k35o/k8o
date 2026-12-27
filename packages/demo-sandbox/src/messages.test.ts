@@ -21,6 +21,15 @@ describe('readFrameMessage', () => {
       expect(readFrameMessage({ type: 'other' })).toBeUndefined();
     });
 
+    it('記事に出さない知らせ（エラーと、止めたもの）は読まない', () => {
+      for (const message of [
+        { type: MESSAGE.error, message: 'だめ', line: 3 },
+        { type: MESSAGE.blocked, by: 'navigation', what: '/about' },
+      ]) {
+        expect(readFrameMessage(message)).toBeUndefined();
+      }
+    });
+
     it('数でない、負の、有限でない高さは読まない', () => {
       for (const height of ['56', -1, Number.POSITIVE_INFINITY, Number.NaN]) {
         expect(

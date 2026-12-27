@@ -52,10 +52,12 @@ export const readDemos = (source: string): BlogDemo[] => {
         // 注釈の行は記事にもコピーにも出ないので、動かすコードからも外す
         const { code } = parseAnnotations(node.value);
         const base = demo ?? { name, html: '', css: '', js: '', tsx: '' };
-        demos.set(name, {
-          ...base,
-          [node.lang]: [base[node.lang], code].filter(Boolean).join('\n'),
-        });
+        if (base[node.lang] !== '') {
+          throw new Error(
+            `demo="${name}" に ${node.lang} のコードブロックが2つある。1つにまとめる`,
+          );
+        }
+        demos.set(name, { ...base, [node.lang]: code });
       }
       previous = name;
       if ('children' in node) {

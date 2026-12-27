@@ -63,15 +63,6 @@ describe('readDemos', () => {
         'second',
       ]);
     });
-
-    it('同じ言語のブロックが続けば、順につなぐ', () => {
-      const source = article(
-        fence('css', 'demo="dots"', '.a {}'),
-        fence('css', 'demo="dots"', '.b {}'),
-      );
-
-      expect(readDemos(source)[0]?.css).toBe('.a {}\n.b {}');
-    });
   });
 
   describe('異常系', () => {
@@ -83,6 +74,15 @@ describe('readDemos', () => {
       );
 
       expect(() => readDemos(source)).toThrow(/demo="dots"/u);
+    });
+
+    it('同じ例に同じ言語のブロックを2つ書くと投げる', () => {
+      const source = article(
+        fence('css', 'demo="dots"', '.a {}'),
+        fence('css', 'demo="dots"', '.b {}'),
+      );
+
+      expect(() => readDemos(source)).toThrow(/css のコードブロックが2つある/u);
     });
 
     it('js と tsx を同じ例に書くと投げる', () => {

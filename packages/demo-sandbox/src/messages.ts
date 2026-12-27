@@ -3,8 +3,11 @@ export const MESSAGE = {
   // 例から埋め込む側へ
   ready: 'k8o-demo:ready',
   height: 'k8o-demo:height',
+  error: 'k8o-demo:error',
+  blocked: 'k8o-demo:blocked',
   // 埋め込む側から例へ
   colorScheme: 'k8o-demo:color-scheme',
+  css: 'k8o-demo:css',
 } as const;
 
 export type FrameMessage =
