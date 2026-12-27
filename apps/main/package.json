@@ -42,6 +42,7 @@
     "remark": "15.0.1",
     "remark-mdx": "3.1.1",
     "satori": "0.33.5",
+    "sharp": "0.35.6",
     "to-vfile": "8.0.0",
     "uqr": "0.1.3",
     "vfile-matter": "5.0.1"
@@ -71,7 +72,6 @@
     "msw-storybook-addon": "3.0.3",
     "oxc-transform-react": "catalog:",
     "playwright": "1.66.0",
-    "sharp": "0.35.6",
     "storybook": "catalog:",
     "storybook-addon-determinism": "catalog:",
     "storybook-addon-mock-date": "catalog:",

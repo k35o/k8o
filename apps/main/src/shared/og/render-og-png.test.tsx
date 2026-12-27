@@ -31,6 +31,19 @@ describe('renderOgPng', () => {
         1200, 630,
       ]);
     });
+
+    it('色を 256 色までに減らした、パレットの PNG にする', async () => {
+      const response = await renderOgPng(
+        <div style={{ display: 'flex', fontFamily: '"M PLUS 2"' }}>
+          記事のタイトル
+        </div>,
+        fonts,
+      );
+      const png = new Uint8Array(await response.arrayBuffer());
+
+      // IHDR の color type。3 がパレット
+      expect(png[25]).toBe(3);
+    });
   });
 
   describe('異常系', () => {
