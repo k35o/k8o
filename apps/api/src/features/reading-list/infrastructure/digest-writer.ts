@@ -59,7 +59,6 @@ export type DigestSourceArticle = {
   title: string;
   sourceTitle: string;
   summary: string | null;
-  description: string | null;
 };
 
 export type DigestOutcome =
@@ -83,9 +82,7 @@ const buildPrompt = (articles: DigestSourceArticle[]): string =>
         `<title>${escapeMarkup(article.title)}</title>`,
         // UTF-16 の単位で切るとサロゲートペアの片割れが残り、API が JSON として受け付けない
         escapeMarkup(
-          (article.summary ?? article.description ?? '')
-            .slice(0, MAX_ARTICLE_CHARS)
-            .toWellFormed(),
+          (article.summary ?? '').slice(0, MAX_ARTICLE_CHARS).toWellFormed(),
         ),
         '</article>',
       ].join('\n'),

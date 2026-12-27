@@ -23,7 +23,10 @@ import {
   findDigestsSince,
   findLatestDigestBetween,
 } from './features/reading-list/infrastructure/digest-repository.ts';
-import { findRecentArticles } from './features/reading-list/infrastructure/reading-list-repository.ts';
+import {
+  findArticleSummaries,
+  findRecentArticles,
+} from './features/reading-list/infrastructure/reading-list-repository.ts';
 import { insertReports } from './features/reports/infrastructure/report-repository.ts';
 import app from './index.ts';
 
@@ -63,6 +66,7 @@ vi.mock(
 vi.mock(
   './features/reading-list/infrastructure/reading-list-repository.ts',
   () => ({
+    findArticleSummaries: vi.fn(),
     findRecentArticles: vi.fn(),
   }),
 );
@@ -171,8 +175,6 @@ const SUMMARIZED_ARTICLE = {
   url: 'https://example.com/a',
   publishedAt: '2026-07-18T09:00:00.000Z',
   imageUrl: 'https://example.com/a.png',
-  summary: '要約 <b>',
-  description: '元記事の説明 <i>',
   sourceTitle: 'Example & Blog',
 };
 const DESCRIBED_ARTICLE = {
@@ -181,8 +183,6 @@ const DESCRIBED_ARTICLE = {
   url: 'https://example.com/b?x=1&y=2',
   publishedAt: '2026-07-17T09:00:00.000Z',
   imageUrl: null,
-  summary: null,
-  description: '元記事の説明',
   sourceTitle: 'Example & Blog',
 };
 const BARE_ARTICLE = {
@@ -191,8 +191,6 @@ const BARE_ARTICLE = {
   url: 'https://example.com/c',
   publishedAt: '2026-07-16T09:00:00.000Z',
   imageUrl: null,
-  summary: null,
-  description: null,
   sourceTitle: 'Example & Blog',
 };
 
@@ -815,6 +813,37 @@ describe('公開 API', () => {
       });
     });
 
+    describe('GET /public/reading-list/summaries', () => {
+      const PATH = '/public/reading-list/summaries';
+
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date', 'Temporal'] });
+        vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
+        vi.mocked(findArticleSummaries).mockResolvedValue([
+          { id: 10, summary: '要約 <b>' },
+        ]);
+      });
+
+      it('一覧と同じ直近90日の記事の要約を、記事の id を添えて返す', async () => {
+        const res = await app.request(PATH);
+
+        expect(res.status).toBe(200);
+        await expect(res.json()).resolves.toStrictEqual({
+          summaries: [{ id: 10, summary: '要約 <b>' }],
+        });
+        expect(findArticleSummaries).toHaveBeenCalledWith(
+          '2026-04-21T00:00:00.000Z',
+        );
+      });
+
+      it('CDN に1時間持たせ、本文から作った ETag を付ける', async () => {
+        const res = await app.request(PATH);
+
+        expect(res.headers.get('cache-control')).toBe(DAILY_CACHE_CONTROL);
+        expect(res.headers.get('etag')).toMatch(/^"[0-9a-f]{40}"$/u);
+      });
+    });
+
     describe('GET /public/reading-list/latest', () => {
       const PATH = '/public/reading-list/latest';
 
@@ -829,7 +858,7 @@ describe('公開 API', () => {
         });
       });
 
-      it('まとめのある最新の日を、記事の本文や画像まで含めて返す', async () => {
+      it('まとめのある最新の日を、記事の画像まで含めて返す', async () => {
         const res = await app.request(PATH);
 
         expect(res.status).toBe(200);

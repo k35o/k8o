@@ -103,17 +103,6 @@
   line-height: var(--line-height-relaxed);
 }
 
-.summary {
-  display: -webkit-box;
-  overflow: hidden;
-  color: var(--color-fg-mute);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-relaxed);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-}
-
 .meta {
   color: var(--color-fg-mute);
   font-size: var(--font-size-xs);

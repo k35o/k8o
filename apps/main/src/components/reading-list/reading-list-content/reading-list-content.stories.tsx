@@ -1,3 +1,4 @@
+import { HttpResponse, http } from 'msw/http';
 import { expect, userEvent } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
@@ -9,6 +10,7 @@ import type {
   ReadingArticle,
   ReadingDay,
 } from '../reading-list-source/reading-list-source';
+import { resetReadingSummaries } from '../reading-summary/reading-summary-source';
 import { ReadingListContent } from './reading-list-content';
 
 const tanstack: ReadingArticle = {
@@ -17,8 +19,6 @@ const tanstack: ReadingArticle = {
   url: 'https://zenn.dev/example/articles/tanstack-router',
   publishedAt: '2026-10-20T00:00:00.000Z',
   imageUrl: null,
-  summary: 'TanStack Routerの使い方を紹介します。',
-  description: null,
   sourceTitle: 'Zenn',
 };
 
@@ -28,8 +28,6 @@ const baseline: ReadingArticle = {
   url: 'https://web.dev/articles/baseline-2026',
   publishedAt: '2026-10-18T00:00:00.000Z',
   imageUrl: null,
-  summary: '2026年に Baseline に入った機能をまとめた記事。',
-  description: null,
   sourceTitle: 'web.dev',
 };
 
@@ -74,8 +72,6 @@ const series: ReadingDay[] = [
         Date.UTC(2026, 9, 30, 0, 0, 0) - index * 60_000,
       ).toISOString(),
       imageUrl: null,
-      summary: null,
-      description: null,
       sourceTitle: 'Zenn',
     })),
   },
@@ -85,7 +81,29 @@ const meta = preview.meta({
   title: 'app/reading-list/reading-list-content',
   component: ReadingListContent,
   args: { days },
-  beforeEach: mountStoryUrl,
+  beforeEach: [
+    mountStoryUrl,
+    resetReadingSummaries,
+    ({ msw }) => {
+      msw.use(
+        http.get('https://api.k8o.me/public/reading-list/summaries', () =>
+          HttpResponse.json({
+            summaries: [
+              {
+                id: tanstack.id,
+                summary: 'TanStack Routerの使い方を紹介します。',
+              },
+              {
+                id: baseline.id,
+                summary: '2026年に Baseline に入った機能をまとめた記事。',
+              },
+              { id: 128, summary: '連載の29回目の記事。' },
+            ],
+          }),
+        ),
+      );
+    },
+  ],
 });
 
 // 正常系: 検索していないあいだは、日ごとのまとめで見せる
@@ -101,12 +119,16 @@ export const ShowsDigestByDefault = meta.story({
       }),
     ).toBeNull();
 
-    await userEvent.click(topic);
+    // userEvent は act の中で押すので、要約を待つ描画が再開しない。ブラウザと同じく act の外で押す
+    topic.click();
 
     await expect(
-      canvas.getByRole('link', {
+      await canvas.findByRole('link', {
         name: 'TanStack Routerで型安全なルーティング （新しいタブで開く）',
       }),
+    ).toBeVisible();
+    await expect(
+      await canvas.findByText('TanStack Routerの使い方を紹介します。'),
     ).toBeVisible();
   },
 });
@@ -126,6 +148,9 @@ export const SearchesTitleAndSource = meta.story({
     ).toBeVisible();
     await expect(canvas.getByText('web.dev・2026年10月18日')).toBeVisible();
     await expect(
+      await canvas.findByText('2026年に Baseline に入った機能をまとめた記事。'),
+    ).toBeVisible();
+    await expect(
       canvas.queryByRole('button', { name: /この日の記事/u }),
     ).toBeNull();
   },
@@ -137,23 +162,30 @@ export const SearchBeyondFirstPaint = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByText('連載 第29回')).toBeInTheDocument();
     await expect(canvas.getByText('1件の記事')).toBeInTheDocument();
+    await expect(
+      await canvas.findByText('連載の29回目の記事。'),
+    ).toBeInTheDocument();
   },
 });
 
 // 正常系: 打った語は、履歴を増やさずに URL の q に書く
 export const WriteQueryToUrl = meta.story({
-  parameters: { vrt: { skip: true } },
+  parameters: { query: 'q=e', vrt: { skip: true } },
   play: async ({ canvas }) => {
+    // act の中で打つあいだに要約を待つ描画が始まらないよう、要約が届いてから打つ
+    await canvas.findByText('TanStack Routerの使い方を紹介します。');
     const entries = navigation.entries().length;
+    await expect(canvas.getByText('2件の記事')).toBeInTheDocument();
 
     await userEvent.type(
       canvas.getByRole('textbox', { name: '記事を検索' }),
-      'zenn',
+      'nn',
     );
 
-    await expectParamInUrl('q', 'zenn');
+    await expectParamInUrl('q', 'enn');
+    await expect(await canvas.findByText('1件の記事')).toBeInTheDocument();
     await expect(
-      await canvas.findByRole('link', {
+      canvas.getByRole('link', {
         name: 'TanStack Routerで型安全なルーティング （新しいタブで開く）',
       }),
     ).toBeVisible();

@@ -7,7 +7,11 @@ import {
   findLatestDigestBetween,
 } from '../infrastructure/digest-repository.ts';
 import type { StoredReadingDigest } from '../infrastructure/digest-repository.ts';
-import { findRecentArticles } from '../infrastructure/reading-list-repository.ts';
+import {
+  findArticleSummaries,
+  findRecentArticles,
+} from '../infrastructure/reading-list-repository.ts';
+import type { ArticleSummary } from '../infrastructure/reading-list-repository.ts';
 import { digestHtml } from './digest-html.ts';
 import { readingDateOf, readingDayTitle } from './reading-date.ts';
 import { toReadingDays } from './reading-days.ts';
@@ -46,6 +50,13 @@ export const getReadingList = async (
   const { days } = await findPublishedReadings(now);
   return { days };
 };
+
+// getReadingList の記事の要約。一覧より大きいので、読むときまで分けておく
+export const getReadingSummaries = async (
+  now: Temporal.Instant,
+): Promise<{ summaries: ArticleSummary[] }> => ({
+  summaries: await findArticleSummaries(toTimestamp(readingWindowStart(now))),
+});
 
 // 出した日のうちまとめのある最新の日を、getReadingList の 1 日と同じ形で返す
 export const getLatestReadingDay = async (
