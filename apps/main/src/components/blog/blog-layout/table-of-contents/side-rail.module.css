@@ -127,5 +127,10 @@
   &:focus-visible {
     outline-style: none;
     box-shadow: var(--shadow-ring-info);
+
+    @media (forced-colors: active) {
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+    }
   }
 }

@@ -62,6 +62,12 @@
   &:focus-visible {
     outline-style: none;
     box-shadow: var(--shadow-ring-offset-info);
+
+    /* 一覧は横にはみ出した分を切るので、内側に描く */
+    @media (forced-colors: active) {
+      outline: 2px solid transparent;
+      outline-offset: -2px;
+    }
   }
 
   &[aria-current='location'] {
