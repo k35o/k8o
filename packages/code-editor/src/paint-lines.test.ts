@@ -50,6 +50,12 @@ describe('paintLines', () => {
       ]);
     });
 
+    it('同じ字で終わる規則を1つ消すと、敷く行も同じ数だけ減る', () => {
+      const rules = [line('a {'), line('}'), line('b {'), line('}')];
+
+      expect(paintLines('a {\n}', rules)).toStrictEqual(rules.slice(0, 2));
+    });
+
     it('元のコードが無ければ、地の色の行にする', () => {
       expect(paintLines('a', [])).toStrictEqual([plain('a')]);
       expect(paintLines('', [])).toStrictEqual([plain('')]);
