@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FC } from 'react';
 
 import type { HeadingTree } from '@/features/blog/interface/queries';
-import { cn } from '@/shared/class-name/cn';
 
 import { END_OF_CONTENT_ID } from '../constants';
 import { useWritingMode } from '../writing-mode/writing-mode-context';
@@ -86,7 +85,7 @@ export const TableOfContentsSideRail: FC<{
     : `${(marker ? marker.top + marker.height : 0).toString()}px`;
 
   return (
-    <nav aria-label="もくじ" className={cn(styles.root, className)}>
+    <nav aria-label="もくじ" className={className}>
       <div className={styles.panel} ref={scrollerRef}>
         <div className={styles.heading}>
           <p className={styles.title} data-complete={isComplete}>

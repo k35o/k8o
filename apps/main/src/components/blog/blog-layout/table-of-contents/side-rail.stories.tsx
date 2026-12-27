@@ -29,7 +29,9 @@ const meta = preview.meta({
   decorators: [
     (Story) => (
       <WritingModeProvider>
-        <Story />
+        <div style={{ width: '16rem' }}>
+          <Story />
+        </div>
       </WritingModeProvider>
     ),
   ],
