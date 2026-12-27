@@ -109,6 +109,10 @@ const pressBar = async (
 
 const DECK_PATHNAME = '/talks/sample-deck';
 
+const NEXT_PAGE_PATHNAME = '/next-page';
+
+const NextPage: FC = () => <p>次のページ</p>;
+
 // 着かない移る先。router は移る先の URL を先に書き、着くまでデッキを画面に残す
 const Elsewhere = lazy(async () => new Promise<never>(() => undefined));
 
@@ -117,7 +121,11 @@ const Elsewhere = lazy(async () => new Promise<never>(() => undefined));
 const UnderRouter: FC<{ children: ReactNode }> = ({ children }) => {
   // oxlint-disable-next-line react/hook-use-state -- 初期化時に一度だけ算出する安定値で setter は不要
   const [routes] = useState(() =>
-    defineRoutes({ [DECK_PATHNAME]: () => children, '/elsewhere': Elsewhere }),
+    defineRoutes({
+      [DECK_PATHNAME]: () => children,
+      [NEXT_PAGE_PATHNAME]: NextPage,
+      '/elsewhere': Elsewhere,
+    }),
   );
   return <Router routes={routes} />;
 };
@@ -368,43 +376,40 @@ export const PresenterLongTitleOnNarrowScreen = meta.story({
   },
 });
 
-// デッキが画面を覆うページでも、最初の Tab で出たスキップリンクはデッキの上に見え、押すと枚を変えずに
-// デッキへフォーカスを移す
-const skipIntoDeck = async (
-  canvasElement: HTMLElement,
-  deckName: string,
-): Promise<void> => {
-  const canvas = within(canvasElement);
-  const deck = await canvas.findByRole('region', { name: deckName });
-  const skipLink = canvas.getByRole('link', { name: '本文へ移動' });
-  // vitest のブラウザの殻は <base target="_parent"> を置き、リンクが親の枠を移して試験が切れる
-  skipLink.setAttribute('target', '_self');
-
-  await userEvent.tab();
-  await expect(skipLink).toHaveFocus();
-  const { x, y, width, height } = skipLink.getBoundingClientRect();
-  await expect(
-    skipLink.contains(document.elementFromPoint(x + width / 2, y + height / 2)),
-  ).toBe(true);
-
-  await userEvent.keyboard('{Enter}');
-
-  // デッキは hash から枚を読む
-  await expect(location.hash).toBe('#2');
-  await expect(deck).toHaveFocus();
+// user-event の Tab は inert を見ないので、ブラウザがフォーカスを移すかどうかを focus() で確かめる
+const takesFocus = (element: HTMLElement): boolean => {
+  element.focus();
+  return document.activeElement === element;
 };
 
-export const SkipLinkKeepsSlide = meta.story({
+// デッキの下に隠れたサイトの枠へは、フォーカスが移らない
+const expectOnlyDeckTakesFocus = async (
+  canvasElement: HTMLElement,
+  deck: HTMLElement,
+): Promise<void> => {
+  const controls = [
+    ...canvasElement.querySelectorAll<HTMLElement>('a[href], button'),
+  ];
+  const site = controls.filter((control) => !deck.contains(control));
+  await expect(site).not.toHaveLength(0);
+  await expect(site.filter(takesFocus)).toHaveLength(0);
+  await expect(
+    controls.filter((control) => deck.contains(control)).some(takesFocus),
+  ).toBe(true);
+};
+
+export const SiteUnderViewerTakesNoFocus = meta.story({
   parameters: { hash: '#2', vrt: { skip: true } },
   decorators: [inGlobalLayout],
   play: async ({ canvas, canvasElement }) => {
-    await canvas.findByRole('heading', { name: 'スライド機能のご紹介' });
-
-    await skipIntoDeck(canvasElement, 'サンプルスライド');
+    await expectOnlyDeckTakesFocus(
+      canvasElement,
+      await canvas.findByRole('region', { name: 'サンプルスライド' }),
+    );
   },
 });
 
-export const PresenterSkipLinkKeepsSlide = meta.story({
+export const SiteUnderPresenterTakesNoFocus = meta.story({
   parameters: {
     query: 'mode=presenter&session=story-session',
     hash: '#2',
@@ -412,9 +417,28 @@ export const PresenterSkipLinkKeepsSlide = meta.story({
   },
   decorators: [inGlobalLayout],
   play: async ({ canvas, canvasElement }) => {
-    await canvas.findByRole('region', { name: '現在のスライド' });
+    await expectOnlyDeckTakesFocus(
+      canvasElement,
+      await canvas.findByRole('region', {
+        name: 'サンプルスライド - 発表者モード',
+      }),
+    );
+  },
+});
 
-    await skipIntoDeck(canvasElement, 'サンプルスライド - 発表者モード');
+export const SiteComesBackAfterDeck = meta.story({
+  ...underRouter,
+  parameters: { vrt: { skip: true } },
+  decorators: [...underRouter.decorators, inGlobalLayout],
+  play: async ({ canvas }) => {
+    await canvas.findByRole('region', { name: 'サンプルスライド' });
+    const skipLink = canvas.getByRole('link', { name: '本文へ移動' });
+    await expect(takesFocus(skipLink)).toBe(false);
+
+    await navigation.navigate(NEXT_PAGE_PATHNAME).finished;
+
+    await expect(await canvas.findByText('次のページ')).toBeInTheDocument();
+    await expect(takesFocus(skipLink)).toBe(true);
   },
 });
 

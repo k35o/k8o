@@ -13,7 +13,7 @@ export const slideDeckState = definePageState('slide-deck', {
 
 const SLIDE_HASH = /^\d+$/u;
 
-export const isSlideHash = (hash: string): boolean => SLIDE_HASH.test(hash);
+const isSlideHash = (hash: string): boolean => SLIDE_HASH.test(hash);
 
 // 番号でない fragment と 0 は 1 枚目
 export const slideIndexOf = (hash: string): number =>

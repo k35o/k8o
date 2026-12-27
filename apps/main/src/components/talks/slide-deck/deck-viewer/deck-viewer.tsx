@@ -13,8 +13,8 @@ import { useIsFullscreen } from '../hooks/use-is-fullscreen';
 import { useBroadcastViewerHeartbeat } from '../hooks/use-presenter-lifecycle';
 import { NavButton } from '../nav-button/nav-button';
 import { ProgressBar } from '../progress-bar/progress-bar';
+import { coverSite } from '../slide-deck/cover-site';
 import { slideDeckState, slideHashOf } from '../slide-deck/deck-state';
-import { keepFragmentInDeck } from '../slide-deck/fragment-target';
 import { Stage } from '../stage/stage';
 
 import styles from './deck-viewer.module.css';
@@ -74,8 +74,7 @@ export const DeckViewer: FC<{
       aria-label={title}
       aria-roledescription="slide deck"
       className={styles.root}
-      ref={keepFragmentInDeck}
-      tabIndex={-1}
+      ref={coverSite}
     >
       {!isMaximized && (
         <header className={styles.header}>

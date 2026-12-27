@@ -9,8 +9,8 @@ import { cn } from '@/shared/class-name/cn';
 import { useDeckController } from '../hooks/use-deck-controller';
 import { useClosePresenterOnViewerStop } from '../hooks/use-presenter-lifecycle';
 import { NavButton } from '../nav-button/nav-button';
+import { coverSite } from '../slide-deck/cover-site';
 import { slideDeckState } from '../slide-deck/deck-state';
-import { keepFragmentInDeck } from '../slide-deck/fragment-target';
 import { Stage } from '../stage/stage';
 
 import styles from './deck-presenter.module.css';
@@ -36,8 +36,7 @@ export const DeckPresenter: FC<{
     <section
       aria-label={`${title} - 発表者モード`}
       className={styles.root}
-      ref={keepFragmentInDeck}
-      tabIndex={-1}
+      ref={coverSite}
     >
       <header className={styles.header}>
         <p className={styles.title}>
