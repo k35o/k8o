@@ -60,7 +60,7 @@ export const GlobalLayout: FC<{
         <HeaderActions />
       </Header>
     </ErrorBoundary>
-    <main className={styles.main} id={MAIN_ID} tabIndex={-1}>
+    <main className={styles.main} id={MAIN_ID}>
       {children}
     </main>
     <Footer />

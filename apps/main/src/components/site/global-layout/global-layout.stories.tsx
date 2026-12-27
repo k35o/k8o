@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
 import {
@@ -22,10 +22,9 @@ const meta = preview.meta({
 
 export const Primary = meta.story();
 
-// Tab の最初の止まり先がスキップリンクで、押すと main へ移り、次の Tab が main の中から始まる。
-// 字はフォーカスしているあいだだけ描き、名前は描かないあいだも同じ字から出る
+// Tab の最初の止まり先がスキップリンクで、行き先は main。押したあとの Tab が main の中から始まるのは
+// ブラウザの働きで、userEvent.tab() はそれをまねないので、ここでは見ない。字はフォーカスしているあいだだけ描き、名前は描かないあいだも同じ字から出る
 export const SkipLink = meta.story({
-  args: { children: <button type="button">本文のボタン</button> },
   parameters: { vrt: { skip: true } },
   play: async ({ canvas, userEvent }) => {
     const skipLink = canvas.getByRole('link', { name: '本文へ移動' });
@@ -40,14 +39,86 @@ export const SkipLink = meta.story({
     await expect(skipLink.getBoundingClientRect().width).toBeGreaterThan(1);
 
     await userEvent.keyboard('{Enter}');
-    await expect(canvas.getByRole('main')).toHaveFocus();
+    await expect(document.querySelector(':target')).toBe(
+      canvas.getByRole('main'),
+    );
     await expect(label).not.toBeVisible();
     await expect(skipLink.getBoundingClientRect().width).toBe(1);
+  },
+});
 
-    await userEvent.tab();
-    await expect(
-      canvas.getByRole('button', { name: '本文のボタン' }),
-    ).toHaveFocus();
+// main がフォーカスを受けると、本文を押したあとの Tab が、押した所ではなく本文の先頭へ戻る
+export const ClickingBodyKeepsTabOrder = meta.story({
+  args: { children: <p>ページの本文</p> },
+  parameters: { vrt: { skip: true } },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByText('ページの本文'));
+    await expect(canvas.getByRole('main')).not.toHaveFocus();
+  },
+});
+
+const LONG_PAGE = <div style={{ height: '300vh' }}>長いページ</div>;
+
+const scrollDown = async (bar: Element | null): Promise<void> => {
+  window.scrollTo({ top: 600, behavior: 'instant' });
+  await waitFor(async () => {
+    await expect(bar).toHaveAttribute('data-scrolling-down', 'true');
+  });
+  await Promise.all(
+    (bar?.getAnimations() ?? []).map((animation) => animation.finished),
+  );
+};
+
+const scrollBack = (): void => {
+  window.scrollTo({ top: 0, behavior: 'instant' });
+};
+
+// 下へスクロールするとヘッダーは隠れるが、Lab のパネルを開いているあいだは残る
+export const HeaderStaysWhileLabIsOpen = meta.story({
+  args: { children: LONG_PAGE },
+  globals: { viewport: { value: 'desktop' } },
+  parameters: { vrt: { skip: true } },
+  afterEach: scrollBack,
+  play: async ({ canvas, userEvent }) => {
+    const header = canvas.getByRole('banner');
+    await scrollDown(header);
+    await expect(header.getBoundingClientRect().bottom).toBeLessThanOrEqual(0);
+
+    scrollBack();
+    await waitFor(async () => {
+      await expect(header).toHaveAttribute('data-scrolling-down', 'false');
+    });
+    await userEvent.click(canvas.getByRole('button', { name: 'Lab' }));
+    await canvas.findByRole('dialog', { name: 'Lab' });
+    await scrollDown(header);
+    await expect(header.getBoundingClientRect().top).toBe(0);
+  },
+});
+
+// 狭い幅では、ドックが同じように振る舞う
+export const DockStaysWhileLabIsOpen = meta.story({
+  args: { children: LONG_PAGE },
+  globals: { viewport: { value: 'mobile1' } },
+  parameters: { vrt: { skip: true } },
+  afterEach: scrollBack,
+  play: async ({ canvas, userEvent }) => {
+    const nav = canvas.getByRole('navigation', { name: 'メイン' });
+    const dock = nav.parentElement;
+    await scrollDown(dock);
+    await expect(nav.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      window.innerHeight,
+    );
+
+    scrollBack();
+    await waitFor(async () => {
+      await expect(dock).toHaveAttribute('data-scrolling-down', 'false');
+    });
+    await userEvent.click(canvas.getByRole('button', { name: 'Lab' }));
+    await canvas.findByRole('dialog', { name: 'Lab' });
+    await scrollDown(dock);
+    await expect(nav.getBoundingClientRect().bottom).toBeLessThan(
+      window.innerHeight,
+    );
   },
 });
 

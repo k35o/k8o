@@ -45,10 +45,12 @@ export const TalkCard: FC<{
   <Card>
     <div className={styles.root}>
       {cover !== null && slidesHref !== null && (
-        // 同じ行き先をタイトルのリンクが持つので、表紙はポインター専用にして読み上げと Tab から外す
+        // 同じ行き先をタイトルのリンクが持つので、表紙はポインター専用にして読み上げと Tab から外す。
+        // デッキは全ページの画像を preload するので、先読みすると開かなくてもその画像がすべて届く
         <a
           aria-hidden="true"
           className={styles.cover}
+          data-k8ordo-prefetch={false}
           href={slidesHref}
           tabIndex={-1}
         >
@@ -69,7 +71,9 @@ export const TalkCard: FC<{
             {slidesHref === null ? (
               title
             ) : (
-              <Anchor href={slidesHref}>{title}</Anchor>
+              <Anchor data-k8ordo-prefetch={false} href={slidesHref}>
+                {title}
+              </Anchor>
             )}
           </Title>
           <p className={styles.event}>

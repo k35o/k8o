@@ -1,5 +1,5 @@
 import { ColorSchemeProvider, defineColorScheme } from '@k8ordo/color-scheme';
-import type { ColorScheme } from '@k8ordo/color-scheme';
+import type { ColorSchemePreference } from '@k8ordo/color-scheme';
 import { resetColorScheme } from '@k8ordo/color-scheme/testing';
 import { ToastProvider } from '@k8ordo/ui';
 import addonA11y from '@storybook/addon-a11y';
@@ -86,7 +86,7 @@ export default definePreview({
     function WithProviders(Story, { globals, parameters }) {
       const theme = (parameters['theme'] ??
         globals['theme'] ??
-        'light') as ColorScheme;
+        'light') as ColorSchemePreference;
 
       return (
         // 何も保存していないときは defaultPreference のテーマで描く

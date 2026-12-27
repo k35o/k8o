@@ -1,10 +1,59 @@
 @import '@k8ordo/ui/styles.css';
 
+/* M PLUS 2 の英数字が届くまで描く、代わりの書体。幅と高さを M PLUS 2 に合わせ、差し替わったときに
+   折り返しと行の位置が動くのを減らす。size-adjust は、サイトの英数字の幅を足し合わせて比べた比。
+   ascent-override と descent-override は、M PLUS 2 の 116% と 28.8% をその比で割った値 */
+@font-face {
+  font-family: 'M PLUS 2 Hiragino';
+  font-weight: 450;
+  src: local('HiraginoSans-W4');
+  size-adjust: 95.5%;
+  ascent-override: 121.5%;
+  descent-override: 30.2%;
+  line-gap-override: 0%;
+  unicode-range: U+20-7E, U+2010-2027;
+}
+
+@font-face {
+  font-family: 'M PLUS 2 Hiragino';
+  font-weight: 700;
+  src: local('HiraginoSans-W7');
+  size-adjust: 88.5%;
+  ascent-override: 131.1%;
+  descent-override: 32.5%;
+  line-gap-override: 0%;
+  unicode-range: U+20-7E, U+2010-2027;
+}
+
+/* ヒラギノの無い Windows は Arial、どちらも無い Android は Roboto で描く */
+@font-face {
+  font-family: 'M PLUS 2 Arial';
+  font-weight: 450;
+  src: local('Arial'), local('Roboto');
+  size-adjust: 110.8%;
+  ascent-override: 104.7%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+  unicode-range: U+20-7E, U+2010-2027;
+}
+
+@font-face {
+  font-family: 'M PLUS 2 Arial';
+  font-weight: 700;
+  src: local('Arial Bold'), local('Roboto Bold');
+  size-adjust: 106.7%;
+  ascent-override: 108.7%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+  unicode-range: U+20-7E, U+2010-2027;
+}
+
 :root {
   /* 'Yu Gothic UI' は 'Yu Gothic' より前に置く（後者は本文ウェイトが細りすぎる） */
   --font-family-m-plus-2:
-    'M PLUS 2', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI',
-    'Yu Gothic', 'Noto Sans CJK JP', sans-serif;
+    'M PLUS 2', 'M PLUS 2 Hiragino', 'M PLUS 2 Arial', 'Hiragino Sans',
+    'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic',
+    'Noto Sans CJK JP', sans-serif;
 }
 
 :root {

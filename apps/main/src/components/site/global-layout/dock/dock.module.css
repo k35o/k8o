@@ -17,7 +17,12 @@
     background-color var(--duration-moderate) var(--easing-out),
     box-shadow var(--duration-moderate) var(--easing-out);
 
-  &[data-scrolling-down='true']:not(:has(.slot > *)) {
+  /* キーボードでドックへ移ったときと、パネルを開いているあいだは隠さない (WCAG 2.4.11) */
+  &[data-scrolling-down='true']:not(
+      :has(.slot > *),
+      :has(:focus-visible),
+      :has(:popover-open)
+    ) {
     translate: -50% calc(100% + var(--spacing) * 4);
   }
 
@@ -27,7 +32,7 @@
        :focus-within で戻すと、押した瞬間に項目が動いてクリックが外れる */
     &[data-scrolling-down='true']:has(.slot > *):not(
         :has(.item:focus-visible),
-        :has(.lab [aria-expanded='true'])
+        :has(.lab :popover-open)
       ) {
       background-color: transparent;
       box-shadow: none;
@@ -71,12 +76,6 @@
         display: block;
       }
     }
-  }
-
-  /* キーボードでドックへ移ったときと、パネルを開いているあいだは常に表示する (WCAG 2.4.11) */
-  &:focus-within,
-  &:has([aria-expanded='true']) {
-    translate: -50% 0;
   }
 
   /* 広い幅ではヘッダーのナビが行き先を持つので、ページが足した項目だけを右下の帯として出す */
@@ -182,7 +181,7 @@
 
   &[aria-current],
   &[data-current='true'],
-  &[aria-expanded='true'] {
+  &:has(~ * :popover-open) {
     background-color: var(--color-primary-bg-subtle);
     color: var(--color-primary-fg);
   }

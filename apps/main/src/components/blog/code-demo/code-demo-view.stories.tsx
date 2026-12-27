@@ -169,20 +169,53 @@ export const ReloadsOnReplay = meta.story({
   },
 });
 
-export const FollowsColorSchemeWithoutRestarting = meta.story({
-  args: {
-    // 例の中は外から読めないので、動き始めた時刻と、今の字の色を例に知らせさせる
-    src: toSrc({
-      ...demo,
-      js: `const report = () => {
+// 例の中は外から読めないので、動き始めた時刻と、今の字の色を例に知らせさせる
+const reportingArgs = {
+  src: toSrc({
+    ...demo,
+    js: `const report = () => {
   parent.postMessage(performance.timeOrigin, '*');
   parent.postMessage(getComputedStyle(document.querySelector('.message')).color, '*');
 };
 report();
 setInterval(report, 50);`,
-    }),
-  },
+  }),
+};
+
+const reported = { starts: new Set<number>(), color: '' };
+
+const listenToDemo = (): (() => void) => {
+  reported.starts.clear();
+  reported.color = '';
+  const listen = ({ data }: MessageEvent<unknown>): void => {
+    if (typeof data === 'number') reported.starts.add(data);
+    if (typeof data === 'string') reported.color = data;
+  };
+  window.addEventListener('message', listen);
+  return () => {
+    window.removeEventListener('message', listen);
+  };
+};
+
+const LIGHT_COLOR = 'rgb(124, 58, 237)';
+const DARK_COLOR = 'rgb(167, 139, 250)';
+
+// 届かないと、例は OS の配色（テストのブラウザではライト）で描かれたままになる
+export const StartsInSiteColorScheme = meta.story({
+  args: reportingArgs,
   parameters: { theme: 'dark', vrt: { skip: true } },
+  beforeEach: listenToDemo,
+  play: async () => {
+    await waitFor(async () => {
+      await expect(reported.color).toBe(DARK_COLOR);
+    });
+  },
+});
+
+export const FollowsColorSchemeWithoutRestarting = meta.story({
+  args: reportingArgs,
+  parameters: { theme: 'system', vrt: { skip: true } },
+  beforeEach: listenToDemo,
   render: (args) => (
     <>
       <ToggleTheme />
@@ -190,27 +223,23 @@ setInterval(report, 50);`,
     </>
   ),
   play: async ({ canvas, userEvent }) => {
-    const starts = new Set<number>();
-    let color = '';
-    const listen = ({ data }: MessageEvent<unknown>): void => {
-      if (typeof data === 'number') starts.add(data);
-      if (typeof data === 'string') color = data;
-    };
-    window.addEventListener('message', listen);
-    // 届かないと、例は OS の配色（テストのブラウザではライト）で描かれたままになる
+    const toggleButton = canvas.getByRole('button', {
+      name: 'テーマを切り替える',
+    });
     await waitFor(async () => {
-      await expect(color).toBe('rgb(167, 139, 250)');
+      await expect(reported.color).toBe(LIGHT_COLOR);
     });
 
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'テーマを切り替える' }),
-    );
-
+    await userEvent.click(toggleButton);
     await waitFor(async () => {
-      await expect(color).toBe('rgb(124, 58, 237)');
+      await expect(reported.color).toBe(DARK_COLOR);
     });
-    window.removeEventListener('message', listen);
-    await expect(starts.size).toBe(1);
+
+    await userEvent.click(toggleButton);
+    await waitFor(async () => {
+      await expect(reported.color).toBe(LIGHT_COLOR);
+    });
+    await expect(reported.starts.size).toBe(1);
   },
 });
 

@@ -12,7 +12,7 @@ import {
   useToast,
 } from '@k8ordo/ui';
 import { SendIcon } from '@k8ordo/ui/icons';
-import { useActionState, useCallback, useState } from 'react';
+import { useActionState, useCallback, useRef, useState } from 'react';
 import type { FC } from 'react';
 
 import { publicApi } from '@/shared/api/public-api';
@@ -53,6 +53,7 @@ const ContactToMeModal: FC<{
   onClose: () => void;
 }> = ({ prepared, isOpen, onClose }) => {
   const { open: onToastOpen } = useToast();
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   // static mode には Server Action が無いので、送信はブラウザから api を呼ぶ。入力の検証は useForm が
   // 送信の前に済ませ、ここに届くのは通った値だけ。送れなかったときは、打った本文を values で返して残す
@@ -71,6 +72,10 @@ const ContactToMeModal: FC<{
         }
       } catch {
         // 下で失敗の文言を返す
+      }
+      // 送っているあいだに閉じていると、フォームに出す文言は見えない
+      if (dialogRef.current?.open !== true) {
+        onToastOpen('error', FAILED_MESSAGE);
       }
       return {
         errors: { message: FAILED_MESSAGE },
@@ -91,6 +96,7 @@ const ContactToMeModal: FC<{
       onChange={(open) => {
         if (!open) onClose();
       }}
+      ref={dialogRef}
       title="お問い合わせ"
     >
       <form {...form.props} action={formAction} className={styles.form}>

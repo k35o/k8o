@@ -48,7 +48,7 @@
 
   &[aria-current],
   &[data-current='true'],
-  &[aria-expanded='true'] {
+  &:has(~ * :popover-open) {
     color: var(--color-fg-base);
   }
 

@@ -174,6 +174,7 @@ export const DeckOnSite = meta.story({
     const slideLink = canvas.getByRole('link', { name: 'テスト発表' });
     await expect(slideLink).toHaveAttribute('href', '/talks/my-talk');
     await expect(slideLink).not.toHaveAttribute('target');
+    await expect(slideLink).toHaveAttribute('data-k8ordo-prefetch', 'false');
   },
 });
 
@@ -229,6 +230,7 @@ export const WithCover = meta.story({
     ).toHaveLength(1);
     const cover = canvasElement.querySelector('a[aria-hidden="true"]');
     await expect(cover).toHaveAttribute('href', '/talks/my-talk');
+    await expect(cover).toHaveAttribute('data-k8ordo-prefetch', 'false');
 
     await userEvent.tab();
     await expect(
