@@ -108,7 +108,11 @@ export const WaitsForResponse = meta.story({
     };
   },
   play: async ({ canvas }) => {
-    await expect(await canvas.findByText('骨組み')).toBeInTheDocument();
+    // 要求が届く前に終わると、次の Story の handler が受け取り、そちらの 1 回目の要求に数えられる
+    await waitFor(async () => {
+      await expect(requested).toHaveBeenCalledOnce();
+    });
+    await expect(canvas.getByText('骨組み')).toBeInTheDocument();
     await expect(canvas.queryByText(/件の記事/u)).not.toBeInTheDocument();
   },
 });
