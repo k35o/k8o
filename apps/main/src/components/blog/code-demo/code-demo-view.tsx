@@ -6,8 +6,6 @@ import type { FC, ReactNode } from 'react';
 
 import { CodeGroupTransitionContext } from '@/components/site/code-block/code-group';
 import { cn } from '@/shared/class-name/cn';
-import { withDemoOrigin } from '@/shared/demo/demo-origin';
-import { toDemoTrustedHTML } from '@/shared/demo/demo-trusted-html';
 
 import { DemoResult } from './demo-result';
 
@@ -33,7 +31,7 @@ export const CodeDemoView: FC<Props> = ({
   closeIcon,
   children,
 }) => {
-  const [demoDocument, setDemoDocument] = useState<TrustedHTML>();
+  const [demoDocument, setDemoDocument] = useState<string>();
   const [isDetailOpen, setIsDetailOpen] = useState(false);
 
   const loadDocument = async (): Promise<void> => {
@@ -41,9 +39,7 @@ export const CodeDemoView: FC<Props> = ({
     if (!response.ok) {
       throw new Error(`${src} を読めなかった: ${response.status}`);
     }
-    setDemoDocument(
-      toDemoTrustedHTML(withDemoOrigin(await response.text(), location.origin)),
-    );
+    setDemoDocument(await response.text());
   };
 
   // 例の文書は、結果の欄が画面に近づいてから読む

@@ -40,8 +40,8 @@ vi.mock('@/features/blog/application/demos', () => ({
   getBlogDemos: vi.fn(),
 }));
 vi.mock('@/features/blog/application/demo-document', () => ({
-  buildDemoDocument: ({ name, script }: { name: string; script: string }) =>
-    `<title>${name}</title><script>${script}</script>`,
+  buildDemoDocument: ({ name, js }: { name: string; js: string }) =>
+    `<title>${name}</title><script>${js}</script>`,
 }));
 vi.mock('@/features/blog/application/demo-scripts', () => ({
   getBundledDemoScript: (slug: string, name: string) =>

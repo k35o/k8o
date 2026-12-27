@@ -1,0 +1,34 @@
+{
+  "name": "@repo/demo-sandbox",
+  "version": "1.0.0",
+  "private": true,
+  "description": "html・css・js の例を1つの文書にし、埋め込む側から切り離した iframe の中だけで動かす",
+  "type": "module",
+  "exports": {
+    "./demo-frame": {
+      "types": "./src/demo-frame.tsx",
+      "default": "./src/demo-frame.tsx"
+    },
+    "./document": {
+      "types": "./src/document.ts",
+      "default": "./src/document.ts"
+    },
+    "./trusted-types": {
+      "types": "./src/trusted-types.ts",
+      "default": "./src/trusted-types.ts"
+    }
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "@types/react": "catalog:",
+    "vitest": "catalog:"
+  }
+}

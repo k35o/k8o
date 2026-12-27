@@ -100,7 +100,7 @@ const readDemoScriptHashes = async (
         name: demo.name,
         html: demo.html,
         css: demo.css,
-        script:
+        js:
           demo.tsx === ''
             ? demo.js
             : await bundleTsxDemo({ slug, name: demo.name, tsx: demo.tsx }),

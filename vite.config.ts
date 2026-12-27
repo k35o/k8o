@@ -48,6 +48,7 @@ export default defineConfig({
       'k8o/route-content-type': 'error',
       'k8o/describe-groups': 'error',
       'k8o/no-conditional-module-class': 'error',
+      'react/iframe-missing-sandbox': 'error',
       'typescript/explicit-module-boundary-types': 'error',
     },
     overrides: [
@@ -68,7 +69,7 @@ export default defineConfig({
         },
       },
       {
-        files: ['apps/main/src/**/*.tsx'],
+        files: ['apps/main/src/**/*.tsx', 'packages/*/src/**/*.tsx'],
         rules: {
           'react/forbid-elements': [
             'error',
@@ -79,6 +80,11 @@ export default defineConfig({
                   message:
                     '遷移でブラウザが作る script は React が innerHTML で組み、Trusted Types の sink を通る。JSON-LD は components/site/json-ld の JsonLd で描く。',
                 },
+                {
+                  element: 'iframe',
+                  message:
+                    '例の iframe は @repo/demo-sandbox が描く。sandbox を付け忘れると、例が画面の origin で動く。',
+                },
               ],
             },
           ],
@@ -88,6 +94,8 @@ export default defineConfig({
         files: [
           'apps/main/src/routes/layout.tsx',
           'apps/main/src/components/site/json-ld/json-ld-script.tsx',
+          'apps/main/src/components/blog/code-demo/demo-base-style.stories.tsx',
+          'packages/demo-sandbox/src/iframes.tsx',
         ],
         rules: {
           'react/forbid-elements': 'off',
@@ -113,7 +121,7 @@ export default defineConfig({
         },
       },
       {
-        files: ['apps/main/src/**/*.tsx'],
+        files: ['apps/main/src/**/*.tsx', 'packages/*/src/**/*.tsx'],
         rules: {
           'k8o/img-dimensions': 'error',
         },

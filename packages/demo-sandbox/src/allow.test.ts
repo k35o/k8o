@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { toDemoAllow } from './demo-allow';
+import { toDemoAllow } from './allow.ts';
 
 describe('toDemoAllow', () => {
   describe('正常系', () => {
