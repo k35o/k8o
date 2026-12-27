@@ -12,6 +12,9 @@ const FAILED_MESSAGE =
 
 const receivedInquiry = fn();
 
+// 送信への応答を、Story が決めた時機で返す
+let respond = (): void => undefined;
+
 const meta = preview.meta({
   title: 'app/globals/contact-to-me',
   component: ContactToMe,
@@ -154,6 +157,53 @@ export const NetworkErrorKeepsMessage = meta.story({
     await expect(await canvas.findByText(FAILED_MESSAGE)).toBeInTheDocument();
     await expect(
       canvas.getByRole('textbox', { name: '不具合やご要望をご記入ください' }),
+    ).toHaveValue(MESSAGE);
+  },
+});
+
+// 送っているあいだに閉じても、失敗はトーストで知らせ、開き直すと打った本文が残っている
+export const FailureAfterClose = meta.story({
+  parameters: { vrt: { skip: true } },
+  beforeEach: ({ msw }) => {
+    const { promise, resolve } = Promise.withResolvers<null>();
+    respond = () => {
+      resolve(null);
+    };
+    msw.use(
+      http.post(INQUIRIES_URL, async () => {
+        await promise;
+        return new HttpResponse(null, { status: 500 });
+      }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const open = canvas.getByRole('button', { name: 'お問い合わせ' });
+    await userEvent.click(open);
+    await userEvent.type(
+      await canvas.findByRole('textbox', {
+        name: '不具合やご要望をご記入ください',
+      }),
+      MESSAGE,
+    );
+    await userEvent.click(canvas.getByRole('button', { name: '送信' }));
+    await userEvent.click(canvas.getByRole('button', { name: '閉じる' }));
+    await waitFor(async () => {
+      await expect(canvas.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    respond();
+
+    await waitFor(async () => {
+      await expect(document.querySelector('[data-toast-id]')).toHaveTextContent(
+        FAILED_MESSAGE,
+      );
+    });
+
+    await userEvent.click(open);
+    await expect(
+      await canvas.findByRole('textbox', {
+        name: '不具合やご要望をご記入ください',
+      }),
     ).toHaveValue(MESSAGE);
   },
 });
