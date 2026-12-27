@@ -9,6 +9,7 @@ import {
   getLatestReadingDay,
   getReadingList,
   getReadingListFeed,
+  getReadingSummaries,
 } from '../application/reading-list.ts';
 
 const CACHE_CONTROL = publicCacheControl({ maxAge: 300, sMaxAge: 3600 });
@@ -29,6 +30,11 @@ export const redirectReadingListFeedQuery = defineMiddleware(
 export const readingListPublicRoutes = new Hono()
   .get('/', etag(), async (c) =>
     c.json(await getReadingList(Temporal.Now.instant()), 200, {
+      'Cache-Control': CACHE_CONTROL,
+    }),
+  )
+  .get('/summaries', etag(), async (c) =>
+    c.json(await getReadingSummaries(Temporal.Now.instant()), 200, {
       'Cache-Control': CACHE_CONTROL,
     }),
   )

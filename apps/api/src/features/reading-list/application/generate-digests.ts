@@ -4,7 +4,10 @@ import {
   saveDigest,
 } from '../infrastructure/digest-repository.ts';
 import { writeDigest } from '../infrastructure/digest-writer.ts';
-import { findRecentArticles } from '../infrastructure/reading-list-repository.ts';
+import {
+  findArticleSummaries,
+  findRecentArticles,
+} from '../infrastructure/reading-list-repository.ts';
 import { articleKeyOf, normalizeDigest } from './digest-draft.ts';
 import { groupByReadingDate, readingDateOf } from './reading-date.ts';
 import { readingWindowStart } from './reading-window.ts';
@@ -25,10 +28,14 @@ export async function generateDigests(
   deadline: number,
 ): Promise<DigestResult> {
   const since = readingWindowStart(now);
-  const [articles, existing] = await Promise.all([
+  const [articles, summaries, existing] = await Promise.all([
     findRecentArticles(toTimestamp(since)),
+    findArticleSummaries(toTimestamp(since)),
     findDigestKeysSince(readingDateOf(since)),
   ]);
+  const summaryById = new Map(
+    summaries.map(({ id, summary }) => [id, summary]),
+  );
   const keyByDate = new Map(
     existing.map(({ date, articleKey }) => [date, articleKey]),
   );
@@ -65,7 +72,14 @@ export async function generateDigests(
     }
     const articleIds = dayArticles.map(({ id }) => id);
     try {
-      const outcome = await writeDigest(dayArticles);
+      const outcome = await writeDigest(
+        dayArticles.map(({ id, title, sourceTitle }) => ({
+          id,
+          title,
+          sourceTitle,
+          summary: summaryById.get(id) ?? null,
+        })),
+      );
       const digest =
         outcome.kind === 'written'
           ? normalizeDigest(outcome.digest, articleIds)

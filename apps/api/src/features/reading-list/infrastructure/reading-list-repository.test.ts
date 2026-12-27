@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import {
   countSummaryProgress,
+  findArticleSummaries,
   findRecentArticles,
   findSummaryTargets,
   insertArticlesIgnoringDuplicates,
@@ -51,35 +52,46 @@ const mockUpdate = (rowsAffected = 1) => {
 };
 
 describe('findRecentArticles', () => {
-  const row = {
-    id: 1,
-    title: '記事',
-    url: 'https://example.com/a',
-    publishedAt: '2026-11-19T00:00:00.000Z',
-    imageUrl: null,
-    articleSource: { title: 'Example' },
-  };
-
-  it('要約と元の記事の説明を、どちらも持つ記事にもそれぞれ返し、ソースの名前を添える', async () => {
+  it('記事にソースの名前を添えて返す', async () => {
     vi.mocked(db.query.articles.findMany).mockResolvedValue([
-      { ...row, description: '説明', summary: '要約' },
-      { ...row, id: 2, description: '説明', summary: null },
-      { ...row, id: 3, description: null, summary: null },
+      {
+        id: 1,
+        title: '記事',
+        url: 'https://example.com/a',
+        publishedAt: '2026-11-19T00:00:00.000Z',
+        imageUrl: null,
+        articleSource: { title: 'Example' },
+      },
     ] as never);
 
-    const articles = await findRecentArticles('2026-08-21T00:00:00.000Z');
+    await expect(
+      findRecentArticles('2026-08-21T00:00:00.000Z'),
+    ).resolves.toStrictEqual([
+      {
+        id: 1,
+        title: '記事',
+        url: 'https://example.com/a',
+        publishedAt: '2026-11-19T00:00:00.000Z',
+        imageUrl: null,
+        sourceTitle: 'Example',
+      },
+    ]);
+  });
+});
 
-    expect(
-      articles.map(({ id, summary, description, sourceTitle }) => ({
-        id,
-        summary,
-        description,
-        sourceTitle,
-      })),
-    ).toStrictEqual([
-      { id: 1, summary: '要約', description: '説明', sourceTitle: 'Example' },
-      { id: 2, summary: null, description: '説明', sourceTitle: 'Example' },
-      { id: 3, summary: null, description: null, sourceTitle: 'Example' },
+describe('findArticleSummaries', () => {
+  it('要約の無い記事は元の記事の説明で代え、どちらも無い記事は返さない', async () => {
+    vi.mocked(db.query.articles.findMany).mockResolvedValue([
+      { id: 1, description: '説明', summary: '要約' },
+      { id: 2, description: '説明', summary: null },
+      { id: 3, description: null, summary: null },
+    ] as never);
+
+    await expect(
+      findArticleSummaries('2026-08-21T00:00:00.000Z'),
+    ).resolves.toStrictEqual([
+      { id: 1, summary: '要約' },
+      { id: 2, summary: '説明' },
     ]);
   });
 });

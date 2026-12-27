@@ -36,10 +36,6 @@ export type ReadingArticle = {
   url: string;
   publishedAt: string;
   imageUrl: string | null;
-  // k8o が Claude で書いた要約
-  summary: string | null;
-  // 元の記事の説明（OGP か、ページの中を指すフィードの項目の本文）
-  description: string | null;
   sourceTitle: string;
 };
 
@@ -54,8 +50,6 @@ export const findRecentArticles = async (
       url: true,
       publishedAt: true,
       imageUrl: true,
-      description: true,
-      summary: true,
     },
     with: {
       articleSource: { columns: { title: true } },
@@ -69,10 +63,26 @@ export const findRecentArticles = async (
     url: article.url,
     publishedAt: article.publishedAt,
     imageUrl: article.imageUrl,
-    summary: article.summary,
-    description: article.description,
     sourceTitle: article.articleSource.title,
   }));
+};
+
+export type ArticleSummary = { id: number; summary: string };
+
+// k8o が Claude で書いた要約。まだ無い記事は、元の記事の説明（OGP か、ページの中を指すフィードの項目の
+// 本文）で代える。どちらも無い記事は返さない
+export const findArticleSummaries = async (
+  since: string,
+): Promise<ArticleSummary[]> => {
+  const rows = await db.query.articles.findMany({
+    columns: { id: true, summary: true, description: true },
+    where: gte(db._schema.articles.publishedAt, since),
+    orderBy: (articles) => [desc(articles.publishedAt)],
+  });
+  return rows.flatMap(({ id, summary, description }) => {
+    const text = summary ?? description;
+    return text === null ? [] : [{ id, summary: text }];
+  });
 };
 
 export const findArticleTitlesByUrls = (

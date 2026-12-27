@@ -5,7 +5,10 @@ import {
   saveDigest,
 } from '../infrastructure/digest-repository.ts';
 import { writeDigest } from '../infrastructure/digest-writer.ts';
-import { findRecentArticles } from '../infrastructure/reading-list-repository.ts';
+import {
+  findArticleSummaries,
+  findRecentArticles,
+} from '../infrastructure/reading-list-repository.ts';
 import type { ReadingArticle } from '../infrastructure/reading-list-repository.ts';
 import { generateDigests } from './generate-digests.ts';
 
@@ -17,6 +20,7 @@ vi.mock('../infrastructure/digest-writer.ts', () => ({
   writeDigest: vi.fn(),
 }));
 vi.mock('../infrastructure/reading-list-repository.ts', () => ({
+  findArticleSummaries: vi.fn(),
   findRecentArticles: vi.fn(),
 }));
 
@@ -29,8 +33,6 @@ const article = (id: number, publishedAt: string): ReadingArticle => ({
   url: `https://example.com/${id}`,
   publishedAt,
   imageUrl: null,
-  summary: `本文${id}`,
-  description: null,
   sourceTitle: 'Example',
 });
 
@@ -40,6 +42,7 @@ describe('generateDigests', () => {
     vi.setSystemTime(NOW.epochMilliseconds);
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.mocked(findArticleSummaries).mockResolvedValue([]);
     vi.mocked(findDigestKeysSince).mockResolvedValue([]);
     vi.mocked(writeDigest).mockImplementation(async (articles) => ({
       kind: 'written',
@@ -111,6 +114,31 @@ describe('generateDigests', () => {
           .mocked(writeDigest)
           .mock.calls.map(([articles]) => articles.map(({ id }) => id)),
       ).toStrictEqual([[2, 1]]);
+    });
+
+    it('書き手に、記事ごとの要約を添えて渡す。要約の無い記事は null にする', async () => {
+      vi.mocked(findRecentArticles).mockResolvedValue([
+        article(2, '2026-11-19T03:00:00.000Z'),
+        article(1, '2026-11-19T01:00:00.000Z'),
+      ]);
+      vi.mocked(findArticleSummaries).mockResolvedValue([
+        { id: 1, summary: '要約1' },
+      ]);
+
+      await generateDigests(NOW, FAR);
+
+      expect(
+        vi
+          .mocked(writeDigest)
+          .mock.calls.map(([articles]) =>
+            articles.map(({ id, summary }) => ({ id, summary })),
+          ),
+      ).toStrictEqual([
+        [
+          { id: 2, summary: null },
+          { id: 1, summary: '要約1' },
+        ],
+      ]);
     });
 
     it('直近の日は、記事が増えていたら作り直す', async () => {

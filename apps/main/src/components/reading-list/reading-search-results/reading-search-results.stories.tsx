@@ -1,4 +1,5 @@
 import { Router, defineRoutes } from '@k8ordo/router';
+import { HttpResponse, http } from 'msw/http';
 import { useState } from 'react';
 import type { FC, ReactNode } from 'react';
 import { expect, waitFor } from 'storybook/test';
@@ -7,6 +8,7 @@ import { advanceFrame, holdFrames } from '../../../../.storybook/held-frames';
 import preview from '../../../../.storybook/preview';
 import { mountStoryUrl } from '../../../../.storybook/url-state-story';
 import type { ReadingArticle } from '../reading-list-source/reading-list-source';
+import { resetReadingSummaries } from '../reading-summary/reading-summary-source';
 import { ReadingSearchResults } from './reading-search-results';
 
 const seriesOf = (length: number): ReadingArticle[] =>
@@ -18,8 +20,6 @@ const seriesOf = (length: number): ReadingArticle[] =>
       Date.UTC(2026, 9, 30, 0, 0, 0) - index * 60_000,
     ).toISOString(),
     imageUrl: null,
-    summary: null,
-    description: null,
     sourceTitle: 'Zenn',
   }));
 
@@ -55,15 +55,31 @@ const meta = preview.meta({
   title: 'app/reading-list/reading-search-results',
   component: ReadingSearchResults,
   args: { articles: series },
-  beforeEach: mountStoryUrl,
+  beforeEach: [mountStoryUrl, resetReadingSummaries],
 });
 
-// 正常系: 記事の行に公開日を添えて並べる
+// 正常系: 記事の行に公開日と要約を添えて並べる
 export const RendersAllResults = meta.story({
+  beforeEach: ({ msw }) => {
+    msw.use(
+      http.get('https://api.k8o.me/public/reading-list/summaries', () =>
+        HttpResponse.json({
+          summaries: series.map(({ id, title }) => ({
+            id,
+            summary: `${title}の要約。`,
+          })),
+        }),
+      ),
+    );
+  },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText('連載 第30回')).toBeInTheDocument();
     await expect(canvas.getAllByRole('link')).toHaveLength(30);
     await expect(canvas.getAllByText('Zenn・2026年10月30日')).toHaveLength(30);
+    await expect(
+      await canvas.findByText('連載 第1回の要約。'),
+    ).toBeInTheDocument();
+    await expect(canvas.getAllByText(/の要約。$/u)).toHaveLength(30);
   },
 });
 

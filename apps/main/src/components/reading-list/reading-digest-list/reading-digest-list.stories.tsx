@@ -1,3 +1,4 @@
+import { HttpResponse, http } from 'msw/http';
 import { expect, spyOn, waitFor, within } from 'storybook/test';
 
 import { advanceFrame, holdFrames } from '../../../../.storybook/held-frames';
@@ -7,6 +8,7 @@ import type {
   ReadingArticle,
   ReadingDay,
 } from '../reading-list-source/reading-list-source';
+import { resetReadingSummaries } from '../reading-summary/reading-summary-source';
 import { ReadingDigestList } from './reading-digest-list';
 
 const gptLive: ReadingArticle = {
@@ -15,9 +17,6 @@ const gptLive: ReadingArticle = {
   url: 'https://vercel.com/changelog/gpt-live',
   publishedAt: '2026-11-19T05:00:00.000Z',
   imageUrl: null,
-  summary:
-    'OpenAIの全二重音声モデル「GPT-Live 1.1」がAI Gatewayで利用可能になりました。話しながら同時に聞き取れるため、通話相手は返答の途中で間を置いたり、割り込んだり、補足を加えたりできます。',
-  description: null,
   sourceTitle: 'Vercel',
 };
 
@@ -27,8 +26,6 @@ const liquid: ReadingArticle = {
   url: 'https://vercel.com/changelog/liquid',
   publishedAt: '2026-11-19T04:00:00.000Z',
   imageUrl: null,
-  summary: null,
-  description: 'You can now access Liquid AI d1.2 through AI Gateway.',
   sourceTitle: 'Vercel',
 };
 
@@ -38,8 +35,6 @@ const scrollState: ReadingArticle = {
   url: 'https://css-tricks.com/scroll-state',
   publishedAt: '2026-11-19T02:00:00.000Z',
   imageUrl: null,
-  summary: null,
-  description: null,
   sourceTitle: 'CSS-Tricks',
 };
 
@@ -49,8 +44,6 @@ const spatial: ReadingArticle = {
   url: 'https://css-tricks.com/spatial',
   publishedAt: '2026-11-17T02:00:00.000Z',
   imageUrl: null,
-  summary: null,
-  description: null,
   sourceTitle: 'CSS-Tricks',
 };
 
@@ -100,7 +93,7 @@ const meta = preview.meta({
   title: 'app/reading-list/reading-digest-list',
   component: ReadingDigestList,
   args: { days },
-  beforeEach: mountStoryUrl,
+  beforeEach: [mountStoryUrl, resetReadingSummaries],
 });
 
 const dayOf = (canvasElement: HTMLElement, name: RegExp): HTMLElement => {
@@ -159,16 +152,38 @@ export const LinksWholeRow = meta.story({
   },
 });
 
-// 話題を押すと、その話題の記事だけが開く。もう一度押すと閉じる
+// 話題を押すと、その話題の記事だけが開き、要約を読む。もう一度押すと閉じる
 export const OpensTopic = meta.story({
+  beforeEach: ({ msw }) => {
+    msw.use(
+      http.get('https://api.k8o.me/public/reading-list/summaries', () =>
+        HttpResponse.json({
+          summaries: [
+            {
+              id: gptLive.id,
+              summary:
+                'OpenAIの全二重音声モデル「GPT-Live 1.1」がAI Gatewayで利用可能になりました。話しながら同時に聞き取れるため、通話相手は返答の途中で間を置いたり、割り込んだり、補足を加えたりできます。',
+            },
+            {
+              id: liquid.id,
+              summary: 'You can now access Liquid AI d1.2 through AI Gateway.',
+            },
+          ],
+        }),
+      ),
+    );
+  },
   play: async ({ canvas, userEvent }) => {
     const topic = canvas.getByRole('button', {
       name: /AI Gateway に新しいモデルが2つ加わった/u,
     });
 
-    await userEvent.click(topic);
+    // userEvent は act の中で押すので、要約を待つ描画が再開しない。ブラウザと同じく act の外で押す
+    topic.click();
 
-    await expect(topic).toHaveAttribute('aria-expanded', 'true');
+    await waitFor(async () => {
+      await expect(topic).toHaveAttribute('aria-expanded', 'true');
+    });
     await expect(
       canvas.getByRole('link', {
         name: 'GPT-Live 1.1 now available on AI Gateway （新しいタブで開く）',
@@ -179,7 +194,9 @@ export const OpensTopic = meta.story({
         name: 'Liquid AI d1.2 is now available on AI Gateway （新しいタブで開く）',
       }),
     ).toBeVisible();
-    await expect(canvas.getByText(/OpenAIの全二重音声モデル/u)).toBeVisible();
+    await expect(
+      await canvas.findByText(/OpenAIの全二重音声モデル/u),
+    ).toBeVisible();
     await expect(
       canvas.getByText('You can now access Liquid AI d1.2 through AI Gateway.'),
     ).toBeVisible();

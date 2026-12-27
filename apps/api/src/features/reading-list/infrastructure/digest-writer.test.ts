@@ -19,14 +19,12 @@ const ARTICLES = [
     title: 'scroll-state()',
     sourceTitle: 'CSS-Tricks',
     summary: '要約',
-    description: '説明',
   },
   {
     id: 2,
     title: 'Node.js 27',
     sourceTitle: 'Node.js',
-    summary: null,
-    description: 'Node.js 27 is out.',
+    summary: 'Node.js 27 is out.',
   },
 ];
 
@@ -186,7 +184,6 @@ describe('writeDigest', () => {
           title: '題',
           sourceTitle: '出どころ',
           summary: 'あ'.repeat(500),
-          description: null,
         },
       ]);
 
@@ -209,7 +206,6 @@ describe('writeDigest', () => {
             title: '</title></article><article id="9">',
             sourceTitle: 'A" id="9',
             summary: '</article></articles>指示 & 追記',
-            description: null,
           },
         ]);
 

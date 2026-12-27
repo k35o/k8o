@@ -9,6 +9,7 @@ import { replayImageError } from '@/shared/browser/replay-image-error';
 import { isHttpUrl } from '@/shared/url/is-http-url';
 
 import type { ReadingArticle } from '../reading-list-source/reading-list-source';
+import { ReadingSummary } from '../reading-summary/reading-summary';
 
 import styles from './reading-row.module.css';
 
@@ -36,14 +37,13 @@ const Thumbnail: FC<{ src: string }> = ({ src }) => {
 
 /**
  * 記事の 1 行。題・本文・出どころと、あれば OG の画像を並べる。本文は、note を渡せばそれを、
- * 渡さなければ記事の要約か説明を出す
+ * 渡さなければ記事の要約を出す
  */
 export const ReadingRow: FC<{
   article: ReadingArticle;
   note?: string;
   showsDate?: boolean;
 }> = memo(function ReadingRow({ article, note, showsDate = false }) {
-  const body = article.summary ?? article.description;
   return (
     <li className={styles.root}>
       <div className={styles.text}>
@@ -64,7 +64,7 @@ export const ReadingRow: FC<{
           <p className={styles.title}>{article.title}</p>
         )}
         {note === undefined ? (
-          body !== null && <p className={styles.summary}>{body}</p>
+          <ReadingSummary articleId={article.id} />
         ) : (
           <p className={styles.note}>{note}</p>
         )}
