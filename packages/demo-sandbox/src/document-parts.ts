@@ -10,7 +10,8 @@ export const ORIGIN_PLACEHOLDER = 'https://k8o-demo-origin.invalid';
 
 // 例の3つのコードを囲む字。文書を書くときと切り分けるときに同じ字を使う
 export const CSS_START = '<style data-example>\n';
-const BETWEEN_CSS_AND_JS = '\n</style>\n<script type="module" data-example>\n';
+export const BETWEEN_CSS_AND_JS =
+  '\n</style>\n<script type="module" data-example>\n';
 const JS_END = '\n</script>\n</head>\n<body>\n';
 const HTML_END = '\n</body>\n</html>\n';
 

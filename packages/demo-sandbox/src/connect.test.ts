@@ -13,14 +13,16 @@ type Opened = Connection & {
   receive: (data: object, source?: object) => void;
 };
 
-let listeners: Listener[] = [];
+let listeners: Array<{ type: string; listener: Listener }> = [];
 
 beforeEach(() => {
-  vi.stubGlobal('addEventListener', (_type: string, listener: Listener) => {
-    listeners.push(listener);
+  vi.stubGlobal('addEventListener', (type: string, listener: Listener) => {
+    listeners.push({ type, listener });
   });
-  vi.stubGlobal('removeEventListener', (_type: string, removed: Listener) => {
-    listeners = listeners.filter((listener) => listener !== removed);
+  vi.stubGlobal('removeEventListener', (target: string, removed: Listener) => {
+    listeners = listeners.filter(
+      ({ type, listener }) => type !== target || listener !== removed,
+    );
   });
 });
 
@@ -28,6 +30,17 @@ afterEach(() => {
   listeners = [];
   vi.unstubAllGlobals();
 });
+
+const dispatch = (target: string, event: object): void => {
+  for (const { type, listener } of listeners) {
+    if (type === target) listener(event);
+  }
+};
+
+// 埋め込む側の文書に届いた CSP の違反
+const violate = (effectiveDirective: string, blockedURI: string): void => {
+  dispatch('securitypolicyviolation', { effectiveDirective, blockedURI });
+};
 
 const open = (): Opened => {
   const post = vi.fn();
@@ -40,7 +53,7 @@ const open = (): Opened => {
     },
   );
   const receive = (data: object, source: object = contentWindow): void => {
-    for (const listener of listeners) listener({ source, data });
+    dispatch('message', { source, data });
   };
   return { ...connection, post, events, receive };
 };
@@ -61,11 +74,34 @@ describe('connectFrame', () => {
     });
 
     it('配色を例に送る', () => {
-      const { post, sendColorScheme } = open();
-      sendColorScheme('dark');
+      const { post, send } = open();
+      send({ colorScheme: 'dark' });
 
       expect(post.mock.calls).toStrictEqual([
         [{ type: 'k8o-demo:color-scheme', colorScheme: 'dark' }, '*'],
+      ]);
+    });
+
+    it('css を渡すと、空でも配色と一緒に送る', () => {
+      const { post, send } = open();
+      send({ colorScheme: 'light', css: '' });
+
+      expect(post.mock.calls).toStrictEqual([
+        [{ type: 'k8o-demo:color-scheme', colorScheme: 'light' }, '*'],
+        [{ type: 'k8o-demo:css', css: '' }, '*'],
+      ]);
+    });
+
+    it('例がほかのページへ移ろうとして止まったら、行き先を知らせる', () => {
+      const { events } = open();
+      violate('frame-src', 'https://example.com');
+
+      expect(events).toStrictEqual([
+        {
+          type: 'k8o-demo:blocked',
+          by: 'navigation',
+          what: 'https://example.com',
+        },
       ]);
     });
   });
@@ -77,13 +113,21 @@ describe('connectFrame', () => {
 
       expect(events).toStrictEqual([]);
     });
+
+    it('埋め込む側が自分で起こした違反は知らせない', () => {
+      const { events } = open();
+      violate('img-src', 'https://example.com');
+
+      expect(events).toStrictEqual([]);
+    });
   });
 
   describe('エッジケース', () => {
-    it('閉じたあとに届いた合図は知らせない', () => {
+    it('閉じたあとに届いた合図と違反は知らせない', () => {
       const { events, receive, close } = open();
       close();
       receive(READY);
+      violate('frame-src', 'https://example.com');
 
       expect(events).toStrictEqual([]);
     });

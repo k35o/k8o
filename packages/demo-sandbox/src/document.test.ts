@@ -109,12 +109,17 @@ describe('demoScripts', () => {
       },
     );
 
-    it('配色と高さの橋渡しは、開いたままの古いタブの CSP が許している字のまま変えない', () => {
+    it('2枚の橋渡しは、開いたままの古いタブの CSP が許している字のまま変えない', () => {
       expect(
         demoScripts('').map((script) =>
           createHash('sha256').update(script).digest('base64'),
         ),
-      ).toContain('MmHWWN9d4jG+c5gMB9YJrVax3upDaiVJzY6qqkqqkDM=');
+      ).toStrictEqual(
+        expect.arrayContaining([
+          'yIm/OqQgIZTalBkDTik5S3OWOsYxccLFRgdZKOMzQUE=',
+          'MmHWWN9d4jG+c5gMB9YJrVax3upDaiVJzY6qqkqqkDM=',
+        ]),
+      );
     });
   });
 });
