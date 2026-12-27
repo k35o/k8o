@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { expect, waitFor, within } from 'storybook/test';
+import { expect, spyOn, waitFor, within } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
 import { CodeBlock } from './code-block';
@@ -108,12 +108,14 @@ export const OpensSelectedTabFirst = meta.story({
 export const SelectsTabOnClick = meta.story({
   play: async ({ canvasElement, userEvent }) => {
     const canvas = within(canvasElement);
+    const start = spyOn(document, 'startViewTransition');
     await userEvent.click(canvas.getByRole('tab', { name: 'npm' }));
 
     await expectSelectedTab(canvasElement, 'npm');
     await expect(canvas.getByRole('tabpanel')).toHaveTextContent(
       'npm install react@19.3.0 react-dom@19.3.0',
     );
+    await expect(start).toHaveBeenCalledOnce();
   },
 });
 

@@ -816,3 +816,20 @@ export const SwitchesTabsWithoutViewTransition = meta.story({
     await expect(document.activeViewTransition).toBeNull();
   },
 });
+
+// view transition が動く間は dialog が描かれず、下の記事が見える
+export const CopiesWithoutViewTransition = meta.story({
+  parameters: { vrt: { skip: true } },
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    spyOn(navigator.clipboard, 'write').mockResolvedValue();
+    const start = spyOn(document, 'startViewTransition');
+
+    await userEvent.click(
+      detail.getByRole('button', { name: 'コードをコピー' }),
+    );
+
+    await expect(await detail.findByText('コピーしました')).toBeInTheDocument();
+    await expect(start).not.toHaveBeenCalled();
+  },
+});
