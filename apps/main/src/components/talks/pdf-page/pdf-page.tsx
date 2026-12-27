@@ -13,6 +13,12 @@ type Link = {
   height: number;
 };
 
+// 画像の上の透明なリンクは見える字を持たないので、行き先を名前にする
+const linkName = (href: string): string => {
+  const { host, pathname } = new URL(href);
+  return `${host}${pathname === '/' ? '' : pathname} 新しいタブで開きます`;
+};
+
 const percent = (ratio: number): string => `${(ratio * 100).toString()}%`;
 
 // PDF の 1 ページ。画像の上に、PDF と同じ位置の透明な文字とリンクを重ねる。label は文字の無いページの画像の名前
@@ -47,7 +53,7 @@ export const PdfPage: FC<{
       )}
       {links.map((link, index) => (
         <a
-          aria-label={link.href}
+          aria-label={linkName(link.href)}
           className={styles.link}
           href={link.href}
           // リンクは並び替わらないため index を key に使う
