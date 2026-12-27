@@ -1,7 +1,7 @@
 import { Router, defineRoutes } from '@k8ordo/router';
 import { lazy, useState } from 'react';
 import type { FC, ReactNode } from 'react';
-import { expect, spyOn, userEvent, within } from 'storybook/test';
+import { expect, spyOn, userEvent, waitFor, within } from 'storybook/test';
 
 import { GlobalLayout } from '@/components/site/global-layout/global-layout';
 
@@ -415,6 +415,20 @@ export const PresenterSkipLinkKeepsSlide = meta.story({
     await canvas.findByRole('region', { name: '現在のスライド' });
 
     await skipIntoDeck(canvasElement, 'サンプルスライド - 発表者モード');
+  },
+});
+
+export const SpacePressesFocusedButton = meta.story({
+  parameters: { hash: '#2', vrt: { skip: true } },
+  play: async ({ canvas, canvasElement }) => {
+    const prev = await canvas.findByRole('button', { name: '前のスライド' });
+    prev.focus();
+
+    await userEvent.keyboard(' ');
+
+    await waitFor(async () => {
+      await expect(counterOf(canvasElement)).toHaveTextContent('1 / 3');
+    });
   },
 });
 
