@@ -43,7 +43,13 @@ export const Primary = meta.story({
       canvas.getByRole('heading', { level: 3, name: '2024年' }),
     ).toBeInTheDocument();
 
-    await expect(canvas.getByText('最初の記事')).toBeInTheDocument();
-    await expect(canvas.getByText('2番目の記事')).toBeInTheDocument();
+    const list = canvas.getByRole('list');
+    await expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+    await expect(
+      within(list).getByRole('link', { name: '最初の記事' }),
+    ).toBeInTheDocument();
+    await expect(
+      within(list).getByRole('link', { name: '2番目の記事' }),
+    ).toBeInTheDocument();
   },
 });

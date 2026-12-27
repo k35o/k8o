@@ -1,4 +1,4 @@
-import { Heading, Stack } from '@k8ordo/ui';
+import { Heading } from '@k8ordo/ui';
 import type { FC } from 'react';
 
 import { BlogCard } from '../blog-card/blog-card';
@@ -14,10 +14,12 @@ type Props = {
 export const YearSection: FC<Props> = ({ year, blogs }) => (
   <section className={styles.root}>
     <Heading level="h3">{year}年</Heading>
-    <Stack gap="md">
+    <ul className={styles.list}>
       {blogs.map((blog) => (
-        <BlogCard key={blog.id} {...blog} />
+        <li key={blog.id}>
+          <BlogCard {...blog} />
+        </li>
       ))}
-    </Stack>
+    </ul>
   </section>
 );
