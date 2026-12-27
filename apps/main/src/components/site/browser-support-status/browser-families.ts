@@ -1,9 +1,10 @@
 import type { CoreBrowser } from '@repo/baseline/core-browsers';
 
+import type { BrowserName } from '@/components/site/brand-icons/browser-logo/browser-logo';
 import type { BrowserAvailability } from '@/features/browser-support/interface/queries';
 
 export type BrowserFamily = {
-  label: string;
+  label: BrowserName;
   supported: boolean;
   version: string | null;
 };
@@ -11,7 +12,7 @@ export type BrowserFamily = {
 // デスクトップ/モバイルを1系統にまとめる。系統が「対応」なのは属する全キーが
 // 対応しているとき（全対象ブラウザで使えることを条件とする）。
 const FAMILIES: Array<{
-  label: string;
+  label: BrowserName;
   keys: CoreBrowser[];
   primary: CoreBrowser;
 }> = [

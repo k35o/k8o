@@ -15,8 +15,8 @@ import { formatDate } from '@repo/date';
 import { memo, useMemo } from 'react';
 import type { FC } from 'react';
 
+import { BrowserLogo } from '@/components/site/brand-icons/browser-logo/browser-logo';
 import { toBrowserFamilies } from '@/components/site/browser-support-status/browser-families';
-import { FAMILY_ICON } from '@/components/site/browser-support-status/family-icon';
 import { STATUS_META } from '@/components/site/browser-support-status/status-meta';
 import type { BlogLink } from '@/features/blog/interface/queries';
 import type { BrowserSupportFeedFeature } from '@/features/browser-support/interface/queries';
@@ -116,32 +116,23 @@ const FeatureList: FC<{
               <td className={styles.status}>
                 <Badge size="sm" label={meta.label} tone={meta.tone} />
               </td>
-              {toBrowserFamilies(feature.support).map((family) => {
-                const Icon = FAMILY_ICON[family.label];
-                return (
-                  <td
-                    className={styles.version}
-                    data-supported={family.supported}
-                    key={family.label}
-                  >
-                    <span className={styles.versionContent}>
-                      {Icon && (
-                        <span className={styles.icon}>
-                          <Icon size="sm" />
-                        </span>
-                      )}
-                      <span className={styles.versionLabel}>
-                        {family.label}
-                      </span>
-                      <span>
-                        {family.supported
-                          ? (family.version ?? '対応')
-                          : '未対応'}
-                      </span>
+              {toBrowserFamilies(feature.support).map((family) => (
+                <td
+                  className={styles.version}
+                  data-supported={family.supported}
+                  key={family.label}
+                >
+                  <span className={styles.versionContent}>
+                    <span className={styles.icon}>
+                      <BrowserLogo name={family.label} size="sm" />
                     </span>
-                  </td>
-                );
-              })}
+                    <span className={styles.versionLabel}>{family.label}</span>
+                    <span>
+                      {family.supported ? (family.version ?? '対応') : '未対応'}
+                    </span>
+                  </span>
+                </td>
+              ))}
               <td className={styles.date}>
                 {formatDate(
                   Temporal.PlainDate.from(feature.resolvedDate),
