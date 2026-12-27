@@ -43,8 +43,10 @@ const meta = preview.meta({
   beforeEach: mountStoryUrl,
 });
 
-const counterOf = (canvasElement: HTMLElement): Element | null =>
-  canvasElement.querySelector('[aria-live="polite"]');
+const counterOf = (canvasElement: HTMLElement): Element | undefined =>
+  [...canvasElement.querySelectorAll('header p')].find((element) =>
+    /^\d+ \/ \d+$/u.test(element.textContent),
+  );
 
 const CHANNEL = 'slides:sample-deck';
 const MARK = 'mark';
@@ -358,7 +360,7 @@ export const ViewerLongTitleOnNarrowScreen = meta.story({
 
     await expectInOneLine(button, screen);
     const counter = counterOf(canvasElement);
-    if (counter === null) throw new Error('枚数の表示が無い');
+    if (counter === undefined) throw new Error('枚数の表示が無い');
     await expectInOneLine(counter, screen);
   },
 });
@@ -374,7 +376,7 @@ export const PresenterLongTitleOnNarrowScreen = meta.story({
     await canvas.findByRole('region', { name: '現在のスライド' });
 
     const counter = counterOf(canvasElement);
-    if (counter === null) throw new Error('枚数の表示が無い');
+    if (counter === undefined) throw new Error('枚数の表示が無い');
     await expectInOneLine(counter, canvas.getByTestId('screen'));
   },
 });
@@ -477,6 +479,20 @@ export const FocusStaysOnNavAtTheEnd = meta.story({
     });
     await expect(next).toHaveAttribute('aria-disabled', 'true');
     await expect(next).toHaveFocus();
+  },
+});
+
+export const AnnounceSlideWhilePresenting = meta.story({
+  parameters: { vrt: { skip: true } },
+  play: async ({ canvas }) => {
+    spyOn(window, 'open').mockReturnValue(window);
+    const status = await canvas.findByRole('status');
+    await expect(status).toHaveTextContent('3枚中1枚目');
+
+    await userEvent.click(canvas.getByRole('button', { name: '発表者モード' }));
+    await userEvent.keyboard('{ArrowRight}');
+
+    await expect(status).toHaveTextContent('3枚中2枚目');
   },
 });
 

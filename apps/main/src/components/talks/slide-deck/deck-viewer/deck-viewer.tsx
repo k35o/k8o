@@ -15,6 +15,7 @@ import { NavButton } from '../nav-button/nav-button';
 import { ProgressBar } from '../progress-bar/progress-bar';
 import { coverSite } from '../slide-deck/cover-site';
 import { slideDeckState, slideHashOf } from '../slide-deck/deck-state';
+import { SlideStatus } from '../slide-status/slide-status';
 import { Stage } from '../stage/stage';
 
 import styles from './deck-viewer.module.css';
@@ -76,6 +77,7 @@ export const DeckViewer: FC<{
       className={styles.root}
       ref={coverSite}
     >
+      <SlideStatus index={index} total={total} />
       {!isMaximized && (
         <header className={styles.header}>
           <div className={styles.titleRow}>
@@ -85,7 +87,7 @@ export const DeckViewer: FC<{
             <p className={styles.title}>{title}</p>
           </div>
           <div className={styles.actions}>
-            <p aria-live="polite" className={styles.counter}>
+            <p className={styles.counter}>
               {index + 1} <span className={styles.total}>/ {total}</span>
             </p>
             <button

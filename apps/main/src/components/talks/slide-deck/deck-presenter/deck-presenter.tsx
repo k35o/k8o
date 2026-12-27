@@ -11,6 +11,7 @@ import { useClosePresenterOnViewerStop } from '../hooks/use-presenter-lifecycle'
 import { NavButton } from '../nav-button/nav-button';
 import { coverSite } from '../slide-deck/cover-site';
 import { slideDeckState } from '../slide-deck/deck-state';
+import { SlideStatus } from '../slide-status/slide-status';
 import { Stage } from '../stage/stage';
 
 import styles from './deck-presenter.module.css';
@@ -38,11 +39,12 @@ export const DeckPresenter: FC<{
       className={styles.root}
       ref={coverSite}
     >
+      <SlideStatus index={index} total={total} />
       <header className={styles.header}>
         <p className={styles.title}>
           {title} <span className={styles.mode}>- 発表者モード</span>
         </p>
-        <p aria-live="polite" className={styles.counter}>
+        <p className={styles.counter}>
           {index + 1} <span className={styles.total}>/ {total}</span>
         </p>
       </header>
