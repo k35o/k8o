@@ -17,6 +17,7 @@ import { coverSite } from '../slide-deck/cover-site';
 import { slideDeckState, slideHashOf } from '../slide-deck/deck-state';
 import { SlideStatus } from '../slide-status/slide-status';
 import { Stage } from '../stage/stage';
+import { DeckTitle } from './deck-title';
 
 import styles from './deck-viewer.module.css';
 
@@ -80,12 +81,7 @@ export const DeckViewer: FC<{
       <SlideStatus index={index} total={total} />
       {!isMaximized && (
         <header className={styles.header}>
-          <div className={styles.titleRow}>
-            <IconButton href={href('/talks')} label="Talks一覧へ戻る">
-              <XIcon />
-            </IconButton>
-            <p className={styles.title}>{title}</p>
-          </div>
+          <DeckTitle title={title} />
           <div className={styles.actions}>
             <p className={styles.counter}>
               {index + 1} <span className={styles.total}>/ {total}</span>

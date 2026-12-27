@@ -89,8 +89,9 @@ export default defineConfig({
       {
         test: {
           name: { label: 'components test', color: 'white' },
-          // load-section の試験がたどる @k8ordo/ui の dist は CSS を import するので、Node に読ませず Vite で変換する
-          server: { deps: { inline: ['@k8ordo/ui'] } },
+          // 部品の試験がたどる @k8ordo/ui の dist は CSS を import し、@k8ordo/framework の href() は import.meta.env
+          // を読むので、Node に読ませず Vite で変換する
+          server: { deps: { inline: [/@k8ordo\//u] } },
           include: ['src/components/**/*.test.{ts,tsx}'],
         },
       },
