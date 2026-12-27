@@ -1,5 +1,4 @@
 import { field } from '@k8ordo/field';
-import { toStandardSchema } from '@k8ordo/field/standard';
 import { Hono } from 'hono';
 
 import { publicCacheControl } from '../../../shared/cache/public-cache-control.ts';
@@ -15,13 +14,11 @@ const CACHE_HEADERS = {
   'Cache-Control': publicCacheControl({ maxAge: 300, sMaxAge: 3600 }),
 };
 
-const featureParamSchema = toStandardSchema(
-  field.object({
-    featureId: field.string({
-      pattern: String.raw`[a-z0-9\-]{1,100}`,
-    }),
+const featureParamField = field.object({
+  featureId: field.string({
+    pattern: String.raw`[a-z0-9\-]{1,100}`,
   }),
-);
+});
 
 export const browserSupportPublicRoutes = new Hono()
   .get('/', async (c) =>
@@ -40,7 +37,7 @@ export const browserSupportPublicRoutes = new Hono()
   )
   .get(
     '/features/:featureId',
-    validate('param', featureParamSchema),
+    validate('param', featureParamField),
     async (c) => {
       const feature = await findFeatureStatus(c.req.valid('param').featureId);
       // 無いことはデータで決まる答えなので、200 と同じだけ CDN に持たせ、DB に届かせない

@@ -1,4 +1,6 @@
-import type { StandardSchema } from '@k8ordo/field/standard';
+import type { Field } from '@k8ordo/field';
+import { parse } from '@k8ordo/field/standard';
+import type { OutputOf } from '@k8ordo/field/standard';
 import type { TypedResponse, ValidationTargets } from 'hono';
 import { validator } from 'hono/validator';
 
@@ -20,13 +22,16 @@ type Validation<Target extends keyof ValidationTargets, Value> = ReturnType<
 >;
 
 // 形の誤りは、どこが違うかを返さずに 400 の invalid_request にする
-export const validate = <Target extends keyof ValidationTargets, Value>(
+export const validate = <
+  Target extends keyof ValidationTargets,
+  F extends Field,
+>(
   target: Target,
-  schema: StandardSchema<unknown, Value>,
-): Validation<Target, Value> =>
+  field: F,
+): Validation<Target, OutputOf<F>> =>
   validator(target, (value, c) => {
-    const parsed = schema['~standard'].validate(value);
-    return parsed.issues === undefined
+    const parsed = parse(field, value);
+    return parsed.success
       ? parsed.value
       : c.json({ ok: false, error: 'invalid_request' } as const, 400);
   });

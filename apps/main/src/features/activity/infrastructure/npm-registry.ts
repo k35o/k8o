@@ -1,5 +1,5 @@
 import { field } from '@k8ordo/field';
-import { toStandardSchema } from '@k8ordo/field/standard';
+import { parse } from '@k8ordo/field/standard';
 
 import { memoizeInBuild } from '@/shared/cache/memoize-in-build';
 
@@ -10,9 +10,7 @@ export type PublishedVersion = {
 
 const TIMEOUT_MS = 10_000;
 
-const packumentSchema = toStandardSchema(
-  field.object({ time: field.record(field.string()) }),
-);
+const packumentField = field.object({ time: field.record(field.string()) });
 
 // npm のレジストリが持つ、パッケージの版ごとの公開の時刻。ホームの Activity と Artifacts が同じパッケージを読む
 export const fetchPublishedVersions = memoizeInBuild(
@@ -26,10 +24,8 @@ export const fetchPublishedVersions = memoizeInBuild(
         `npm のレジストリが ${packageName} に ${response.status} を返しました`,
       );
     }
-    const packument = packumentSchema['~standard'].validate(
-      await response.json(),
-    );
-    if (packument.issues !== undefined) {
+    const packument = parse(packumentField, await response.json());
+    if (!packument.success) {
       throw new Error(
         `npm のレジストリが ${packageName} の版ごとの公開の時刻を返しませんでした`,
       );
