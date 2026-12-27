@@ -128,7 +128,9 @@ export const SelectText = meta.story({
 export const LinkStaysOnTop = meta.story({
   parameters: { vrt: { skip: true } },
   play: async ({ canvas }) => {
-    const link = canvas.getByRole('link', { name: 'https://k8o.me/blog' });
+    const link = canvas.getByRole('link', {
+      name: 'k8o.me/blog 新しいタブで開きます',
+    });
     const { x, y, width, height } = link.getBoundingClientRect();
 
     await expect(document.elementFromPoint(x + width / 2, y + height / 2)).toBe(

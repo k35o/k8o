@@ -10,12 +10,14 @@ import type { Slide } from '@/components/talks/split-slides/split-slides';
 
 import { useDeckController } from '../hooks/use-deck-controller';
 import { useIsFullscreen } from '../hooks/use-is-fullscreen';
-import { useBroadcastViewerHeartbeat } from '../hooks/use-presenter-lifecycle';
+import { useHoldViewerLock } from '../hooks/use-presenter-lifecycle';
 import { NavButton } from '../nav-button/nav-button';
 import { ProgressBar } from '../progress-bar/progress-bar';
+import { coverSite } from '../slide-deck/cover-site';
 import { slideDeckState, slideHashOf } from '../slide-deck/deck-state';
-import { keepFragmentInDeck } from '../slide-deck/fragment-target';
+import { SlideStatus } from '../slide-status/slide-status';
 import { Stage } from '../stage/stage';
+import { DeckTitle } from './deck-title';
 
 import styles from './deck-viewer.module.css';
 
@@ -48,7 +50,7 @@ export const DeckViewer: FC<{
     }
     return generated;
   });
-  useBroadcastViewerHeartbeat({ slug, sessionId });
+  useHoldViewerLock({ slug, sessionId });
   const current = slides[index] ?? slides[0];
   const presenterHref = slideDeckState.href(href('/talks/:slug', { slug }), {
     mode: 'presenter',
@@ -74,19 +76,14 @@ export const DeckViewer: FC<{
       aria-label={title}
       aria-roledescription="slide deck"
       className={styles.root}
-      ref={keepFragmentInDeck}
-      tabIndex={-1}
+      ref={coverSite}
     >
+      <SlideStatus index={index} total={total} />
       {!isMaximized && (
         <header className={styles.header}>
-          <div className={styles.titleRow}>
-            <IconButton href={href('/talks')} label="Talks一覧へ戻る">
-              <XIcon />
-            </IconButton>
-            <p className={styles.title}>{title}</p>
-          </div>
+          <DeckTitle title={title} />
           <div className={styles.actions}>
-            <p aria-live="polite" className={styles.counter}>
+            <p className={styles.counter}>
               {index + 1} <span className={styles.total}>/ {total}</span>
             </p>
             <button

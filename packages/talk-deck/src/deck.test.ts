@@ -31,6 +31,9 @@ const deck = (page: Record<string, unknown> = {}) => ({
   ],
 });
 
+const hrefOf = (href: string) =>
+  parsePdfDeck(deck({ links: [{ ...link, href }] })).pages[0]?.links[0]?.href;
+
 describe('parsePdfDeck', () => {
   describe('正常系', () => {
     it('マニフェストをそのまま返す', () => {
@@ -41,6 +44,28 @@ describe('parsePdfDeck', () => {
       const bare = deck({ blocks: [{ tag: 'img', alt: '' }], links: [] });
 
       expect(parsePdfDeck(bare)).toStrictEqual(bare);
+    });
+  });
+
+  describe('エッジケース', () => {
+    it('Google の転送を通るリンクは、行き先を直に指す', () => {
+      expect(
+        hrefOf(
+          'https://www.google.com/url?q=https://example.com/a?b%3Dc&sa=D&source=editors&ust=1&usg=x',
+        ),
+      ).toBe('https://example.com/a?b=c');
+    });
+
+    it('転送の行き先が http(s) でなければ、ほどかない', () => {
+      const href = 'https://www.google.com/url?q=javascript:alert(1)&sa=D';
+
+      expect(hrefOf(href)).toBe(href);
+    });
+
+    it('転送でない google.com のページは変えない', () => {
+      const href = 'https://www.google.com/search?q=https://example.com/';
+
+      expect(hrefOf(href)).toBe(href);
     });
   });
 
