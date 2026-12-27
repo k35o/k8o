@@ -21,6 +21,10 @@
       "types": "./src/run.ts",
       "default": "./src/run.ts"
     },
+    "./runner-page": {
+      "types": "./src/runner-page.ts",
+      "default": "./src/runner-page.ts"
+    },
     "./source": {
       "types": "./src/source.ts",
       "default": "./src/source.ts"
