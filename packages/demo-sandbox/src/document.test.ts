@@ -99,10 +99,12 @@ describe('demoScripts', () => {
         const document = buildDemoDocument({ ...demo, js });
 
         expect(
-          Array.from(
-            document.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gu),
-            ([, script]) => script,
-          ),
+          document
+            .split('<script')
+            .slice(1)
+            .map((rest) =>
+              rest.slice(rest.indexOf('>') + 1, rest.indexOf('</script>')),
+            ),
         ).toStrictEqual(demoScripts(js));
       },
     );
