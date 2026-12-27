@@ -3,6 +3,7 @@ import { runInNewContext } from 'node:vm';
 
 import { describe, expect, it } from 'vitest';
 
+import { EDIT_BRIDGE_SCRIPT } from './bridge.ts';
 import { joinDocument, splitDocument } from './document-parts.ts';
 import { buildDemoDocument, demoScripts } from './document.ts';
 import { readDemoSource } from './source.ts';
@@ -47,6 +48,14 @@ describe('buildDemoDocument', () => {
           '</html>\n',
         ].join('\n'),
       );
+    });
+
+    it('読み込みの途中に起きたことも拾えるよう、編集用の橋渡しは module にせず、例のコードより先に置く', () => {
+      const document = buildDemoDocument(demo);
+
+      expect(
+        document.slice(0, document.indexOf('<style data-example>')),
+      ).toContain(`<script>\n${EDIT_BRIDGE_SCRIPT}\n</script>`);
     });
 
     it('検索に拾わせない', () => {
