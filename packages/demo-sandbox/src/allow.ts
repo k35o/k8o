@@ -3,7 +3,8 @@
 // ほかの例も読める。
 // 例の文書は origin を持たない。allow の既定の相手（src）に当たらず、Firefox と Safari は
 // screen-wake-lock を渡さないので、* を書く。クリップボードは * が無くても Chrome が渡し、Firefox と
-// Safari は allow を見ないので、* を書かない（iframe が別の文書へ移っても渡らない）
+// Safari は allow を見ないので、* を書かない。Chrome は、iframe がほかのサイトへ移っても渡したままなので、
+// 移るのは、埋め込む側の CSP の frame-src で止める
 const ALLOW_BY_PERMISSION: Readonly<Record<string, string>> = {
   'clipboard-read': 'clipboard-read',
   'clipboard-write': 'clipboard-write',

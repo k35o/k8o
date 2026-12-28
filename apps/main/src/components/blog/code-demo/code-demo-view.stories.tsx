@@ -93,6 +93,24 @@ const openDetail = async (
   return detail;
 };
 
+// 書き換えられない例を広げる
+const openReadOnlyDetail = async (
+  canvas: Canvas,
+  user: UserEventObject,
+): Promise<Canvas> => {
+  await user.click(canvas.getByRole('button', { name: '広げて試す' }));
+  const detail = within(
+    await canvas.findByRole('dialog', { name: '動く例を広げて試す' }),
+  );
+  await waitFor(async () => {
+    await expect(
+      detail.getByText('この例のコードは書き換えられません。'),
+    ).toBeVisible();
+  });
+  await expect(detail.queryByRole('textbox')).toBeNull();
+  return detail;
+};
+
 const replaceCode = async (
   detail: Canvas,
   user: UserEventObject,
@@ -349,7 +367,7 @@ export const AllowsDeclaredPermissions = meta.story({
     const allowed = 'clipboard-read; clipboard-write; screen-wake-lock *';
     await expect(frameOf(canvas)).toHaveAttribute('allow', allowed);
 
-    const detail = await openDetail(canvas, userEvent);
+    const detail = await openReadOnlyDetail(canvas, userEvent);
 
     await expectResult(detail, demoDocument);
     await expect(frameOf(detail)).toHaveAttribute('allow', allowed);
@@ -669,17 +687,8 @@ export const KeepsBundledCodeReadOnly = meta.story({
     ),
   },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: '広げて試す' }));
+    const detail = await openReadOnlyDetail(canvas, userEvent);
 
-    const detail = within(
-      await canvas.findByRole('dialog', { name: '動く例を広げて試す' }),
-    );
-    await waitFor(async () => {
-      await expect(
-        detail.getByText('この例のコードは書き換えられません。'),
-      ).toBeVisible();
-    });
-    await expect(detail.queryByRole('textbox')).toBeNull();
     await expect(detail.getByText('export default App;')).toBeVisible();
     await expectResult(detail, demoDocument);
   },
@@ -847,20 +856,6 @@ export const ShowsTypedTextWhileComposing = meta.story({
     // Android は、英字でも変換のイベントを出す
     await fireEvent.compositionUpdate(field, { data: 'ab' });
     await expect(painted).toBeVisible();
-  },
-});
-
-export const KeepsScriptReadOnlyWithPermissions = meta.story({
-  args: { allow: 'clipboard-write' },
-  play: async ({ canvas, userEvent }) => {
-    const detail = await openDetail(canvas, userEvent);
-    await userEvent.click(detail.getByRole('tab', { name: 'js' }));
-
-    await expect(detail.getByLabelText('js のコード')).toHaveAttribute(
-      'readonly',
-    );
-    await expect(detail.queryByRole('button', { name: /^実行/u })).toBeNull();
-    await expectResult(detail, demoDocument);
   },
 });
 

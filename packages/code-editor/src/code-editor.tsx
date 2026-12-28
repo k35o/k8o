@@ -40,7 +40,6 @@ type Props = {
   code: string;
   // 書き換える前のコード。色と行の印はここから写す
   original: readonly CodeLine[];
-  isReadOnly: boolean;
   onChange: (code: string) => void;
   // ⌘/Ctrl + Enter を押したとき
   onSubmit: () => void;
@@ -52,7 +51,6 @@ export const CodeEditor: FC<Props> = ({
   placeholder,
   code,
   original,
-  isReadOnly,
   onChange,
   onSubmit,
 }) => {
@@ -89,7 +87,6 @@ export const CodeEditor: FC<Props> = ({
         }}
         onSelect={revealCaret}
         placeholder={placeholder}
-        readOnly={isReadOnly}
         spellCheck={false}
         value={code}
         wrap="off"
