@@ -55,10 +55,8 @@ const storybookProject = ({
 });
 
 export default defineConfig({
+  resolve: { tsconfigPaths: true },
   test: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
-    },
     projects: [
       {
         test: {

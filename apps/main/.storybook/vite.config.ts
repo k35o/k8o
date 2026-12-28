@@ -1,5 +1,3 @@
-import { fileURLToPath } from 'node:url';
-
 import betterCssModules from '@better-css-modules/vite';
 import { fonts } from '@k8ordo/framework/vite';
 import react from '@vitejs/plugin-react';
@@ -9,11 +7,7 @@ import { defineConfig } from 'vite';
 // Storybook とその vitest の project が読む。部品を描くのに要るものだけを
 // アプリの vite.config.ts とそろえる
 export default defineConfig({
-  resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('../src', import.meta.url)),
-    },
-  },
+  resolve: { tsconfigPaths: true },
   plugins: [
     react({ compiler: true }),
     fonts(),
