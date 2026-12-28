@@ -94,15 +94,10 @@ jobs:
           fi
 
           apps=()
-          echo "$AFFECTED" | grep -q '"name": "main"' && apps+=(main)
-          echo "$AFFECTED" | grep -q '"name": "@repo/api"' && apps+=(api)
-          [ "$EVENT_NAME" = "push" ] && echo "$AFFECTED" | grep -q '"name": "@repo/demo-runner"' && apps+=(demo-runner)
-
-          if [ "${#apps[@]}" -eq 0 ]; then
-            echo 'apps=[]' >> "$GITHUB_OUTPUT"
-          else
-            echo "apps=$(printf '%s\n' "${apps[@]}" | sort -u | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
-          fi
+          for app in $(jq -r '.[]' <<< "$ALL"); do
+            echo "$AFFECTED" | grep -q "\"path\": \"apps/$app\"" && apps+=("$app")
+          done
+          echo "apps=$(jq -cn '$ARGS.positional' --args "${apps[@]}")" >> "$GITHUB_OUTPUT"
 
       - name: Show detected apps
         env:
