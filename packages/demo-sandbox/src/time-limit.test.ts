@@ -418,6 +418,14 @@ try { while (true) work(10); } catch {}`,
       );
     });
 
+    it('深いかっこの中に同じ名前の組を並べた2万字の正規表現も、すぐに読む', () => {
+      const code = `/${'(?:'.repeat(400)}${'(?<a>)|'.repeat(2600)}${')'.repeat(400)}/;`;
+      const start = performance.now();
+      addTimeLimit(code);
+
+      expect(performance.now() - start).toBeLessThan(1000);
+    });
+
     it('最上位の await も読む', () => {
       expect(() => addTimeLimit('await 0;')).not.toThrow();
     });

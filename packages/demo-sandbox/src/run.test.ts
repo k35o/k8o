@@ -145,11 +145,12 @@ describe('prepareRun', () => {
       await expect(textOf(prepare({ js }))).resolves.not.toContain(js);
     });
 
-    it('読めない js は、動かさずに行を知らせる', async () => {
-      await expect(
-        prepare({ js: 'a;\nconst = 1;' }).document,
-      ).resolves.toStrictEqual({
-        message: 'SyntaxError: Unexpected token',
+    it.each([
+      ['a;\nconst = 1;', 'Unexpected token'],
+      ['a;\nb(/(/u);', 'Invalid regular expression: /(/u: Unterminated group'],
+    ])('読めない js（%j）は、動かさずに行を知らせる', async (js, message) => {
+      await expect(prepare({ js }).document).resolves.toStrictEqual({
+        message: `SyntaxError: ${message}`,
         line: 2,
       });
     });

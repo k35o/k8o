@@ -1,4 +1,4 @@
-import { parse } from 'acorn';
+import { getLineInfo, Parser } from 'acorn';
 import type { Node, SourceLocation } from 'acorn';
 
 import { MESSAGE } from './messages.ts';
@@ -10,6 +10,9 @@ type Watched = Node & { body?: Node; loc: SourceLocation };
 type Found = { node: Watched; isAsync: boolean };
 
 type Insertion = [at: number, text: string];
+
+// acorn が正規表現を確かめる関数に渡す値。acorn の型には無い
+type RegExpLiteral = { start: number; source: string; flags: string };
 
 // 待っていた await の続きは、関数の頭を通らずに動き出す。見張らないと、止めたあとも、溜まった続きが何百万件も動いてエラーを
 // 投げ、Chromium では何分も固まる
@@ -154,11 +157,31 @@ const insertionsFor = (
   ];
 };
 
+// 正規表現の中身は、acorn の代わりにブラウザに確かめさせる。acorn は、深いかっこの中に同じ名前の組を並べた2万字に10秒を
+// 超え、見張りを入れる前に、埋め込む側のページが止まる
+const JsParser = Parser.extend(
+  (Base) =>
+    class extends Base {
+      validateRegExpPattern({ start, source, flags }: RegExpLiteral): void {
+        try {
+          // oxlint-disable-next-line no-new -- 組み立てられるかだけを見る
+          new RegExp(source, flags);
+        } catch (error) {
+          const { line, column } = getLineInfo(this.input, start);
+          const message = error instanceof Error ? error.message : '';
+          throw new SyntaxError(`${message} (${line}:${column})`, {
+            cause: error,
+          });
+        }
+      }
+    },
+);
+
 // ループと関数の先頭と、await のすぐ後ろに、1つの処理が1秒を超えたら止める呼び出しを差し込む。読めない構文は、見張れないまま
 // 動かさずに投げる
 export const addTimeLimit = (code: string): string => {
   // () => ({ a: 1 }) のかっこも、本体に含める
-  const tree = parse(code, {
+  const tree = JsParser.parse(code, {
     ecmaVersion: 'latest',
     locations: true,
     preserveParens: true,
