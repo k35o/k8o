@@ -23,7 +23,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "catalog:",
+    "@anthropic-ai/sdk": "catalog:",
     "@k8ordo/field": "catalog:",
     "@modelcontextprotocol/server": "2.5.0",
     "@mozilla/readability": "0.6.0",
@@ -33,7 +33,6 @@
     "@repo/feed": "workspace:*",
     "@repo/og": "workspace:*",
     "@repo/safe-fetch": "workspace:*",
-    "ai": "catalog:",
     "hono": "catalog:",
     "linkedom": "0.18.15"
   },

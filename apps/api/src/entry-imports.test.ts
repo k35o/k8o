@@ -8,7 +8,7 @@ const srcDir = import.meta.dirname;
 const IMPORT_PATTERN =
   /(?:\bfrom\s+|\bimport\s*\(\s*|^import\s+)['"]([^'"]+)['"]/gmu;
 
-const FORBIDDEN_PACKAGE = /^(?:ai|@ai-sdk\/.+|@modelcontextprotocol\/.+)$/u;
+const FORBIDDEN_PACKAGE = /^@(?:anthropic-ai|modelcontextprotocol)\/.+$/u;
 const FORBIDDEN_MODULE = /(?:^|\/)(?:mcp-tools|cron-routes|mcp)\.ts$/u;
 
 const resolveRelative = (from: string, specifier: string): string | null =>
@@ -49,9 +49,9 @@ const reachableImports = (
 
 describe('入口のモジュールがたどる import', () => {
   describe('正常系', () => {
-    // main はこれらの型を読むので、MCP・cron・AI SDK を混ぜると、その型検査に巻き込まれる
+    // main はこれらの型を読むので、MCP・cron・Anthropic の SDK を混ぜると、その型検査に巻き込まれる
     it.each(['public.ts', 'build-data.ts'])(
-      '%s からは MCP・cron・AI SDK に届かない',
+      '%s からは MCP・cron・Anthropic の SDK に届かない',
       (entry) => {
         const { modules, packages } = reachableImports(entry);
         expect([

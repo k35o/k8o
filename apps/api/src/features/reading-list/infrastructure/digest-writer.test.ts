@@ -1,17 +1,12 @@
-import { anthropic } from '@ai-sdk/anthropic';
-import { generateText } from 'ai';
-import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it, vi } from 'vitest';
 
+import { askClaude } from './ask-claude.ts';
+import type { ClaudeAnswer } from './ask-claude.ts';
 import { writeDigest } from './digest-writer.ts';
 
-vi.mock('ai', { spy: true });
-
-vi.mock('@ai-sdk/anthropic', () => ({
-  anthropic: vi.fn((modelId: string) => ({ modelId })),
+vi.mock('./ask-claude.ts', () => ({
+  askClaude: vi.fn(),
 }));
-
-type GenerateTextResult = Awaited<ReturnType<typeof generateText>>;
 
 const ARTICLES = [
   {
@@ -29,36 +24,22 @@ const ARTICLES = [
 ];
 
 const promptOfFirstCall = (): unknown =>
-  vi.mocked(generateText).mock.calls[0]?.[0].prompt;
+  vi.mocked(askClaude).mock.calls[0]?.[0].prompt;
 
-// 答えの形は AI SDK が確かめるので、モデルだけを差し替えて本物の generateText に読ませる
 const answerWithText = (
   text: string,
-  finishReason: 'stop' | 'length' | 'content-filter' = 'stop',
-): MockLanguageModelV4 => {
-  const model = new MockLanguageModelV4({
-    doGenerate: {
-      content: text === '' ? [] : [{ type: 'text', text }],
-      finishReason: { unified: finishReason, raw: undefined },
-      usage: {
-        inputTokens: {
-          total: 1,
-          noCache: 1,
-          cacheRead: undefined,
-          cacheWrite: undefined,
-        },
-        outputTokens: { total: 1, text: 1, reasoning: undefined },
-      },
-      warnings: [],
-    },
+  stopReason: ClaudeAnswer['stop_reason'] = 'end_turn',
+): void => {
+  vi.mocked(askClaude).mockResolvedValue({
+    stop_details: null,
+    stop_reason: stopReason,
+    text,
   });
-  vi.mocked(generateText).mockReset();
-  vi.mocked(anthropic).mockReturnValueOnce(model);
-  return model;
 };
 
-const answerWith = (answer: unknown): MockLanguageModelV4 =>
+const answerWith = (answer: unknown): void => {
   answerWithText(JSON.stringify(answer));
+};
 
 const DIGEST = {
   overview: 'CSS の話が中心の日。',
@@ -69,23 +50,15 @@ const DIGEST = {
 describe('writeDigest', () => {
   describe('正常系', () => {
     it('記事を id と出どころつきで Opus 5.5 に渡し、生成したまとめを返す', async () => {
-      const digest = {
-        overview: 'CSS の話が中心の日。',
-        picks: [{ articleId: 1, reason: '書き方が変わる。' }],
-        topics: [
-          { kind: 'release', headline: 'Node.js 27 が出た', articleIds: [2] },
-        ],
-      };
-      vi.mocked(generateText).mockResolvedValue({
-        finishReason: 'stop',
-        output: digest,
-      } as unknown as GenerateTextResult);
+      answerWith(DIGEST);
 
       const outcome = await writeDigest(ARTICLES);
 
-      expect(outcome).toStrictEqual({ kind: 'written', digest });
-      expect(vi.mocked(generateText).mock.calls[0]?.[0].model).toStrictEqual({
-        modelId: 'claude-opus-5-5',
+      expect(outcome).toStrictEqual({ kind: 'written', digest: DIGEST });
+      expect(vi.mocked(askClaude).mock.calls[0]?.[0]).toMatchObject({
+        model: 'claude-opus-5-5',
+        max_tokens: 4000,
+        output_config: { effort: 'medium' },
       });
       expect(promptOfFirstCall()).toContain(
         '<article id="1" source="CSS-Tricks">\n<title>scroll-state()</title>\n要約\n</article>',
@@ -93,11 +66,7 @@ describe('writeDigest', () => {
     });
 
     it('要約の無い記事は、元の記事の説明を本文として渡す', async () => {
-      vi.mocked(generateText).mockClear();
-      vi.mocked(generateText).mockResolvedValue({
-        finishReason: 'stop',
-        output: { overview: '', picks: [], topics: [] },
-      } as unknown as GenerateTextResult);
+      answerWith(DIGEST);
 
       await writeDigest(ARTICLES);
 
@@ -106,17 +75,16 @@ describe('writeDigest', () => {
       );
     });
 
-    it('答えの形を JSON Schema でモデルに渡し、合う答えをまとめとして返す', async () => {
-      const model = answerWith(DIGEST);
+    it('答えの形を JSON Schema でモデルに渡す', async () => {
+      answerWith(DIGEST);
 
-      await expect(writeDigest(ARTICLES)).resolves.toStrictEqual({
-        kind: 'written',
-        digest: DIGEST,
-      });
-      expect(model.doGenerateCalls[0]?.responseFormat).toStrictEqual({
-        type: 'json',
+      await writeDigest(ARTICLES);
+
+      expect(
+        vi.mocked(askClaude).mock.calls[0]?.[0].output_config?.format,
+      ).toMatchObject({
+        type: 'json_schema',
         schema: {
-          $schema: 'http://json-schema.org/draft-07/schema#',
           type: 'object',
           properties: {
             overview: { type: 'string' },
@@ -138,7 +106,6 @@ describe('writeDigest', () => {
                 type: 'object',
                 properties: {
                   kind: {
-                    type: 'string',
                     enum: [
                       'release',
                       'explainer',
@@ -179,10 +146,7 @@ describe('writeDigest', () => {
     });
 
     it('長い本文は 400 字で切って渡す', async () => {
-      vi.mocked(generateText).mockResolvedValue({
-        finishReason: 'stop',
-        output: { overview: '', picks: [], topics: [] },
-      } as unknown as GenerateTextResult);
+      answerWith(DIGEST);
 
       await writeDigest([
         {
@@ -200,11 +164,7 @@ describe('writeDigest', () => {
 
     describe('外から来た字', () => {
       it('記事の題・本文・出どころに入ったタグと引用符を、実体参照にして渡す', async () => {
-        vi.mocked(generateText).mockClear();
-        vi.mocked(generateText).mockResolvedValue({
-          finishReason: 'stop',
-          output: { overview: '', picks: [], topics: [] },
-        } as unknown as GenerateTextResult);
+        answerWith(DIGEST);
 
         await writeDigest([
           {
@@ -231,20 +191,30 @@ describe('writeDigest', () => {
 
   describe('異常系', () => {
     it.each([
-      ['途中で切れた', '{"overview":"CSS の', 'length'],
-      ['何も書かれずに切れた', '', 'length'],
-      ['途中で拒否された', '{"overview":"CSS の', 'content-filter'],
-    ] as const)('%s答えは failed を返す', async (_, text, finishReason) => {
-      answerWithText(text, finishReason);
+      ['途中で切れた', 'max_tokens'],
+      ['拒否された', 'refusal'],
+    ] as const)(
+      '%s答えは、形が合っていても failed を返す',
+      async (_, stopReason) => {
+        answerWithText(JSON.stringify(DIGEST), stopReason);
 
-      await expect(writeDigest(ARTICLES)).resolves.toStrictEqual({
+        await expect(writeDigest(ARTICLES)).resolves.toStrictEqual({
+          kind: 'failed',
+          reason: `まとめが終わらなかった（${stopReason}）`,
+        });
+      },
+    );
+
+    it('JSON として読めない答えは failed を返す', async () => {
+      answerWithText('{"overview":"CSS の');
+
+      await expect(writeDigest(ARTICLES)).resolves.toMatchObject({
         kind: 'failed',
-        reason: `まとめを読み取れない（${finishReason}）`,
       });
     });
 
     it('API の呼び出しが失敗したら投げる', async () => {
-      vi.mocked(generateText).mockRejectedValue(new Error('支出上限'));
+      vi.mocked(askClaude).mockRejectedValue(new Error('支出上限'));
 
       await expect(writeDigest(ARTICLES)).rejects.toThrow('支出上限');
     });
@@ -282,9 +252,9 @@ describe('writeDigest', () => {
     ])('%s答えは failed を返す', async (_, answer) => {
       answerWith(answer);
 
-      await expect(writeDigest(ARTICLES)).resolves.toStrictEqual({
+      await expect(writeDigest(ARTICLES)).resolves.toMatchObject({
         kind: 'failed',
-        reason: 'まとめを読み取れない（stop）',
+        reason: expect.stringContaining('Schema validation failed'),
       });
     });
   });

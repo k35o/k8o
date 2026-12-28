@@ -1,5 +1,5 @@
 // main のビルドが同じプロセスで呼ぶ読み取り。k8o の DB を読むコードを api にだけ置くため、main は DB を
-// 直に読まずにこれを呼ぶ。public.ts と同じく MCP・cron・AI SDK を import しない
+// 直に読まずにこれを呼ぶ。public.ts と同じく MCP・cron・Anthropic の SDK を import しない
 export {
   getActiveMinVersions,
   getBrowserSupportSnapshot,
