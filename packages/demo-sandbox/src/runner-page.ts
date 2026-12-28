@@ -1,5 +1,5 @@
 import { runnerPolicy } from './csp.ts';
-import { MESSAGE } from './messages.ts';
+import { MAX_TEXT_LENGTH, MESSAGE } from './messages.ts';
 
 // 書き換えた js を動かすページと、その応答の頭。埋め込むサイトとは別のサイトに置く。埋め込むのは site（埋め込むサイトの
 // origin）だけに、例の画像・音源・フォントを読むのは、その中の DEMO_ASSETS だけに限る。頭の sandbox が効いていないとき、
@@ -39,6 +39,17 @@ iframe { display: block; inline-size: 100%; block-size: 100%; border: 0; }
 if (parent !== self && self.origin === 'null') {
   let demo;
   const tell = (message) => parent.postMessage(message, '${site}');
+  // 例の js は、鍵の衝突する Set のように、読み戻すだけで何秒もかかる値も送れる。そのまま渡すと、受け取る記事が
+  // 止まるので、字と数だけを、記事が切る長さより1字だけ長く写す
+  const relay = (data) => {
+    const message = {};
+    for (const name of ['type', 'height', 'message', 'line', 'by', 'what']) {
+      const value = data?.[name];
+      if (typeof value === 'number') message[name] = value;
+      if (typeof value === 'string') message[name] = value.slice(0, ${MAX_TEXT_LENGTH + 1});
+    }
+    tell(message);
+  };
   const run = (srcdoc) => {
     demo = document.createElement('iframe');
     demo.sandbox = 'allow-scripts allow-forms';
@@ -51,7 +62,7 @@ if (parent !== self && self.origin === 'null') {
       if (data.type === '${MESSAGE.run}') run(data.document);
       else demo?.contentWindow.postMessage(data, '*');
     } else if (demo && source === demo.contentWindow) {
-      tell(data);
+      relay(data);
     }
   });
   // 例が location で移ろうとして止まると、違反は例ではなく、枠を持つこのページに届く

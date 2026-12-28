@@ -25,9 +25,11 @@ export type FrameMessage =
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
 
+export const MAX_TEXT_LENGTH = 500;
+
 // 例の js は橋渡しを通さずに合図を送れるので、エラーの文も行き先も、長さに限りが無い
 const shorten = (text: string): string =>
-  text.length > 500 ? `${text.slice(0, 500)}…` : text;
+  text.length > MAX_TEXT_LENGTH ? `${text.slice(0, MAX_TEXT_LENGTH)}…` : text;
 
 export const readFrameMessage = (data: unknown): FrameMessage | undefined => {
   if (!isRecord(data)) return undefined;
@@ -53,7 +55,7 @@ export const readFrameMessage = (data: unknown): FrameMessage | undefined => {
     typeof by === 'string' &&
     typeof what === 'string'
   ) {
-    return { type, by, what: shorten(what) };
+    return { type, by: shorten(by), what: shorten(what) };
   }
   return undefined;
 };
