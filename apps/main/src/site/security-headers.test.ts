@@ -35,8 +35,10 @@ describe('securityHeaders', () => {
       );
     });
 
-    it('本番は、どの URL も iframe に埋め込まない', () => {
-      expect(directive(csp, 'frame-src')).toBe("frame-src 'none'");
+    it('埋め込むのは、読者が書き換えた js を動かす、別サイトの実行ページだけ', () => {
+      expect(directive(csp, 'frame-src')).toBe(
+        'frame-src https://k8o-demo.vercel.app',
+      );
     });
 
     it('自分のオリジンのほかに GA のタグと計測と api にだけ接続する', () => {
@@ -79,7 +81,7 @@ describe('securityHeaders', () => {
         "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://vercel.live",
       );
       expect(directive(previewCsp, 'frame-src')).toBe(
-        'frame-src https://vercel.live',
+        'frame-src https://k8o-demo.vercel.app https://vercel.live',
       );
     });
 
@@ -87,6 +89,10 @@ describe('securityHeaders', () => {
       expect(directive(devCsp, 'script-src')).toBe(
         "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com 'unsafe-eval'",
       );
+    });
+
+    it('dev が埋め込む実行ページは、dev のサーバーが配るものだけ', () => {
+      expect(directive(devCsp, 'frame-src')).toBe("frame-src 'self'");
     });
 
     it('dev は、手元の api にも接続する', () => {
@@ -99,10 +105,6 @@ describe('securityHeaders', () => {
   describe('エッジケース', () => {
     it('記事は例の URL を iframe に埋め込まずに fetch で読むので、ページの connect-src が自分のオリジンを許す', () => {
       expect(directive(csp, 'connect-src')).toContain("'self'");
-    });
-
-    it('dev は Toolbar が差し込まれないので、vercel.live を許さない', () => {
-      expect(directive(devCsp, 'frame-src')).toBe("frame-src 'none'");
     });
 
     it('dev は、Safari が localhost の http まで https に上げないよう、upgrade-insecure-requests を付けない', () => {

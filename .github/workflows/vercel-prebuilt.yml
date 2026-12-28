@@ -245,14 +245,14 @@ jobs:
           echo "$APP ($DEPLOY_TARGET): $URL" >> "$GITHUB_STEP_SUMMARY"
 
       # 実行ページが壊れても、記事の側では読者にだけ知らせが出る。404・ログインへの転送（Deployment Protection の
-      # 範囲が All Deployments だと、本番の名前でも返る）・sandbox の欠けた頭・許すサイトの取り違えのどれでも、
-      # ここで落として気づく
+      # 範囲が All Deployments だと、本番の名前でも返る）・sandbox の欠けた頭・許すサイトの取り違え・js を data: で
+      # 読めない前の版のどれでも、ここで落として気づく
       - name: Check runner page
         if: ${{ matrix.app == 'demo-runner' && env.DEPLOY_TARGET == 'production' }}
         run: |
           curl --silent --show-error --fail --retry 5 --retry-all-errors --max-time 30 --output /dev/null --dump-header "$RUNNER_TEMP/headers" https://k8o-demo.vercel.app/
           cat "$RUNNER_TEMP/headers"
-          grep -qi '^content-security-policy:.*; frame-ancestors https://k8o\.me; sandbox allow-scripts allow-forms;' "$RUNNER_TEMP/headers"
+          grep -qi "^content-security-policy:.*; script-src 'unsafe-inline' data:;.*; frame-ancestors https://k8o\.me; sandbox allow-scripts allow-forms;" "$RUNNER_TEMP/headers"
 
       - name: Generate k8o-bot token
         if: ${{ github.event_name == 'pull_request' }}

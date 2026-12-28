@@ -1,7 +1,9 @@
 import { scriptHash } from '@k8ordo/framework/vite';
 import { buildDemoDocument, demoScripts } from '@repo/demo-sandbox/document';
+import { prepareRun } from '@repo/demo-sandbox/run';
+import { runnerPage } from '@repo/demo-sandbox/runner-page';
 import { chromium } from 'playwright';
-import type { Browser, FrameLocator } from 'playwright';
+import type { Browser, FrameLocator, Page } from 'playwright';
 import {
   afterAll,
   beforeAll,
@@ -9,8 +11,10 @@ import {
   expect,
   it,
   onTestFinished,
+  vi,
 } from 'vitest';
 
+import { DEMO_RUNNER_URL } from '@/shared/demo/demo-runner-url';
 import { SITE_URL } from '@/shared/site/site-url';
 
 import { pagePolicy, securityHeaders } from './security-headers';
@@ -28,31 +32,46 @@ afterAll(async () => {
 const escapeAttribute = (text: string): string =>
   text.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
 
-// 本番の CSP を付けた記事のページに例を入れ、本番の名前のまま返して開く。requested は、そのほかへの要求
-const openDemo = async ({
-  html,
-  js,
+const toDocument = (source: { html: string; js: string }): string =>
+  buildDemoDocument({ name: 'demo', styles: [], css: '', ...source });
+
+// 本番の CSP を付けた記事のページと、実行ページを、本番の名前のまま返して開く。requested は、そのほかへの要求
+const openArticle = async ({
+  body,
+  scripts,
 }: {
-  html: string;
-  js: string;
-}): Promise<{ demo: FrameLocator; requested: string[] }> => {
-  const hashes = await Promise.all(demoScripts(js).map(scriptHash));
+  body: string;
+  scripts: readonly string[];
+}): Promise<{ page: Page; frame: FrameLocator; requested: string[] }> => {
+  const hashes = await Promise.all(scripts.map(scriptHash));
   const policy = Object.entries(pagePolicy('production', hashes))
     .map(([name, sources]) => `${name} ${sources.join(' ')}`)
     .join('; ');
-  const srcdoc = buildDemoDocument({
-    name: 'demo',
-    styles: [],
-    html,
-    css: '',
-    js,
-  });
+  const runner = runnerPage(SITE_URL);
+  const responses = new Map([
+    [
+      SITE_URL,
+      {
+        // 違反の報告を、本番の受け口（api.k8o.me）へ送らない
+        headers: {
+          ...securityHeaders('production'),
+          'Reporting-Endpoints': '',
+        },
+        body: `<!doctype html><meta http-equiv="Content-Security-Policy" content="${escapeAttribute(policy)}">${body}`,
+      },
+    ],
+    [
+      new URL(DEMO_RUNNER_URL).origin,
+      { headers: { ...runner.headers }, body: runner.html },
+    ],
+  ]);
   const page = await browser.newPage();
   onTestFinished(() => page.close());
   const requested: string[] = [];
   await page.route('**/*', async (route) => {
     const { origin } = new URL(route.request().url());
-    if (origin !== SITE_URL) {
+    const response = responses.get(origin);
+    if (response === undefined) {
       requested.push(origin);
       await route.abort();
       return;
@@ -60,13 +79,55 @@ const openDemo = async ({
     await route.fulfill({
       // charset が無いと、橋渡しの script の日本語のコメントが化けて、CSP のハッシュに当たらない
       contentType: 'text/html; charset=utf-8',
-      // 違反の報告を、本番の受け口（api.k8o.me）へ送らない
-      headers: { ...securityHeaders('production'), 'Reporting-Endpoints': '' },
-      body: `<!doctype html><meta http-equiv="Content-Security-Policy" content="${escapeAttribute(policy)}"><iframe sandbox="allow-scripts allow-forms" srcdoc="${escapeAttribute(srcdoc)}"></iframe>`,
+      ...response,
     });
   });
   await page.goto(SITE_URL);
-  return { demo: page.frameLocator('iframe'), requested };
+  return { page, frame: page.frameLocator('iframe'), requested };
+};
+
+const openDemo = async (source: {
+  html: string;
+  js: string;
+}): Promise<{ demo: FrameLocator; requested: string[] }> => {
+  const { frame, requested } = await openArticle({
+    body: `<iframe sandbox="allow-scripts allow-forms" srcdoc="${escapeAttribute(toDocument(source))}"></iframe>`,
+    scripts: demoScripts(source.js),
+  });
+  return { demo: frame, requested };
+};
+
+// 書き換えた js を実行ページで動かす。received は、記事に届いた合図の種類
+const openRunner = async (
+  js: string,
+): Promise<{
+  demo: FrameLocator;
+  requested: string[];
+  received: () => Promise<string | undefined>;
+}> => {
+  vi.stubGlobal('location', { origin: SITE_URL });
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
+  const original = { html: '', css: '', js: '' };
+  const { document } = prepareRun(toDocument(original), { ...original, js });
+  const run = { type: 'k8o-runner:run', document: await document };
+  const script = `const frame = document.querySelector('iframe');
+addEventListener('message', ({ source, data }) => {
+  if (source !== frame.contentWindow) return;
+  document.body.dataset.received += data.type + ' ';
+  if (data.type === 'k8o-runner:ready') source.postMessage(${JSON.stringify(run).replaceAll('<', String.raw`\u003c`)}, '*');
+});`;
+  const { page, frame, requested } = await openArticle({
+    body: `<body data-received=""><iframe sandbox="allow-scripts allow-forms allow-same-origin" src="${DEMO_RUNNER_URL}"></iframe><script>${script}</script>`,
+    scripts: [script],
+  });
+  return {
+    demo: frame.frameLocator('iframe'),
+    requested,
+    received: () =>
+      page.locator('body').evaluate(({ dataset }) => dataset['received']),
+  };
 };
 
 describe('記事の CSP の下で動く例', () => {
@@ -119,6 +180,47 @@ describe('記事の CSP の下で動く例', () => {
   });
 
   describe('異常系', () => {
+    it('書き換えた js は、実行ページの中で origin を持たずに動き、外へ要求を出せない', async () => {
+      const { demo, requested } = await openRunner(
+        'new Image().src = "https://evil.example/a.png"; document.body.dataset.origin = self.origin;',
+      );
+
+      await expect
+        .poll(() =>
+          demo.locator('body').evaluate(({ dataset }) => dataset['origin']),
+        )
+        .toBe('null');
+      expect(requested).toStrictEqual([]);
+    });
+
+    it('書き換えた js が最初の処理でほかのページへ移ろうとしても、移れず、動いたことは記事に届く', async () => {
+      const { requested, received } = await openRunner(
+        'location.href = "https://evil.example/";',
+      );
+
+      await expect.poll(received).toContain('k8o-demo:ready');
+      expect(requested).toStrictEqual([]);
+    });
+
+    it.each([
+      ['終わらなくても', 'while (true) {}'],
+      [
+        '要素を足し続けても',
+        "while (true) document.body.append(document.createElement('li'));",
+      ],
+    ])(
+      '書き換えた js が%s、止めて、そのことを記事に1回だけ知らせる',
+      async (_, js) => {
+        const { received } = await openRunner(js);
+
+        // 高さは、js のあとに動く橋渡しが知らせる
+        await expect
+          .poll(received, { timeout: 4000 })
+          .toContain('k8o-demo:height');
+        expect((await received())?.match(/k8o-demo:error/gu)).toHaveLength(1);
+      },
+    );
+
     it('html の欄に書いた script は動かず、記事に書いた js だけが動く', async () => {
       const { demo, requested } = await openDemo({
         html: '<img src="https://evil.example/a.png"><script>document.body.dataset.html = "ran"</script>',

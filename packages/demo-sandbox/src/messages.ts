@@ -20,15 +20,20 @@ export type FrameMessage =
   | { type: typeof MESSAGE.height; height: number }
   | { type: typeof MESSAGE.error; message: string; line: number | undefined }
   // by は、止めた CSP の指定か、ほかのページへの移動（navigation）か、関数の呼び出し（call）。what は、その行き先か名前
-  | { type: typeof MESSAGE.blocked; by: string; what: string };
+  | { type: typeof MESSAGE.blocked; by: string; what: string }
+  | { type: typeof MESSAGE.runnerReady };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
 
+// 例の js は橋渡しを通さずに合図を送れるので、エラーの文も行き先も、長さに限りが無い
+const shorten = (text: string): string =>
+  text.length > 500 ? `${text.slice(0, 500)}…` : text;
+
 export const readFrameMessage = (data: unknown): FrameMessage | undefined => {
   if (!isRecord(data)) return undefined;
   const { type, height, message, line, by, what } = data;
-  if (type === MESSAGE.ready) return { type };
+  if (type === MESSAGE.ready || type === MESSAGE.runnerReady) return { type };
   if (
     type === MESSAGE.height &&
     typeof height === 'number' &&
@@ -40,7 +45,7 @@ export const readFrameMessage = (data: unknown): FrameMessage | undefined => {
   if (type === MESSAGE.error && typeof message === 'string') {
     return {
       type,
-      message,
+      message: shorten(message),
       line: typeof line === 'number' ? line : undefined,
     };
   }
@@ -49,8 +54,7 @@ export const readFrameMessage = (data: unknown): FrameMessage | undefined => {
     typeof by === 'string' &&
     typeof what === 'string'
   ) {
-    // リンクの行き先（data: など）は長さに限りが無く、そのまま画面に出る
-    return { type, by, what: what.slice(0, 200) };
+    return { type, by, what: shorten(what) };
   }
   return undefined;
 };

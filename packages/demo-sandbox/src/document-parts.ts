@@ -1,7 +1,11 @@
 // js は例の JS か、tsx を React ごと束ねた JS
 export type DemoSource = { html: string; css: string; js: string };
 
-type DocumentParts = DemoSource & { beforeCss: string };
+// beforeCss は文書の頭から css の手前まで、beforeJs は css と js のあいだ
+export type DocumentParts = DemoSource & {
+  beforeCss: string;
+  beforeJs: string;
+};
 
 // 例の文書は origin を持たず、CSP の 'self' は Firefox で埋め込む側の origin に当たらないので、origin そのものを
 // 書く。origin は開く場所で違うので、文書はこの値で書き出し、iframe に入れるときに置き換える。置き換え忘れた文書は、
@@ -30,7 +34,7 @@ export const joinDocument = (parts: DocumentParts): string =>
   [
     parts.beforeCss,
     escapeForStyle(parts.css),
-    BETWEEN_CSS_AND_JS,
+    parts.beforeJs,
     escapeForScript(parts.js),
     JS_END,
     parts.html,
@@ -51,6 +55,7 @@ export const splitDocument = (document: string): DocumentParts => {
   return {
     beforeCss: document.slice(0, cssStart),
     css: document.slice(cssStart, cssEnd),
+    beforeJs: BETWEEN_CSS_AND_JS,
     js: document.slice(jsStart, jsEnd),
     html: document.slice(jsEnd + JS_END.length, -HTML_END.length),
   };

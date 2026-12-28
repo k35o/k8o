@@ -1,6 +1,17 @@
 import { href } from '@k8ordo/framework';
-import { MaximizeIcon, RefreshIcon, UndoIcon, XIcon } from '@k8ordo/ui/icons';
+import {
+  MaximizeIcon,
+  PlayIcon,
+  RefreshIcon,
+  UndoIcon,
+  XIcon,
+} from '@k8ordo/ui/icons';
 import type { FC, ReactNode } from 'react';
+
+import {
+  DEMO_RUNNER_DEV_PATH,
+  DEMO_RUNNER_URL,
+} from '@/shared/demo/demo-runner-url';
 
 import { CodeDemoView } from './code-demo-view';
 
@@ -20,8 +31,10 @@ export const CodeDemo: FC<Props> = ({ slug, name, allow, children }) => (
       expand: <MaximizeIcon size="sm" />,
       replay: <RefreshIcon size="sm" />,
       reset: <UndoIcon size="sm" />,
+      run: <PlayIcon size="sm" />,
     }}
     name={name}
+    runnerUrl={import.meta.env.DEV ? DEMO_RUNNER_DEV_PATH : DEMO_RUNNER_URL}
     src={href('/blog/:slug/demos/:demo/document.txt', { slug, demo: name })}
   >
     {children}

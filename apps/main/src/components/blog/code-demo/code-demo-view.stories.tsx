@@ -1,4 +1,11 @@
-import { MaximizeIcon, RefreshIcon, UndoIcon, XIcon } from '@k8ordo/ui/icons';
+import {
+  MaximizeIcon,
+  PlayIcon,
+  RefreshIcon,
+  UndoIcon,
+  XIcon,
+} from '@k8ordo/ui/icons';
+import { runnerPage } from '@repo/demo-sandbox/runner-page';
 import { Fragment } from 'react';
 import type { ReactNode } from 'react';
 import { expect, fireEvent, fn, spyOn, waitFor, within } from 'storybook/test';
@@ -34,6 +41,10 @@ const toSrcdoc = (source: typeof demo): string =>
     window.location.origin,
   );
 const demoDocument = toSrcdoc(demo);
+
+// data: の文書は origin を持たないので、応答の頭の sandbox が効いた実行ページと同じ相手になる
+const toRunnerUrl = (html: string): string =>
+  `data:text/html;charset=utf-8,${encodeURIComponent(html)}`;
 
 const tokenStyle = { color: '#7c3aed', '--shiki-dark': '#a78bfa' };
 
@@ -91,11 +102,31 @@ const openDetail = async (
 const replaceCode = async (
   detail: Canvas,
   user: UserEventObject,
-  { lang, code }: { lang: 'html' | 'css'; code: string },
+  { lang, code }: { lang: 'html' | 'css' | 'js'; code: string },
 ): Promise<void> => {
   await user.click(detail.getByRole('tab', { name: lang }));
   await user.clear(detail.getByLabelText(`${lang} のコード`));
   await user.paste(code);
+};
+
+const runScript = async (
+  detail: Canvas,
+  user: UserEventObject,
+  js: string,
+): Promise<void> => {
+  await replaceCode(detail, user, { lang: 'js', code: js });
+  await user.click(detail.getByRole('button', { name: /^実行/u }));
+};
+
+const closeDetail = async (
+  canvas: Canvas,
+  detail: Canvas,
+  user: UserEventObject,
+): Promise<void> => {
+  await user.click(detail.getByRole('button', { name: '閉じる' }));
+  await waitFor(async () => {
+    await expect(canvas.queryByRole('dialog')).toBeNull();
+  });
 };
 
 // 新しい結果は、準備ができるまで隠れている。撮った画面が揺れないように、見えるまで待つ
@@ -113,11 +144,13 @@ const meta = preview.meta({
   args: {
     name: demo.name,
     src: toSrc(demo),
+    runnerUrl: toRunnerUrl(runnerPage(window.location.origin).html),
     icons: {
       close: <XIcon size="sm" />,
       expand: <MaximizeIcon size="sm" />,
       replay: <RefreshIcon size="sm" />,
       reset: <UndoIcon size="sm" />,
+      run: <PlayIcon size="sm" />,
     },
     children: (
       <CodeGroup>
@@ -352,9 +385,6 @@ export const OpensDetail = meta.story({
         demo[lang],
       );
     }
-    await expect(detail.getByLabelText('js のコード')).toHaveAttribute(
-      'readonly',
-    );
     // 欄の下に敷いた字には、記事のコードと同じ色が付く
     await expect(detail.getByText(demo.html, { selector: 'span' })).toHaveStyle(
       { color: 'rgb(124, 58, 237)' },
@@ -395,7 +425,7 @@ export const OpensFirstLanguageInArticle = meta.story({
 
     await expect(
       detail.getAllByRole('tab').map((tab) => tab.textContent),
-    ).toStrictEqual(['css', 'html']);
+    ).toStrictEqual(['css', 'html', 'js']);
     await expect(detail.getByRole('tab', { name: 'css' })).toHaveAttribute(
       'aria-selected',
       'true',
@@ -556,29 +586,43 @@ export const KeepsNoticeWhileTyping = meta.story({
 });
 
 export const DropsNoticeOfRemovedCss = meta.story({
-  args: { src: toSrc({ ...demo, js: "alert('例');" }) },
+  args: {
+    src: toSrc({
+      ...demo,
+      js: `alert('例');
+fetch('https://example.com/c.json').catch(() => {});
+fetch(['https://example.com', 'd.json'].join('/')).catch(() => {});`,
+    }),
+  },
   play: async ({ canvas, userEvent }) => {
     const detail = await openDetail(canvas, userEvent);
     const html = `${demo.html}<img alt="" src="https://example.com/a.png">`;
     await replaceCode(detail, userEvent, { lang: 'html', code: html });
+    await detail.findByText(/a\.png）$/u);
     await replaceCode(detail, userEvent, {
       lang: 'css',
-      code: "@import '/b.css'; @import 'https://example.com/a.css';",
+      code: `@import '/b.css'; @import 'https://example.com/a.css';
+p { background: url('https://example.com/a.png'), url('https://example.com/c.json'); }`,
     });
-    await detail.findByText(/a\.png）$/u);
     await detail.findByText(/a\.css）$/u);
     // 相対の URL は、書いた字と違う字で知らせに載る
     await detail.findByText(/\/b\.css）$/u);
-    await detail.findByText(/^alert\(\)/u);
+    await detail.findByText(/^js: alert\(\)/u);
+    await detail.findByText(/c\.json）$/u);
+    // js で組み立てた URL は、コードのどこにも書いていない
+    await detail.findByText(/d\.json）$/u);
 
     await replaceCode(detail, userEvent, { lang: 'css', code: demo.css });
 
     await waitFor(async () => {
       await expect(detail.queryByText(/a\.css）$/u)).toBeNull();
     });
-    // 例は読み直していないので、html と js の分は届き直さない
+    await expect(detail.queryByText(/\/b\.css）$/u)).toBeNull();
+    // 例は読み直していないので、html と js の分は届き直さない。同じ URL を css にも書いていても残す
     await expect(detail.getByText(/a\.png）$/u)).toBeVisible();
-    await expect(detail.getByText(/^alert\(\)/u)).toBeVisible();
+    await expect(detail.getByText(/^js: alert\(\)/u)).toBeVisible();
+    await expect(detail.getByText(/c\.json）$/u)).toBeVisible();
+    await expect(detail.getByText(/d\.json）$/u)).toBeVisible();
   },
 });
 
@@ -643,7 +687,7 @@ export const AddsMissingLanguage = meta.story({
 
     await expect(
       detail.getAllByRole('tab').map((tab) => tab.textContent),
-    ).toStrictEqual(['html', 'css']);
+    ).toStrictEqual(['html', 'css', 'js']);
     await userEvent.click(detail.getByRole('tab', { name: 'css' }));
     await waitFor(async () => {
       await expect(
@@ -806,6 +850,314 @@ export const ShowsTypedTextWhileComposing = meta.story({
   },
 });
 
+export const KeepsScriptReadOnlyWithPermissions = meta.story({
+  args: { allow: 'clipboard-write' },
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    await userEvent.click(detail.getByRole('tab', { name: 'js' }));
+
+    await expect(detail.getByLabelText('js のコード')).toHaveAttribute(
+      'readonly',
+    );
+    await expect(detail.queryByRole('button', { name: /^実行/u })).toBeNull();
+    await expectResult(detail, demoDocument);
+  },
+});
+
+export const RunsEditedScriptOnRunnerPage = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    await expectResult(detail, demoDocument);
+    await replaceCode(detail, userEvent, {
+      lang: 'js',
+      code: "alert();\nthrow new Error('a');",
+    });
+    // html なら動かし直すまで待っても、書き換えただけでは動かさない
+    await new Promise((resolve) => {
+      setTimeout(resolve, 700);
+    });
+    await expectResult(detail, demoDocument);
+
+    await userEvent.click(detail.getByRole('button', { name: /^実行/u }));
+
+    await expect(await detail.findByText('js 2 行目: Error: a')).toBeVisible();
+    await expect(
+      detail.getByText('js: alert() は、この欄では使えません'),
+    ).toBeVisible();
+    await waitFor(async () => {
+      const runner = detail.getByTitle('message の結果');
+      await expect(runner).toBeVisible();
+      await expect(runner).not.toHaveAttribute('srcdoc');
+      await expect(runner).toHaveAttribute(
+        'sandbox',
+        'allow-scripts allow-forms allow-same-origin',
+      );
+      await expect(runner).not.toHaveAttribute('allow');
+    });
+
+    // 欄の字だけを戻しても、動いているのは書き換えた js のまま
+    await replaceCode(detail, userEvent, { lang: 'js', code: demo.js });
+    await userEvent.click(
+      detail.getByRole('button', { name: '元のコードに戻す' }),
+    );
+    await expectResult(detail, demoDocument);
+    await expect(detail.queryByText('js 2 行目: Error: a')).toBeNull();
+  },
+});
+
+export const RunsEditedScriptByKey = meta.story({
+  parameters: { vrt: { skip: true } },
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    await expectResult(detail, demoDocument);
+    const code = "throw new Error('あ');";
+    await replaceCode(detail, userEvent, { lang: 'js', code });
+    const press = (init: KeyboardEventInit): Promise<boolean> =>
+      fireEvent.keyDown(detail.getByLabelText('js のコード'), {
+        key: 'Enter',
+        ...init,
+      });
+
+    // 改行のキーと、変換を確定するキーは、ブラウザに任せる
+    await expect(await press({})).toBe(true);
+    await expect(await press({ ctrlKey: true, isComposing: true })).toBe(true);
+    await expectResult(detail, demoDocument);
+    await expect(await press({ ctrlKey: true })).toBe(false);
+    await expect(await detail.findByText('js 1 行目: Error: あ')).toBeVisible();
+
+    await replaceCode(detail, userEvent, {
+      lang: 'js',
+      code: "throw new Error('い');",
+    });
+    await expect(await press({ metaKey: true })).toBe(false);
+    await expect(await detail.findByText('js 1 行目: Error: い')).toBeVisible();
+  },
+});
+
+const UNREADABLE =
+  /^書き換えた JS に読めない所があるので、動かしていません。js 1 行目: SyntaxError/u;
+
+export const KeepsResultOnUnreadableScript = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    await expectResult(detail, demoDocument);
+    const frame = detail.getByTitle('message の結果');
+
+    await runScript(detail, userEvent, 'const = 1;');
+
+    await expect(await detail.findByText(UNREADABLE)).toBeVisible();
+    // 見えていた例を、最初から動かし直さない
+    await expect(detail.getByTitle('message の結果')).toBe(frame);
+    await replaceCode(detail, userEvent, {
+      lang: 'css',
+      code: "@import 'https://example.com/a.css';",
+    });
+    await expect(await detail.findByText(/a\.css）$/u)).toBeVisible();
+    await userEvent.click(detail.getByRole('button', { name: 'やり直す' }));
+    await waitFor(async () => {
+      await expect(frame).not.toBeInTheDocument();
+    });
+
+    // html を直すと、元の js で動かし直す。欄の js の行とは書き分ける
+    await replaceCode(detail, userEvent, { lang: 'html', code: '<p>次</p>' });
+    await expect(
+      await detail.findByText(/^今の結果の js 1 行目: TypeError/u),
+    ).toBeVisible();
+    // 書き換えた js が動いていない理由は残す
+    await expect(detail.getByText(UNREADABLE)).toBeVisible();
+  },
+});
+
+// 新しい結果に替わる前の操作を試せるように、用意ができた知らせを遅らせる
+const slowArgs = {
+  runnerUrl: toRunnerUrl(
+    runnerPage(window.location.origin).html.replace(
+      "tell({ type: 'k8o-runner:ready' });",
+      "setTimeout(() => tell({ type: 'k8o-runner:ready' }), 1000);",
+    ),
+  ),
+};
+
+const expectSlowRunner = async (runnerUrl: string): Promise<void> => {
+  // 実行ページの書き方が変わると、上の置き換えは何もせずに通ってしまう
+  await expect(runnerUrl).not.toBe(
+    toRunnerUrl(runnerPage(window.location.origin).html),
+  );
+};
+
+export const RunsEditedHtmlOnUnreadableScript = meta.story({
+  args: slowArgs,
+  parameters: { vrt: { skip: true } },
+  play: async ({ args, canvas, userEvent }) => {
+    await expectSlowRunner(args.runnerUrl);
+    const detail = await openDetail(canvas, userEvent);
+    await runScript(
+      detail,
+      userEvent,
+      "throw new Error(document.querySelector('p').textContent);",
+    );
+    await detail.findByText('js 1 行目: Error: HTML のまま', undefined, {
+      timeout: 5000,
+    });
+    await replaceCode(detail, userEvent, { lang: 'js', code: 'const = 1;' });
+    await replaceCode(detail, userEvent, { lang: 'html', code: '<p>次</p>' });
+    await waitFor(async () => {
+      await expect(detail.getAllByTitle('message の結果')).toHaveLength(2);
+    });
+
+    // 新しい html の結果が見える前に、html の欄から実行する
+    await userEvent.keyboard('{Control>}{Enter}{/Control}');
+
+    // 新しい html は、最後に動いた js で動かす
+    await expect(
+      await detail.findByText('今の結果の js 1 行目: Error: 次', undefined, {
+        timeout: 5000,
+      }),
+    ).toBeVisible();
+    await expect(detail.getByText(UNREADABLE)).toBeVisible();
+  },
+});
+
+export const IgnoresLateNoticeOfRemovedCss = meta.story({
+  parameters: { vrt: { skip: true } },
+  args: slowArgs,
+  play: async ({ args, canvas, userEvent }) => {
+    await expectSlowRunner(args.runnerUrl);
+    const detail = await openDetail(canvas, userEvent);
+    await expectResult(detail, demoDocument);
+    await replaceCode(detail, userEvent, {
+      lang: 'css',
+      code: "@import 'https://example.com/a.css';",
+    });
+    await detail.findByText(/a\.css）$/u);
+    await runScript(
+      detail,
+      userEvent,
+      "setTimeout(() => { throw new Error('動いた'); }, 100);",
+    );
+    await replaceCode(detail, userEvent, { lang: 'css', code: demo.css });
+    // 一度出ても、次の知らせが届くと消えるので、出た字をすべて見る
+    const log = detail.getByRole('log');
+    const shown: string[] = [];
+    const observer = new MutationObserver(() => {
+      shown.push(log.textContent);
+    });
+    observer.observe(log, { childList: true, subtree: true });
+
+    await detail.findByText('js 1 行目: Error: 動いた', undefined, {
+      timeout: 5000,
+    });
+
+    observer.disconnect();
+    await expect(shown.join('\n')).not.toContain('a.css');
+  },
+});
+
+export const KeepsRunningScriptWhileEditing = meta.story({
+  parameters: { vrt: { skip: true } },
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    await runScript(
+      detail,
+      userEvent,
+      "throw new Error(document.querySelector('p').textContent);",
+    );
+    await detail.findByText('js 1 行目: Error: HTML のまま');
+    await runScript(detail, userEvent, 'const = 1;');
+    await detail.findByText(UNREADABLE);
+    await replaceCode(detail, userEvent, {
+      lang: 'js',
+      code: "throw new Error('実行していない');",
+    });
+
+    // html の書き換えも、やり直しも、最後に動いた js で動かす
+    await replaceCode(detail, userEvent, { lang: 'html', code: '<p>次</p>' });
+    const error = '今の結果の js 1 行目: Error: 次';
+    await expect(await detail.findByText(error)).toBeVisible();
+    await userEvent.click(detail.getByRole('button', { name: 'やり直す' }));
+    await waitFor(async () => {
+      await expect(detail.queryByText(error)).toBeNull();
+    });
+    await expect(await detail.findByText(error)).toBeVisible();
+    await expect(detail.getByText(UNREADABLE)).toBeVisible();
+
+    await runScript(detail, userEvent, "throw new Error('直した');");
+    await expect(
+      await detail.findByText('js 1 行目: Error: 直した'),
+    ).toBeVisible();
+    await expect(detail.queryByText(UNREADABLE)).toBeNull();
+  },
+});
+
+export const DropsNoticeOnRestoredScript = meta.story({
+  parameters: { vrt: { skip: true } },
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    const running = "throw new Error('a');";
+    await runScript(detail, userEvent, running);
+    await detail.findByText('js 1 行目: Error: a');
+
+    await runScript(detail, userEvent, 'const = 1;');
+    await detail.findByText(UNREADABLE);
+    await replaceCode(detail, userEvent, { lang: 'js', code: running });
+    await expect(detail.queryByText(UNREADABLE)).toBeNull();
+
+    await runScript(detail, userEvent, 'const = 1;');
+    await detail.findByText(UNREADABLE);
+    await replaceCode(detail, userEvent, { lang: 'js', code: demo.js });
+    await expect(detail.queryByText(UNREADABLE)).toBeNull();
+    // 元の字に戻してから書き始めたコードに、前の案内を出さない
+    await userEvent.keyboard(' ');
+    await expect(detail.queryByText(UNREADABLE)).toBeNull();
+  },
+});
+
+export const DoesNotRunEditedScriptOnReopen = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    const js = "throw new Error('a');";
+    await runScript(detail, userEvent, js);
+    await detail.findByText('js 1 行目: Error: a');
+    await closeDetail(canvas, detail, userEvent);
+
+    const reopened = await openDetail(canvas, userEvent);
+
+    await expect(reopened.getByLabelText('js のコード')).toHaveValue(js);
+    await expectResult(reopened, demoDocument);
+    const guide =
+      '今の結果は、書き換えた JS を使っていません。js の欄の「実行」を押すと動かします。';
+    await expect(reopened.getByText(guide)).toBeVisible();
+
+    await runScript(reopened, userEvent, js);
+
+    await expect(reopened.queryByText(guide)).toBeNull();
+    await expect(
+      await reopened.findByText('js 1 行目: Error: a'),
+    ).toBeVisible();
+  },
+});
+
+export const StopsEndlessScript = meta.story({
+  parameters: { vrt: { skip: true } },
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+
+    await runScript(
+      detail,
+      userEvent,
+      'setTimeout(() => { while (true) {} });',
+    );
+
+    await expect(
+      await detail.findByText(
+        'js 1 行目: 1秒たっても終わらないので、JS を止めました。もう一度実行するまで動きません。',
+        undefined,
+        { timeout: 5000 },
+      ),
+    ).toBeVisible();
+  },
+});
+
 export const SwitchesTabsWithoutViewTransition = meta.story({
   play: async ({ canvasElement, userEvent }) => {
     const tab = within(canvasElement).getByRole('tab', { name: 'css' });
@@ -831,5 +1183,110 @@ export const CopiesWithoutViewTransition = meta.story({
 
     await expect(await detail.findByText('コピーしました')).toBeInTheDocument();
     await expect(start).not.toHaveBeenCalled();
+  },
+});
+
+// 「固まる」と書いた js が届くと、返事をしない実行ページ
+const stuckArgs = {
+  runnerUrl: toRunnerUrl(`<script>
+addEventListener('message', ({ data }) => {
+  if (data.document?.includes('${encodeURIComponent('固まる')}') === false) {
+    parent.postMessage({ type: 'k8o-demo:ready' }, '*');
+  }
+});
+parent.postMessage({ type: 'k8o-runner:ready' }, '*');
+</script>`),
+};
+
+// 失敗したあとの待ち（11秒）は、時計に任せず、Story が終わらせる
+const rest = { end: (): void => {} };
+
+const holdRest = (): void => {
+  const schedule = window.setTimeout.bind(window);
+  const hold = (
+    handler: () => void,
+    ms?: number,
+    ...args: unknown[]
+  ): number => {
+    if (ms !== 11_000) return schedule(handler, ms, ...args);
+    rest.end = handler;
+    return 0;
+  };
+  spyOn(window, 'setTimeout').mockImplementation(
+    hold as typeof window.setTimeout,
+  );
+};
+
+export const RemovesStuckRunnerPage = meta.story({
+  args: stuckArgs,
+  beforeEach: holdRest,
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    const html = '<p class="message">書き換えた</p>';
+    await replaceCode(detail, userEvent, { lang: 'html', code: html });
+    const regions = detail.getAllByRole('status');
+    const js = "'固まる';";
+    await runScript(detail, userEvent, js);
+
+    const reason = await detail.findByText(
+      /^JS から返事が無いので/u,
+      undefined,
+      { timeout: 5000 },
+    );
+    const guide = detail.getByText('10秒ほど待つと、また実行できます。');
+    await expect(reason).toBeVisible();
+    await expect(guide).toBeVisible();
+    // 読み上げられるように、先に置いてあった欄に出す。待ちが終わっても、理由は読み直させない
+    await expect(regions).toContain(reason.parentElement);
+    await expect(regions).toContain(guide.parentElement);
+    await expect(guide.parentElement).not.toBe(reason.parentElement);
+    await expect(
+      detail.getByRole('button', { name: /^実行/u }),
+    ).toHaveAttribute('aria-disabled', 'true');
+    const field = detail.getByLabelText('js のコード');
+    await expect(field).toHaveValue(js);
+    const edited = toSrcdoc({ ...demo, html });
+    await expectResult(detail, edited);
+    // 待ちのあいだは、キーでも実行しない
+    await fireEvent.keyDown(field, { key: 'Enter', ctrlKey: true });
+    await expectResult(detail, edited);
+  },
+});
+
+export const RunsAgainAfterRest = meta.story({
+  args: stuckArgs,
+  parameters: { vrt: { skip: true } },
+  beforeEach: holdRest,
+  play: async ({ canvas, userEvent }) => {
+    const first = await openDetail(canvas, userEvent);
+    await runScript(first, userEvent, "'固まる';");
+    await first.findByText(/^JS から返事が無いので/u, undefined, {
+      timeout: 5000,
+    });
+    await userEvent.click(
+      first.getByRole('button', { name: '元のコードに戻す' }),
+    );
+    await expect(first.queryByText(/^JS から返事が無いので/u)).toBeNull();
+    await closeDetail(canvas, first, userEvent);
+
+    // 固まったページは、広げた画面を閉じても残るので、広げ直しても待たせる
+    const detail = await openDetail(canvas, userEvent);
+    await replaceCode(detail, userEvent, { lang: 'js', code: "'直した';" });
+    const guide = '10秒ほど待つと、また実行できます。';
+    await expect(detail.getByText(guide)).toBeVisible();
+    const button = detail.getByRole('button', { name: /^実行/u });
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
+
+    rest.end();
+
+    await waitFor(async () => {
+      await expect(detail.queryByText(guide)).toBeNull();
+    });
+    await userEvent.click(button);
+    await waitFor(async () => {
+      const runner = detail.getByTitle('message の結果');
+      await expect(runner).toBeVisible();
+      await expect(runner).not.toHaveAttribute('srcdoc');
+    });
   },
 });
