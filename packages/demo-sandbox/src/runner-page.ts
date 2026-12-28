@@ -16,7 +16,9 @@ export const runnerPage = (
     'X-Content-Type-Options': 'nosniff',
     'X-Robots-Tag': 'noindex',
     'Referrer-Policy': 'no-referrer',
-    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    // 小窓は、断らないと、例の中を1回押させるだけで、ほかのタブの上に出たまま残る（効くのは Chromium だけ）
+    'Permissions-Policy':
+      'camera=(), microphone=(), geolocation=(), picture-in-picture=()',
   },
   // <meta> の frame-src は、頭の default-src が欠けたときに、例が location で外へ移るのを止める
   html: `<!doctype html>

@@ -73,6 +73,7 @@ describe('runnerPage', () => {
         'Content-Security-Policy': [
           "default-src 'none';",
           "script-src 'unsafe-inline' data:;",
+          "worker-src 'none';",
           "style-src 'unsafe-inline';",
           'img-src https://k8o.example/demos/ blob:;',
           'media-src https://k8o.example/demos/;',
@@ -87,7 +88,8 @@ describe('runnerPage', () => {
         'X-Content-Type-Options': 'nosniff',
         'X-Robots-Tag': 'noindex',
         'Referrer-Policy': 'no-referrer',
-        'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+        'Permissions-Policy':
+          'camera=(), microphone=(), geolocation=(), picture-in-picture=()',
       });
     });
 

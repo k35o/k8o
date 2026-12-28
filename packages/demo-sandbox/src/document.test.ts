@@ -25,6 +25,7 @@ describe('buildDemoDocument', () => {
       const policy = [
         "default-src 'none';",
         "script-src 'unsafe-inline';",
+        "worker-src 'none';",
         "style-src 'unsafe-inline';",
         'img-src https://k8o-demo-origin.invalid/demos/ blob:;',
         'media-src https://k8o-demo-origin.invalid/demos/;',

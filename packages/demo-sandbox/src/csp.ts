@@ -6,6 +6,8 @@ import { ORIGIN_PLACEHOLDER } from './document-parts.ts';
 const fetchDirectives = (site: string, scripts: string): string[] => [
   "default-src 'none'",
   `script-src ${scripts}`,
+  // 書かないと script-src に倒れ、応答の頭だけでは data: の worker が止まらない
+  "worker-src 'none'",
   "style-src 'unsafe-inline'",
   `img-src ${site}${DEMO_ASSETS} blob:`,
   `media-src ${site}${DEMO_ASSETS}`,
