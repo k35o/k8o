@@ -223,6 +223,17 @@
       inset-block-start: -1.85rem;
     }
 
+    /* 全文のビューでは、タブの帯が上に残って面を持つ。その上に重ね、帯と一緒に残す */
+    :scope:is(.code-annotate-detail .code-annotate-group *)
+      > .code-annotate-copy {
+      position: sticky;
+      z-index: 1;
+      float: inline-end;
+      inset-block-start: 0.6rem;
+      margin-block-start: -1.85rem;
+      margin-inline-end: 0.4rem;
+    }
+
     /* 動かす例の枠（.code-annotate-demo-code）は面と余白を自分で持つ */
     :scope:has(> .code-annotate-copy):is(.code-annotate-demo-code > *) {
       margin: 0;
