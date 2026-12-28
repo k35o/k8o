@@ -1,5 +1,6 @@
+import { IconButton } from '@k8ordo/ui';
 import { ChevronRightIcon } from '@k8ordo/ui/icons';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { FC, ReactNode } from 'react';
 
 import { cn } from '@/shared/class-name/cn';
@@ -15,8 +16,10 @@ export const TocSection: FC<{
   depth: number;
   activeId: string;
   linkClassName: string | undefined;
+  onNavigate: (id: string) => void;
   children: ReactNode;
-}> = ({ node, depth, activeId, linkClassName, children }) => {
+}> = ({ node, depth, activeId, linkClassName, onNavigate, children }) => {
+  const contentId = useId();
   const isReading = hasHeading([node], activeId);
   const [wasReading, setWasReading] = useState(isReading);
   const [isOpen, setIsOpen] = useState(isReading);
@@ -30,25 +33,35 @@ export const TocSection: FC<{
   const isCurrent = activeId === node.text || (isReading && !isOpen);
 
   return (
-    <details
-      onToggle={(event) => {
-        setIsOpen(event.currentTarget.open);
-      }}
-      open={isOpen}
-    >
-      <summary
-        aria-current={isCurrent ? 'location' : undefined}
-        className={cn(linkClassName, styles.summary)}
-        data-depth={depth}
-      >
-        <span className={styles.label}>
+    <>
+      <div className={styles.row}>
+        <a
+          aria-current={isCurrent ? 'location' : undefined}
+          className={cn(linkClassName, styles.link)}
+          data-depth={depth}
+          href={`#${node.text}`}
+          onClick={() => {
+            onNavigate(node.text);
+          }}
+        >
           {node.text}
-          <span aria-hidden="true" className={styles.icon}>
+        </a>
+        <IconButton
+          aria-controls={contentId}
+          aria-expanded={isOpen}
+          label={`${node.text}の中の見出し`}
+          onClick={() => {
+            setIsOpen(!isOpen);
+          }}
+        >
+          <span className={styles.icon}>
             <ChevronRightIcon size="sm" />
           </span>
-        </span>
-      </summary>
-      {children}
-    </details>
+        </IconButton>
+      </div>
+      <div hidden={!isOpen} id={contentId}>
+        {children}
+      </div>
+    </>
   );
 };

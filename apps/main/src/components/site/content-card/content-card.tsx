@@ -26,43 +26,42 @@ export const ContentCard: FC<ContentCardProps> = ({
   readingTime,
 }) => (
   <Card interactive>
-    {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- リンクの名前は中の題などの文字が持つ。規則は子を浅くしかたどらず、そこまで届かない */}
-    <a className={styles.link} href={href}>
-      <div className={styles.root}>
-        <div className={styles.heading}>
-          <Heading lineClamp={3} level={headingType}>
+    <div className={styles.root}>
+      <div className={styles.heading}>
+        <Heading lineClamp={3} level={headingType}>
+          <a className={styles.link} href={href}>
             {title}
-          </Heading>
-          {description !== null && (
-            <p className={styles.description}>{description}</p>
+          </a>
+        </Heading>
+        {description !== null && (
+          <p className={styles.description}>{description}</p>
+        )}
+      </div>
+      <div className={styles.meta}>
+        {tags.length > 0 && (
+          <div className={styles.tags}>
+            <TagIcon size="sm" />
+            {tags.map((tag) => (
+              <Badge key={tag} size="sm" label={tag} />
+            ))}
+          </div>
+        )}
+        <div className={styles.dates}>
+          {readingTime !== undefined && (
+            <span>約{readingTime}分で読めます</span>
           )}
-        </div>
-        <div className={styles.meta}>
-          {tags.length > 0 && (
-            <div className={styles.tags}>
-              <TagIcon size="sm" />
-              {tags.map((tag) => (
-                <Badge key={tag} size="sm" label={tag} />
-              ))}
+          <div className={styles.dateRow}>
+            <div className={styles.date}>
+              <CalendarIcon size="sm" />
+              <span>公開: {publishedOn}</span>
             </div>
-          )}
-          <div className={styles.dates}>
-            {readingTime !== undefined && (
-              <span>約{readingTime}分で読めます</span>
-            )}
-            <div className={styles.dateRow}>
-              <div className={styles.date}>
-                <CalendarIcon size="sm" />
-                <span>公開: {publishedOn}</span>
-              </div>
-              <div className={styles.date}>
-                <ClockIcon size="sm" />
-                <span>更新: {updatedOn}</span>
-              </div>
+            <div className={styles.date}>
+              <ClockIcon size="sm" />
+              <span>更新: {updatedOn}</span>
             </div>
           </div>
         </div>
       </div>
-    </a>
+    </div>
   </Card>
 );

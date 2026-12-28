@@ -25,6 +25,7 @@ import { TableOfContentsSideRail } from './table-of-contents/side-rail';
 import { TableOfContents } from './table-of-contents/table-of-contents';
 import { ViewReporter } from './view-reporter/view-reporter';
 import { WritingModeContent } from './writing-mode/writing-mode-content';
+import { WritingModeSwitcher } from './writing-mode/writing-mode-switcher';
 
 import frameStyles from './article-frame.module.css';
 import styles from './blog-layout.module.css';
@@ -108,7 +109,11 @@ export const BlogLayoutContent: FC<BlogLayoutContentProps> = ({
   );
   const content = (
     <>
-      <BlogHeader />
+      <BlogHeader>
+        <ErrorBoundary>
+          <WritingModeSwitcher />
+        </ErrorBoundary>
+      </BlogHeader>
       <div className={styles.columns}>
         <ErrorBoundary>
           <ViewReporter slug={slug} />

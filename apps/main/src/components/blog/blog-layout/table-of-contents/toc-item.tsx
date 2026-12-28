@@ -44,6 +44,7 @@ export const TocItem: FC<{
           depth={depth}
           linkClassName={linkClassName}
           node={node}
+          onNavigate={onNavigate}
         >
           {children}
         </TocSection>

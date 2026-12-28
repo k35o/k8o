@@ -29,7 +29,9 @@ const meta = preview.meta({
   decorators: [
     (Story) => (
       <WritingModeProvider>
-        <Story />
+        <div style={{ width: '16rem' }}>
+          <Story />
+        </div>
       </WritingModeProvider>
     ),
   ],
@@ -91,14 +93,16 @@ export const Primary = meta.story({
   },
 });
 
-// 見出しが多い記事では大きな節だけを並べ、押した節の中を開く
+// 見出しが多い記事では大きな節だけを並べ、節のボタンを押すと中を開く
 export const LongCollapsed = meta.story({
   args: { headingTree: longHeadingTree },
   play: async ({ canvas, userEvent }) => {
     const item = canvas.getByText('CSSの機能1');
     await expect(item).not.toBeVisible();
 
-    await userEvent.click(canvas.getByText('CSS'));
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'CSSの中の見出し' }),
+    );
     await expect(item).toBeVisible();
     await expect(canvas.getByText('JavaScriptの機能1')).not.toBeVisible();
   },
@@ -122,14 +126,39 @@ export const LongReading = meta.story({
       await expect(current).toHaveAttribute('aria-current', 'location');
     });
 
-    const section = canvas.getByText('CSS');
-    await userEvent.click(section);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'CSSの中の見出し' }),
+    );
     await expect(current).not.toBeVisible();
     await waitFor(async () => {
-      await expect(section.closest('summary')).toHaveAttribute(
+      await expect(canvas.getByRole('link', { name: 'CSS' })).toHaveAttribute(
         'aria-current',
         'location',
       );
+    });
+  },
+});
+
+// 節の名前は節の頭へのリンクで、押すとその節の中も開く
+export const LongJumpsToSection = meta.story({
+  args: { headingTree: longHeadingTree },
+  parameters: { vrt: { skip: true } },
+  decorators: [
+    (Story) => (
+      <>
+        <h3 id="JavaScript">本文の節</h3>
+        <Story />
+      </>
+    ),
+  ],
+  play: async ({ canvas, userEvent }) => {
+    const section = canvas.getByRole('link', { name: 'JavaScript' });
+    // vitest のブラウザの殻は <base target="_parent"> を置き、リンクが親の枠を移して試験が切れる
+    section.setAttribute('target', '_self');
+    await userEvent.click(section);
+    await expect(decodeURIComponent(location.hash)).toBe('#JavaScript');
+    await waitFor(async () => {
+      await expect(canvas.getByText('JavaScriptの機能1')).toBeVisible();
     });
   },
 });

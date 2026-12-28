@@ -1,20 +1,19 @@
-.summary {
-  cursor: pointer;
-}
-
-.label {
+.row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: calc(var(--spacing) * 2);
+}
+
+.link {
+  flex: 1;
+  min-width: 0;
 }
 
 .icon {
   display: flex;
-  flex-shrink: 0;
   color: var(--color-fg-mute);
 
-  details[open] > .summary & {
+  [aria-expanded='true'] & {
     rotate: 90deg;
   }
 

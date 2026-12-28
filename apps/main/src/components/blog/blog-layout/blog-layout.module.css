@@ -1,21 +1,19 @@
 .columns {
-  @media (width >= 80rem) {
-    display: flex;
-    gap: calc(var(--spacing) * 6);
+  /* もくじは本文より後ろにあり、HTML が届く途中では無いことがある。後から並んで本文が動かないよう、
+     列の幅はもくじの中身ではなくここで決める */
+  [data-side-rail='true'] > & {
+    @media screen and (width >= 80rem) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) calc(var(--spacing) * 64);
+      column-gap: calc(var(--spacing) * 6);
+    }
   }
 }
 
 .main {
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: calc(var(--spacing) * 8);
-  min-width: 0;
-  margin: auto;
-
-  @media (width >= 80rem) {
-    max-width: 64rem;
-  }
 }
 
 .article {
