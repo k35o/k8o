@@ -27,10 +27,6 @@
       "datasourceTemplate": "npm"
     }
   ],
-  "schedule": ["* * * * 1"],
-  "lockFileMaintenance": {
-    "schedule": ["* * * * 1"]
-  },
   "packageRules": [
     {
       "matchPackageNames": ["/^@storybook/", "/^storybook$/"],
