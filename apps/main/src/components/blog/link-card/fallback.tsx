@@ -11,19 +11,14 @@ export const LinkCardFallback: FC<{
   variant?: LinkCardVariant;
 }> = ({ href, variant = 'shadow' }) => (
   <div className={styles.root}>
-    <Card interactive variant={variant}>
-      <a
-        className={styles.link}
-        href={href}
-        rel="noopener noreferrer"
-        target="_blank"
-      >
+    <Card href={href} openInNewTab variant={variant}>
+      <div className={styles.body}>
         <p className={styles.title}>{href}</p>
         <div className={styles.host}>
           <ExternalLinkIcon size="sm" />
           <p>{new URL(href).hostname}</p>
         </div>
-      </a>
+      </div>
     </Card>
   </div>
 );
