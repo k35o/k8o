@@ -3,7 +3,6 @@ import { toStandardSchema } from '@k8ordo/field/standard';
 import type { McpServer } from '@modelcontextprotocol/server';
 
 import { READ_ONLY_TOOL_ANNOTATIONS } from '../../../shared/mcp/read-only-annotations.ts';
-import { toolResult } from '../../../shared/mcp/tool-result.ts';
 import { getOverview } from '../application/get-overview.ts';
 
 export const registerOverviewTools = (server: McpServer): void => {
@@ -58,6 +57,6 @@ export const registerOverviewTools = (server: McpServer): void => {
       ),
       annotations: READ_ONLY_TOOL_ANNOTATIONS,
     },
-    async () => toolResult(await getOverview()),
+    async () => ({ structuredContent: await getOverview() }),
   );
 };

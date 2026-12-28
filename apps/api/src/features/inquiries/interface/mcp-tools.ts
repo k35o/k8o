@@ -7,7 +7,6 @@ import {
   pageSizeInput,
 } from '../../../shared/mcp/pagination-input.ts';
 import { READ_ONLY_TOOL_ANNOTATIONS } from '../../../shared/mcp/read-only-annotations.ts';
-import { toolResult } from '../../../shared/mcp/tool-result.ts';
 import {
   INQUIRY_PAGE_SIZE_MAX,
   listInquiries,
@@ -43,7 +42,8 @@ export const registerInquiryTools = (server: McpServer): void => {
       ),
       annotations: READ_ONLY_TOOL_ANNOTATIONS,
     },
-    async ({ page, pageSize }) =>
-      toolResult(await listInquiries({ page, pageSize })),
+    async ({ page, pageSize }) => ({
+      structuredContent: await listInquiries({ page, pageSize }),
+    }),
   );
 };

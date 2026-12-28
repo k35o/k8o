@@ -1,8 +1,6 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
-  "agentGuidance": false,
   "globalEnv": ["NODE_ENV", "VERCEL_ENV"],
-  "globalPassThroughEnv": ["CRON_SECRET"],
   "tasks": {
     "dev": {
       "cache": false,

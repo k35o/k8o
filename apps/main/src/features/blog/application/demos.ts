@@ -4,9 +4,8 @@ import { parseDemoAllow, parseDemoName } from '@repo/code-highlight/demo';
 import { parseAnnotations } from '@repo/code-highlight/parser';
 import type { RootContent } from 'mdast';
 
-import { mdxParser } from '@/shared/mdx/mdx-tree';
-
-import { blogPath } from './path';
+import { mdxParser } from '../../../shared/mdx/mdx-tree.ts';
+import { blogPath } from './path.ts';
 
 const DEMO_LANGS = ['html', 'css', 'js', 'tsx'] as const;
 

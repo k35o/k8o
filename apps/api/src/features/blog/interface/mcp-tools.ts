@@ -7,7 +7,6 @@ import {
   pageSizeInput,
 } from '../../../shared/mcp/pagination-input.ts';
 import { READ_ONLY_TOOL_ANNOTATIONS } from '../../../shared/mcp/read-only-annotations.ts';
-import { toolResult } from '../../../shared/mcp/tool-result.ts';
 import {
   BLOG_SORTS,
   BLOG_STATS_PAGE_SIZE_MAX,
@@ -47,6 +46,6 @@ export const registerBlogTools = (server: McpServer): void => {
       ),
       annotations: READ_ONLY_TOOL_ANNOTATIONS,
     },
-    async (input) => toolResult(await listBlogStats(input)),
+    async (input) => ({ structuredContent: await listBlogStats(input) }),
   );
 };

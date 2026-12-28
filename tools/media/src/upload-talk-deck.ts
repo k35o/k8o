@@ -103,7 +103,6 @@ type NodeCanvasFactory = {
     height: number,
   ) => {
     canvas: HTMLCanvasElement & { toBuffer: (mime: 'image/png') => Buffer };
-    context: CanvasRenderingContext2D;
   };
 };
 const canvasFactory = document.canvasFactory as NodeCanvasFactory;
@@ -141,8 +140,8 @@ for (let number = 1; number <= document.numPages; number += 1) {
   const width = Math.round(viewport.width);
   const height = Math.round(viewport.height);
 
-  const { canvas, context } = canvasFactory.create(width, height);
-  await page.render({ canvas, canvasContext: context, viewport }).promise;
+  const { canvas } = canvasFactory.create(width, height);
+  await page.render({ canvas, viewport }).promise;
   const png = canvas.toBuffer('image/png');
 
   await sharp(png)

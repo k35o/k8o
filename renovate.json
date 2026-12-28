@@ -1,20 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "github>k35o/renovate-config",
-    "monorepo:storybook",
-    "monorepo:react",
-    "monorepo:vitest"
-  ],
+  "extends": ["github>k35o/renovate-config"],
   "prConcurrentLimit": 10,
   "rebaseWhen": "conflicted",
-  "github-actions": {
-    "managerFilePatterns": ["/^\\.github/actions/[^/]+/action\\.ya?ml$/"]
-  },
-  "mise": {
-    "enabled": true,
-    "managerFilePatterns": ["/^mise\\.toml$/"]
-  },
   "customManagers": [
     {
       "customType": "regex",
