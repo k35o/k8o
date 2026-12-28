@@ -1,3 +1,4 @@
+import { DEMO_ASSETS } from './assets.ts';
 import { ORIGIN_PLACEHOLDER } from './document-parts.ts';
 
 // 実行ページの中の例には、応答の頭と文書の <meta> の両方が効き、使えるのは両方が許すものだけになる。script のほかは
@@ -6,9 +7,9 @@ const fetchDirectives = (site: string, scripts: string): string[] => [
   "default-src 'none'",
   `script-src ${scripts}`,
   "style-src 'unsafe-inline'",
-  `img-src ${site} blob:`,
-  `media-src ${site}`,
-  `font-src ${site}`,
+  `img-src ${site}${DEMO_ASSETS} blob:`,
+  `media-src ${site}${DEMO_ASSETS}`,
+  `font-src ${site}${DEMO_ASSETS}`,
 ];
 
 const toPolicy = (directives: readonly string[]): string =>

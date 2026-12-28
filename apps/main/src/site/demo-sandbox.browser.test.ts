@@ -35,7 +35,7 @@ const escapeAttribute = (text: string): string =>
 const toDocument = (source: { html: string; js: string }): string =>
   buildDemoDocument({ name: 'demo', styles: [], css: '', ...source });
 
-// 本番の CSP を付けた記事のページと、実行ページを、本番の名前のまま返して開く。requested は、そのほかへの要求
+// 本番の CSP を付けた記事のページと、実行ページを、本番の名前のまま返して開く。requested は、そのほかへの要求の URL
 const openArticle = async ({
   body,
   scripts,
@@ -50,7 +50,7 @@ const openArticle = async ({
   const runner = runnerPage(SITE_URL);
   const responses = new Map([
     [
-      SITE_URL,
+      new URL(SITE_URL).href,
       {
         // 違反の報告を、本番の受け口（api.k8o.me）へ送らない
         headers: {
@@ -60,19 +60,16 @@ const openArticle = async ({
         body: `<!doctype html><meta http-equiv="Content-Security-Policy" content="${escapeAttribute(policy)}">${body}`,
       },
     ],
-    [
-      new URL(DEMO_RUNNER_URL).origin,
-      { headers: { ...runner.headers }, body: runner.html },
-    ],
+    [DEMO_RUNNER_URL, { headers: { ...runner.headers }, body: runner.html }],
   ]);
   const page = await browser.newPage();
   onTestFinished(() => page.close());
   const requested: string[] = [];
   await page.route('**/*', async (route) => {
-    const { origin } = new URL(route.request().url());
-    const response = responses.get(origin);
+    const url = route.request().url();
+    const response = responses.get(url);
     if (response === undefined) {
-      requested.push(origin);
+      requested.push(url);
       await route.abort();
       return;
     }
@@ -191,6 +188,18 @@ describe('記事の CSP の下で動く例', () => {
         )
         .toBe('null');
       expect(requested).toStrictEqual([]);
+    });
+
+    it('書き換えた js から読めるサイトのファイルは、/demos/ の下だけ', async () => {
+      const { requested } = await openRunner(
+        `for (const path of ['/reading-list/feed?a', '/demos/../icon.png?a', '/demos/a.png']) {
+          new Image().src = path;
+        }`,
+      );
+
+      await expect
+        .poll(() => requested)
+        .toStrictEqual(['https://k8o.me/demos/a.png']);
     });
 
     it('書き換えた js が最初の処理でほかのページへ移ろうとしても、移れず、動いたことは記事に届く', async () => {

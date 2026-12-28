@@ -5,6 +5,10 @@
   "description": "html・css・js の例を1つの文書にし、埋め込む側から切り離した iframe の中だけで動かす",
   "type": "module",
   "exports": {
+    "./assets": {
+      "types": "./src/assets.ts",
+      "default": "./src/assets.ts"
+    },
     "./demo-frame": {
       "types": "./src/demo-frame.tsx",
       "default": "./src/demo-frame.tsx"

@@ -63,7 +63,7 @@ describe('prepareRun', () => {
     it('実行ページで動かす文書は、画像などを埋め込む側の origin から読む', async () => {
       const document = await textOf(prepare({ js: 'edited();' }));
 
-      expect(document).toContain('img-src https://k8o.example blob:;');
+      expect(document).toContain('img-src https://k8o.example/demos/ blob:;');
       expect(document).not.toContain('.invalid');
     });
 

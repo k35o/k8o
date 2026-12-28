@@ -26,9 +26,9 @@ describe('buildDemoDocument', () => {
         "default-src 'none';",
         "script-src 'unsafe-inline';",
         "style-src 'unsafe-inline';",
-        'img-src https://k8o-demo-origin.invalid blob:;',
-        'media-src https://k8o-demo-origin.invalid;',
-        'font-src https://k8o-demo-origin.invalid;',
+        'img-src https://k8o-demo-origin.invalid/demos/ blob:;',
+        'media-src https://k8o-demo-origin.invalid/demos/;',
+        'font-src https://k8o-demo-origin.invalid/demos/;',
         "base-uri 'none';",
         "form-action 'none';",
       ].join(' ');

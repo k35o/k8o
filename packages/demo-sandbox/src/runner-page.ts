@@ -1,9 +1,9 @@
 import { runnerPolicy } from './csp.ts';
 import { MESSAGE } from './messages.ts';
 
-// 書き換えた js を動かすページと、その応答の頭。埋め込むサイトとは別のサイトに置く。埋め込むのも、例の画像・音源・
-// フォントを読むのも、site（埋め込むサイトの origin）だけに限る。頭の sandbox が効いていないとき、最上位で
-// 開かれたとき、ほかのサイトに埋め込まれたときは、何も動かさない
+// 書き換えた js を動かすページと、その応答の頭。埋め込むサイトとは別のサイトに置く。埋め込むのは site（埋め込むサイトの
+// origin）だけに、例の画像・音源・フォントを読むのは、その中の DEMO_ASSETS だけに限る。頭の sandbox が効いていないとき、
+// 最上位で開かれたとき、ほかのサイトに埋め込まれたときは、何も動かさない
 export const runnerPage = (
   site: string,
 ): { html: string; headers: Readonly<Record<string, string>> } => ({

@@ -1,6 +1,7 @@
 import type { VercelRoute } from '@k8ordo/framework/vercel';
+import { DEMO_ASSETS } from '@repo/demo-sandbox/assets';
 
-import { DEMO_ASSETS, DEMO_ASSETS_HEADERS } from './demo-assets.ts';
+import { DEMO_ASSETS_HEADERS } from './demo-assets.ts';
 import { ARTICLE, SLUG } from './patterns.ts';
 
 const ACCEPTS_MARKDOWN = [
