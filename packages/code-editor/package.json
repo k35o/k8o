@@ -2,7 +2,7 @@
   "name": "@repo/code-editor",
   "version": "1.0.0",
   "private": true,
-  "description": "色を付けた元のコードを下に敷いた、コードの入力欄",
+  "description": "字を透明にした欄の上に、色を付けたコードを重ねる入力欄",
   "type": "module",
   "exports": {
     ".": {

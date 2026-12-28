@@ -117,7 +117,7 @@ describe('prepareRun', () => {
       const html = '<script>fromHtml();</script>';
       const document = await textOf(prepare({ html, js: 'edited();' }));
 
-      // 橋渡しの2つと、履歴の操作を止めるものと、js と、js を直に書く所に残る空のもの
+      // 橋渡しの2つと、RUNNER_DEMO_SCRIPT と、js と、js を直に書く所に残る空のもの
       expect(document.split(`<script nonce="${NONCE}"`)).toHaveLength(6);
       expect(document).toContain(` script-src 'nonce-${NONCE}';`);
       expect(document).toContain(`<body>\n${html}\n</body>`);

@@ -368,7 +368,7 @@ export const OpensDetail = meta.story({
         demo[lang],
       );
     }
-    // 欄の下に敷いた字には、記事のコードと同じ色が付く
+    // 欄に重ねた字には、記事のコードと同じ色が付く
     await expect(detail.getByText(demo.html, { selector: 'span' })).toHaveStyle(
       { color: LIGHT_COLOR },
     );
@@ -763,11 +763,11 @@ export const PutsCaretOnPressedCode = meta.story({
     const added = `p { ${'color: red; '.repeat(8)}}`;
     const { length } = field.value;
     field.setRangeText(`\n${added}`.repeat(40), length, length);
-    // 敷いた行が描き直される前に、欄が自分で広がる
+    // 重ねた行が描き直される前に、欄が自分で広がる
     await expect(field.scrollHeight).toBe(field.clientHeight);
     field.dispatchEvent(new InputEvent('input', { bubbles: true }));
 
-    // 欄の字は透明で、敷いた字とずれても画面に写らない。字の幅の差は行の終わりで、行の高さの差は下の行で大きくなる
+    // 欄の字は透明で、重ねた字とずれても画面に写らない。字の幅の差は行の終わりで、行の高さの差は下の行で大きくなる
     for (const text of [marked, added]) {
       const painted = (
         await detail.findAllByText(text.trim(), { selector: 'span' })

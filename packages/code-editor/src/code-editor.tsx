@@ -20,7 +20,7 @@ const keepIndent = ({
   document.execCommand('insertText', false, indent + deeper);
 };
 
-// Firefox は、いちばん下や上へ鍵で動かしたカーソルを textarea の中でしか追いかけず、欄を囲む箱を動かさない。
+// Firefox は、いちばん下や上へキーで動かしたカーソルを textarea の中でしか追いかけず、欄を囲む箱を動かさない。
 // マウスで動かしたカーソルは、もう見えている
 const revealCaret = ({
   currentTarget: { value, selectionStart, selectionEnd, nextElementSibling },
@@ -94,7 +94,7 @@ export const CodeEditor: FC<Props> = ({
         value={code}
         wrap="off"
       />
-      {/* ページの翻訳は textarea の字を替えないので、敷いた字だけが訳されると、下の字とずれる */}
+      {/* ページの翻訳は textarea の字を替えないので、重ねた字だけが訳されると、欄の字とずれる */}
       <pre className="code-editor-paint" inert translate="no">
         {paintLines(code, original).map(({ className, tokens }, index) => (
           // oxlint-disable-next-line react/no-array-index-key -- 行には順番のほかの名前が無く、state も持たない

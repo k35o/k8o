@@ -33,7 +33,6 @@ const trust = (document: string): TrustedHTML => {
 
 type Link = {
   colorScheme: ColorScheme;
-  // 書き換えた css。渡すと、文書を読み直さずに差し替える
   css?: string | undefined;
   onEvent: (event: FrameEvent) => void;
 };

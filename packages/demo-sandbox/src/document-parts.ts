@@ -8,8 +8,8 @@ export type DocumentParts = DemoSource & {
 };
 
 // 例の文書は origin を持たず、CSP の 'self' は Firefox で埋め込む側の origin に当たらないので、origin そのものを
-// 書く。origin は開く場所で違うので、文書はこの値で書き出し、iframe に入れるときに置き換える。置き換え忘れた文書は、
-// どこにも当たらないこの値のままで、画像も音源も読まない
+// 書く。origin は開く場所で違うので、文書はこの値で書き出し、iframe に入れる前に、埋め込む側が置き換える。置き換え忘れた
+// 文書は、どこにも当たらないこの値のままで、画像も音源も読まない
 export const ORIGIN_PLACEHOLDER = 'https://k8o-demo-origin.invalid';
 
 // 例の3つのコードを囲む字。文書を書くときと切り分けるときに同じ字を使う

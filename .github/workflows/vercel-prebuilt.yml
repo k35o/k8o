@@ -65,7 +65,7 @@ jobs:
           fi
 
           # demo-runner は main に入ったときだけ出す。記事が開くのは本番の実行ページだけで、preview には
-          # 使い道が無い。新しいプロジェクトの最初のデプロイは、preview を指定しても本番になる
+          # 使い道が無い
           ALL='["api","main"]'
           if [ "$EVENT_NAME" = "push" ]; then
             ALL='["api","demo-runner","main"]'

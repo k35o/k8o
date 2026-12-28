@@ -161,7 +161,7 @@
       margin-block: 1.5rem;
     }
 
-    /* コピーボタンを持つのはブログの CodeBlock だけなので、スライド等の wrapper には見た目を足さない */
+    /* .code-annotate-copy を描くのはブログの CodeBlock だけなので、スライドや書き換える欄の wrapper には見た目を足さない */
     :scope:has(> .code-annotate-copy) {
       --code-surface: var(--color-bg-surface);
       --code-ink: var(--color-fg-base);
