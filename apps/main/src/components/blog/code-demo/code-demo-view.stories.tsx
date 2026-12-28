@@ -721,6 +721,44 @@ export const KeepsBundledCodeReadOnly = meta.story({
   },
 });
 
+export const KeepsCopyButtonAboveTabs = meta.story({
+  parameters: { vrt: { skip: true } },
+  args: {
+    children: (
+      <CodeGroup>
+        {renderBlock(
+          'tsx',
+          Array.from({ length: 40 }, (_, row) => `// ${row.toString()}`).join(
+            '\n',
+          ),
+        )}
+      </CodeGroup>
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '広げて試す' }));
+    const detail = within(
+      await canvas.findByRole('dialog', { name: '動く例を広げて試す' }),
+    );
+    const copy = detail.getByRole('button', { name: 'コードをコピー' });
+    // toBeVisible は、ほかの要素の下に隠れていても通る
+    const expectOnTop = async (): Promise<void> => {
+      await waitFor(async () => {
+        const { left, top, width, height } = copy.getBoundingClientRect();
+        await expect(
+          document
+            .elementFromPoint(left + width / 2, top + height / 2)
+            ?.closest('button'),
+        ).toBe(copy);
+      });
+    };
+
+    await expectOnTop();
+    detail.getByText('// 39').scrollIntoView({ block: 'nearest' });
+    await expectOnTop();
+  },
+});
+
 export const KeepsIndentOnEnter = meta.story({
   play: async ({ canvas, userEvent }) => {
     const detail = await openDetail(canvas, userEvent);
