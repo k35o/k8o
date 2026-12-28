@@ -49,11 +49,6 @@
       "groupName": "node dependencies"
     },
     {
-      "description": "ai と @ai-sdk/* は同じ @ai-sdk/provider-utils を使う版で揃えないと、ツールの型が解けない",
-      "matchPackageNames": ["/^ai$/", "/^@ai-sdk\\//"],
-      "groupName": "ai sdk dependencies"
-    },
-    {
       "description": "actions.lock がコミットを固定するので、ワークフローと composite action の uses はタグ表記のままにする。reusable workflow は lockfile が固定しないので digest のまま",
       "matchDepTypes": ["action"],
       "matchFileNames": [".github/workflows/**", ".github/actions/**"],

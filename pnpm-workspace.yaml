@@ -71,10 +71,6 @@ overrides:
   # linkedom の htmlparser2 10 は、脆弱性のある domutils 3 に依存する。linkedom が直った版に上げたら外す
   'linkedom>htmlparser2': 12.0.0
 
-permissions:
-  ai:
-    skills: false
-
 trustPolicy: no-downgrade
 
 verifyDepsBeforeRun: install
