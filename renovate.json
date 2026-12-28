@@ -57,6 +57,11 @@
       "description": "msw-storybook-addon は 3.0.4 で peer の msw を ^2.0.0 に絞った。msw 3 を使うので 3.0.3 に止め、msw 3 に対応するメジャーを待つ",
       "matchPackageNames": ["msw-storybook-addon"],
       "allowedVersions": "<3.0.4 || >=4.0.0"
+    },
+    {
+      "description": "@vercel/oidc は pnpm-workspace.yaml の overrides で固定している。3.8.2 から公開元の証明が無く、上げると trustPolicy が止めて、同じ PR のほかの更新も入らなくなる。固定を外すときに、この決まりも消す",
+      "matchPackageNames": ["@vercel/oidc"],
+      "enabled": false
     }
   ]
 }
