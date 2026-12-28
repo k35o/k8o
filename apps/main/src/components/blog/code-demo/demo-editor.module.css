@@ -12,21 +12,9 @@
   }
 }
 
-/* タブの帯の下から下の角丸の手前までに広げ、縦にも横にもこの中で動かす。縦だけを外の欄で動かすと、横のスクロール
-   バーがコードの最後の行の下にしか出ない */
+/* タブの帯の下から下の角丸の手前まで */
 .editor {
-  display: grid;
   block-size: calc(100cqb - var(--spacing) * 12);
-  overflow: auto;
-
-  /* 長い行のあとで改行したときに、ほかの行の頭が左に隠れたままにならない幅 */
-  scroll-padding-inline: calc(var(--spacing) * 16);
-
-  /* iPhone の Safari は、キーボードを出しているあいだ、縮めたアドレスを欄の下の端に重ねる。打っている行を、隠れない
-     高さまで上げる */
-  @media (pointer: coarse) {
-    scroll-padding-block-end: calc(var(--spacing) * 4);
-  }
 }
 
 .block {

@@ -192,29 +192,27 @@ export const DemoEditor: FC<DemoEditorProps> = ({
                     value={draft[lang]}
                   />
                 </div>
-                <div className="shiki">
-                  <div className={styles.editor}>
-                    <CodeEditor
-                      code={draft[lang]}
-                      isReadOnly={isReadOnly}
-                      label={`${lang} のコード`}
-                      onChange={(text) => {
-                        if (lang === 'css') {
-                          setCssUrls((all) => all.union(findUrls(text)));
-                        }
-                        if (
-                          lang === 'js' &&
-                          (text === original.js || text === run.js)
-                        ) {
-                          setNotice('');
-                        }
-                        onDraftChange({ ...draft, [lang]: text });
-                      }}
-                      onSubmit={execute}
-                      original={code?.lines ?? []}
-                      placeholder={`ここに ${lang} を書けます`}
-                    />
-                  </div>
+                <div className={cn('shiki', styles.editor)}>
+                  <CodeEditor
+                    code={draft[lang]}
+                    isReadOnly={isReadOnly}
+                    label={`${lang} のコード`}
+                    onChange={(text) => {
+                      if (lang === 'css') {
+                        setCssUrls((all) => all.union(findUrls(text)));
+                      }
+                      if (
+                        lang === 'js' &&
+                        (text === original.js || text === run.js)
+                      ) {
+                        setNotice('');
+                      }
+                      onDraftChange({ ...draft, [lang]: text });
+                    }}
+                    onSubmit={execute}
+                    original={code?.lines ?? []}
+                    placeholder={`ここに ${lang} を書けます`}
+                  />
                 </div>
               </div>
             );

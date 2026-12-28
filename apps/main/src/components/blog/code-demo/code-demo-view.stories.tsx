@@ -747,9 +747,7 @@ export const FollowsCaretMovedByKey = meta.story({
       lang: 'css',
       code: 'p {}\n'.repeat(60),
     });
-    const box = detail
-      .getByLabelText('css のコード')
-      .closest('.code-editor')?.parentElement;
+    const box = detail.getByLabelText('css のコード').closest('.code-editor');
 
     await userEvent.keyboard('{End}');
     await expect(box?.scrollTop).toBeGreaterThan(1000);
@@ -781,7 +779,7 @@ export const PutsCaretOnPressedCode = meta.story({
     const detail = await openDetail(canvas, userEvent);
     await expectResult(detail, demoDocument);
     const field = detail.getByLabelText<HTMLTextAreaElement>('css のコード');
-    const box = field.closest('.code-editor')?.parentElement as HTMLElement;
+    const box = field.closest('.code-editor') as HTMLElement;
     // 字の無い所を押しても、欄に届く
     await waitFor(async () => {
       const { right, bottom } = box.getBoundingClientRect();
