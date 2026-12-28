@@ -62,12 +62,9 @@ const SIDE_CARDS = [
   { x: 1015, y: 420, rotate: -10, width: 210, height: 135 },
 ];
 
-// アイコンの svg は大きさを受け取らず、satori は大きさの無い svg を viewBox（16）の大きさで描くので、箱ごと拡大する
-const ICON_VIEWBOX_SIZE = 16;
 const EYEBROW_ICON_SIZE = 28;
 
-// satori は配列を返す関数コンポーネントを描けないので、呼び出して要素の並びを置く
-const ogWords = (text: string): ReactNode[] =>
+const OgWords: FC<{ text: string }> = ({ text }) =>
   loadDefaultJapaneseParser()
     .parse(text)
     .map((word, index) => (
@@ -174,7 +171,6 @@ export function OgFrame({
   label?: string | undefined;
   children: ReactNode;
 }): ReactNode {
-  const iconMargin = (EYEBROW_ICON_SIZE - ICON_VIEWBOX_SIZE) / 2;
   return (
     <div
       style={{
@@ -252,11 +248,8 @@ export function OgFrame({
             <div
               style={{
                 display: 'flex',
-                width: ICON_VIEWBOX_SIZE,
-                height: ICON_VIEWBOX_SIZE,
-                marginLeft: iconMargin,
-                marginRight: iconMargin,
-                transform: `scale(${(EYEBROW_ICON_SIZE / ICON_VIEWBOX_SIZE).toString()})`,
+                width: EYEBROW_ICON_SIZE,
+                height: EYEBROW_ICON_SIZE,
               }}
             >
               <Icon />
@@ -294,7 +287,7 @@ export function OgTitle({
           letterSpacing: '-0.02em',
         }}
       >
-        {ogWords(title)}
+        <OgWords text={title} />
       </div>
       {description !== undefined && (
         <div
@@ -306,7 +299,7 @@ export function OgTitle({
             lineHeight: 1.6,
           }}
         >
-          {ogWords(description)}
+          <OgWords text={description} />
         </div>
       )}
     </div>
