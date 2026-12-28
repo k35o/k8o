@@ -524,26 +524,6 @@ export const RunsEditedHtml = meta.story({
   },
 });
 
-export const ShowsBlockedResource = meta.story({
-  play: async ({ canvas, userEvent }) => {
-    const detail = await openDetail(canvas, userEvent);
-    await expectResult(detail, demoDocument);
-    const frame = frameOf(detail);
-    await replaceCode(detail, userEvent, {
-      lang: 'css',
-      code: "@import url('https://example.com/a.css');",
-    });
-
-    await expect(
-      await detail.findByText(
-        '外との通信や読み込みは、この欄ではできません（https://example.com/a.css）',
-      ),
-    ).toBeVisible();
-    // css だけなら、例を読み直さない
-    await expect(frameOf(detail)).toBe(frame);
-  },
-});
-
 export const KeepsNoticeWhileTyping = meta.story({
   play: async ({ canvas, userEvent }) => {
     const detail = await openDetail(canvas, userEvent);
@@ -594,6 +574,7 @@ p { background: url('https://example.com/a.png'), url('https://example.com/c.jso
     await detail.findByText(/c\.json）$/u);
     // js で組み立てた URL は、コードのどこにも書いていない
     await detail.findByText(/d\.json）$/u);
+    const frame = frameOf(detail);
 
     await replaceCode(detail, userEvent, { lang: 'css', code: demo.css });
 
@@ -601,7 +582,8 @@ p { background: url('https://example.com/a.png'), url('https://example.com/c.jso
       await expect(detail.queryByText(/a\.css）$/u)).toBeNull();
     });
     await expect(detail.queryByText(/\/b\.css）$/u)).toBeNull();
-    // 例は読み直していないので、html と js の分は届き直さない。同じ URL を css にも書いていても残す
+    // 例は読み直さないので、html と js の分は届き直さない。同じ URL を css にも書いていても残す
+    await expect(frameOf(detail)).toBe(frame);
     await expect(detail.getByText(/a\.png）$/u)).toBeVisible();
     await expect(detail.getByText(/^js: alert\(\)/u)).toBeVisible();
     await expect(detail.getByText(/c\.json）$/u)).toBeVisible();
