@@ -5,7 +5,6 @@ export {
   getBrowserSupportSnapshot,
   loadFeatureStatusLookup,
 } from './features/browser-support/interface/queries.ts';
-export { getPublicPushLogs } from './features/push-notification/interface/queries.ts';
 export {
   getDraftBlogs,
   getPublishedBlogs,

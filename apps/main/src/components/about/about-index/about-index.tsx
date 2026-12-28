@@ -58,8 +58,6 @@ export const AboutIndex: FC = () => (
           <Anchor href="/blog/feed" openInNewTab>
             RSS
           </Anchor>
-          で、ReadingsとBrowser Supportの更新は
-          <Anchor href={href('/notifications')}>通知</Anchor>
           で受け取れます。このサイトもk8ordoで作っていて、ソースコードは
           <Anchor href="https://github.com/k35o/k8o" openInNewTab>
             GitHub

@@ -49,8 +49,7 @@ export const securityHeaders = (
     // 違反を集める
     'Content-Security-Policy-Report-Only': toHeaderValue([
       "require-trusted-types-for 'script'",
-      // k8ordo-service-worker は、framework が src/service-worker.ts を登録するときに作るポリシー
-      `trusted-types ${DEMO_TRUSTED_TYPES_POLICY} k8ordo-service-worker`,
+      `trusted-types ${DEMO_TRUSTED_TYPES_POLICY}`,
       'report-to csp-endpoint',
     ]),
     // preview と dev のレポートは、api が Origin を許可しないので受け付けられない

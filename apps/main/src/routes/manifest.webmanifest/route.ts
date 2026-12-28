@@ -1,4 +1,3 @@
-// display: 'standalone' は iOS で Web Push を受け取るための必須条件（ホーム追加でインストールしたPWAのみ受信可）。
 const manifest = {
   name: 'k8o',
   short_name: 'k8o',
