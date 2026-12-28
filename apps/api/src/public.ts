@@ -7,10 +7,7 @@ import { HTTPException } from 'hono/http-exception';
 import { blogPublicRoutes } from './features/blog/interface/public-routes.ts';
 import { browserSupportPublicRoutes } from './features/browser-support/interface/public-routes.ts';
 import { inquiryPublicRoutes } from './features/inquiries/interface/public-routes.ts';
-import {
-  pushLogPublicRoutes,
-  pushSubscriptionPublicRoutes,
-} from './features/push-notification/interface/public-routes.ts';
+import { pushLogPublicRoutes } from './features/push-notification/interface/public-routes.ts';
 import {
   readingListPublicRoutes,
   redirectReadingListFeedQuery,
@@ -32,7 +29,7 @@ const MAX_BODY_BYTES = 64 * 1024;
 
 const writeCors = cors({
   origin: (origin) => (isAllowedOrigin(origin) ? origin : null),
-  allowMethods: ['POST', 'DELETE'],
+  allowMethods: ['POST'],
   allowHeaders: ['Content-Type'],
   maxAge: 7200,
 });
@@ -78,7 +75,6 @@ export const publicRoutes = new Hono()
   .route('/browser-support', browserSupportPublicRoutes)
   .route('/inquiries', inquiryPublicRoutes)
   .route('/push-logs', pushLogPublicRoutes)
-  .route('/push-subscriptions', pushSubscriptionPublicRoutes)
   .route('/reading-list', readingListPublicRoutes)
   .route('/reports', reportPublicRoutes)
   .onError(createErrorHandler('公開 API'));

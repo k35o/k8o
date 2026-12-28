@@ -16,6 +16,10 @@
     "./schema": {
       "types": "./src/schema/public.ts",
       "default": "./src/schema/public.ts"
+    },
+    "./testing": {
+      "types": "./src/testing.ts",
+      "default": "./src/testing.ts"
     }
   },
   "scripts": {

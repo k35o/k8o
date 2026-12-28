@@ -16,10 +16,6 @@ import type { SyncRunSummary } from './features/browser-support/infrastructure/b
 import { insertInquiry } from './features/inquiries/infrastructure/inquiry-repository.ts';
 import { findPublicPushLogsSince } from './features/push-notification/infrastructure/push-log-repository.ts';
 import {
-  deleteSubscription,
-  insertSubscription,
-} from './features/push-notification/infrastructure/subscription-repository.ts';
-import {
   findDigestsSince,
   findLatestDigestBetween,
 } from './features/reading-list/infrastructure/digest-repository.ts';
@@ -54,13 +50,6 @@ vi.mock(
   './features/push-notification/infrastructure/push-log-repository.ts',
   () => ({
     findPublicPushLogsSince: vi.fn(),
-  }),
-);
-vi.mock(
-  './features/push-notification/infrastructure/subscription-repository.ts',
-  () => ({
-    insertSubscription: vi.fn(),
-    deleteSubscription: vi.fn(),
   }),
 );
 vi.mock(
@@ -102,24 +91,15 @@ const readingListEtag = async (): Promise<string> => {
 const sendJson = (
   path: string,
   body: unknown,
-  {
-    method = 'POST',
-    origin = ORIGIN,
-  }: { method?: string; origin?: string } = {},
+  { origin = ORIGIN }: { origin?: string } = {},
 ) =>
   Promise.resolve(
     app.request(path, {
-      method,
+      method: 'POST',
       headers: { Origin: origin, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     }),
   );
-
-// RFC 8291 の例にある受信側の公開鍵
-const P256DH =
-  'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4';
-const AUTH = Buffer.alloc(16).toString('base64url');
-const ENDPOINT = 'https://fcm.googleapis.com/fcm/send/abc123';
 
 const DAILY_CACHE_CONTROL =
   'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400, stale-if-error=86400';
@@ -211,8 +191,6 @@ describe('公開 API', () => {
     vi.mocked(incrementBlogViewDaily).mockResolvedValue();
     vi.mocked(insertBlogFeedback).mockResolvedValue();
     vi.mocked(insertInquiry).mockResolvedValue();
-    vi.mocked(insertSubscription).mockResolvedValue();
-    vi.mocked(deleteSubscription).mockResolvedValue();
     vi.mocked(insertReports).mockResolvedValue();
     vi.mocked(findActiveDataset).mockResolvedValue(ACTIVE_DATASET);
     vi.mocked(findRecentFeatureChanges).mockResolvedValue([FEATURE_CHANGE]);
@@ -293,9 +271,7 @@ describe('公開 API', () => {
             /content-type/iu,
           );
           expect(res.headers.get('access-control-max-age')).toBe('7200');
-          expect(res.headers.get('access-control-allow-methods')).toBe(
-            'POST,DELETE',
-          );
+          expect(res.headers.get('access-control-allow-methods')).toBe('POST');
         },
       );
 
@@ -434,52 +410,6 @@ describe('公開 API', () => {
           feedbackId: 2,
           message: null,
         });
-      });
-    });
-
-    describe('/public/push-subscriptions', () => {
-      const PATH = '/public/push-subscriptions';
-
-      it('購読を endpoint のホストと一緒に保存する', async () => {
-        const res = await sendJson(PATH, {
-          endpoint: ENDPOINT,
-          keys: { p256dh: P256DH, auth: AUTH },
-        });
-
-        expect(res.status).toBe(204);
-        expect(insertSubscription).toHaveBeenCalledWith({
-          endpoint: ENDPOINT,
-          endpointHost: 'fcm.googleapis.com',
-          p256dh: P256DH,
-          auth: AUTH,
-        });
-      });
-
-      it('DELETE は endpoint と auth が一致する購読を消す', async () => {
-        const res = await sendJson(
-          PATH,
-          { endpoint: ENDPOINT, auth: AUTH },
-          { method: 'DELETE' },
-        );
-
-        expect(res.status).toBe(204);
-        expect(deleteSubscription).toHaveBeenCalledWith(ENDPOINT, AUTH);
-      });
-
-      it('DELETE のプリフライトにメソッドを許可して答える', async () => {
-        const res = await app.request(PATH, {
-          method: 'OPTIONS',
-          headers: {
-            Origin: ORIGIN,
-            'Access-Control-Request-Method': 'DELETE',
-            'Access-Control-Request-Headers': 'content-type',
-          },
-        });
-
-        expect(res.status).toBe(204);
-        expect(res.headers.get('access-control-allow-methods')).toMatch(
-          /DELETE/u,
-        );
       });
     });
 
@@ -1218,140 +1148,6 @@ describe('公開 API', () => {
       });
     });
 
-    describe('/public/push-subscriptions', () => {
-      const PATH = '/public/push-subscriptions';
-
-      it.each([
-        [
-          'Push サービスでない',
-          'https://evil.example/push',
-          'endpoint_not_allowed',
-        ],
-        [
-          'https でない',
-          'http://fcm.googleapis.com/fcm/send/abc',
-          'endpoint_not_allowed',
-        ],
-      ])('%s endpoint は保存しない', async (_, endpoint, error) => {
-        const res = await sendJson(PATH, {
-          endpoint,
-          keys: { p256dh: P256DH, auth: AUTH },
-        });
-
-        expect(res.status).toBe(400);
-        await expect(res.json()).resolves.toStrictEqual({ ok: false, error });
-        expect(insertSubscription).not.toHaveBeenCalled();
-      });
-
-      it('鍵の形が正しくなければ保存しない', async () => {
-        const res = await sendJson(PATH, {
-          endpoint: ENDPOINT,
-          keys: { p256dh: AUTH, auth: AUTH },
-        });
-
-        expect(res.status).toBe(400);
-        await expect(res.json()).resolves.toStrictEqual({
-          ok: false,
-          error: 'invalid_keys',
-        });
-      });
-
-      it('長さが合っていても P-256 の点として読めない鍵は保存しない', async () => {
-        const res = await sendJson(PATH, {
-          endpoint: ENDPOINT,
-          keys: {
-            p256dh: Buffer.concat([
-              Buffer.from([0x04]),
-              Buffer.alloc(64),
-            ]).toString('base64url'),
-            auth: AUTH,
-          },
-        });
-
-        expect(res.status).toBe(400);
-        await expect(res.json()).resolves.toStrictEqual({
-          ok: false,
-          error: 'invalid_keys',
-        });
-        expect(insertSubscription).not.toHaveBeenCalled();
-      });
-
-      it('長すぎる endpoint は、許可したホストでも形の誤りとして保存しない', async () => {
-        const res = await sendJson(PATH, {
-          endpoint: `${ENDPOINT}${'a'.repeat(2048)}`,
-          keys: { p256dh: P256DH, auth: AUTH },
-        });
-
-        expect(res.status).toBe(400);
-        await expect(res.json()).resolves.toStrictEqual({
-          ok: false,
-          error: 'invalid_request',
-        });
-      });
-
-      it('endpoint と鍵の両方が誤っていれば、先に endpoint を確かめる', async () => {
-        const res = await sendJson(PATH, {
-          endpoint: 'https://evil.example/push',
-          keys: { p256dh: AUTH, auth: AUTH },
-        });
-
-        await expect(res.json()).resolves.toStrictEqual({
-          ok: false,
-          error: 'endpoint_not_allowed',
-        });
-      });
-
-      const KEYS = { p256dh: P256DH, auth: AUTH };
-
-      it.each([
-        ['endpoint が無い', { keys: KEYS }],
-        ['endpoint が null', { endpoint: null, keys: KEYS }],
-        ['endpoint が空', { endpoint: '', keys: KEYS }],
-        ['keys が無い', { endpoint: ENDPOINT }],
-        ['keys が null', { endpoint: ENDPOINT, keys: null }],
-        ['p256dh が無い', { endpoint: ENDPOINT, keys: { auth: AUTH } }],
-        ['p256dh が空', { endpoint: ENDPOINT, keys: { ...KEYS, p256dh: '' } }],
-        ['auth が null', { endpoint: ENDPOINT, keys: { ...KEYS, auth: null } }],
-        [
-          'auth が 257字',
-          { endpoint: ENDPOINT, keys: { ...KEYS, auth: 'a'.repeat(257) } },
-        ],
-        ['本文が null', null],
-      ])(
-        '形の違う購読は、endpoint や鍵の中身を確かめる前に断る（%s）',
-        async (_, body) => {
-          const res = await sendJson(PATH, body);
-
-          expect(res.status).toBe(400);
-          await expect(res.json()).resolves.toStrictEqual({
-            ok: false,
-            error: 'invalid_request',
-          });
-          expect(insertSubscription).not.toHaveBeenCalled();
-        },
-      );
-
-      it.each([
-        ['auth が無い', { endpoint: ENDPOINT }],
-        ['auth が null', { endpoint: ENDPOINT, auth: null }],
-        ['auth が空', { endpoint: ENDPOINT, auth: '' }],
-        ['auth が 257字', { endpoint: ENDPOINT, auth: 'a'.repeat(257) }],
-        ['endpoint が無い', { auth: AUTH }],
-        ['endpoint が空', { endpoint: '', auth: AUTH }],
-        ['endpoint が 2049字', { endpoint: 'a'.repeat(2049), auth: AUTH }],
-        ['本文が null', null],
-      ])('DELETE の形が違えば 400 にして消さない（%s）', async (_, body) => {
-        const res = await sendJson(PATH, body, { method: 'DELETE' });
-
-        expect(res.status).toBe(400);
-        await expect(res.json()).resolves.toStrictEqual({
-          ok: false,
-          error: 'invalid_request',
-        });
-        expect(deleteSubscription).not.toHaveBeenCalled();
-      });
-    });
-
     describe('POST /public/reports', () => {
       const PATH = '/public/reports';
 
@@ -1800,22 +1596,6 @@ describe('公開 API', () => {
 
         expect(res.status).toBe(204);
         expect(insertInquiry).toHaveBeenCalledWith(' \n');
-      });
-    });
-
-    describe('/public/push-subscriptions', () => {
-      it('DELETE は、2048字の endpoint と 256字の auth まで受け付ける', async () => {
-        const endpoint = 'a'.repeat(2048);
-        const auth = 'a'.repeat(256);
-
-        const res = await sendJson(
-          '/public/push-subscriptions',
-          { endpoint, auth },
-          { method: 'DELETE' },
-        );
-
-        expect(res.status).toBe(204);
-        expect(deleteSubscription).toHaveBeenCalledWith(endpoint, auth);
       });
     });
 

@@ -1,6 +1,6 @@
-// push-notification は別 feature だが、通知の配線は HTTP 境界(interface)の責務と
+// push-notification は別 feature だが、通知の記録の配線は HTTP 境界(interface)の責務と
 // して interface 間 import を許容する。application 層は SyncNotifier に依存するだけ。
-import { sendPushNotification } from '../../push-notification/interface/commands.ts';
+import { recordPushLog } from '../../push-notification/interface/commands.ts';
 import { syncBrowserSupport } from '../application/sync-browser-support.ts';
 import type {
   BrowserSupportSyncTrigger,
@@ -18,14 +18,14 @@ export function runBrowserSupportSync(
     force,
     notify: async (notification) => {
       try {
-        await sendPushNotification({
+        await recordPushLog({
           kind: 'browser_support_updated',
           ...notification,
           url: BROWSER_SUPPORT_URL,
         });
       } catch (error) {
-        // 通知失敗で同期を止めない。基準はDBに置換済みなので二重取り込みは起きない。
-        console.error('プッシュ通知の送信に失敗しました:', error);
+        // 記録の失敗で同期を止めない。基準はDBに置換済みなので二重取り込みは起きない。
+        console.error('通知の記録に失敗しました:', error);
       }
     },
   });

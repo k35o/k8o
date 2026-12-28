@@ -17,6 +17,7 @@ packages/database/
 ├── src/
 │   ├── db.ts           # アプリケーション用の DB エクスポート
 │   ├── orm.ts          # drizzle-orm の再エクスポート
+│   ├── testing.ts      # テスト用のメモリー上の DB
 │   ├── utils.ts        # DB 操作の補助ユーティリティ
 │   └── schema/         # Drizzle のスキーマ定義
 ├── migrations/         # drizzle-kit が生成するマイグレーション
@@ -33,6 +34,8 @@ packages/database/
   - `src/orm.ts`（drizzle-orm の再エクスポート）
 - `@repo/database/schema`
   - `src/schema/public.ts`（DB クライアントに依存しない型と定数）
+- `@repo/database/testing`
+  - `src/testing.ts`（すべてのマイグレーションを当てた、テスト用のメモリー上の DB）
 
 詳細は [`package.json`](./package.json) を参照してください。
 
