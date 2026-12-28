@@ -14,7 +14,7 @@
   "dependencies": {
     "@napi-rs/canvas": "1.2.1",
     "@repo/talk-deck": "workspace:*",
-    "@vercel/blob": "2.9.0",
+    "@vercel/blob": "3.0.0",
     "pdfjs-dist": "6.5.438",
     "sharp": "0.35.6"
   },
