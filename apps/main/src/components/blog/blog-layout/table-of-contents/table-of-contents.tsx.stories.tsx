@@ -1,4 +1,4 @@
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 
 import { Dock } from '@/components/site/global-layout/dock/dock';
 import type { HeadingTree } from '@/features/blog/interface/queries';
@@ -99,6 +99,39 @@ export const ClosesOnNavigate = meta.story({
     link.setAttribute('target', '_self');
     await userEvent.click(link);
     await expect(link).not.toBeVisible();
+  },
+});
+
+// 読み進めてドックがもくじの項目だけになっていても、開いたパネルは指やマウスを受ける
+export const OperableWhileScrollingDown = meta.story({
+  parameters: { vrt: { skip: true } },
+  decorators: [
+    (Story) => (
+      <div style={{ height: '300vh' }}>
+        <Story />
+      </div>
+    ),
+  ],
+  afterEach: () => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const trigger = await canvas.findByRole('button', { name: /もくじ/ });
+    window.scrollTo({ top: 400, behavior: 'instant' });
+    await waitFor(async () => {
+      await expect(
+        canvasElement.querySelector('[data-scrolling-down="true"]'),
+      ).toContainElement(trigger);
+    });
+
+    await userEvent.click(trigger);
+    const link = await canvas.findByRole('link', { name: 'タイトル2' });
+    const { left, top, width, height } = link.getBoundingClientRect();
+    await waitFor(async () => {
+      await expect(
+        document.elementFromPoint(left + width / 2, top + height / 2),
+      ).toBe(link);
+    });
   },
 });
 

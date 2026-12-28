@@ -191,6 +191,10 @@
   width: calc(var(--spacing) * 80);
   max-width: calc(100vw - var(--spacing) * 8);
   padding: calc(var(--spacing) * 2);
+
+  /* パネルはドックの中にあり、1つの項目だけを残したドックの pointer-events: none を継ぐと、
+     押すこともスクロールもできない */
+  pointer-events: auto;
 }
 
 .label {
