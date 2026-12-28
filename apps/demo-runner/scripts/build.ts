@@ -13,6 +13,13 @@ await writeFile(
   new URL('config.json', output),
   JSON.stringify({
     version: 3,
-    routes: [{ src: '^/.*$', headers, continue: true }],
+    routes: [
+      {
+        src: '^/.*$',
+        // X-Commit-Sha は、配ったあとの確認（vercel-prebuilt.yml）が、切り替わる前の版の応答と見分けるための印
+        headers: { ...headers, 'X-Commit-Sha': process.env['GITHUB_SHA'] },
+        continue: true,
+      },
+    ],
   }),
 );
