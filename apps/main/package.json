@@ -35,7 +35,6 @@
     "@repo/mdx-preset": "workspace:*",
     "@repo/og": "workspace:*",
     "@repo/talk-deck": "workspace:*",
-    "@resvg/resvg-js": "2.6.2",
     "budoux": "0.11.0",
     "hono": "catalog:",
     "react": "catalog:",

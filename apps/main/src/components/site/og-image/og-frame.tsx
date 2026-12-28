@@ -62,6 +62,12 @@ const SIDE_CARDS = [
   { x: 1015, y: 420, rotate: -10, width: 210, height: 135 },
 ];
 
+// 画像からはみ出した filter: blur() は、sharp の SVG の描画だと端で薄くなるので、グラデーションでぼかす
+const GLOWS = [
+  { x: 1000, y: 100, radius: 520, rgb: '64, 223, 225' },
+  { x: 150, y: 530, radius: 470, rgb: '71, 188, 220' },
+];
+
 const EYEBROW_ICON_SIZE = 28;
 
 const OgWords: FC<{ text: string }> = ({ text }) =>
@@ -184,34 +190,20 @@ export function OgFrame({
         fontFamily: '"M PLUS 2"',
       }}
     >
-      <div
-        style={{
-          position: 'absolute',
-          width: 600,
-          height: 600,
-          borderRadius: 9999,
-          background: 'linear-gradient(135deg, #22d3ee, #5eead4)',
-          filter: 'blur(100px)',
-          top: -200,
-          right: -100,
-          display: 'flex',
-          opacity: 0.4,
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          width: 500,
-          height: 500,
-          borderRadius: 9999,
-          background: 'linear-gradient(135deg, #60a5fa, #2dd4bf)',
-          filter: 'blur(100px)',
-          bottom: -150,
-          left: -100,
-          display: 'flex',
-          opacity: 0.4,
-        }}
-      />
+      {GLOWS.map(({ x, y, radius, rgb }) => (
+        <div
+          key={rgb}
+          style={{
+            position: 'absolute',
+            left: x - radius,
+            top: y - radius,
+            width: radius * 2,
+            height: radius * 2,
+            backgroundImage: `radial-gradient(circle closest-side at center, rgba(${rgb}, 0.39) 0%, rgba(${rgb}, 0.33) 38%, rgba(${rgb}, 0.19) 57%, rgba(${rgb}, 0.06) 77%, rgba(${rgb}, 0) 100%)`,
+            display: 'flex',
+          }}
+        />
+      ))}
       <img
         alt=""
         height={320}
