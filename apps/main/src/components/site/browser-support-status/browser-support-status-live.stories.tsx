@@ -44,9 +44,6 @@ const meta = preview.meta({
   title: 'app/globals/browser-support-status-live',
   component: BrowserSupportStatusLive,
   args: { featureId: 'text-fit', feature: buildTime },
-  beforeEach: () => {
-    requested.mockClear();
-  },
 });
 
 export const Replaced = meta.story({

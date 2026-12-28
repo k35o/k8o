@@ -263,7 +263,6 @@ const failed = fn((event: PromiseRejectionEvent) => {
 export const ReloadsMissingDocumentOnReplay = meta.story({
   parameters: { vrt: { skip: true } },
   beforeEach: () => {
-    failed.mockClear();
     window.addEventListener('unhandledrejection', failed);
     spyOn(window, 'fetch').mockResolvedValueOnce(
       new Response('<p>404</p>', { status: 404 }),

@@ -60,7 +60,6 @@ const meta = preview.meta({
   title: 'app/reading-list/reading-list-loader',
   component: ReadingListLoader,
   beforeEach: () => {
-    requested.mockClear();
     resetReadingList();
   },
   decorators: [

@@ -18,7 +18,6 @@ const meta = preview.meta({
   component: ReadingSummary,
   args: { articleId: 1 },
   beforeEach: () => {
-    requested.mockClear();
     resetReadingSummaries();
   },
 });

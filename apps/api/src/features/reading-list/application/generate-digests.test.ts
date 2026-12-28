@@ -63,7 +63,6 @@ describe('generateDigests', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
-    vi.clearAllMocks();
   });
 
   describe('正常系', () => {
