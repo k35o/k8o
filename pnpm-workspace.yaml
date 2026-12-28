@@ -69,6 +69,8 @@ overrides:
   # 固定する。ai と @vercel/blob は読み込むだけで、Anthropic と Blob には鍵で直接つなぐので呼ばない。
   # 証明の付いた版が出たら外す
   '@vercel/oidc': 3.2.0
+  # linkedom の htmlparser2 10 は、脆弱性のある domutils 3 に依存する。linkedom が直った版に上げたら外す
+  'linkedom>htmlparser2': 12.0.0
 
 permissions:
   ai:
