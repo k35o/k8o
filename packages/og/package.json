@@ -20,7 +20,8 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
-    "@repo/safe-fetch": "workspace:*"
+    "@repo/safe-fetch": "workspace:*",
+    "htmlparser2": "12.0.0"
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",

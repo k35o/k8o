@@ -737,6 +737,9 @@ importers:
       '@repo/safe-fetch':
         specifier: workspace:*
         version: link:../safe-fetch
+      htmlparser2:
+        specifier: 12.0.0
+        version: 12.0.0
     devDependencies:
       '@repo/typescript-config':
         specifier: workspace:*
