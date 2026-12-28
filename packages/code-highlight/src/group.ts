@@ -16,19 +16,6 @@ const hasClass = (node: Nodes, className: string): node is Element => {
 const isBlankText = (node: Nodes): boolean =>
   node.type === 'text' && node.value.trim() === '';
 
-// @shikijs/rehype は pre を root フラグメントで包んで差し替えるので、包みを外して判定する
-const asCodeBlock = (node: Nodes): Element | undefined => {
-  if (hasClass(node, BLOCK_CLASS)) return node;
-  if (node.type !== 'root') return undefined;
-  const elements = node.children.filter((child) => !isBlankText(child));
-  const [only] = elements;
-  return elements.length === 1 &&
-    only !== undefined &&
-    hasClass(only, BLOCK_CLASS)
-    ? only
-    : undefined;
-};
-
 const demoOf = (block: Element): string | undefined => {
   const raw = block.properties['data-demo'];
   return typeof raw === 'string' ? raw : undefined;
@@ -100,14 +87,13 @@ export const groupAdjacentCodeBlocks = (tree: Root | Parent): void => {
     if (child.type === 'element') {
       groupAdjacentCodeBlocks(child);
     }
-    const block = asCodeBlock(child);
-    if (block !== undefined) {
-      if (run[0] !== undefined && demoOf(run[0]) !== demoOf(block)) {
+    if (hasClass(child, BLOCK_CLASS)) {
+      if (run[0] !== undefined && demoOf(run[0]) !== demoOf(child)) {
         flush();
       } else {
         pendingBlank = [];
       }
-      run.push(block);
+      run.push(child);
       continue;
     }
     if (run.length > 0 && isBlankText(child)) {
