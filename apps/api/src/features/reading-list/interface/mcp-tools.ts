@@ -3,7 +3,6 @@ import { toStandardSchema } from '@k8ordo/field/standard';
 import type { McpServer } from '@modelcontextprotocol/server';
 
 import { READ_ONLY_TOOL_ANNOTATIONS } from '../../../shared/mcp/read-only-annotations.ts';
-import { toolResult } from '../../../shared/mcp/tool-result.ts';
 import {
   ARTICLE_SOURCE_TYPES,
   listArticleSources,
@@ -32,6 +31,6 @@ export const registerReadingListTools = (server: McpServer): void => {
       ),
       annotations: READ_ONLY_TOOL_ANNOTATIONS,
     },
-    async () => toolResult(await listArticleSources()),
+    async () => ({ structuredContent: await listArticleSources() }),
   );
 };

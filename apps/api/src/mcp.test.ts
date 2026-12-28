@@ -406,6 +406,19 @@ describe('MCP の tool', () => {
         expect(structured(result)).toStrictEqual(blogs);
       });
 
+      it('structuredContent を読まないクライアントのために、同じ内容を text でも返す', async () => {
+        vi.mocked(findBlogs).mockResolvedValue({ total: 0, items: [] });
+
+        const result = await client.callTool({
+          name: 'list_blog_stats',
+          arguments: {},
+        });
+
+        expect(result.content).toStrictEqual([
+          { type: 'text', text: '{"total":0,"items":[]}' },
+        ]);
+      });
+
       it('指定が無ければ全件を作成日の新しい順に 20 件ずつ検索する', async () => {
         vi.mocked(findBlogs).mockResolvedValue({ total: 0, items: [] });
 

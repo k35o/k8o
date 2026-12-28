@@ -7,7 +7,6 @@ import {
   pageSizeInput,
 } from '../../../shared/mcp/pagination-input.ts';
 import { READ_ONLY_TOOL_ANNOTATIONS } from '../../../shared/mcp/read-only-annotations.ts';
-import { toolResult } from '../../../shared/mcp/tool-result.ts';
 import {
   listReports,
   REPORT_PAGE_SIZE_MAX,
@@ -49,7 +48,8 @@ export const registerReportTools = (server: McpServer): void => {
       ),
       annotations: READ_ONLY_TOOL_ANNOTATIONS,
     },
-    async ({ type, page, pageSize }) =>
-      toolResult(await listReports({ type, page, pageSize })),
+    async ({ type, page, pageSize }) => ({
+      structuredContent: await listReports({ type, page, pageSize }),
+    }),
   );
 };
