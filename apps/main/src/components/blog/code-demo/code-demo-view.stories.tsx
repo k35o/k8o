@@ -73,10 +73,10 @@ const renderBlock = (
   </div>
 );
 
-const frameOf = (canvasElement: HTMLElement): HTMLIFrameElement =>
-  within(canvasElement).getByTitle<HTMLIFrameElement>('message の結果');
-
 type Canvas = ReturnType<typeof within<typeof queries>>;
+
+const frameOf = (canvas: Canvas): HTMLIFrameElement =>
+  canvas.getByTitle<HTMLIFrameElement>('message の結果');
 
 // 広げて、書き換える欄に入れ替わるまで待つ
 const openDetail = async (
@@ -126,7 +126,7 @@ const closeDetail = async (
 // 新しい結果は、準備ができるまで隠れている。撮った画面が揺れないように、見えるまで待つ
 const expectResult = async (detail: Canvas, srcdoc: string): Promise<void> => {
   await waitFor(async () => {
-    const frame = detail.getByTitle('message の結果');
+    const frame = frameOf(detail);
     await expect(frame).toBeVisible();
     await expect(frame).toHaveAttribute('srcdoc', srcdoc);
   });
@@ -158,13 +158,12 @@ const meta = preview.meta({
 });
 
 export const Primary = meta.story({
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
+  play: async ({ canvas }) => {
     await expect(
       canvas.getAllByRole('tab').map((tab) => tab.textContent),
     ).toStrictEqual(['html', 'css', 'js']);
     await expect(canvas.getByText('結果')).toBeVisible();
-    const frame = frameOf(canvasElement);
+    const frame = frameOf(canvas);
     // allow-same-origin が入ると、例は記事の origin で動く
     await expect(frame).toHaveAttribute('sandbox', 'allow-scripts allow-forms');
     await expect(frame).not.toHaveAttribute('src');
@@ -185,9 +184,9 @@ export const FitsHeightToDocument = meta.story({
       js: "setTimeout(() => { document.querySelector('.message').style.blockSize = '100px'; }, 100);",
     }),
   },
-  play: async ({ canvasElement }) => {
+  play: async ({ canvas }) => {
     await waitFor(async () => {
-      await expect(frameOf(canvasElement).style.blockSize).toBe('100px');
+      await expect(frameOf(canvas).style.blockSize).toBe('100px');
     });
   },
 });
@@ -203,47 +202,42 @@ export const WaitsUntilNear = meta.story({
       <CodeDemoView {...args} />
     </>
   ),
-  play: async ({ canvas, canvasElement }) => {
+  play: async ({ canvas }) => {
     // 近づいたかの1回目の知らせは、次のフレームで届く
     await new Promise(requestAnimationFrame);
     await new Promise(requestAnimationFrame);
     await expect(window.fetch).not.toHaveBeenCalled();
 
-    frameOf(canvasElement).scrollIntoView();
+    frameOf(canvas).scrollIntoView();
 
     await expectResult(canvas, demoDocument);
   },
 });
 
 export const ReloadsOnReplay = meta.story({
-  play: async ({ canvasElement, userEvent }) => {
-    const before = frameOf(canvasElement);
+  play: async ({ canvas, userEvent }) => {
+    const before = frameOf(canvas);
     await waitFor(async () => {
       await expect(before.style.blockSize).toMatch(/^\d+px$/u);
     });
     const { blockSize } = before.style;
     const seen: string[] = [];
     const observer = new MutationObserver(() => {
-      seen.push(frameOf(canvasElement).style.blockSize);
+      seen.push(frameOf(canvas).style.blockSize);
     });
     observer.observe(before.parentElement as HTMLElement, { childList: true });
 
-    await userEvent.click(
-      within(canvasElement).getByRole('button', { name: 'やり直す' }),
-    );
+    await userEvent.click(canvas.getByRole('button', { name: 'やり直す' }));
 
     await waitFor(async () => {
-      await expect(frameOf(canvasElement)).not.toBe(before);
+      await expect(frameOf(canvas)).not.toBe(before);
     });
     observer.disconnect();
     await expect(before).not.toBeInTheDocument();
     // 次の高さが届くまで、前の高さを保つ
     await expect(seen).toStrictEqual([blockSize]);
     // 作り直した iframe にも、読んだ文書を入れ直す
-    await expect(frameOf(canvasElement)).toHaveAttribute(
-      'srcdoc',
-      demoDocument,
-    );
+    await expect(frameOf(canvas)).toHaveAttribute('srcdoc', demoDocument);
   },
 });
 
@@ -264,11 +258,11 @@ export const ReloadsMissingDocumentOnReplay = meta.story({
       window.removeEventListener('unhandledrejection', failed);
     };
   },
-  play: async ({ canvas, canvasElement, userEvent }) => {
+  play: async ({ canvas, userEvent }) => {
     await waitFor(async () => {
       await expect(failed).toHaveBeenCalledOnce();
     });
-    await expect(frameOf(canvasElement)).not.toHaveAttribute('srcdoc');
+    await expect(frameOf(canvas)).not.toHaveAttribute('srcdoc');
 
     await userEvent.click(canvas.getByRole('button', { name: 'やり直す' }));
 
@@ -352,17 +346,14 @@ export const FollowsColorSchemeWithoutRestarting = meta.story({
 
 export const AllowsDeclaredPermissions = meta.story({
   args: { allow: 'clipboard-read clipboard-write screen-wake-lock' },
-  play: async ({ canvas, canvasElement, userEvent }) => {
+  play: async ({ canvas, userEvent }) => {
     const allowed = 'clipboard-read; clipboard-write; screen-wake-lock *';
-    await expect(frameOf(canvasElement)).toHaveAttribute('allow', allowed);
+    await expect(frameOf(canvas)).toHaveAttribute('allow', allowed);
 
     const detail = await openDetail(canvas, userEvent);
 
     await expectResult(detail, demoDocument);
-    await expect(detail.getByTitle('message の結果')).toHaveAttribute(
-      'allow',
-      allowed,
-    );
+    await expect(frameOf(detail)).toHaveAttribute('allow', allowed);
   },
 });
 
@@ -379,11 +370,11 @@ export const OpensDetail = meta.story({
     }
     // 欄の下に敷いた字には、記事のコードと同じ色が付く
     await expect(detail.getByText(demo.html, { selector: 'span' })).toHaveStyle(
-      { color: 'rgb(124, 58, 237)' },
+      { color: LIGHT_COLOR },
     );
     await expect(detail.getByRole('button', { name: '閉じる' })).toHaveFocus();
     await expectResult(detail, demoDocument);
-    const frame = detail.getByTitle<HTMLIFrameElement>('message の結果');
+    const frame = frameOf(detail);
     await expect(frame).toHaveAttribute('sandbox', 'allow-scripts allow-forms');
     await expect(frame).not.toHaveAttribute('allow');
     await expect(frame.contentDocument).toBeNull();
@@ -487,7 +478,7 @@ export const ReloadsDetailOnReplay = meta.story({
     const edited = toSrcdoc({ ...demo, html });
     await replaceCode(detail, userEvent, { lang: 'html', code: html });
     await expectResult(detail, edited);
-    const before = detail.getByTitle('message の結果');
+    const before = frameOf(detail);
     const stage = before.parentElement as HTMLElement;
     const seen: string[][] = [];
     const observer = new MutationObserver(() => {
@@ -537,7 +528,7 @@ export const ShowsBlockedResource = meta.story({
   play: async ({ canvas, userEvent }) => {
     const detail = await openDetail(canvas, userEvent);
     await expectResult(detail, demoDocument);
-    const frame = detail.getByTitle('message の結果');
+    const frame = frameOf(detail);
     await replaceCode(detail, userEvent, {
       lang: 'css',
       code: "@import url('https://example.com/a.css');",
@@ -549,7 +540,7 @@ export const ShowsBlockedResource = meta.story({
       ),
     ).toBeVisible();
     // css だけなら、例を読み直さない
-    await expect(detail.getByTitle('message の結果')).toBe(frame);
+    await expect(frameOf(detail)).toBe(frame);
   },
 });
 
@@ -875,7 +866,7 @@ export const RunsEditedScriptOnRunnerPage = meta.story({
       detail.getByText('js: alert() は、この欄では使えません'),
     ).toBeVisible();
     await waitFor(async () => {
-      const runner = detail.getByTitle('message の結果');
+      const runner = frameOf(detail);
       await expect(runner).toBeVisible();
       await expect(runner).not.toHaveAttribute('srcdoc');
       await expect(runner).toHaveAttribute(
@@ -931,13 +922,13 @@ export const KeepsResultOnUnreadableScript = meta.story({
   play: async ({ canvas, userEvent }) => {
     const detail = await openDetail(canvas, userEvent);
     await expectResult(detail, demoDocument);
-    const frame = detail.getByTitle('message の結果');
+    const frame = frameOf(detail);
 
     await runScript(detail, userEvent, 'const = 1;');
 
     await expect(await detail.findByText(UNREADABLE)).toBeVisible();
     // 見えていた例を、最初から動かし直さない
-    await expect(detail.getByTitle('message の結果')).toBe(frame);
+    await expect(frameOf(detail)).toBe(frame);
     await replaceCode(detail, userEvent, {
       lang: 'css',
       code: "@import 'https://example.com/a.css';",
@@ -1149,8 +1140,8 @@ export const StopsEndlessScript = meta.story({
 });
 
 export const SwitchesTabsWithoutViewTransition = meta.story({
-  play: async ({ canvasElement, userEvent }) => {
-    const tab = within(canvasElement).getByRole('tab', { name: 'css' });
+  play: async ({ canvas, userEvent }) => {
+    const tab = canvas.getByRole('tab', { name: 'css' });
 
     await userEvent.click(tab);
 
@@ -1274,7 +1265,7 @@ export const RunsAgainAfterRest = meta.story({
     });
     await userEvent.click(button);
     await waitFor(async () => {
-      const runner = detail.getByTitle('message の結果');
+      const runner = frameOf(detail);
       await expect(runner).toBeVisible();
       await expect(runner).not.toHaveAttribute('srcdoc');
     });
