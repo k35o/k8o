@@ -33,6 +33,12 @@ permissions: {}
 # cache の中身は検証されず、main の CI で動く依存からも書けるので、秘密を持つ job に戻さない
 cache-mode: none
 
+# 本番の run は1つずつ流す。重なると、遅れて始まった古いコミットのデプロイが、新しい方を取り消すことがある
+concurrency:
+  group: vercel-prebuilt-${{ (github.event_name == 'push' || inputs.production) && 'production' || github.run_id }}
+  # 書かないと、待っている push の run が、あとから起きた run（監視が起こす main だけのデプロイなど）に置き換えられる
+  queue: max
+
 jobs:
   detect:
     # fork PR は VERCEL_TOKEN を取得できず、renovate ブランチは preview 不要のため除外する
@@ -41,6 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: read
       contents: read
     outputs:
       apps: ${{ steps.detect.outputs.apps }}
@@ -61,6 +68,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           DISPATCH_APP: ${{ inputs.app }}
           PUSH_BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             echo "apps=[\"$DISPATCH_APP\"]" >> "$GITHUB_OUTPUT"
@@ -72,9 +80,17 @@ jobs:
           ALL='["api","main"]'
           if [ "$EVENT_NAME" = "push" ]; then
             ALL='["api","demo-runner","main"]'
-            BASE="$PUSH_BEFORE"
-            # force push 等で before が辿れないと判定不能なので、安全側で全 app をデプロイする
-            if ! git rev-parse --verify "$BASE^{commit}" > /dev/null 2>&1; then
+            BASE=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow vercel-prebuilt.yml \
+              --branch main --event push --status success --limit 1 --json headSha --jq '.[].headSha' || true)
+            # run の順番は保証されない。新しいコミットを先に配り終えていたら、古いコミットは配らない
+            if git merge-base --is-ancestor HEAD "$BASE" 2> /dev/null; then
+              echo 'apps=[]' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            # 落ちた run は、途中まで配っていることがある。落ちたコミットを戻した push では、配り終えたコミットからの
+            # 差が空になり、壊れた版が本番に残る。直前の push まで配り終えていないときと、force push で辿れない
+            # ときは、全 app をデプロイする
+            if [ "$BASE" != "$PUSH_BEFORE" ] || ! git rev-parse --verify "$BASE^{commit}" > /dev/null 2>&1; then
               echo "apps=$ALL" >> "$GITHUB_OUTPUT"
               exit 0
             fi
@@ -118,9 +134,6 @@ jobs:
     environment: production
     permissions:
       contents: read
-    # concurrency は付けない。同じグループで待っている run は新しい run に置き換えられ、その run の
-    # デプロイが全 app 分飛ばされる。重なっても、未適用のマイグレーションは1つのトランザクションで
-    # 流れるので、後から流した方が DB を壊さずに失敗する（再実行すればよい）
     steps:
       - name: Checkout branch
         uses: actions/checkout@v7.0.1
@@ -154,14 +167,22 @@ jobs:
       fail-fast: false
       matrix:
         app: ${{ fromJSON(needs.detect.outputs.apps) }}
-    concurrency:
-      group: vercel-prebuilt-${{ github.ref }}-${{ matrix.app }}
-      cancel-in-progress: true
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       # プロジェクト ID は秘密情報ではないため、app との対応を workflow に直書きして自己文書化する
       VERCEL_PROJECT_ID: ${{ fromJSON('{"main":"prj_OrrQ8Nnl4sJJii9kpjOAtb6EeIjD","api":"prj_aehv1FNgGlp0nGIZPyPFHShRqlAW","demo-runner":"prj_xP84jV2ZsoMTxcw1feAcTRBlg8Wp"}')[matrix.app] }}
     steps:
+      # 失敗した job だけの流し直しでは detect が動かず、手で起こした run の detect は、配り終えたコミットを見ない。
+      # どちらも、main が進んだあとに動くと、古いコミットで本番を戻してしまう
+      - name: Refuse to deploy an old commit
+        if: ${{ github.run_attempt > 1 || github.event_name == 'workflow_dispatch' }}
+        run: |
+          LATEST=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
+          if [ "$LATEST" != "$GITHUB_SHA" ]; then
+            echo '::error::main が進んでいるので、古いコミットは配りません。配り直すなら、今の main で起こし直してください'
+            exit 1
+          fi
+
       - name: Checkout branch
         uses: actions/checkout@v7.0.1
         with:
