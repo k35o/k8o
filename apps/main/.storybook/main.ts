@@ -20,7 +20,6 @@ export default defineMain({
     getAbsolutePath('@storybook/addon-vitest'),
     getAbsolutePath('@storybook/addon-docs'),
     getAbsolutePath('storybook-addon-mock-date'),
-    getAbsolutePath('storybook-addon-determinism'),
   ],
   framework: {
     name: getAbsolutePath('@storybook/react-vite'),
