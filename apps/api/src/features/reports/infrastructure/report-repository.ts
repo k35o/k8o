@@ -1,5 +1,5 @@
 import { db } from '@repo/database';
-import { count, desc, eq } from '@repo/database/orm';
+import { asc, count, desc, eq, gte } from '@repo/database/orm';
 
 type ReportRecord = {
   id: number;
@@ -66,9 +66,29 @@ export const findReports = async ({
   return { items, total: totalRow[0]?.value ?? 0 };
 };
 
+// 数えると、その期間の件数ぶんの行を読み、読み取りの枠を減らす。id は 1 ずつ増えるので、
+// 両端の id の差で求める。消した行の id は使い直されないので、荒らしの行を消しても、
+// それより前の行が期間から外れるまで、件数は減らない
+export const countReportsSince = async (since: string): Promise<number> => {
+  const reports = db._schema.reportingReports;
+  const [first, last] = await Promise.all([
+    db
+      .select({ id: reports.id })
+      .from(reports)
+      .where(gte(reports.createdAt, since))
+      .orderBy(asc(reports.createdAt))
+      .limit(1),
+    db
+      .select({ id: reports.id })
+      .from(reports)
+      .orderBy(desc(reports.id))
+      .limit(1),
+  ]);
+  return first[0] === undefined || last[0] === undefined
+    ? 0
+    : last[0].id - first[0].id + 1;
+};
+
 export const insertReports = async (reports: ReportInput[]): Promise<void> => {
-  if (reports.length === 0) {
-    return;
-  }
   await db.insert(db._schema.reportingReports).values(reports);
 };
