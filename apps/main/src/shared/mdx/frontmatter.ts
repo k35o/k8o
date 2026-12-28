@@ -1,23 +1,34 @@
-import { dateInJapan } from '@repo/date';
-import { read } from 'to-vfile';
-import { matter } from 'vfile-matter';
+import { readFile } from 'node:fs/promises';
 
-export type Frontmatter = {
-  title: string;
-  description: string | null;
-  createdAt: string;
-  updatedAt: string;
-  featureIds?: string[];
-};
+import { field } from '@k8ordo/field';
+import { parse } from '@k8ordo/field/standard';
+import type { OutputOf } from '@k8ordo/field/standard';
+import { dateInJapan } from '@repo/date';
+import { parse as parseYaml } from 'yaml';
+
+const frontmatterField = field.object({
+  title: field.string(),
+  description: field.nullable(field.string()),
+  createdAt: field.string(),
+  updatedAt: field.string(),
+  featureIds: field.optional(field.list(field.string())),
+});
+
+export type Frontmatter = OutputOf<typeof frontmatterField>;
+
+const FRONTMATTER = /^---\r?\n(?<yaml>[\s\S]*?)\r?\n---(?:\r?\n|$)/u;
 
 export const getFrontmatter = async (path: string): Promise<Frontmatter> => {
-  const file = await read(path);
-  matter(file);
-  const data = file.data['matter'];
-  if (!isFrontmatter(data)) {
+  const yaml = FRONTMATTER.exec(await readFile(path, 'utf8'))?.groups?.['yaml'];
+  const frontmatter = parse(frontmatterField, parseYaml(yaml ?? ''));
+  if (
+    !frontmatter.success ||
+    !isDateString(frontmatter.value.createdAt) ||
+    !isDateString(frontmatter.value.updatedAt)
+  ) {
     throw new Error(`Invalid frontmatter in ${path}`);
   }
-  return data;
+  return frontmatter.value;
 };
 
 // 一覧系がファイル欠損だけをスキップ対象にできるよう、ENOENTのみnullに写し、
@@ -35,30 +46,11 @@ export const findFrontmatter = async (
   }
 };
 
-const isDateString = (value: unknown): value is string => {
-  if (typeof value !== 'string') return false;
+const isDateString = (value: string): boolean => {
   try {
     dateInJapan(value);
     return true;
   } catch {
     return false;
   }
-};
-
-const isFrontmatter = (value: unknown): value is Frontmatter => {
-  if (typeof value !== 'object' || value === null) return false;
-  if (!('title' in value) || typeof value.title !== 'string') return false;
-  if (
-    !('description' in value) ||
-    (value.description !== null && typeof value.description !== 'string')
-  )
-    return false;
-  if (!('createdAt' in value) || !isDateString(value.createdAt)) return false;
-  if (!('updatedAt' in value) || !isDateString(value.updatedAt)) return false;
-  if ('featureIds' in value && value.featureIds !== undefined) {
-    if (!Array.isArray(value.featureIds)) return false;
-    if (!value.featureIds.every((id: unknown) => typeof id === 'string'))
-      return false;
-  }
-  return true;
 };
