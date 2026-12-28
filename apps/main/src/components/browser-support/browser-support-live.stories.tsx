@@ -88,9 +88,6 @@ const meta = preview.meta({
   title: 'app/browser-support/browser-support-live',
   component: BrowserSupportLive,
   args: { snapshot: buildTime, blogMap: {} },
-  beforeEach: () => {
-    requested.mockClear();
-  },
 });
 
 export const Replaced = meta.story({

@@ -5,7 +5,6 @@ import { defineConfig } from 'vite-plus';
 process.env.TSRS_LINT_RUN_EXTERNAL_CODE ??= '1';
 
 const ignorePatterns = [
-  '**/mockServiceWorker.js',
   '**/migrations/meta/**',
   '**/public/**',
   '**/*.md',

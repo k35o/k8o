@@ -1,6 +1,6 @@
 import { HostProvider } from '@k8ordo/router/host';
 import { useState } from 'react';
-import type { ComponentProps, FC, ReactNode } from 'react';
+import type { FC, ReactNode } from 'react';
 import { expect } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
@@ -50,7 +50,7 @@ const meta = preview.meta({
   args: {
     children: null,
     features: [],
-  } satisfies Partial<ComponentProps<typeof RootErrorBoundary>>,
+  },
   render: ({ features }) => (
     <RootErrorBoundary features={features}>
       <Shell />

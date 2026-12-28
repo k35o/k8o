@@ -1,4 +1,3 @@
-import type { ComponentProps } from 'react';
 import { expect, waitFor } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
@@ -12,12 +11,7 @@ import { GlobalLayout } from './global-layout';
 const meta = preview.meta({
   title: 'app/globals/global-layout',
   component: GlobalLayout,
-  // childrenが必須argsのため、metaで与えないとmeta.story()が呼べない。
-  // nullリテラルのままargsを推論させるとmeta.storyの型推論が壊れるため、
-  // satisfiesで文脈型（ReactNode）を与えて広げる
-  args: { children: null } satisfies Partial<
-    ComponentProps<typeof GlobalLayout>
-  >,
+  args: { children: null },
 });
 
 export const Primary = meta.story();

@@ -285,7 +285,6 @@ describe('findBlogMarkdown', () => {
   describe('異常系', () => {
     it('一覧に無い記事は null を返し、本文を読まない', async () => {
       vi.mocked(getPublishedBlogs).mockResolvedValue([]);
-      vi.mocked(getMarkdown).mockClear();
 
       await expect(findBlogMarkdown('draft-blog')).resolves.toBeNull();
       expect(getMarkdown).not.toHaveBeenCalled();
@@ -359,7 +358,6 @@ describe('findBlogDemoDocument', () => {
   describe('異常系', () => {
     it('一覧に無い記事は null を返し、例を読まない', async () => {
       vi.mocked(getPublishedBlogs).mockResolvedValue([]);
-      vi.mocked(getBlogDemos).mockClear();
 
       await expect(
         findBlogDemoDocument('draft-blog', 'dots'),
