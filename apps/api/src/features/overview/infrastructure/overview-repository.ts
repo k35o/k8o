@@ -1,13 +1,9 @@
 import { db } from '@repo/database';
-import { count, desc, max, sum } from '@repo/database/orm';
+import { count, max, sum } from '@repo/database/orm';
 
 export type Overview = {
   blogs: { published: number; drafts: number; totalViews: number };
   inquiries: { total: number; latestReceivedAt: string | null };
-  push: {
-    subscribers: number;
-    lastSend: { sentAt: string; succeeded: number; failed: number } | null;
-  };
   readingList: {
     articles: number;
     sources: number;
@@ -16,46 +12,29 @@ export type Overview = {
 };
 
 export const findOverview = async (): Promise<Overview> => {
-  const [
-    blogCounts,
-    viewRow,
-    inquiryRow,
-    subscriberRow,
-    lastPush,
-    articleRow,
-    sourceRow,
-  ] = await Promise.all([
-    db
-      .select({ published: db._schema.blogs.published, value: count() })
-      .from(db._schema.blogs)
-      .groupBy(db._schema.blogs.published),
-    db
-      .select({ value: sum(db._schema.blogViews.views) })
-      .from(db._schema.blogViews),
-    db
-      .select({
-        value: count(),
-        latestReceivedAt: max(db._schema.comments.createdAt),
-      })
-      .from(db._schema.comments),
-    db.select({ value: count() }).from(db._schema.pushSubscriptions),
-    db
-      .select({
-        sentAt: db._schema.pushLogs.sentAt,
-        succeeded: db._schema.pushLogs.succeeded,
-        failed: db._schema.pushLogs.failed,
-      })
-      .from(db._schema.pushLogs)
-      .orderBy(desc(db._schema.pushLogs.sentAt))
-      .limit(1),
-    db
-      .select({
-        value: count(),
-        latestPublishedAt: max(db._schema.articles.publishedAt),
-      })
-      .from(db._schema.articles),
-    db.select({ value: count() }).from(db._schema.articleSources),
-  ]);
+  const [blogCounts, viewRow, inquiryRow, articleRow, sourceRow] =
+    await Promise.all([
+      db
+        .select({ published: db._schema.blogs.published, value: count() })
+        .from(db._schema.blogs)
+        .groupBy(db._schema.blogs.published),
+      db
+        .select({ value: sum(db._schema.blogViews.views) })
+        .from(db._schema.blogViews),
+      db
+        .select({
+          value: count(),
+          latestReceivedAt: max(db._schema.comments.createdAt),
+        })
+        .from(db._schema.comments),
+      db
+        .select({
+          value: count(),
+          latestPublishedAt: max(db._schema.articles.publishedAt),
+        })
+        .from(db._schema.articles),
+      db.select({ value: count() }).from(db._schema.articleSources),
+    ]);
 
   return {
     blogs: {
@@ -66,10 +45,6 @@ export const findOverview = async (): Promise<Overview> => {
     inquiries: {
       total: inquiryRow[0]?.value ?? 0,
       latestReceivedAt: inquiryRow[0]?.latestReceivedAt ?? null,
-    },
-    push: {
-      subscribers: subscriberRow[0]?.value ?? 0,
-      lastSend: lastPush[0] ?? null,
     },
     readingList: {
       articles: articleRow[0]?.value ?? 0,

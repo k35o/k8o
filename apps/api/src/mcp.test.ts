@@ -218,17 +218,10 @@ describe('MCP の tool', () => {
         {
           name: 'get_overview',
           outputSchema: {
-            required: [
-              'blogs',
-              'inquiries',
-              'push',
-              'readingList',
-              'browserSupport',
-            ],
+            required: ['blogs', 'inquiries', 'readingList', 'browserSupport'],
             properties: {
               blogs: { required: ['published', 'drafts', 'totalViews'] },
               inquiries: { required: ['total', 'latestReceivedAt'] },
-              push: { required: ['subscribers', 'lastSend'] },
               readingList: {
                 required: [
                   'articles',
@@ -448,14 +441,6 @@ describe('MCP の tool', () => {
         const overview = {
           blogs: { published: 90, drafts: 1, totalViews: 1234 },
           inquiries: { total: 3, latestReceivedAt: '2026-10-07T00:00:00.000Z' },
-          push: {
-            subscribers: 5,
-            lastSend: {
-              sentAt: '2026-10-08T00:01:00.000Z',
-              succeeded: 5,
-              failed: 0,
-            },
-          },
           readingList: {
             articles: 300,
             sources: 12,
@@ -815,14 +800,10 @@ describe('MCP の tool', () => {
     });
 
     describe('get_overview', () => {
-      it('同期やpushの履歴がまだ無くても返せる', async () => {
+      it('同期の履歴がまだ無くても返せる', async () => {
         const overview = {
           blogs: { published: 0, drafts: 0, totalViews: 0 },
           inquiries: { total: 0, latestReceivedAt: null },
-          push: {
-            subscribers: 0,
-            lastSend: null,
-          },
           readingList: {
             articles: 0,
             sources: 0,
