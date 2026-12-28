@@ -66,7 +66,7 @@ overrides:
   # @vercel/oidc は 3.8.2 から公開元の証明（provenance）が無く、trustPolicy が止める。証明のある版に
   # 固定する。@vercel/blob は読み込むだけで、Blob には鍵で直接つなぐので呼ばない。
   # 証明の付いた版が出たら外す
-  '@vercel/oidc': 3.2.0
+  '@vercel/oidc': 6.0.7
   # linkedom の htmlparser2 10 は、脆弱性のある domutils 3 に依存する。linkedom が直った版に上げたら外す
   'linkedom>htmlparser2': 12.0.0
 
