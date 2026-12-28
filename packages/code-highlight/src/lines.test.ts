@@ -41,5 +41,16 @@ describe('readLines', () => {
         ),
       ).toMatchObject([{ text: 'a' }]);
     });
+
+    it('字下げと空の行を、そのまま残す', () => {
+      expect(
+        read(
+          '<span class="line"><span>  a</span></span><span class="line"></span>',
+        ),
+      ).toMatchObject([
+        { text: '  a', tokens: [{ content: '  a' }] },
+        { text: '', tokens: [] },
+      ]);
+    });
   });
 });

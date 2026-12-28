@@ -20,6 +20,7 @@ on:
         options:
           - main
           - api
+          - demo-runner
         default: main
       # production Environment は main に限っているので、ほかのブランチからは本番にデプロイできない
       production:
@@ -63,11 +64,15 @@ jobs:
             exit 0
           fi
 
+          # demo-runner は main に入ったときだけ出す。記事が開くのは本番の実行ページだけで、preview には
+          # 使い道が無い。新しいプロジェクトの最初のデプロイは、preview を指定しても本番になる
+          ALL='["api","main"]'
           if [ "$EVENT_NAME" = "push" ]; then
+            ALL='["api","demo-runner","main"]'
             BASE="$PUSH_BEFORE"
             # force push 等で before が辿れないと判定不能なので、安全側で全 app をデプロイする
             if ! git rev-parse --verify "$BASE^{commit}" > /dev/null 2>&1; then
-              echo 'apps=["main","api"]' >> "$GITHUB_OUTPUT"
+              echo "apps=$ALL" >> "$GITHUB_OUTPUT"
               exit 0
             fi
           else
@@ -78,19 +83,20 @@ jobs:
 
           # ビルド判定の基盤やルート依存が変わったら全 app を安全側でデプロイする
           if echo "$CHANGED" | grep -qE '^(turbo\.json|mise\.toml|package\.json|pnpm-workspace\.yaml|pnpm-lock\.yaml|\.github/workflows/vercel-prebuilt\.yml|\.github/vercel-cli/.+)$'; then
-            echo 'apps=["main","api"]' >> "$GITHUB_OUTPUT"
+            echo "apps=$ALL" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
           # 判定不能時は安全側で全 app をデプロイする
           if ! AFFECTED=$(pnpm turbo query affected --packages --base "$BASE"); then
-            echo 'apps=["main","api"]' >> "$GITHUB_OUTPUT"
+            echo "apps=$ALL" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
           apps=()
           echo "$AFFECTED" | grep -q '"name": "main"' && apps+=(main)
           echo "$AFFECTED" | grep -q '"name": "@repo/api"' && apps+=(api)
+          [ "$EVENT_NAME" = "push" ] && echo "$AFFECTED" | grep -q '"name": "@repo/demo-runner"' && apps+=(demo-runner)
 
           if [ "${#apps[@]}" -eq 0 ]; then
             echo 'apps=[]' >> "$GITHUB_OUTPUT"
@@ -157,7 +163,7 @@ jobs:
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       # プロジェクト ID は秘密情報ではないため、app との対応を workflow に直書きして自己文書化する
-      VERCEL_PROJECT_ID: ${{ fromJSON('{"main":"prj_OrrQ8Nnl4sJJii9kpjOAtb6EeIjD","api":"prj_aehv1FNgGlp0nGIZPyPFHShRqlAW"}')[matrix.app] }}
+      VERCEL_PROJECT_ID: ${{ fromJSON('{"main":"prj_OrrQ8Nnl4sJJii9kpjOAtb6EeIjD","api":"prj_aehv1FNgGlp0nGIZPyPFHShRqlAW","demo-runner":"prj_xP84jV2ZsoMTxcw1feAcTRBlg8Wp"}')[matrix.app] }}
       DEPLOY_TARGET: ${{ (github.event_name == 'push' || inputs.production) && 'production' || 'preview' }}
     steps:
       - name: Checkout branch
@@ -237,6 +243,16 @@ jobs:
           fi
           echo "url=$URL" >> "$GITHUB_OUTPUT"
           echo "$APP ($DEPLOY_TARGET): $URL" >> "$GITHUB_STEP_SUMMARY"
+
+      # 実行ページが壊れても、記事の側では読者にだけ知らせが出る。404・ログインへの転送（Deployment Protection の
+      # 範囲が All Deployments だと、本番の名前でも返る）・sandbox の欠けた頭・許すサイトの取り違えのどれでも、
+      # ここで落として気づく
+      - name: Check runner page
+        if: ${{ matrix.app == 'demo-runner' && env.DEPLOY_TARGET == 'production' }}
+        run: |
+          curl --silent --show-error --fail --retry 5 --retry-all-errors --max-time 30 --output /dev/null --dump-header "$RUNNER_TEMP/headers" https://k8o-demo.vercel.app/
+          cat "$RUNNER_TEMP/headers"
+          grep -qi '^content-security-policy:.*; frame-ancestors https://k8o\.me; sandbox allow-scripts allow-forms;' "$RUNNER_TEMP/headers"
 
       - name: Generate k8o-bot token
         if: ${{ github.event_name == 'pull_request' }}

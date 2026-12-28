@@ -1,13 +1,14 @@
 import { MaximizeIcon, RefreshIcon, UndoIcon, XIcon } from '@k8ordo/ui/icons';
 import { Fragment } from 'react';
 import type { ReactNode } from 'react';
-import { expect, waitFor, within } from 'storybook/test';
+import { expect, fireEvent, fn, spyOn, waitFor, within } from 'storybook/test';
 import type { queries, UserEventObject } from 'storybook/test';
 
 import { CodeBlock } from '@/components/site/code-block/code-block';
 import { CodeGroup } from '@/components/site/code-block/code-group';
 import { ToggleTheme } from '@/components/site/toggle-theme/toggle-theme';
 import { buildDemoDocument } from '@/features/blog/application/demo-document';
+import { cn } from '@/shared/class-name/cn';
 
 import preview from '../../../../.storybook/preview';
 import { CodeDemoView } from './code-demo-view';
@@ -36,15 +37,28 @@ const demoDocument = toSrcdoc(demo);
 
 const tokenStyle = { color: '#7c3aed', '--shiki-dark': '#a78bfa' };
 
+// 行に付ける注釈の印と、最初に見せるタブか
+type BlockOptions = { mark?: string; isSelected?: boolean };
+
 // rehype が出力する形に合わせ、data-label を持つ div で pre を包み、行ごとに色の付いた字を並べる
-const renderBlock = (lang: string, code: string): ReactNode => (
-  <div className="code-annotate-block" data-label={lang} key={lang}>
+const renderBlock = (
+  lang: string,
+  code: string,
+  { mark, isSelected = false }: BlockOptions = {},
+): ReactNode => (
+  <div
+    className="code-annotate-block"
+    data-annotated={mark === undefined ? undefined : ''}
+    data-label={lang}
+    data-selected={isSelected ? '' : undefined}
+    key={lang}
+  >
     <CodeBlock className="shiki" data-lang={lang}>
       <code>
         {code.split('\n').map((line, index) => (
           <Fragment key={line}>
             {index > 0 && '\n'}
-            <span className="line">
+            <span className={cn('line', mark)}>
               <span style={tokenStyle}>{line}</span>
             </span>
           </Fragment>
@@ -138,11 +152,41 @@ export const Primary = meta.story({
 });
 
 export const FitsHeightToDocument = meta.story({
+  args: {
+    // 動き始めたあとに縮む例
+    src: toSrc({
+      ...demo,
+      css: 'body { padding: 0; } .message { block-size: 240px; margin: 0; }',
+      js: "setTimeout(() => { document.querySelector('.message').style.blockSize = '100px'; }, 100);",
+    }),
+  },
   play: async ({ canvasElement }) => {
-    // 例の文書が測った高さを受け取ると、既定の高さを inline の高さで置き換える
     await waitFor(async () => {
-      await expect(frameOf(canvasElement).style.blockSize).toMatch(/^\d+px$/u);
+      await expect(frameOf(canvasElement).style.blockSize).toBe('100px');
     });
+  },
+});
+
+export const WaitsUntilNear = meta.story({
+  parameters: { vrt: { skip: true } },
+  beforeEach: () => {
+    spyOn(window, 'fetch');
+  },
+  render: (args) => (
+    <>
+      <div style={{ blockSize: '400vh' }} />
+      <CodeDemoView {...args} />
+    </>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    // 近づいたかの1回目の知らせは、次のフレームで届く
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    await expect(window.fetch).not.toHaveBeenCalled();
+
+    frameOf(canvasElement).scrollIntoView();
+
+    await expectResult(canvas, demoDocument);
   },
 });
 
@@ -150,8 +194,14 @@ export const ReloadsOnReplay = meta.story({
   play: async ({ canvasElement, userEvent }) => {
     const before = frameOf(canvasElement);
     await waitFor(async () => {
-      await expect(before).toHaveAttribute('srcdoc', demoDocument);
+      await expect(before.style.blockSize).toMatch(/^\d+px$/u);
     });
+    const { blockSize } = before.style;
+    const seen: string[] = [];
+    const observer = new MutationObserver(() => {
+      seen.push(frameOf(canvasElement).style.blockSize);
+    });
+    observer.observe(before.parentElement as HTMLElement, { childList: true });
 
     await userEvent.click(
       within(canvasElement).getByRole('button', { name: 'やり直す' }),
@@ -160,12 +210,44 @@ export const ReloadsOnReplay = meta.story({
     await waitFor(async () => {
       await expect(frameOf(canvasElement)).not.toBe(before);
     });
+    observer.disconnect();
     await expect(before).not.toBeInTheDocument();
+    // 次の高さが届くまで、前の高さを保つ
+    await expect(seen).toStrictEqual([blockSize]);
     // 作り直した iframe にも、読んだ文書を入れ直す
     await expect(frameOf(canvasElement)).toHaveAttribute(
       'srcdoc',
       demoDocument,
     );
+  },
+});
+
+// 読めなかったことは、受け手の無い Promise の失敗として届く。そのままだと、vitest がテストを落とす
+const failed = fn((event: PromiseRejectionEvent) => {
+  event.preventDefault();
+});
+
+export const ReloadsMissingDocumentOnReplay = meta.story({
+  parameters: { vrt: { skip: true } },
+  beforeEach: () => {
+    failed.mockClear();
+    window.addEventListener('unhandledrejection', failed);
+    spyOn(window, 'fetch').mockResolvedValueOnce(
+      new Response('<p>404</p>', { status: 404 }),
+    );
+    return () => {
+      window.removeEventListener('unhandledrejection', failed);
+    };
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await waitFor(async () => {
+      await expect(failed).toHaveBeenCalledOnce();
+    });
+    await expect(frameOf(canvasElement)).not.toHaveAttribute('srcdoc');
+
+    await userEvent.click(canvas.getByRole('button', { name: 'やり直す' }));
+
+    await expectResult(canvas, demoDocument);
   },
 });
 
@@ -245,16 +327,24 @@ export const FollowsColorSchemeWithoutRestarting = meta.story({
 
 export const AllowsDeclaredPermissions = meta.story({
   args: { allow: 'clipboard-read clipboard-write screen-wake-lock' },
-  play: async ({ canvasElement }) => {
-    await expect(frameOf(canvasElement)).toHaveAttribute(
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const allowed = 'clipboard-read; clipboard-write; screen-wake-lock *';
+    await expect(frameOf(canvasElement)).toHaveAttribute('allow', allowed);
+
+    const detail = await openDetail(canvas, userEvent);
+
+    await expectResult(detail, demoDocument);
+    await expect(detail.getByTitle('message の結果')).toHaveAttribute(
       'allow',
-      'clipboard-read; clipboard-write; screen-wake-lock *',
+      allowed,
     );
   },
 });
 
 export const OpensDetail = meta.story({
   play: async ({ canvas, userEvent }) => {
+    // 多くの読者は、記事の中で動いた例を見てから広げる
+    await expectResult(canvas, demoDocument);
     const detail = await openDetail(canvas, userEvent);
 
     for (const lang of ['html', 'css', 'js'] as const) {
@@ -273,7 +363,20 @@ export const OpensDetail = meta.story({
     await expectResult(detail, demoDocument);
     const frame = detail.getByTitle<HTMLIFrameElement>('message の結果');
     await expect(frame).toHaveAttribute('sandbox', 'allow-scripts allow-forms');
+    await expect(frame).not.toHaveAttribute('allow');
     await expect(frame.contentDocument).toBeNull();
+  },
+});
+
+export const OpensDetailInDark = meta.story({
+  parameters: { theme: 'dark' },
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    await expectResult(detail, demoDocument);
+
+    await expect(detail.getByText(demo.html, { selector: 'span' })).toHaveStyle(
+      { color: DARK_COLOR },
+    );
   },
 });
 
@@ -301,10 +404,67 @@ export const OpensFirstLanguageInArticle = meta.story({
   },
 });
 
-export const ReloadsDetailOnReplay = meta.story({
+export const OpensSelectedLanguage = meta.story({
+  args: {
+    children: (
+      <CodeGroup>
+        {renderBlock('html', demo.html)}
+        {renderBlock('css', demo.css, { isSelected: true })}
+      </CodeGroup>
+    ),
+  },
   play: async ({ canvas, userEvent }) => {
     const detail = await openDetail(canvas, userEvent);
     await expectResult(detail, demoDocument);
+
+    await expect(detail.getByRole('tab', { name: 'css' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  },
+});
+
+export const ShowsCodeWhileLoading = meta.story({
+  parameters: { vrt: { skip: true } },
+  beforeEach: () => {
+    // 例の文書が、いつまでも届かない
+    spyOn(window, 'fetch').mockReturnValue(new Promise(() => {}));
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '広げて試す' }));
+
+    const detail = within(await canvas.findByRole('dialog'));
+    await waitFor(async () => {
+      await expect(detail.getByText(demo.html)).toBeVisible();
+    });
+    await expect(detail.queryByRole('textbox')).toBeNull();
+  },
+});
+
+export const ShowsNoticeWithoutEditor = meta.story({
+  // 例の文書として切り分けられない
+  args: { src: 'data:text/plain,<p>other</p>' },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '広げて試す' }));
+
+    const detail = within(await canvas.findByRole('dialog'));
+    await waitFor(async () => {
+      await expect(
+        detail.getByText('ページを読み直すと、コードを書き換えて試せます。'),
+      ).toBeVisible();
+    });
+    await expect(detail.getByText(demo.html)).toBeVisible();
+    await expect(detail.queryByRole('textbox')).toBeNull();
+  },
+});
+
+export const ReloadsDetailOnReplay = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    const html = '<p class="message">書き換えた</p>';
+    const edited = toSrcdoc({ ...demo, html });
+    await replaceCode(detail, userEvent, { lang: 'html', code: html });
+    await expectResult(detail, edited);
     const before = detail.getByTitle('message の結果');
     const stage = before.parentElement as HTMLElement;
     const seen: string[][] = [];
@@ -326,7 +486,7 @@ export const ReloadsDetailOnReplay = meta.story({
     observer.disconnect();
     // 新しい結果の準備ができるまで、前の結果を見せておく
     await expect(seen).toStrictEqual([['visible', 'hidden'], ['visible']]);
-    await expectResult(detail, demoDocument);
+    await expectResult(detail, edited);
   },
 });
 
@@ -334,9 +494,16 @@ export const RunsEditedHtml = meta.story({
   play: async ({ canvas, userEvent }) => {
     const detail = await openDetail(canvas, userEvent);
     const html = '<p>書き換えた</p>';
+    await replaceCode(detail, userEvent, { lang: 'html', code: '<p>書き' });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 200);
+    });
+    const typedAt = performance.now();
     await replaceCode(detail, userEvent, { lang: 'html', code: html });
 
     await expectResult(detail, toSrcdoc({ ...demo, html }));
+    // 打ち終えて0.5秒たつまでは、動かし直さない
+    await expect(performance.now() - typedAt).toBeGreaterThanOrEqual(500);
     // 記事の js が探す要素を消したので、例の中で落ちる
     await expect(
       await detail.findByText(/^js 1 行目: TypeError/u),
@@ -368,12 +535,13 @@ export const KeepsNoticeWhileTyping = meta.story({
   play: async ({ canvas, userEvent }) => {
     const detail = await openDetail(canvas, userEvent);
     await expectResult(detail, demoDocument);
+    // 読み上げられるように、知らせの欄は、知らせが届く前から置いてある
+    const log = detail.getByRole('log');
     await replaceCode(detail, userEvent, {
       lang: 'css',
       code: "@import 'https://example.com/a",
     });
-    await detail.findByText(/example\.com\/a）$/u);
-    const log = detail.getByRole('log');
+    await within(log).findByText(/example\.com\/a）$/u);
     const field = detail.getByLabelText<HTMLTextAreaElement>('css のコード');
 
     // userEvent は打ったあとに待ち、その間に次の知らせが届くので、届く前を見られない
@@ -388,24 +556,29 @@ export const KeepsNoticeWhileTyping = meta.story({
 });
 
 export const DropsNoticeOfRemovedCss = meta.story({
+  args: { src: toSrc({ ...demo, js: "alert('例');" }) },
   play: async ({ canvas, userEvent }) => {
     const detail = await openDetail(canvas, userEvent);
     const html = `${demo.html}<img alt="" src="https://example.com/a.png">`;
     await replaceCode(detail, userEvent, { lang: 'html', code: html });
     await replaceCode(detail, userEvent, {
       lang: 'css',
-      code: "@import 'https://example.com/a.css';",
+      code: "@import '/b.css'; @import 'https://example.com/a.css';",
     });
     await detail.findByText(/a\.png）$/u);
     await detail.findByText(/a\.css）$/u);
+    // 相対の URL は、書いた字と違う字で知らせに載る
+    await detail.findByText(/\/b\.css）$/u);
+    await detail.findByText(/^alert\(\)/u);
 
     await replaceCode(detail, userEvent, { lang: 'css', code: demo.css });
 
     await waitFor(async () => {
       await expect(detail.queryByText(/a\.css）$/u)).toBeNull();
     });
-    // html は読み直していないので、html の分は届き直さない
+    // 例は読み直していないので、html と js の分は届き直さない
     await expect(detail.getByText(/a\.png）$/u)).toBeVisible();
+    await expect(detail.getByText(/^alert\(\)/u)).toBeVisible();
   },
 });
 
@@ -438,6 +611,25 @@ export const KeepsEditedCodeOnReopen = meta.story({
 
     await expect(reopened.getByLabelText('html のコード')).toHaveValue(html);
     await expectResult(reopened, toSrcdoc({ ...demo, html }));
+  },
+});
+
+export const ClosesOnPressOutside = meta.story({
+  parameters: { vrt: { skip: true } },
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    const target = canvas.getByRole('dialog');
+    const coords = { clientX: 0, clientY: 0 };
+
+    await userEvent.pointer([
+      { keys: '[MouseLeft>]', target, coords },
+      { keys: '[/MouseLeft]', target, coords },
+    ]);
+
+    // 閉じたことを受け取らないと Dialog はすぐ開き直すので、中身が消えたことを見る
+    await waitFor(async () => {
+      await expect(detail.queryByRole('tablist')).toBeNull();
+    });
   },
 });
 
@@ -480,6 +672,8 @@ export const KeepsBundledCodeReadOnly = meta.story({
       ).toBeVisible();
     });
     await expect(detail.queryByRole('textbox')).toBeNull();
+    await expect(detail.getByText('export default App;')).toBeVisible();
+    await expectResult(detail, demoDocument);
   },
 });
 
@@ -490,9 +684,14 @@ export const KeepsIndentOnEnter = meta.story({
 
     await userEvent.keyboard('{Enter}');
 
-    await expect(detail.getByLabelText('css のコード')).toHaveValue(
-      '  p {\n    ',
-    );
+    const field = detail.getByLabelText('css のコード');
+    await expect(field).toHaveValue('  p {\n    ');
+    // oxlint-disable-next-line typescript/no-deprecated -- userEvent のキー操作では、ブラウザの Undo が動かない
+    document.execCommand('undo');
+    await expect(field).toHaveValue('  p {\n');
+    // 字下げを足すのは、改行したときだけ
+    await userEvent.keyboard('a');
+    await expect(field).toHaveValue('  p {\na');
     await expectResult(detail, demoDocument);
   },
 });
@@ -510,11 +709,100 @@ export const FollowsCaretMovedByKey = meta.story({
 
     await userEvent.keyboard('{End}');
     await expect(box?.scrollTop).toBeGreaterThan(1000);
+    // 範囲を選んでいるあいだは、選び始めの行へ引き戻さない
+    await userEvent.keyboard('{Control>}a{/Control}');
+    await expect(box?.scrollTop).toBeGreaterThan(1000);
     await userEvent.keyboard('{Home}');
     // 最初の行の頭まで戻る（1行は 28px）
     await expect(box?.scrollTop).toBeLessThan(28);
+    // 見えている行へ動かしても、欄は動かさない（1行は、改行を入れて5字）
+    const top = box?.scrollTop;
+    await userEvent.keyboard('{ArrowRight>75/}');
+    await expect(box?.scrollTop).toBe(top);
 
     await expectResult(detail, demoDocument);
+  },
+});
+
+export const PutsCaretOnPressedCode = meta.story({
+  parameters: { vrt: { skip: true } },
+  args: {
+    children: (
+      <CodeGroup>
+        {renderBlock('css', demo.css, { mark: 'code-annotate-highlight' })}
+      </CodeGroup>
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    await expectResult(detail, demoDocument);
+    const field = detail.getByLabelText<HTMLTextAreaElement>('css のコード');
+    const box = field.closest('.code-editor')?.parentElement as HTMLElement;
+    // 字の無い所を押しても、欄に届く
+    await waitFor(async () => {
+      const { right, bottom } = box.getBoundingClientRect();
+      await expect(document.elementFromPoint(right - 40, bottom - 40)).toBe(
+        field,
+      );
+    });
+    // 欄の字は透明でも、カーソルはまわりの字と同じ色で見せる
+    await expect(getComputedStyle(field).caretColor).toBe(
+      getComputedStyle(box).caretColor,
+    );
+    // 1.25rem の余白のあとに、注釈の印の幅（1.2em）を空ける
+    await expect(field).toHaveStyle({ paddingInlineStart: '39.2px' });
+
+    const marked = '  color: light-dark(#7c3aed, #a78bfa);';
+    const added = `p { ${'color: red; '.repeat(8)}}`;
+    const { length } = field.value;
+    field.setRangeText(`\n${added}`.repeat(40), length, length);
+    // 敷いた行が描き直される前に、欄が自分で広がる
+    await expect(field.scrollHeight).toBe(field.clientHeight);
+    field.dispatchEvent(new InputEvent('input', { bubbles: true }));
+
+    // 欄の字は透明で、敷いた字とずれても画面に写らない。字の幅の差は行の終わりで、行の高さの差は下の行で大きくなる
+    for (const text of [marked, added]) {
+      const painted = (
+        await detail.findAllByText(text.trim(), { selector: 'span' })
+      ).at(-1) as HTMLElement;
+      painted.scrollIntoView({ inline: 'end' });
+      const last = new Range();
+      last.setStart(painted.firstChild as Text, text.length - 1);
+      last.setEnd(painted.firstChild as Text, text.length);
+      await waitFor(async () => {
+        const { left, top, height } = last.getBoundingClientRect();
+        const caret = document.caretPositionFromPoint(
+          left + 1,
+          top + height / 2,
+        );
+        await expect(caret?.offsetNode).toBe(field);
+        await expect(caret?.offset).toBe(
+          field.value.lastIndexOf(text) + text.length - 1,
+        );
+      });
+    }
+    await expect(
+      detail.getByText(marked.trim(), { selector: 'span' }).parentElement,
+    ).toHaveClass('code-annotate-highlight');
+  },
+});
+
+export const ShowsTypedTextWhileComposing = meta.story({
+  parameters: { vrt: { skip: true } },
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    await expectResult(detail, demoDocument);
+    const field = detail.getByLabelText('html のコード');
+    const painted = detail.getByText(demo.html, { selector: 'span' });
+
+    await fireEvent.compositionUpdate(field, { data: 'に' });
+    await expect(painted).not.toBeVisible();
+    await expect(getComputedStyle(field).color).not.toBe('rgba(0, 0, 0, 0)');
+    await fireEvent.compositionEnd(field);
+    await expect(painted).toBeVisible();
+    // Android は、英字でも変換のイベントを出す
+    await fireEvent.compositionUpdate(field, { data: 'ab' });
+    await expect(painted).toBeVisible();
   },
 });
 
@@ -526,5 +814,22 @@ export const SwitchesTabsWithoutViewTransition = meta.story({
 
     await expect(tab).toHaveAttribute('aria-selected', 'true');
     await expect(document.activeViewTransition).toBeNull();
+  },
+});
+
+// view transition が動く間は dialog が描かれず、下の記事が見える
+export const CopiesWithoutViewTransition = meta.story({
+  parameters: { vrt: { skip: true } },
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    spyOn(navigator.clipboard, 'write').mockResolvedValue();
+    const start = spyOn(document, 'startViewTransition');
+
+    await userEvent.click(
+      detail.getByRole('button', { name: 'コードをコピー' }),
+    );
+
+    await expect(await detail.findByText('コピーしました')).toBeInTheDocument();
+    await expect(start).not.toHaveBeenCalled();
   },
 });

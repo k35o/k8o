@@ -26,4 +26,14 @@ describe('prepareRun', () => {
       expect(document.split('\n')[scriptLine]).toBe('original();');
     });
   });
+
+  describe('エッジケース', () => {
+    it('書き換えた css に </style> を書いても、css の終わる所は変わらない', () => {
+      const css = '/* </style> */';
+
+      expect(
+        prepareRun(build(source), { html: source.html, css }).document,
+      ).toBe(build({ ...source, css }));
+    });
+  });
 });

@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  addTransitionType,
   Children,
   createContext,
   isValidElement,
@@ -21,6 +22,8 @@ const labelOf = (props: unknown, index: number): string => {
 
 const isSelected = (props: unknown): boolean =>
   (props as BlockProps)['data-selected'] !== undefined;
+
+const TAB_SWITCH = 'code-group-tab-switch';
 
 // false の中では、タブの切り替えを view transition で描かずにすぐ描き替える
 export const CodeGroupTransitionContext = createContext(true);
@@ -46,6 +49,7 @@ export const CodeGroup: FC<{ children?: ReactNode }> = ({ children }) => {
       return;
     }
     startTransition(() => {
+      addTransitionType(TAB_SWITCH);
       setActive(index);
     });
   };
@@ -70,8 +74,11 @@ export const CodeGroup: FC<{ children?: ReactNode }> = ({ children }) => {
   };
 
   return (
-    // ページ遷移など無関係な transition でグループ単体が出入りのアニメーションをしないよう切る
-    <ViewTransition enter="none" exit="none" update="code-group">
+    // ページ遷移やコードのコピーの transition でも、出入りや update は起きる。タブの切り替えに付けた種類のときだけ動かす
+    <ViewTransition
+      default="none"
+      update={{ [TAB_SWITCH]: 'code-group', default: 'none' }}
+    >
       <div className="code-annotate-group">
         <div className="code-annotate-group-bar">
           <div

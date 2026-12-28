@@ -1,4 +1,5 @@
-// 例と埋め込む側のあいだの postMessage の合図。例の中の script（bridge.ts）には、この値を字のまま埋め込む
+// 例・実行ページ・埋め込む側のあいだの postMessage の合図。例の中の script（bridge.ts）と実行ページの script
+// （runner-page.ts）には、この値を字のまま埋め込む
 export const MESSAGE = {
   // 例から埋め込む側へ
   ready: 'k8o-demo:ready',
@@ -8,6 +9,10 @@ export const MESSAGE = {
   // 埋め込む側から例へ
   colorScheme: 'k8o-demo:color-scheme',
   css: 'k8o-demo:css',
+  // 実行ページから埋め込む側へ
+  runnerReady: 'k8o-runner:ready',
+  // 埋め込む側から実行ページへ。document に、動かす例の文書を入れる
+  run: 'k8o-runner:run',
 } as const;
 
 export type FrameMessage =

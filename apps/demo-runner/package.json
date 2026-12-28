@@ -1,0 +1,17 @@
+{
+  "name": "@repo/demo-runner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "記事の動く例の、読者が書き換えた js を動かすページ（k8o-demo.vercel.app）",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@repo/demo-sandbox": "workspace:*"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*"
+  }
+}
