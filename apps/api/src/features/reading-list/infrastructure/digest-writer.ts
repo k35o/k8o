@@ -4,7 +4,7 @@ import { field } from '@k8ordo/field';
 import { toStandardSchema } from '@k8ordo/field/standard';
 import type { OutputOf } from '@k8ordo/field/standard';
 import { READING_DIGEST_KINDS } from '@repo/database/schema';
-import { generateText, Output } from 'ai';
+import { generateText, NoObjectGeneratedError, Output } from 'ai';
 
 // 記事の要約（Sonnet）と違い、何が大きいかの判断が要で、呼ぶのは 1 日に数回
 const MODEL_ID = 'claude-opus-5-5';
@@ -90,33 +90,41 @@ const buildPrompt = (articles: DigestSourceArticle[]): string =>
     '</articles>',
   ].join('\n');
 
-// その日の失敗（拒否された・途中で切れた）は failed で返す。API の呼び出しが失敗したとき
-// （鍵の不備・支出上限・障害・時間切れ）は例外のまま投げ、呼び出し側でこの回の生成をやめさせる
+const failedToRead = (finishReason: string | undefined): DigestOutcome => ({
+  kind: 'failed',
+  reason: `まとめを読み取れない（${finishReason ?? '終わり方は不明'}）`,
+});
+
+// その日の失敗（拒否された・途中で切れた・答えの形が違う）は failed で返す。API の呼び出しが失敗した
+// とき（鍵の不備・支出上限・障害・時間切れ）は例外のまま投げ、呼び出し側でこの回の生成をやめさせる
 export async function writeDigest(
   articles: DigestSourceArticle[],
 ): Promise<DigestOutcome> {
-  const result = await generateText({
-    model: anthropic(MODEL_ID),
-    instructions: INSTRUCTIONS,
-    prompt: buildPrompt(articles),
-    output: Output.object({ schema: toStandardSchema(digestField) }),
-    maxOutputTokens: MAX_OUTPUT_TOKENS,
-    maxRetries: 1,
-    timeout: TIMEOUT_MS,
-    providerOptions: {
-      // Opus 5.5 は thinking を切れず（指定しなければ adaptive）、深さは effort だけで決める
-      anthropic: {
-        effort: 'medium',
-        fallbacks: 'default',
-      } satisfies AnthropicLanguageModelOptions,
-    },
-  });
-
-  if (result.finishReason !== 'stop') {
-    return {
-      kind: 'failed',
-      reason: `生成が終わらなかった（${result.finishReason}）`,
-    };
+  try {
+    const result = await generateText({
+      model: anthropic(MODEL_ID),
+      instructions: INSTRUCTIONS,
+      prompt: buildPrompt(articles),
+      output: Output.object({ schema: toStandardSchema(digestField) }),
+      maxOutputTokens: MAX_OUTPUT_TOKENS,
+      maxRetries: 1,
+      timeout: TIMEOUT_MS,
+      providerOptions: {
+        // Opus 5.5 は thinking を切れず（指定しなければ adaptive）、深さは effort だけで決める
+        anthropic: {
+          effort: 'medium',
+          fallbacks: 'default',
+        } satisfies AnthropicLanguageModelOptions,
+      },
+    });
+    return result.finishReason === 'stop'
+      ? { kind: 'written', digest: result.output }
+      : failedToRead(result.finishReason);
+  } catch (error) {
+    // 答えが途中で切れたときや拒否されたときも、届いた分があれば AI SDK は読もうとしてこれを投げる
+    if (NoObjectGeneratedError.isInstance(error)) {
+      return failedToRead(error.finishReason);
+    }
+    throw error;
   }
-  return { kind: 'written', digest: result.output };
 }
