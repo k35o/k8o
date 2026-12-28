@@ -22,11 +22,6 @@
   --code-editor-gutter: var(--code-annotate-gutter, 0px);
 }
 
-/* better-css-modules-disable-next-line pure/global -- annotate.css の @scope の余白は、同じ詳細度なら外の規則に勝つ */
-.block:global(.code-annotate-block) {
-  margin-block: 0;
-}
-
 /* 「実行」とコピーのボタンは、タブの帯の上に重ねる */
 .tools {
   position: relative;

@@ -204,8 +204,8 @@
     }
 
     /* @scope 内の規則は同じ詳細度なら外の規則に勝つので、グループ内の上書きもここに置き、
-       :is(.code-annotate-group *) の分だけ詳細度を上げる */
-    :scope:has(> .code-annotate-copy):is(.code-annotate-group *) {
+       :is(.code-annotate-group *) の分だけ詳細度を上げる。コピーボタンのあるブロックの規則とは同じ詳細度なので、その後に置く */
+    :scope:is(.code-annotate-group *) {
       margin: 0;
       border-radius: 0;
       background-color: transparent;
