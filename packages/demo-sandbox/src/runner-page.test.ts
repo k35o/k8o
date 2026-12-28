@@ -70,8 +70,18 @@ describe('runnerPage', () => {
   describe('正常系', () => {
     it('応答の頭が、origin を奪い、埋め込める所と読み込める所を1つのサイトに限る', () => {
       expect(headers).toStrictEqual({
-        'Content-Security-Policy':
-          "default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline'; img-src https://k8o.example blob:; media-src https://k8o.example; font-src https://k8o.example; base-uri https://k8o.example; form-action 'none'; frame-ancestors https://k8o.example; sandbox allow-scripts allow-forms;",
+        'Content-Security-Policy': [
+          "default-src 'none';",
+          "script-src 'unsafe-inline' data:;",
+          "style-src 'unsafe-inline';",
+          'img-src https://k8o.example blob:;',
+          'media-src https://k8o.example;',
+          'font-src https://k8o.example;',
+          'base-uri https://k8o.example;',
+          "form-action 'none';",
+          'frame-ancestors https://k8o.example;',
+          'sandbox allow-scripts allow-forms;',
+        ].join(' '),
         'Connection-Allowlist': '("https://k8o.example")',
         'Cache-Control': 'no-store',
         'X-Content-Type-Options': 'nosniff',
