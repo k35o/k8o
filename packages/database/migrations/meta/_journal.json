@@ -1009,6 +1009,13 @@
       "when": 1798104776715,
       "tag": "0143_baseline_2026_article",
       "breakpoints": true
+    },
+    {
+      "idx": 144,
+      "version": "6",
+      "when": 1798445364160,
+      "tag": "0144_drop_push_subscriptions",
+      "breakpoints": true
     }
   ]
 }
