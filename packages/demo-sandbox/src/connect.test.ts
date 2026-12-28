@@ -4,8 +4,6 @@ import type { Mock } from 'vitest';
 import type { Connection, FrameEvent } from './connect.ts';
 import type { RunnerDocument } from './run.ts';
 
-type Listener = (event: object) => void;
-
 type Opened = Connection & {
   post: Mock;
   events: FrameEvent[];
@@ -15,33 +13,24 @@ type Opened = Connection & {
   ) => Promise<void>;
 };
 
-let listeners: Array<{ type: string; listener: Listener }> = [];
-
 beforeEach(() => {
   // 実行ページを一度でも読めたかは、モジュールが持ち、次の枠に引き継ぐ
   vi.resetModules();
   vi.useFakeTimers();
   vi.stubGlobal('navigator', { onLine: true });
-  vi.stubGlobal('addEventListener', (type: string, listener: Listener) => {
-    listeners.push({ type, listener });
-  });
-  vi.stubGlobal('removeEventListener', (target: string, removed: Listener) => {
-    listeners = listeners.filter(
-      ({ type, listener }) => type !== target || listener !== removed,
-    );
-  });
+  const page = new EventTarget();
+  vi.stubGlobal('addEventListener', page.addEventListener.bind(page));
+  vi.stubGlobal('removeEventListener', page.removeEventListener.bind(page));
+  vi.stubGlobal('dispatchEvent', page.dispatchEvent.bind(page));
 });
 
 afterEach(() => {
-  listeners = [];
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
-const dispatch = (target: string, event: object): void => {
-  for (const { type, listener } of listeners) {
-    if (type === target) listener(event);
-  }
+const dispatch = (type: string, fields: object): void => {
+  dispatchEvent(Object.assign(new Event(type), fields));
 };
 
 // 埋め込む側の文書に届いた CSP の違反
