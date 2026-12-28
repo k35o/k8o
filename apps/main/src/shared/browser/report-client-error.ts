@@ -7,7 +7,17 @@ const MAX_STACK_LENGTH = 4096;
 
 type ClientError = Error & { digest?: string };
 
-export const reportClientError = (error: unknown): void => {
+/**
+ * 描画のエラーを api に送る。`recovered` は、hydration のずれのように React が描き直して
+ * 済ませ、読者には失敗が見えていないとき
+ */
+export const reportClientError = ({
+  error,
+  recovered,
+}: {
+  error: unknown;
+  recovered: boolean;
+}): void => {
   const clientError: ClientError =
     error instanceof Error ? error : new Error(String(error));
   const report = {
@@ -19,6 +29,7 @@ export const reportClientError = (error: unknown): void => {
       name: clientError.name,
       message: clientError.message.slice(0, MAX_MESSAGE_LENGTH),
       digest: clientError.digest,
+      recovered,
       stack: clientError.stack?.slice(0, MAX_STACK_LENGTH),
     },
   };

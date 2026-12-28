@@ -1,8 +1,7 @@
 import { HostProvider } from '@k8ordo/router/host';
-import { HttpResponse, http } from 'msw/http';
 import { useState } from 'react';
 import type { ComponentProps, FC, ReactNode } from 'react';
-import { expect, fn, waitFor } from 'storybook/test';
+import { expect } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
 import {
@@ -11,10 +10,6 @@ import {
   lackTemporal,
 } from '../browser-support-notice/lack-baseline-story';
 import { RootErrorBoundary } from './root-error-boundary';
-
-const REPORTS_URL = 'https://api.k8o.me/public/reports';
-
-const receivedReports = fn<(reports: unknown) => void>();
 
 let failing = true;
 
@@ -61,15 +56,8 @@ const meta = preview.meta({
       <Shell />
     </RootErrorBoundary>
   ),
-  beforeEach: ({ msw }) => {
+  beforeEach: () => {
     failing = true;
-    receivedReports.mockClear();
-    msw.use(
-      http.post(REPORTS_URL, async ({ request }) => {
-        receivedReports(await request.json());
-        return new HttpResponse(null, { status: 204 });
-      }),
-    );
   },
 });
 
@@ -86,15 +74,6 @@ export const ShellFails = meta.story({
     ).toBeInTheDocument();
     await expect(canvas.queryByText('ヘッダー')).not.toBeInTheDocument();
     await expect(document.title).toBe('問題が発生しました | k8o');
-    await waitFor(async () => {
-      await expect(receivedReports).toHaveBeenCalledOnce();
-    });
-    await expect(receivedReports.mock.calls[0]?.[0]).toMatchObject([
-      {
-        type: 'client-error',
-        body: { message: 'ヘッダーの描画に失敗しました' },
-      },
-    ]);
   },
 });
 

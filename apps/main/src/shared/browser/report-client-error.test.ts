@@ -41,7 +41,10 @@ afterEach(() => {
 describe('reportClientError', () => {
   describe('正常系', () => {
     it('api の公開ルートへ、ページを離れても届くよう keepalive を付けて送る', async () => {
-      reportClientError(createError('TypeError: x is undefined'));
+      reportClientError({
+        error: createError('TypeError: x is undefined'),
+        recovered: false,
+      });
 
       await vi.waitFor(() => {
         expect(fetchMock).toHaveBeenCalledWith(
@@ -52,7 +55,10 @@ describe('reportClientError', () => {
     });
 
     it('Reporting API と同じ形の client-error のレポートを1件送る', async () => {
-      reportClientError(createError('TypeError: x is undefined'));
+      reportClientError({
+        error: createError('TypeError: x is undefined'),
+        recovered: false,
+      });
 
       await vi.waitFor(() => {
         expect(fetchMock).toHaveBeenCalledOnce();
@@ -67,6 +73,7 @@ describe('reportClientError', () => {
             name: 'TypeError',
             message: 'x is undefined',
             digest: 'abc123',
+            recovered: false,
             stack: 'TypeError: x is undefined',
           },
         },
@@ -80,7 +87,10 @@ describe('reportClientError', () => {
       process.on('unhandledRejection', unhandled);
       fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
 
-      reportClientError(createError('TypeError: x is undefined'));
+      reportClientError({
+        error: createError('TypeError: x is undefined'),
+        recovered: false,
+      });
       await vi.waitFor(() => {
         expect(fetchMock).toHaveBeenCalledOnce();
       });
@@ -95,7 +105,10 @@ describe('reportClientError', () => {
 
   describe('エッジケース', () => {
     it('メッセージは 1024 文字で切る', async () => {
-      reportClientError(new Error('a'.repeat(2000)));
+      reportClientError({
+        error: new Error('a'.repeat(2000)),
+        recovered: false,
+      });
 
       await vi.waitFor(() => {
         expect(fetchMock).toHaveBeenCalledOnce();
@@ -106,7 +119,10 @@ describe('reportClientError', () => {
     });
 
     it('スタックは 4096 文字で切る', async () => {
-      reportClientError(createError('a'.repeat(5000)));
+      reportClientError({
+        error: createError('a'.repeat(5000)),
+        recovered: false,
+      });
 
       await vi.waitFor(() => {
         expect(fetchMock).toHaveBeenCalledOnce();

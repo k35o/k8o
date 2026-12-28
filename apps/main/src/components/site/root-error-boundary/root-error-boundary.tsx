@@ -51,8 +51,8 @@ const renderRootErrorScreen = (
   <RootErrorScreen error={error} features={features} reset={reset} />
 );
 
-// ルートレイアウトの部品の失敗は、routes/error.tsx の外で起きる。k8ordo にはそれを受ける
-// global-error も root の onUncaughtError の口も無いので、ここで受ける
+// ルートレイアウトの部品の失敗は、routes/error.tsx の外で起きる。src/document-error.tsx も受けるが、
+// 足りない機能を調べる features を渡せるのは、layout の中に置いたここだけ
 export const RootErrorBoundary: FC<{
   children: ReactNode;
   features: BaselineCheckFeature[];

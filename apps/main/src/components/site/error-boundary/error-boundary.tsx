@@ -4,8 +4,6 @@ import { useNavigationGeneration } from '@k8ordo/router/host';
 import { Component } from 'react';
 import type { FC, ReactNode } from 'react';
 
-import { reportClientError } from '@/shared/browser/report-client-error';
-
 import { SectionError } from './section-error';
 
 type Props = {
@@ -35,10 +33,6 @@ class Catch extends Component<CatchProps, State> {
       return null;
     }
     return { failure: null, generation: props.generation };
-  }
-
-  override componentDidCatch(error: unknown): void {
-    reportClientError(error);
   }
 
   override render(): ReactNode {
