@@ -16,7 +16,5 @@
     ".storybook/*.tsx"
   ],
   "exclude": ["node_modules", "dist"],
-  "contentMappers": [
-    { "package": "@better-css-modules/core", "extensions": [".module.css"] }
-  ]
+  "contentMappers": [{ "package": "@better-css-modules/core" }]
 }
