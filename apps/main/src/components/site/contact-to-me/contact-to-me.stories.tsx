@@ -19,8 +19,8 @@ const meta = preview.meta({
   title: 'app/globals/contact-to-me',
   component: ContactToMe,
   args: { prepared: preparedContactForm },
-  // 送信中はボタンが無効になってフォーカスを失うことがあり、応答の速さでフォーカスの枠が
-  // 出たり出なかったりする。VRT の撮影をそろえるため、最後にフォーカスを外す
+  // ダイアログを閉じると開いたボタンへフォーカスが戻り、枠と Tooltip が時機で出たり出なかったりする。
+  // VRT の撮影をそろえるため、最後にフォーカスを外す
   afterEach: () => {
     if (document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
@@ -158,6 +158,45 @@ export const NetworkErrorKeepsMessage = meta.story({
     await expect(
       canvas.getByRole('textbox', { name: '不具合やご要望をご記入ください' }),
     ).toHaveValue(MESSAGE);
+  },
+});
+
+export const SendingKeepsFocus = meta.story({
+  parameters: { vrt: { skip: true } },
+  beforeEach: ({ msw }) => {
+    const { promise, resolve } = Promise.withResolvers<null>();
+    respond = () => {
+      resolve(null);
+    };
+    msw.use(
+      http.post(INQUIRIES_URL, async () => {
+        receivedInquiry();
+        await promise;
+        return new HttpResponse(null, { status: 500 });
+      }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'お問い合わせ' }));
+    await userEvent.type(
+      await canvas.findByRole('textbox', {
+        name: '不具合やご要望をご記入ください',
+      }),
+      MESSAGE,
+    );
+    const submit = canvas.getByRole('button', { name: '送信' });
+    await userEvent.click(submit);
+    await waitFor(async () => {
+      await expect(submit).toHaveAttribute('aria-busy', 'true');
+    });
+    await userEvent.click(submit);
+
+    await expect(submit).toHaveFocus();
+
+    respond();
+
+    await expect(await canvas.findByText(FAILED_MESSAGE)).toBeInTheDocument();
+    await expect(receivedInquiry).toHaveBeenCalledOnce();
   },
 });
 

@@ -32,11 +32,14 @@ const promptOfFirstCall = (): unknown =>
   vi.mocked(generateText).mock.calls[0]?.[0].prompt;
 
 // 答えの形は AI SDK が確かめるので、モデルだけを差し替えて本物の generateText に読ませる
-const answerWith = (answer: unknown): MockLanguageModelV4 => {
+const answerWithText = (
+  text: string,
+  finishReason: 'stop' | 'length' | 'content-filter' = 'stop',
+): MockLanguageModelV4 => {
   const model = new MockLanguageModelV4({
     doGenerate: {
-      content: [{ type: 'text', text: JSON.stringify(answer) }],
-      finishReason: { unified: 'stop', raw: 'end_turn' },
+      content: text === '' ? [] : [{ type: 'text', text }],
+      finishReason: { unified: finishReason, raw: undefined },
       usage: {
         inputTokens: {
           total: 1,
@@ -53,6 +56,9 @@ const answerWith = (answer: unknown): MockLanguageModelV4 => {
   vi.mocked(anthropic).mockReturnValueOnce(model);
   return model;
 };
+
+const answerWith = (answer: unknown): MockLanguageModelV4 =>
+  answerWithText(JSON.stringify(answer));
 
 const DIGEST = {
   overview: 'CSS の話が中心の日。',
@@ -224,15 +230,23 @@ describe('writeDigest', () => {
   });
 
   describe('異常系', () => {
-    it('生成が途中で切れたら failed を返す', async () => {
-      vi.mocked(generateText).mockResolvedValue({
-        finishReason: 'length',
-      } as unknown as GenerateTextResult);
+    it.each([
+      ['途中で切れた', '{"overview":"CSS の', 'length'],
+      ['何も書かれずに切れた', '', 'length'],
+      ['途中で拒否された', '{"overview":"CSS の', 'content-filter'],
+    ] as const)('%s答えは failed を返す', async (_, text, finishReason) => {
+      answerWithText(text, finishReason);
 
       await expect(writeDigest(ARTICLES)).resolves.toStrictEqual({
         kind: 'failed',
-        reason: '生成が終わらなかった（length）',
+        reason: `まとめを読み取れない（${finishReason}）`,
       });
+    });
+
+    it('API の呼び出しが失敗したら投げる', async () => {
+      vi.mocked(generateText).mockRejectedValue(new Error('支出上限'));
+
+      await expect(writeDigest(ARTICLES)).rejects.toThrow('支出上限');
     });
 
     it.each([
@@ -265,12 +279,13 @@ describe('writeDigest', () => {
           topics: [{ kind: 'release', headline: '', articleIds: [null] }],
         },
       ],
-    ])('%s答えなら投げる', async (_, answer) => {
+    ])('%s答えは failed を返す', async (_, answer) => {
       answerWith(answer);
 
-      await expect(writeDigest(ARTICLES)).rejects.toThrow(
-        'response did not match schema',
-      );
+      await expect(writeDigest(ARTICLES)).resolves.toStrictEqual({
+        kind: 'failed',
+        reason: 'まとめを読み取れない（stop）',
+      });
     });
   });
 });

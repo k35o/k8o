@@ -2,6 +2,7 @@ import { field } from '@k8ordo/field';
 import { parse } from '@k8ordo/field/standard';
 import { safeFetch } from '@repo/safe-fetch';
 
+import { readFeedText } from './feed-source.ts';
 import type { FeedItem } from './feed-source.ts';
 
 const TIMEOUT_MS = 10_000;
@@ -39,7 +40,7 @@ export async function fetchBrowserReleaseItems(
       `版の一覧の取得失敗: ${response.status} ${response.statusText}`,
     );
   }
-  const parsed = parse(browsersField, await response.json());
+  const parsed = parse(browsersField, JSON.parse(await readFeedText(response)));
   if (!parsed.success) {
     throw new Error('版の一覧の応答の形が変わった', { cause: parsed.issues });
   }

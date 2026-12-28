@@ -4,6 +4,7 @@ import {
   BOT_USER_AGENT,
   HTML_ACCEPT,
 } from '@repo/safe-fetch/html-request-headers';
+import { readText } from '@repo/safe-fetch/read-text';
 import { parseHTML } from 'linkedom';
 
 import {
@@ -35,25 +36,8 @@ export const extractArticleText = (html: string): string => {
   return (article?.content ?? '').replaceAll(/\s+/gu, ' ').trim();
 };
 
-const readTextWithLimit = async (response: Response): Promise<string> => {
-  if (response.body === null) {
-    return '';
-  }
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let text = '';
-  let bytes = 0;
-  while (bytes < MAX_HTML_BYTES) {
-    const { done, value } = await reader.read();
-    if (done) {
-      return text + decoder.decode();
-    }
-    bytes += value.byteLength;
-    text += decoder.decode(value, { stream: true });
-  }
-  await reader.cancel();
-  return text + decoder.decode();
-};
+const readArticleText = (response: Response): Promise<string> =>
+  readText(response, { maxBytes: MAX_HTML_BYTES, overflow: 'truncate' });
 
 const fetchAppleDocumentationText = async (
   dataUrl: string,
@@ -65,7 +49,7 @@ const fetchAppleDocumentationText = async (
   if (!response.ok) {
     return { ok: false, reason: `HTTP ${response.status}` };
   }
-  const data: unknown = JSON.parse(await readTextWithLimit(response));
+  const data: unknown = JSON.parse(await readArticleText(response));
   return { ok: true, text: extractAppleDocumentationText(data) };
 };
 
@@ -94,7 +78,7 @@ export async function fetchArticleText(
     }
     return {
       ok: true,
-      text: extractArticleText(await readTextWithLimit(response)),
+      text: extractArticleText(await readArticleText(response)),
     };
   } catch (error) {
     return {

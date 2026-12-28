@@ -7,13 +7,7 @@ vi.mock('@repo/safe-fetch', () => ({
   safeFetch: vi.fn(),
 }));
 
-const feedResponse = (xml: string): Response =>
-  ({
-    ok: true,
-    status: 200,
-    statusText: 'OK',
-    text: () => Promise.resolve(xml),
-  }) as unknown as Response;
+const feedResponse = (xml: string): Response => new Response(xml);
 
 describe('fetchFeedItems', () => {
   describe('正常系', () => {
