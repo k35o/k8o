@@ -7,14 +7,13 @@ import betterCssModules from '@better-css-modules/vite';
 import { vercel } from '@k8ordo/framework/vercel';
 import { framework, scriptHash } from '@k8ordo/framework/vite';
 import mdx from '@mdx-js/rollup';
-import type * as buildData from '@repo/api/build-data';
 import { demoScripts } from '@repo/demo-sandbox/document';
 import rehypePreset from '@repo/mdx-preset/rehype';
 import remarkPreset from '@repo/mdx-preset/remark';
-import { defineConfig, runnerImport } from 'vite';
+import { defineConfig } from 'vite';
 import type { ConfigEnv, Plugin, UserConfigFnPromise } from 'vite';
 
-import type * as demos from './src/features/blog/application/demos.ts';
+import { readDemos } from './src/features/blog/application/demos.ts';
 import { SITE_URL } from './src/shared/site/site-url.ts';
 import { blogDemoScripts, demoBundler } from './src/site/blog-demo-scripts.ts';
 import type { DemoBundler, TsxDemo } from './src/site/blog-demo-scripts.ts';
@@ -41,34 +40,16 @@ import { BEFORE_FILES, BEFORE_NOT_FOUND } from './src/site/vercel-routes.ts';
 const deployTarget: DeployTarget =
   process.env['DEPLOY_TARGET'] === 'preview' ? 'preview' : 'production';
 
-const alias = {
-  '@': fileURLToPath(new URL('./src', import.meta.url)),
-  '@content': fileURLToPath(new URL('./src/content', import.meta.url)),
-};
-
-// 設定のバンドルは workspace の @repo/* を外に出し、Node がそのまま読むと拡張子の無い import で落ちるので、
-// 記事の例を読むモジュールは Vite の runner で読む。runner はこの設定ファイルを読まず alias を引き継がないので渡す
-const importWithAlias = async <T>(path: string): Promise<T> =>
-  (
-    await runnerImport<T>(fileURLToPath(new URL(path, import.meta.url)), {
-      resolve: { alias },
-    })
-  ).module;
-
-let demosModule: Promise<typeof demos> | undefined;
+const CONTENT_DIR = join(import.meta.dirname, 'src/content');
 
 type ArticleDemo = {
   slug: string;
-  demo: ReturnType<typeof demos.readDemos>[number];
+  demo: ReturnType<typeof readDemos>[number];
 };
 
 // dev で記事を直したら束ね直すので、そのつど記事のファイルを読む
 const readArticleDemos = async (): Promise<ArticleDemo[]> => {
-  demosModule ??= importWithAlias<typeof demos>(
-    './src/features/blog/application/demos.ts',
-  );
-  const { readDemos } = await demosModule;
-  const blogDir = join(alias['@content'], 'blog');
+  const blogDir = join(CONTENT_DIR, 'blog');
   const perArticle = await Promise.all(
     readdirSync(blogDir)
       .filter((slug) => existsSync(join(blogDir, slug, 'article.mdx')))
@@ -120,9 +101,7 @@ const readAllowedDemoScriptHashes = async (
 
 // 本番と preview のビルドは、DB の active のデータセットの最低版をターゲットにする。dev は framework() の既定に任せる
 const readBuildTargets = async () => {
-  const { getActiveMinVersions } = await importWithAlias<typeof buildData>(
-    import.meta.resolve('@repo/api/build-data'),
-  );
+  const { getActiveMinVersions } = await import('@repo/api/build-data');
   const active = await getActiveMinVersions();
   if (active === null) {
     throw new Error(
@@ -146,12 +125,9 @@ let pdfDecks: Promise<void> | undefined;
 // デッキは置き換えない
 // slug を持ち、MDX の無いトーク
 const readPdfDeckSlugs = async (): Promise<string[]> => {
-  const { getTalks } = await importWithAlias<typeof buildData>(
-    import.meta.resolve('@repo/api/build-data'),
-  );
+  const { getTalks } = await import('@repo/api/build-data');
   return (await getTalks()).flatMap(({ slug }) =>
-    slug === null ||
-    existsSync(join(alias['@content'], 'talks', slug, 'content.mdx'))
+    slug === null || existsSync(join(CONTENT_DIR, 'talks', slug, 'content.mdx'))
       ? []
       : [slug],
   );
@@ -214,7 +190,7 @@ const config: UserConfigFnPromise = async ({ command, isPreview }) => {
     bundleTsxDemo,
   );
   return {
-    resolve: { alias },
+    resolve: { tsconfigPaths: true },
     // @repo/baseline などの共有パッケージは in-source のテストを持つ。置き換えないとテストの本体が client のバンドルに残る
     define: { 'import.meta.vitest': 'undefined' },
     server: {

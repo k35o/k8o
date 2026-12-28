@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 
-import { CONTENT_DIR } from '@/shared/site/content-dir';
+import { CONTENT_DIR } from '../../../shared/site/content-dir.ts';
 
 // パストラバーサル対策: slug をファイルパスに渡す前に厳格に検証する。
 // %2F デコードで `../` 脱出を許さないよう、英小文字・数字・ハイフンのみ許可。
