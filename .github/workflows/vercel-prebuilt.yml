@@ -30,6 +30,9 @@ on:
 
 permissions: {}
 
+# cache の中身は検証されず、main の CI で動く依存からも書けるので、秘密を持つ job に戻さない
+cache-mode: none
+
 jobs:
   detect:
     # fork PR は VERCEL_TOKEN を取得できず、renovate ブランチは preview 不要のため除外する
