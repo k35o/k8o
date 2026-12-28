@@ -57,5 +57,7 @@ jobs:
         uses: renovatebot/github-action@v48.0.4
         with:
           token: ${{ steps.generate-token.outputs.token }}
+          # 書かないと、公開されたばかりの版が、書き込みのトークンを持って動く
+          renovate-version: 45.47.1
         env:
           RENOVATE_REPOSITORIES: ${{ github.repository }}

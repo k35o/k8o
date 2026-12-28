@@ -13,6 +13,14 @@
       ],
       "depNameTemplate": "playwright",
       "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "Renovate の本体の版。docker として数えると、公開日時が無く minimumReleaseAge に止められるので、GitHub の release から上げる",
+      "managerFilePatterns": ["/^\\.github/workflows/renovate\\.yml$/"],
+      "matchStrings": ["renovate-version: (?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "renovatebot/renovate",
+      "datasourceTemplate": "github-releases"
     }
   ],
   "packageRules": [
@@ -45,8 +53,17 @@
     {
       "description": "customManagers が上げるので、docker としては拾わない",
       "matchManagers": ["github-actions"],
-      "matchDepNames": ["mcr.microsoft.com/playwright"],
+      "matchDepNames": [
+        "mcr.microsoft.com/playwright",
+        "ghcr.io/renovatebot/renovate"
+      ],
       "enabled": false
+    },
+    {
+      "description": "Renovate の本体は1日に何度も公開されるので、週に1回だけ上げる",
+      "matchPackageNames": ["renovatebot/renovate"],
+      "groupName": "renovate",
+      "schedule": ["* 0-5 * * 1"]
     },
     {
       "description": "oxc-transform-react は @vitejs/plugin-react と、それを写した @k8ordo/framework の peer の範囲に止める。両方の範囲が広がったら上限を上げる",
