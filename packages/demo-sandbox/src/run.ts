@@ -24,32 +24,42 @@ export type Run = {
   | { place: 'runner'; document: RunnerDocument }
 );
 
-// srcdoc と同じく html に書いた script を動かさないように、橋渡しと js の script にだけ nonce を付ける。
+// html に書いた script を動かさないように、橋渡しと例の js の script にだけ nonce を付ける。埋め込む側の CSP のハッシュ
+// だけでは、サイトのどこかに書いてある script と同じ字のものが動く
+const withNonce = (parts: DocumentParts): DocumentParts => {
+  const nonce = crypto.randomUUID();
+  const mark = (text: string): string =>
+    text.replaceAll('<script', `<script nonce="${nonce}"`);
+  return {
+    ...parts,
+    beforeCss: mark(
+      parts.beforeCss.replace(
+        "script-src 'unsafe-inline'",
+        `script-src 'nonce-${nonce}'`,
+      ),
+    ),
+    beforeJs: mark(parts.beforeJs),
+  };
+};
+
 // js は文書に直に書かず、data: の URL から読ませる。直に書くと、Safari が、イベントやタイマーの中で起きたエラーの文と行を伏せる。
 // ready を送る橋渡しより先に動かし、固まった js からは ready が届かないようにする。js の頭でも ready を送るのは、js が最初の
 // 処理でページを移ろうとすると、Chromium がそのあとの橋渡しを動かさないため
 const forRunner = (parts: DocumentParts, js: string): DocumentParts => {
-  const nonce = crypto.randomUUID();
-  const mark = (text: string): string =>
-    text.replaceAll('<script', `<script nonce="${nonce}"`);
   const url = `data:text/javascript;charset=utf-8,${encodeURIComponent(READY_SCRIPT + js.toWellFormed())}`;
-  return {
+  return withNonce({
     ...parts,
-    beforeCss: mark(
-      parts.beforeCss
-        .replace("script-src 'unsafe-inline'", `script-src 'nonce-${nonce}'`)
-        .replace(
-          '<script>',
-          `<script>\n${RUNNER_DEMO_SCRIPT}\n</script>\n<script>`,
-        )
-        .replace(
-          '<script type="module">',
-          `<script type="module" src="${url}"></script>\n<script type="module">`,
-        ),
-    ),
-    beforeJs: mark(parts.beforeJs),
+    beforeCss: parts.beforeCss
+      .replace(
+        '<script>',
+        `<script>\n${RUNNER_DEMO_SCRIPT}\n</script>\n<script>`,
+      )
+      .replace(
+        '<script type="module">',
+        `<script type="module" src="${url}"></script>\n<script type="module">`,
+      ),
     js: '',
-  };
+  });
 };
 
 // acorn の構文エラーは、文の終わりに「(行:桁)」を付ける。入れ子が深すぎる js では、行の無いスタックのあふれになる
@@ -90,6 +100,6 @@ export const prepareRun = (document: string, source: DemoSource): Run => {
     ...run,
     scriptLine: (parts.beforeCss + css + parts.beforeJs).split('\n').length - 1,
     place: 'srcdoc',
-    document: joinDocument(parts),
+    document: joinDocument(withNonce(parts)),
   };
 };

@@ -141,12 +141,18 @@ const closeDetail = async (
   });
 };
 
+// 書き換える画面の文書は、実行のたびに変わる nonce を持つので、外して比べる
+const withoutNonce = (srcdoc: string | null): string | undefined =>
+  srcdoc
+    ?.replace(/'nonce-[^']*'/u, "'unsafe-inline'")
+    .replaceAll(/ nonce="[^"]*"/gu, '');
+
 // 新しい結果は、準備ができるまで隠れている。撮った画面が揺れないように、見えるまで待つ
 const expectResult = async (detail: Canvas, srcdoc: string): Promise<void> => {
   await waitFor(async () => {
     const frame = frameOf(detail);
     await expect(frame).toBeVisible();
-    await expect(frame).toHaveAttribute('srcdoc', srcdoc);
+    await expect(withoutNonce(frame.getAttribute('srcdoc'))).toBe(srcdoc);
   });
 };
 

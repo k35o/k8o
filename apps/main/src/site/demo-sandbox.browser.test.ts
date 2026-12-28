@@ -1,6 +1,7 @@
 import { scriptHash } from '@k8ordo/framework/vite';
 import { buildDemoDocument, demoScripts } from '@repo/demo-sandbox/document';
 import { prepareRun } from '@repo/demo-sandbox/run';
+import type { Run } from '@repo/demo-sandbox/run';
 import { runnerPage } from '@repo/demo-sandbox/runner-page';
 import { chromium } from 'playwright';
 import type { Browser, FrameLocator, Page } from 'playwright';
@@ -83,12 +84,14 @@ const openArticle = async ({
   return { page, frame: page.frameLocator('iframe'), requested };
 };
 
-const openDemo = async (source: {
-  html: string;
-  js: string;
-}): Promise<{ demo: FrameLocator; requested: string[] }> => {
+const openDemo = async (
+  source: { html: string; js: string },
+  document: Run['document'] = toDocument(source),
+): Promise<{ demo: FrameLocator; requested: string[] }> => {
+  const srcdoc = await document;
+  if (typeof srcdoc !== 'string') throw new TypeError('動かす文書が無い');
   const { frame, requested } = await openArticle({
-    body: `<iframe sandbox="allow-scripts allow-forms" srcdoc="${escapeAttribute(toDocument(source))}"></iframe>`,
+    body: `<iframe sandbox="allow-scripts allow-forms" srcdoc="${escapeAttribute(srcdoc)}"></iframe>`,
     scripts: demoScripts(source.js),
   });
   return { demo: frame, requested };
@@ -230,17 +233,24 @@ describe('記事の CSP の下で動く例', () => {
       },
     );
 
-    it('html の欄に書いた script は動かず、記事に書いた js だけが動く', async () => {
-      const { demo, requested } = await openDemo({
-        html: '<img src="https://evil.example/a.png"><script>document.body.dataset.html = "ran"</script>',
-        js: 'document.body.dataset.js = "ran";',
+    it('html の欄に書いた script は、記事に書いた js と同じ字でも動かず、外へ要求も出ない', async () => {
+      const original = {
+        html: '',
+        js: 'document.body.dataset.ran = Number(document.body.dataset.ran ?? 0) + 1;',
+      };
+      const html = `<img src="https://evil.example/a.png"><script type="module">\n${original.js}\n</script>`;
+      const { document } = prepareRun(toDocument(original), {
+        ...original,
+        html,
+        css: '',
       });
+      const { demo, requested } = await openDemo(original, document);
 
       await expect
         .poll(() =>
-          demo.locator('body').evaluate(({ dataset }) => Object.keys(dataset)),
+          demo.locator('body').evaluate(({ dataset }) => dataset['ran']),
         )
-        .toStrictEqual(['js']);
+        .toBe('1');
       expect(requested).toStrictEqual([]);
     });
   });

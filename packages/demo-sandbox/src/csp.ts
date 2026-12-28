@@ -23,7 +23,7 @@ export const DOCUMENT_POLICY = toPolicy([
 ]);
 
 // 実行ページの応答の頭。最後の sandbox が、実行ページと中の例から origin を奪う。data: の script は、書き換えた js を
-// 読ませるため。動かす文書の <meta> は、run.ts が nonce を付けた script しか許さないので、html に書いたものは動かない
+// 読ませるため。動かす文書の <meta> は、run.ts が nonce を付けた script しか許さない
 export const runnerPolicy = (site: string): string =>
   toPolicy([
     ...fetchDirectives(site, "'unsafe-inline' data:"),

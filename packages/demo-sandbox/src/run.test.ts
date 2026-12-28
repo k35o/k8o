@@ -23,6 +23,11 @@ const textOf = async ({ document }: Run): Promise<string> => {
   if (typeof text !== 'string') throw new TypeError('動かす文書が無い');
   return text;
 };
+// 付けた nonce を外した、srcdoc で動かす文書
+const withoutNonce = async (run: Run): Promise<string> =>
+  (await textOf(run))
+    .replaceAll(` nonce="${NONCE}"`, '')
+    .replace(`'nonce-${NONCE}'`, "'unsafe-inline'");
 // 実行ページで動かす文書が、data: の URL から読む js
 const scriptOf = async (run: Run): Promise<string> => {
   const [, url = ''] =
@@ -34,6 +39,7 @@ const scriptOf = async (run: Run): Promise<string> => {
 
 beforeEach(() => {
   vi.stubGlobal('location', { origin: 'https://k8o.example' });
+  vi.spyOn(crypto, 'randomUUID').mockReturnValue(NONCE);
 });
 
 afterEach(() => {
@@ -44,13 +50,14 @@ afterEach(() => {
 
 describe('prepareRun', () => {
   describe('正常系', () => {
-    it('js が元のままなら、書き換えた html と css を入れて srcdoc で動かす', () => {
+    it('js が元のままなら、書き換えた html と css を入れ、script の字は変えずに srcdoc で動かす', async () => {
       const edited = { html: '<p>後</p>', css: 'p {\n  margin: 0;\n}' };
+      const run = prepare(edited);
 
-      expect(prepare(edited)).toMatchObject({
-        place: 'srcdoc',
-        document: build({ ...source, ...edited }),
-      });
+      expect(run.place).toBe('srcdoc');
+      await expect(withoutNonce(run)).resolves.toBe(
+        build({ ...source, ...edited }),
+      );
     });
 
     it('書き換えた js は、終わらない処理を止める見張りを入れて実行ページで動かす', async () => {
@@ -112,16 +119,25 @@ describe('prepareRun', () => {
   });
 
   describe('異常系', () => {
-    it('実行ページでも、html に書いた script は動かさない', async () => {
-      vi.spyOn(crypto, 'randomUUID').mockReturnValue(NONCE);
-      const html = '<script>fromHtml();</script>';
-      const document = await textOf(prepare({ html, js: 'edited();' }));
-
+    it.each([
+      // 橋渡しの2つと、例の js
+      { place: 'srcdoc', js: source.js, count: 3 },
       // 橋渡しの2つと、RUNNER_DEMO_SCRIPT と、js と、js を直に書く所に残る空のもの
-      expect(document.split(`<script nonce="${NONCE}"`)).toHaveLength(6);
-      expect(document).toContain(` script-src 'nonce-${NONCE}';`);
-      expect(document).toContain(`<body>\n${html}\n</body>`);
-    });
+      { place: '実行ページ', js: 'edited();', count: 5 },
+    ])(
+      '$place では、html に書いた script を、例の js と同じ字でも動かさない',
+      async ({ js, count }) => {
+        const html = `<script type="module">\n${source.js}\n</script>`;
+        const document = await textOf(prepare({ html, js }));
+
+        expect(document.match(/<script nonce="/gu)).toHaveLength(count);
+        expect(document).toContain(` script-src 'nonce-${NONCE}';`);
+        // html の後ろに nonce の付いた script があると、閉じ忘れたタグに nonce を取り込まれる
+        expect(document.split(`<body>\n${html}`)[1]).toBe(
+          '\n</body>\n</html>\n',
+        );
+      },
+    );
 
     it('実行ページで動かす文書に、見張りの入っていない js を残さない', async () => {
       const js = 'for (;;) {}';
@@ -159,10 +175,12 @@ describe('prepareRun', () => {
   });
 
   describe('エッジケース', () => {
-    it('書き換えた css に </style> を書いても、css の終わる所は変わらない', () => {
+    it('書き換えた css に </style> を書いても、css の終わる所は変わらない', async () => {
       const css = '/* </style> */';
 
-      expect(prepare({ css }).document).toBe(build({ ...source, css }));
+      await expect(withoutNonce(prepare({ css }))).resolves.toBe(
+        build({ ...source, css }),
+      );
     });
 
     it('実行ページで動かす js は、HTML や URL や置き換えで意味を持つ字があっても変わらない', async () => {
