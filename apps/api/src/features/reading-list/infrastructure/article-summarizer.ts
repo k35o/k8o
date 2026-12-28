@@ -1,8 +1,5 @@
-import { anthropic } from '@ai-sdk/anthropic';
-import type { AnthropicLanguageModelOptions } from '@ai-sdk/anthropic';
-import { generateText } from 'ai';
-
 import { fetchArticleText } from './article-text.ts';
+import { askClaude } from './ask-claude.ts';
 import { MIN_SUMMARY_INPUT_CHARS } from './summary-input.ts';
 
 const MODEL_ID = 'claude-sonnet-5-5';
@@ -12,10 +9,9 @@ const MIN_SUMMARY_CHARS = 100;
 // 近くになる。それを大きく超える出力は、指示から外れた生成か、本文に仕込まれた指示に
 // 従った可能性が高い
 const MAX_SUMMARY_CHARS = 1000;
-// 生成が長引いたときに TIMEOUT_MS より先にこの上限で止まる（途中切れは記事ごとの失敗、
+// 生成が長引いたときに askClaude の時間切れより先にこの上限で止まる（途中切れは記事ごとの失敗、
 // 時間切れは API 側の不調として扱い分ける）大きさに留める
 const MAX_OUTPUT_TOKENS = 3000;
-const TIMEOUT_MS = 60_000;
 const NO_ARTICLE_BODY = 'NO_ARTICLE_BODY';
 
 const INSTRUCTIONS = [
@@ -67,41 +63,32 @@ export async function summarizeArticle(article: {
     return failed(`本文が短すぎる（${fetched.text.length}字）`);
   }
 
-  const result = await generateText({
-    model: anthropic(MODEL_ID),
-    instructions: INSTRUCTIONS,
+  const answer = await askClaude({
+    model: MODEL_ID,
+    system: INSTRUCTIONS,
     prompt: buildPrompt(article.title, fetched.text),
-    maxOutputTokens: MAX_OUTPUT_TOKENS,
-    maxRetries: 1,
-    timeout: TIMEOUT_MS,
-    providerOptions: {
-      // 技術記事（脆弱性の解説や LLM の開発など）が誤って拒否されたとき、拒否の種類に
-      // よっては Claude API 側で別のモデルに切り替えて答えさせる
-      anthropic: {
-        effort: 'low',
-        fallbacks: 'default',
-        // Sonnet 5.5 は thinking を disabled にできず、between_tools が最も低い設定になる
-        thinking: { type: 'between_tools' },
-      } satisfies AnthropicLanguageModelOptions,
-    },
+    max_tokens: MAX_OUTPUT_TOKENS,
+    output_config: { effort: 'low' },
+    // Sonnet 5.5 は thinking を disabled にできず、between_tools が最も低い設定になる
+    thinking: { type: 'between_tools' },
   });
 
-  if (result.finishReason === 'content-filter') {
-    const stopDetails =
-      result.finalStep.providerMetadata?.['anthropic']?.['stopDetails'];
-    return failed(`拒否された（${JSON.stringify(stopDetails ?? null)}）`);
+  if (answer.stop_reason === 'refusal') {
+    return failed(`拒否された（${JSON.stringify(answer.stop_details)}）`);
   }
-  if (result.finishReason !== 'stop') {
-    return failed(`生成が終わらなかった（${result.finishReason}）`);
+  if (answer.stop_reason !== 'end_turn') {
+    return failed(
+      `生成が終わらなかった（${answer.stop_reason ?? '終わり方は不明'}）`,
+    );
   }
-  if (result.text.includes(NO_ARTICLE_BODY)) {
+  if (answer.text.includes(NO_ARTICLE_BODY)) {
     return failed('記事の本文が無いと判断された');
   }
-  if (MARKDOWN.test(result.text)) {
+  if (MARKDOWN.test(answer.text)) {
     return failed('見出しや箇条書きが入っている');
   }
 
-  const summary = result.text.replaceAll(/\s*\n\s*/gu, '').trim();
+  const summary = answer.text.replaceAll(/\s*\n\s*/gu, '').trim();
   if (
     summary.length < MIN_SUMMARY_CHARS ||
     summary.length > MAX_SUMMARY_CHARS ||
