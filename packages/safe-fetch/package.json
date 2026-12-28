@@ -13,6 +13,10 @@
       "types": "./src/is-public-https-url.ts",
       "default": "./src/is-public-https-url.ts"
     },
+    "./read-text": {
+      "types": "./src/read-text.ts",
+      "default": "./src/read-text.ts"
+    },
     "./html-request-headers": {
       "types": "./src/html-request-headers.ts",
       "default": "./src/html-request-headers.ts"

@@ -1,6 +1,8 @@
 // web-features の正典配布元(GitHub Releases)からのバージョン発見と、data.json の取得。
 // npm パッケージには依存しない。取得はバージョン固定 URL の immutable な配布物を使う。
 
+import { readText } from '@repo/safe-fetch/read-text';
+
 // 恒常的な契約破壊(リダイレクト構造の変化など)。呼び出し側はこの型のときだけ警報を出す。
 // 一時障害(429/5xx/ネットワーク例外)は通常の Error として fetch_failed に落ち、次回リトライ。
 export class UpstreamDiscoveryError extends Error {
@@ -71,36 +73,6 @@ const channelUrls = (version: string): string[] => [
   `https://github.com/web-platform-dx/web-features/releases/download/v${version}/data.json`,
 ];
 
-// 全量をバッファする前に上限で打ち切る。content-length はヘッダ欠落(chunked)でも
-// 機能するよう、実際の受信バイト数で判定する。
-const readBodyWithLimit = async (res: Response): Promise<string> => {
-  if (res.body === null) {
-    throw new Error('response body が空');
-  }
-  const reader = res.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let received = 0;
-  for (;;) {
-    const chunk = await reader.read();
-    if (chunk.done) {
-      break;
-    }
-    received += chunk.value.byteLength;
-    if (received > MAX_BYTES) {
-      await reader.cancel();
-      throw new Error(`body が上限超過: ${String(received)} bytes`);
-    }
-    chunks.push(chunk.value);
-  }
-  const merged = new Uint8Array(received);
-  let offset = 0;
-  for (const chunk of chunks) {
-    merged.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return new TextDecoder().decode(merged);
-};
-
 export const fetchUpstreamData = async (version: string): Promise<unknown> => {
   const failures: string[] = [];
   // fallback チェーンなので並列化しない: primary が成功したら他チャネルは叩かない。
@@ -118,7 +90,10 @@ export const fetchUpstreamData = async (version: string): Promise<unknown> => {
         failures.push(`${url}: content-length ${String(contentLength)}`);
         continue;
       }
-      const text = await readBodyWithLimit(res);
+      const text = await readText(res, {
+        maxBytes: MAX_BYTES,
+        overflow: 'throw',
+      });
       return JSON.parse(text) as unknown;
     } catch (error) {
       failures.push(`${url}: ${String(error)}`);
