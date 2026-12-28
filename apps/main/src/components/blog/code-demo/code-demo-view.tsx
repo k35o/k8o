@@ -21,7 +21,7 @@ type Props = {
   // コードブロックのメタの allow に書いた、例に渡す権限
   allow?: string | undefined;
   runnerUrl: string;
-  icons: DemoEditorProps['icons'] & Record<'close' | 'expand', ReactNode>;
+  icons: Record<'close' | 'expand' | 'replay', ReactNode>;
   children?: ReactNode;
 };
 
@@ -218,7 +218,6 @@ export const CodeDemoView: FC<Props> = ({
                   allow={allow}
                   demoDocument={demoDocument}
                   draft={draft ?? editor.original}
-                  icons={icons}
                   name={name}
                   onDraftChange={setDraft}
                   original={editor.original}

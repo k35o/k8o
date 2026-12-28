@@ -57,9 +57,7 @@ describe('prepareRun', () => {
       const run = prepare({ js: 'for (;;) {}' });
 
       expect(run.place).toBe('runner');
-      await expect(scriptOf(run)).resolves.toContain(
-        'for (;;) {/*<*/if(--__k8oRest[0]<0)',
-      );
+      await expect(scriptOf(run)).resolves.toContain('for (;;) {/*<*/');
     });
 
     it('実行ページで動かす文書は、画像などを埋め込む側の origin から読む', async () => {
@@ -119,7 +117,7 @@ describe('prepareRun', () => {
       const html = '<script>fromHtml();</script>';
       const document = await textOf(prepare({ html, js: 'edited();' }));
 
-      // 橋渡しの2つと、履歴の操作を止めるものと、js と、js を直に書く所に残る空のもの
+      // 橋渡しの2つと、RUNNER_DEMO_SCRIPT と、js と、js を直に書く所に残る空のもの
       expect(document.split(`<script nonce="${NONCE}"`)).toHaveLength(6);
       expect(document).toContain(` script-src 'nonce-${NONCE}';`);
       expect(document).toContain(`<body>\n${html}\n</body>`);

@@ -5,7 +5,7 @@ import type { RunnerDocument, UnreadableJs } from './run.ts';
 const LOAD_TIMEOUT_MS = 10_000;
 const REPLY_TIMEOUT_MS = 3000;
 // 読者の js は橋渡しを通さずに合図を送れるので、橋渡しが送る数とは別に、受ける側でも数える。ready も数えるのは、
-// 記事が ready のたびに配色と css を送り返し、js が真似て返すと、行き来が倍々に増えるため
+// 埋め込む側が ready のたびに配色と css を送り返し、js が真似て返すと、行き来が倍々に増えるため
 const MAX_RECEIVED = 20;
 
 // 固まった実行ページは、枠を作り直しても同じプロセスに戻り、読めないように見える。一度でも読めていて、回線も
@@ -20,7 +20,7 @@ export type FrameEvent =
   | { type: 'failed'; reason: 'unreachable' | 'stuck' };
 
 export type Connection = {
-  // css は、文書を読み直さずに差し替えるときだけ渡す
+  // css は、書き換えて試す例（LiveDemo）だけが渡す
   send: (latest: {
     colorScheme: ColorScheme;
     css?: string | undefined;

@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cwd } from 'node:process';
 
@@ -153,20 +153,10 @@ describe('pagePolicy', () => {
 const repoRoot = join(cwd(), '../..');
 
 // パッケージの中で作った policy の値も、アプリのどの sink にも通る。アプリと、packages/ の全部を見る
-const sourceFiles = [
-  join(repoRoot, 'apps/main/src'),
-  ...readdirSync(join(repoRoot, 'packages')).map((name) =>
-    join(repoRoot, 'packages', name, 'src'),
-  ),
-]
-  .filter((dir) => existsSync(dir))
-  .flatMap((dir) =>
-    readdirSync(dir, { recursive: true, encoding: 'utf8' })
-      .filter((file) =>
-        /^(?!content\/)(?!.*\.(?:test|d)\.tsx?$).*\.tsx?$/u.test(file),
-      )
-      .map((file) => join(dir, file)),
-  );
+const sourceFiles = globSync('{apps/main,packages/*}/src/**/*.{ts,tsx}', {
+  cwd: repoRoot,
+  exclude: ['apps/main/src/content/**', '**/*.{test,d}.{ts,tsx}'],
+}).map((file) => join(repoRoot, file));
 
 const createdPolicyNames = sourceFiles.flatMap((file) =>
   Array.from(

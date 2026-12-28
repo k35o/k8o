@@ -70,6 +70,7 @@ export default defineConfig({
       {
         files: ['apps/main/src/**/*.tsx', 'packages/*/src/**/*.tsx'],
         rules: {
+          'k8o/img-dimensions': 'error',
           'react/forbid-elements': [
             'error',
             {
@@ -117,12 +118,6 @@ export default defineConfig({
               ],
             },
           ],
-        },
-      },
-      {
-        files: ['apps/main/src/**/*.tsx', 'packages/*/src/**/*.tsx'],
-        rules: {
-          'k8o/img-dimensions': 'error',
         },
       },
       {

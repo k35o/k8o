@@ -20,7 +20,7 @@ const keepIndent = ({
   document.execCommand('insertText', false, indent + deeper);
 };
 
-// Firefox は、いちばん下や上へ鍵で動かしたカーソルを textarea の中でしか追いかけず、欄を囲む箱を動かさない。
+// Firefox は、いちばん下や上へキーで動かしたカーソルを textarea の中でしか追いかけず、欄を囲む箱を動かさない。
 // マウスで動かしたカーソルは、もう見えている
 const revealCaret = ({
   currentTarget: { value, selectionStart, selectionEnd, nextElementSibling },
@@ -46,8 +46,7 @@ type Props = {
   onSubmit: () => void;
 };
 
-// 高さは、囲む箱（display: grid）いっぱいに伸びる。字の無い所を押しても入力できるように、箱の高さは使う側が決める。
-// 長いコードでは箱より大きくなり、欄に付けた枠は縁が隠れるので、フォーカスの枠も使う側が箱に付ける
+// 囲む箱いっぱいに広がり、長いコードはこの中で動かす。箱の高さとフォーカスの枠は使う側が決める
 export const CodeEditor: FC<Props> = ({
   label,
   placeholder,
@@ -95,26 +94,24 @@ export const CodeEditor: FC<Props> = ({
         value={code}
         wrap="off"
       />
-      {/* ページの翻訳は textarea の字を替えないので、敷いた字だけが訳されると、下の字とずれる */}
+      {/* ページの翻訳は textarea の字を替えないので、重ねた字だけが訳されると、欄の字とずれる */}
       <pre className="code-editor-paint" inert translate="no">
-        <code>
-          {paintLines(code, original).map(({ className, tokens }, index) => (
-            // oxlint-disable-next-line react/no-array-index-key -- 行には順番のほかの名前が無く、state も持たない
-            <Fragment key={index}>
-              <span
-                className={['code-editor-line', className].join(' ').trimEnd()}
-              >
-                {tokens.map(({ content, style }, at) => (
-                  // oxlint-disable-next-line react/no-array-index-key -- 断片にも順番のほかの名前が無い
-                  <span key={at} style={style}>
-                    {content}
-                  </span>
-                ))}
-              </span>
-              {'\n'}
-            </Fragment>
-          ))}
-        </code>
+        {paintLines(code, original).map(({ className, tokens }, index) => (
+          // oxlint-disable-next-line react/no-array-index-key -- 行には順番のほかの名前が無く、state も持たない
+          <Fragment key={index}>
+            <span
+              className={['code-editor-line', className].join(' ').trimEnd()}
+            >
+              {tokens.map(({ content, style }, at) => (
+                // oxlint-disable-next-line react/no-array-index-key -- 断片にも順番のほかの名前が無い
+                <span key={at} style={style}>
+                  {content}
+                </span>
+              ))}
+            </span>
+            {'\n'}
+          </Fragment>
+        ))}
       </pre>
     </div>
   );

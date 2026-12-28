@@ -1,7 +1,7 @@
 import { MESSAGE } from './messages.ts';
 
 // 埋め込む側から配色を受け取り、文書の高さを知らせる。iframe は sandbox で origin を持たず、埋め込む側の
-// localStorage も class も読めない。
+// localStorage も DOM も読めない。
 // 埋め込む側の CSP はこの字のハッシュを許す。中のコメントも含めて1文字でも変えると、公開し直したときに
 // 開いたままの古いタブで配色と高さが止まる
 export const BRIDGE_SCRIPT = `const host = window.parent;

@@ -66,7 +66,7 @@ const runtimeFor = (count: number): string =>
     }
     deadline = 0;
   };
-  __k8oCheck = (at, start, late, isAsync) => {
+  __k8oCheck = (at, start, late, canWait) => {
     if (!line) {
       const now = clock();
       turns = 0;
@@ -81,7 +81,7 @@ const runtimeFor = (count: number): string =>
       for (let i = 0; i < last.length; i += 1) __k8oRest[i] = 0;
       line = start;
     }
-    if (isAsync || (late && (throws -= 1) < 0)) return true;
+    if (canWait || (late && (throws -= 1) < 0)) return true;
     throw new Stop(message);
   };
 }`.replaceAll(/\n\s*/gu, ' ');

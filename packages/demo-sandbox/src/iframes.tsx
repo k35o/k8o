@@ -9,13 +9,21 @@ import { MESSAGE } from './messages.ts';
 import type { RunnerDocument } from './run.ts';
 import { DEMO_TRUSTED_TYPES_POLICY } from './trusted-types.ts';
 
-let policy: TrustedTypePolicy | undefined;
+// TypeScript 7 の DOM の型に、Trusted Types の policy が無い
+declare const trustedTypes: {
+  createPolicy: (
+    name: string,
+    options: { createHTML: (input: string) => string },
+  ) => { createHTML: (input: string) => TrustedHTML };
+};
+
+let policy: ReturnType<typeof trustedTypes.createPolicy> | undefined;
 
 // 中身を確かめずに通す。安全なのは、下の SrcdocFrame の sandbox の iframe にしか入れないからで、ほかの所に
 // 入れると、例の html が埋め込む側の origin で動く。このファイルの外に出さない。policy はブラウザでしか作れず、
 // 同じ名前で二度作ると違反になるので、初めて使うときに一度だけ作る
 const trust = (document: string): TrustedHTML => {
-  policy ??= window.trustedTypes.createPolicy(DEMO_TRUSTED_TYPES_POLICY, {
+  policy ??= trustedTypes.createPolicy(DEMO_TRUSTED_TYPES_POLICY, {
     createHTML: (input) => input,
   });
   return policy.createHTML(
@@ -25,7 +33,6 @@ const trust = (document: string): TrustedHTML => {
 
 type Link = {
   colorScheme: ColorScheme;
-  // 書き換えた css。渡すと、文書を読み直さずに差し替える
   css?: string | undefined;
   onEvent: (event: FrameEvent) => void;
 };
