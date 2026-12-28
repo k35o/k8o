@@ -21,8 +21,6 @@ export const pushLogs = sqliteTable(
     url: text('url'),
     // cron 再実行などによる二重通知を防ぐためのキー
     dedupeKey: text('dedupe_key').notNull(),
-    succeeded: integer('succeeded').notNull().default(0),
-    failed: integer('failed').notNull().default(0),
     sentAt: text('sent_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),

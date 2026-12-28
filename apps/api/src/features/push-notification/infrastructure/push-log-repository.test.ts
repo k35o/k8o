@@ -40,15 +40,10 @@ describe('通知の記録', () => {
 
   afterEach(() => {
     vi.useRealTimers();
-    vi.unstubAllEnvs();
   });
 
   describe('正常系', () => {
-    it('Web Push の鍵（VAPID）の環境変数が無くても記録し、送信の成否は 0 にする', async () => {
-      vi.stubEnv('VAPID_PUBLIC_KEY', undefined);
-      vi.stubEnv('VAPID_PRIVATE_KEY', undefined);
-      vi.stubEnv('VAPID_SUBJECT', undefined);
-
+    it('題・本文・リンクと、記録した時刻を残す', async () => {
       await insertPushLog(READINGS);
 
       await expect(db.query.pushLogs.findMany()).resolves.toStrictEqual([
@@ -59,8 +54,6 @@ describe('通知の記録', () => {
           body: 'Chrome 158の出荷と、CSSの新しい関数の解説がありました。',
           url: 'https://k8o.me/reading-list#2026-10-08',
           dedupeKey: 'readings:2026-10-08',
-          succeeded: 0,
-          failed: 0,
           sentAt: '2026-10-09T00:21:00.000Z',
         },
       ]);

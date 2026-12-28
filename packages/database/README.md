@@ -157,8 +157,6 @@ erDiagram
     text body
     text url
     text dedupe_key UK
-    integer succeeded
-    integer failed
     text sent_at
   }
   reading_digests {

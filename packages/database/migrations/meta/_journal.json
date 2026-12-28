@@ -1016,6 +1016,13 @@
       "when": 1798445364160,
       "tag": "0144_drop_push_subscriptions",
       "breakpoints": true
+    },
+    {
+      "idx": 145,
+      "version": "6",
+      "when": 1798445384470,
+      "tag": "0145_drop_push_logs_delivery_counts",
+      "breakpoints": true
     }
   ]
 }
