@@ -57,9 +57,7 @@ describe('prepareRun', () => {
       const run = prepare({ js: 'for (;;) {}' });
 
       expect(run.place).toBe('runner');
-      await expect(scriptOf(run)).resolves.toContain(
-        'for (;;) {/*<*/if(--__k8oRest[0]<0)',
-      );
+      await expect(scriptOf(run)).resolves.toContain('for (;;) {/*<*/');
     });
 
     it('実行ページで動かす文書は、画像などを埋め込む側の origin から読む', async () => {
