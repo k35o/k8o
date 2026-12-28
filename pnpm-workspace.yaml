@@ -65,6 +65,10 @@ overrides:
   # mathHtml も読み込むので katex を import するが、MDX の描画には使わない。脆弱性のある
   # 0.16 を残さない
   'micromark-extension-math>katex': 'catalog:'
+  # @vercel/oidc は 3.8.2 から公開元の証明（provenance）が無く、trustPolicy が止める。証明のある版に
+  # 固定する。ai と @vercel/blob は読み込むだけで、Anthropic と Blob には鍵で直接つなぐので呼ばない。
+  # 証明の付いた版が出たら外す
+  '@vercel/oidc': 3.2.0
 
 permissions:
   ai:
