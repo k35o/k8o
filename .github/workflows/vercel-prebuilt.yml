@@ -112,11 +112,10 @@ jobs:
             exit 0
           fi
 
-          apps=()
-          for app in $(jq -r '.[]' <<< "$ALL"); do
-            echo "$AFFECTED" | grep -q "\"path\": \"apps/$app\"" && apps+=("$app")
-          done
-          echo "apps=$(jq -cn '$ARGS.positional' --args "${apps[@]}")" >> "$GITHUB_OUTPUT"
+          APPS=$(jq -ce --argjson all "$ALL" \
+            '[.data.affectedPackages.items[] | .path // error] as $paths | $all | map(select("apps/\(.)" | IN($paths[])))' \
+            <<< "$AFFECTED") || APPS=$ALL
+          echo "apps=$APPS" >> "$GITHUB_OUTPUT"
 
       - name: Show detected apps
         env:
