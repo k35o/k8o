@@ -1,11 +1,5 @@
 import { href } from '@k8ordo/framework';
-import {
-  MaximizeIcon,
-  PlayIcon,
-  RefreshIcon,
-  UndoIcon,
-  XIcon,
-} from '@k8ordo/ui/icons';
+import { MaximizeIcon, RefreshIcon, XIcon } from '@k8ordo/ui/icons';
 import type { FC, ReactNode } from 'react';
 
 import {
@@ -30,8 +24,6 @@ export const CodeDemo: FC<Props> = ({ slug, name, allow, children }) => (
       close: <XIcon size="sm" />,
       expand: <MaximizeIcon size="sm" />,
       replay: <RefreshIcon size="sm" />,
-      reset: <UndoIcon size="sm" />,
-      run: <PlayIcon size="sm" />,
     }}
     name={name}
     runnerUrl={import.meta.env.DEV ? DEMO_RUNNER_DEV_PATH : DEMO_RUNNER_URL}

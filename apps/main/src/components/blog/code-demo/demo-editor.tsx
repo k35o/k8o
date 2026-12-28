@@ -3,6 +3,7 @@
 import { useColorScheme } from '@k8ordo/color-scheme';
 import { useAppState } from '@k8ordo/state';
 import { Button, CopyButton } from '@k8ordo/ui';
+import { PlayIcon, RefreshIcon, UndoIcon } from '@k8ordo/ui/icons';
 import { CodeEditor } from '@repo/code-editor';
 import type { CodeLine } from '@repo/code-editor';
 import { LiveDemo } from '@repo/demo-sandbox/live-demo';
@@ -11,7 +12,7 @@ import { prepareRun } from '@repo/demo-sandbox/run';
 import type { Run } from '@repo/demo-sandbox/run';
 import type { DemoSource } from '@repo/demo-sandbox/source';
 import { useEffect, useEffectEvent, useState } from 'react';
-import type { FC, ReactNode } from 'react';
+import type { FC } from 'react';
 
 import { CodeGroup } from '@/components/site/code-block/code-group';
 import { cn } from '@/shared/class-name/cn';
@@ -51,7 +52,6 @@ export type DemoEditorProps = {
   onDraftChange: (draft: DemoSource) => void;
   painted: ReadonlyMap<string | undefined, PaintedCode>;
   runnerUrl: string;
-  icons: Record<'replay' | 'reset' | 'run', ReactNode>;
 };
 
 export const DemoEditor: FC<DemoEditorProps> = ({
@@ -63,7 +63,6 @@ export const DemoEditor: FC<DemoEditorProps> = ({
   onDraftChange,
   painted,
   runnerUrl,
-  icons,
 }) => {
   const [{ scheme }] = useColorScheme();
   const [{ isResting }, updateRunner] = useAppState(runnerState);
@@ -177,7 +176,7 @@ export const DemoEditor: FC<DemoEditorProps> = ({
                       color="primary"
                       onClick={execute}
                       size="sm"
-                      startIcon={icons.run}
+                      startIcon={<PlayIcon size="sm" />}
                     >
                       実行
                       <span className={styles.shortcut}>
@@ -235,7 +234,7 @@ export const DemoEditor: FC<DemoEditorProps> = ({
                 start(original);
               }}
               size="sm"
-              startIcon={icons.reset}
+              startIcon={<UndoIcon size="sm" />}
               variant="skeleton"
             >
               元のコードに戻す
@@ -244,7 +243,7 @@ export const DemoEditor: FC<DemoEditorProps> = ({
           onReplay={() => {
             start({ ...draft, js: run.js });
           }}
-          replayIcon={icons.replay}
+          replayIcon={<RefreshIcon size="sm" />}
         />
         {/* 読み上げは、先に置いてあった領域の中身が変わったときに起きる。1つにまとめると、待ちが終わったときに、
             上の案内がもう一度読まれる */}

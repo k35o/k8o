@@ -1,10 +1,4 @@
-import {
-  MaximizeIcon,
-  PlayIcon,
-  RefreshIcon,
-  UndoIcon,
-  XIcon,
-} from '@k8ordo/ui/icons';
+import { MaximizeIcon, RefreshIcon, XIcon } from '@k8ordo/ui/icons';
 import { runnerPage } from '@repo/demo-sandbox/runner-page';
 import { Fragment } from 'react';
 import type { ReactNode } from 'react';
@@ -149,8 +143,6 @@ const meta = preview.meta({
       close: <XIcon size="sm" />,
       expand: <MaximizeIcon size="sm" />,
       replay: <RefreshIcon size="sm" />,
-      reset: <UndoIcon size="sm" />,
-      run: <PlayIcon size="sm" />,
     },
     children: (
       <CodeGroup>
