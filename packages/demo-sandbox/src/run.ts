@@ -55,28 +55,20 @@ const forRunner = (parts: DocumentParts, js: string): DocumentParts => {
 // acorn の構文エラーは、文の終わりに「(行:桁)」を付ける。入れ子が深すぎる js では、行の無いスタックのあふれになる
 const SYNTAX_ERROR = /^(?<message>.*) \((?<line>\d+):\d+\)$/su;
 
-const limitTime = async (
-  js: string,
-): Promise<string | UnreadableJs | undefined> => {
+const buildRunnerDocument = async (parts: DocumentParts): RunnerDocument => {
   const loaded = await import('./time-limit.ts').catch(() => undefined);
   if (loaded === undefined) return undefined;
   try {
-    return loaded.addTimeLimit(js);
+    const js = loaded.addTimeLimit(parts.js);
+    return joinDocument(forRunner(parts, js)).replaceAll(
+      ORIGIN_PLACEHOLDER,
+      location.origin,
+    );
   } catch (error) {
     const text = String(error);
     const { message = text, line } = SYNTAX_ERROR.exec(text)?.groups ?? {};
     return { message, line: line === undefined ? undefined : Number(line) };
   }
-};
-
-const buildRunnerDocument = async (parts: DocumentParts): RunnerDocument => {
-  const js = await limitTime(parts.js);
-  return typeof js === 'string'
-    ? joinDocument(forRunner(parts, js)).replaceAll(
-        ORIGIN_PLACEHOLDER,
-        location.origin,
-      )
-    : js;
 };
 
 // document は buildDemoDocument が書いた文書。js が元のままなら、埋め込む側の CSP がハッシュで許した字のまま srcdoc で
