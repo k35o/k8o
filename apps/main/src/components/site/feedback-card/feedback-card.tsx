@@ -2,7 +2,7 @@
 
 import { Button, Textarea } from '@k8ordo/ui';
 import { ThumbsDownIcon, ThumbsUpIcon } from '@k8ordo/ui/icons';
-import { useId, useState, useTransition } from 'react';
+import { useId, useOptimistic, useState, useTransition } from 'react';
 import type { FC } from 'react';
 
 import styles from './feedback-card.module.css';
@@ -24,7 +24,7 @@ export const FeedbackCard: FC<{
   const [comment, setComment] = useState('');
   const [isCommentSent, setIsCommentSent] = useState(false);
   const [isVoting, startVoting] = useTransition();
-  const [isSending, startSending] = useTransition();
+  const [isSending, setIsSending] = useOptimistic(false);
 
   const isInvalidComment = comment.length > 500;
   const isVoteLocked = choice !== null || isVoting;
@@ -40,12 +40,11 @@ export const FeedbackCard: FC<{
     });
   };
 
-  const sendComment = (): void => {
-    startSending(async () => {
-      if (await onSubmit(null, comment)) {
-        setIsCommentSent(true);
-      }
-    });
+  const sendComment = async (): Promise<void> => {
+    setIsSending(true);
+    if (await onSubmit(null, comment)) {
+      setIsCommentSent(true);
+    }
   };
 
   return (
@@ -93,12 +92,12 @@ export const FeedbackCard: FC<{
           </label>
           <Textarea
             aria-describedby={isInvalidComment ? errorId : undefined}
-            disabled={isSending}
             id={textareaId}
             invalid={isInvalidComment}
             onChange={(e) => {
               setComment(e.target.value);
             }}
+            readOnly={isSending}
             rows={2}
             value={comment}
           />
@@ -109,10 +108,9 @@ export const FeedbackCard: FC<{
           )}
           <div className={styles.actions}>
             <Button
-              disabled={comment === '' || isInvalidComment || isSending}
-              onClick={sendComment}
+              action={sendComment}
+              aria-disabled={comment === '' || isInvalidComment}
               size="sm"
-              type="button"
             >
               送信
             </Button>

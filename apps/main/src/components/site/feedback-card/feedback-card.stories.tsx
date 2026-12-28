@@ -1,4 +1,4 @@
-import { expect, fn } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
 import { FeedbackCard } from './feedback-card';
@@ -81,6 +81,47 @@ export const SendComment = meta.story({
       'コメントもありがとうございます！',
     );
     await expect(canvas.queryByRole('textbox')).not.toBeInTheDocument();
+  },
+});
+
+let finishSending = (_ok: boolean): void => undefined;
+
+export const SendingKeepsFocus = meta.story({
+  parameters: { vrt: { skip: true } },
+  args: {
+    title: 'この記事は役に立ちましたか？',
+    onSubmit: fn((feedback) => {
+      if (feedback !== null) {
+        return Promise.resolve(true);
+      }
+      const { promise, resolve } = Promise.withResolvers<boolean>();
+      finishSending = resolve;
+      return promise;
+    }),
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'いまひとつ' }));
+    const textbox = await canvas.findByRole('textbox');
+    await userEvent.type(textbox, '例のコードが動きませんでした');
+    const submit = canvas.getByRole('button', { name: '送信' });
+    await userEvent.click(submit);
+    await waitFor(async () => {
+      await expect(submit).toHaveAttribute('aria-busy', 'true');
+    });
+    await userEvent.click(submit);
+
+    await expect(submit).toHaveFocus();
+    await expect(textbox).toHaveAttribute('readonly');
+    // 票とコメントの2回だけ
+    await expect(args.onSubmit).toHaveBeenCalledTimes(2);
+
+    finishSending(false);
+
+    // 送れなかったコメントは残し、もう一度送れるようにする
+    await waitFor(async () => {
+      await expect(textbox).not.toHaveAttribute('readonly');
+    });
+    await expect(textbox).toHaveValue('例のコードが動きませんでした');
   },
 });
 

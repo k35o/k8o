@@ -2,11 +2,6 @@
   @container style(--writing: vertical) {
     max-width: min(28rem, 100svw - 2rem);
   }
-}
-
-.link {
-  display: block;
-  height: 100%;
 
   @media (hover: hover) {
     &:hover .heading {

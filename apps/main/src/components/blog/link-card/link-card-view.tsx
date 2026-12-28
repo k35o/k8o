@@ -27,41 +27,34 @@ export const LinkCardView: FC<{
 
   return (
     <div className={styles.root}>
-      <Card interactive variant={variant}>
-        <a
-          className={styles.link}
-          href={href}
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          <div className={styles.body}>
-            {metadata.imageUrl !== undefined && (
-              <ErrorBoundary>
-                <MetaImage src={metadata.imageUrl} />
-              </ErrorBoundary>
-            )}
-            <div className={styles.text}>
-              {metadata.title !== undefined && (
-                <div className={styles.heading}>
-                  <p className={cn(styles.clamp, styles.title)}>
-                    {metadata.title}
+      <Card href={href} openInNewTab variant={variant}>
+        <div className={styles.body}>
+          {metadata.imageUrl !== undefined && (
+            <ErrorBoundary>
+              <MetaImage src={metadata.imageUrl} />
+            </ErrorBoundary>
+          )}
+          <div className={styles.text}>
+            {metadata.title !== undefined && (
+              <div className={styles.heading}>
+                <p className={cn(styles.clamp, styles.title)}>
+                  {metadata.title}
+                </p>
+                {metadata.description !== undefined && (
+                  <p className={cn(styles.clamp, styles.description)}>
+                    {metadata.description}
                   </p>
-                  {metadata.description !== undefined && (
-                    <p className={cn(styles.clamp, styles.description)}>
-                      {metadata.description}
-                    </p>
-                  )}
-                </div>
-              )}
-              <div className={styles.footer}>
-                <div className={styles.footerItem}>
-                  <ExternalLinkIcon size="sm" />
-                  <p>{new URL(href).hostname}</p>
-                </div>
+                )}
+              </div>
+            )}
+            <div className={styles.footer}>
+              <div className={styles.footerItem}>
+                <ExternalLinkIcon size="sm" />
+                <p>{new URL(href).hostname}</p>
               </div>
             </div>
           </div>
-        </a>
+        </div>
       </Card>
     </div>
   );
