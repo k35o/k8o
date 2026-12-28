@@ -1,87 +1,65 @@
+import { Parser } from 'htmlparser2';
+
 export type OgMetadata = {
   title: string | undefined;
   description: string | undefined;
   imageUrl: string | undefined;
 };
 
-// 範囲外のコードポイントは String.fromCodePoint が RangeError を投げるため、
-// 失敗時は元の文字列を返す（不正な実体参照で解析全体を止めない）
-const codePointToString = (value: number, fallback: string): string => {
-  try {
-    return String.fromCodePoint(value);
-  } catch {
-    return fallback;
-  }
-};
-
-const decodeHtmlEntities = (text: string): string =>
-  text
-    .replaceAll(/&lt;/giu, '<')
-    .replaceAll(/&gt;/giu, '>')
-    .replaceAll(/&quot;/giu, '"')
-    .replaceAll(/&apos;/giu, "'")
-    .replaceAll(/&nbsp;/giu, ' ')
-    .replaceAll(/&#x([0-9a-f]+);/giu, (match: string, code: string) =>
-      codePointToString(Number.parseInt(code, 16), match),
-    )
-    .replaceAll(/&#(\d+);/gu, (match: string, code: string) =>
-      codePointToString(Number(code), match),
-    )
-    // &amp; は二重デコードを避けるため最後に処理する
-    .replaceAll(/&amp;/giu, '&');
-
-const parseAttributes = (tag: string): Map<string, string> => {
-  const attributes = new Map<string, string>();
-  // 量指定子の上限は ReDoS（多項式バックトラック）対策。現実の属性名には十分な長さ
-  for (const match of tag.matchAll(
-    /([\w:-]{1,100})\s{0,16}=\s{0,16}(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/giu,
-  )) {
-    const name = match[1]?.toLowerCase();
-    const value = match[2] ?? match[3] ?? match[4] ?? '';
-    if (name !== undefined && !attributes.has(name)) {
-      attributes.set(name, value);
-    }
-  }
-  return attributes;
-};
-
-const collectMetaContents = (html: string): Map<string, string> => {
-  const contents = new Map<string, string>();
-  for (const tagMatch of html.matchAll(/<meta\b[^>]*>/giu)) {
-    const attributes = parseAttributes(tagMatch[0]);
-    const key = (
-      attributes.get('property') ?? attributes.get('name')
-    )?.toLowerCase();
-    const content = attributes.get('content');
-    if (key !== undefined && content !== undefined && !contents.has(key)) {
-      contents.set(key, content);
-    }
-  }
-  return contents;
+// 数 MB のページもあるので DOM は作らず、meta と最初の title だけを拾う
+const collectHead = (
+  html: string,
+): { metas: Map<string, string>; title: string | undefined } => {
+  const metas = new Map<string, string>();
+  const titles: string[] = [];
+  let inTitle = false;
+  const parser = new Parser({
+    onopentag(name, attributes) {
+      if (name === 'title') {
+        inTitle = true;
+        titles.push('');
+        return;
+      }
+      if (name !== 'meta') {
+        return;
+      }
+      const key = (attributes['property'] ?? attributes['name'])?.toLowerCase();
+      const { content } = attributes;
+      if (key !== undefined && content !== undefined && !metas.has(key)) {
+        metas.set(key, content);
+      }
+    },
+    ontext(text) {
+      if (inTitle && titles.length === 1) {
+        titles[0] += text;
+      }
+    },
+    onclosetag(name) {
+      if (name === 'title') {
+        inTitle = false;
+      }
+    },
+  });
+  parser.end(html);
+  return { metas, title: titles[0]?.trim() };
 };
 
 export const parseOgMetadata = (html: string, baseUrl?: string): OgMetadata => {
-  const metas = collectMetaContents(html);
+  const { metas, title: docTitle } = collectHead(html);
 
   const pick = (...keys: string[]): string | undefined => {
     for (const key of keys) {
       const value = metas.get(key);
       if (value !== undefined && value.trim() !== '') {
-        return decodeHtmlEntities(value).trim();
+        return value.trim();
       }
     }
     return undefined;
   };
 
-  const rawDocTitle = /<title\b[^>]*>([\s\S]*?)<\/title>/iu.exec(html)?.[1];
-  const docTitle =
-    rawDocTitle === undefined
-      ? undefined
-      : decodeHtmlEntities(rawDocTitle).trim();
-
   const title =
     pick('og:title', 'twitter:title') ??
-    (docTitle !== undefined && docTitle !== '' ? docTitle : undefined);
+    (docTitle === '' ? undefined : docTitle);
 
   const description = pick(
     'og:description',
@@ -142,6 +120,26 @@ if (import.meta.vitest) {
           '<meta property="og:title" content="a &amp; b &#39;c&#39; &lt;d&gt;">';
         expect(parseOgMetadata(html).title).toBe("a & b 'c' <d>");
       });
+
+      it('名前の付いた実体参照もデコードする', () => {
+        const html = '<meta property="og:title" content="It&rsquo;s &mdash;">';
+        expect(parseOgMetadata(html).title).toBe('It’s —');
+      });
+
+      it('content にそのまま書かれた > で値を切らない', () => {
+        const html =
+          '<meta property="og:title" content="Use the <dialog> element">';
+        expect(parseOgMetadata(html).title).toBe('Use the <dialog> element');
+      });
+
+      it('コメントとスクリプトの中の meta を読まない', () => {
+        const html = `
+          <!-- <meta property="og:title" content="古い題"> -->
+          <script>const a = '<meta property="og:title" content="別の題">';</script>
+          <meta property="og:title" content="今の題">
+        `;
+        expect(parseOgMetadata(html).title).toBe('今の題');
+      });
     });
 
     describe('フォールバック', () => {
@@ -153,6 +151,12 @@ if (import.meta.vitest) {
       it('og:title も twitter:title も無ければ <title> を使う', () => {
         const html = '<head><title>ドキュメントタイトル</title></head>';
         expect(parseOgMetadata(html).title).toBe('ドキュメントタイトル');
+      });
+
+      it('<title> が複数あれば最初のものを使う', () => {
+        const html =
+          '<head><title>ページの題</title></head><body><svg><title>図の題</title></svg></body>';
+        expect(parseOgMetadata(html).title).toBe('ページの題');
       });
 
       it('og:description が無ければ name="description" を使う', () => {
@@ -189,19 +193,10 @@ if (import.meta.vitest) {
         expect(parseOgMetadata(html).title).toBeUndefined();
       });
 
-      it('= を伴わない長い記号列でも高速に処理できる（ReDoS 対策）', () => {
-        const html = `<meta ${'-'.repeat(50_000)}>`;
-        expect(parseOgMetadata(html)).toEqual({
-          title: undefined,
-          description: undefined,
-          imageUrl: undefined,
-        });
-      });
-
-      it('範囲外の数値実体参照でも例外を投げず元の文字列を返す', () => {
+      it('範囲外の数値の実体参照は、置き換え文字にして読み続ける', () => {
         const html =
           '<meta property="og:title" content="壊れた &#9999999999; 実体">';
-        expect(parseOgMetadata(html).title).toBe('壊れた &#9999999999; 実体');
+        expect(parseOgMetadata(html).title).toBe('壊れた \u{FFFD} 実体');
       });
     });
   });

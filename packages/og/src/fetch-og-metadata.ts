@@ -3,11 +3,13 @@ import {
   BOT_USER_AGENT,
   HTML_ACCEPT,
 } from '@repo/safe-fetch/html-request-headers';
+import { readText } from '@repo/safe-fetch/read-text';
 
 import { parseOgMetadata } from './og-metadata.ts';
 import type { OgMetadata } from './og-metadata.ts';
 
 const TIMEOUT_MS = 5000;
+const MAX_HTML_BYTES = 3_000_000;
 
 const EMPTY_METADATA: OgMetadata = {
   title: undefined,
@@ -38,7 +40,10 @@ export const fetchOgMetadata = async (url: string): Promise<OgMetadata> => {
 
   let html: string;
   try {
-    html = (await response.text()).trim();
+    html = await readText(response, {
+      maxBytes: MAX_HTML_BYTES,
+      overflow: 'truncate',
+    });
   } catch {
     return EMPTY_METADATA;
   }

@@ -1,6 +1,7 @@
 import { parseFeed } from '@repo/feed/parse-feed';
 import { safeFetch } from '@repo/safe-fetch';
 
+import { readFeedText } from './feed-source.ts';
 import type { FeedItem } from './feed-source.ts';
 
 const TIMEOUT_MS = 10_000;
@@ -41,7 +42,7 @@ export async function fetchGithubReleaseItems(
       `リリースの一覧の取得失敗: ${response.status} ${response.statusText}`,
     );
   }
-  const entries = parseFeed(await response.text());
+  const entries = parseFeed(await readFeedText(response));
 
   const releases = entries.flatMap((item): Release[] => {
     if (item.link === undefined || item.publishedAt === undefined) {
