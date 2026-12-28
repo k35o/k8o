@@ -1,7 +1,7 @@
 import { HostProvider } from '@k8ordo/router/host';
 import { HttpResponse, http } from 'msw/http';
 import { useState } from 'react';
-import type { ComponentProps, FC, ReactNode } from 'react';
+import type { FC, ReactNode } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
@@ -45,9 +45,7 @@ const meta = preview.meta({
   title: 'app/globals/error-boundary',
   component: ErrorBoundary,
   // children は render で描くので、args の型を満たすためだけに置く
-  args: { children: null } satisfies Partial<
-    ComponentProps<typeof ErrorBoundary>
-  >,
+  args: { children: null },
   render: () => (
     <Navigation>
       <p>記事の本文</p>
