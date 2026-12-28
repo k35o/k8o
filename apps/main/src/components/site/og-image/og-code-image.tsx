@@ -89,6 +89,7 @@ export async function OgCodeImage({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
+              boxSizing: 'border-box',
               height: PANEL_HEADER_HEIGHT,
               paddingLeft: 20,
               paddingRight: 20,

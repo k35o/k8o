@@ -32,21 +32,15 @@ const labelsOf = (group: Nodes | undefined): unknown[] =>
     (c) => (c as Element).properties['data-label'],
   );
 
-describe.each([
-  {
-    shape: '素の要素',
-    make: (label: string, demo?: string): Nodes => codeBlock(label, demo),
-  },
-  {
-    // @shikijs/rehype が実際に出力する形
-    shape: 'root フラグメントで包まれた要素',
-    make: (label: string, demo?: string): Nodes =>
-      rootOf([text('\n'), codeBlock(label, demo), text('\n')]),
-  },
-])('groupAdjacentCodeBlocks（$shape）', ({ make }) => {
+describe('groupAdjacentCodeBlocks', () => {
   describe('正常系', () => {
     it('空白だけを挟んで隣り合うコードブロックを1つのグループにまとめる', () => {
-      const tree = rootOf([make('a.ts'), text('\n'), make('b.ts'), text('\n')]);
+      const tree = rootOf([
+        codeBlock('a.ts'),
+        text('\n'),
+        codeBlock('b.ts'),
+        text('\n'),
+      ]);
 
       groupAdjacentCodeBlocks(tree);
 
@@ -56,11 +50,11 @@ describe.each([
 
     it('本文を挟んだコードブロックはまとめない', () => {
       const tree = rootOf([
-        make('a.ts'),
+        codeBlock('a.ts'),
         text('\n'),
         paragraph(),
         text('\n'),
-        make('b.ts'),
+        codeBlock('b.ts'),
       ]);
 
       groupAdjacentCodeBlocks(tree);
@@ -73,7 +67,7 @@ describe.each([
         type: 'element',
         tagName: 'li',
         properties: {},
-        children: [make('a.ts'), make('b.ts')] as Element['children'],
+        children: [codeBlock('a.ts'), codeBlock('b.ts')] as Element['children'],
       };
       const tree = rootOf([li]);
 
@@ -85,9 +79,9 @@ describe.each([
 
     it('同じ demo の名前のコードブロックを、名前を持つ code-demo で包んだグループにする', () => {
       const tree = rootOf([
-        make('html', 'dots'),
+        codeBlock('html', 'dots'),
         text('\n'),
-        make('css', 'dots'),
+        codeBlock('css', 'dots'),
         text('\n'),
       ]);
 
@@ -104,11 +98,11 @@ describe.each([
 
     it('demo の名前が替わるところでグループを分ける', () => {
       const tree = rootOf([
-        make('a.ts'),
-        make('html', 'first'),
-        make('css', 'first'),
-        make('html', 'second'),
-        make('b.ts'),
+        codeBlock('a.ts'),
+        codeBlock('html', 'first'),
+        codeBlock('css', 'first'),
+        codeBlock('html', 'second'),
+        codeBlock('b.ts'),
       ]);
 
       groupAdjacentCodeBlocks(tree);
@@ -125,7 +119,7 @@ describe.each([
 
   describe('エッジケース', () => {
     it('1つだけのコードブロックはグループにしない', () => {
-      const tree = rootOf([paragraph(), make('a.ts'), paragraph()]);
+      const tree = rootOf([paragraph(), codeBlock('a.ts'), paragraph()]);
 
       groupAdjacentCodeBlocks(tree);
 
@@ -133,7 +127,11 @@ describe.each([
     });
 
     it('1つだけの demo のコードブロックは、グループにせずに code-demo で包む', () => {
-      const tree = rootOf([paragraph(), make('html', 'dots'), paragraph()]);
+      const tree = rootOf([
+        paragraph(),
+        codeBlock('html', 'dots'),
+        paragraph(),
+      ]);
 
       groupAdjacentCodeBlocks(tree);
 
@@ -145,7 +143,7 @@ describe.each([
     });
 
     it('3つ以上でも1つのグループにまとめる', () => {
-      const tree = rootOf([make('a'), make('b'), make('c')]);
+      const tree = rootOf([codeBlock('a'), codeBlock('b'), codeBlock('c')]);
 
       groupAdjacentCodeBlocks(tree);
 

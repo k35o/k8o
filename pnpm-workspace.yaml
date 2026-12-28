@@ -8,7 +8,7 @@ allowBuilds:
   workerd: false
 
 catalog:
-  '@ai-sdk/anthropic': 4.0.120
+  '@ai-sdk/anthropic': 4.0.126
   '@better-css-modules/cli': 0.8.0
   '@better-css-modules/core': 0.8.0
   '@better-css-modules/vite': 0.8.0
@@ -30,7 +30,7 @@ catalog:
   '@types/react-dom': 19.3.0
   '@typescript/typescript6': 6.0.2
   '@vitest/browser-playwright': 5.1.2
-  ai: 7.1.5
+  ai: 7.1.16
   cf: 1.1.0
   drizzle-kit: 0.31.11
   drizzle-orm: 0.45.4
@@ -65,6 +65,16 @@ overrides:
   # mathHtml も読み込むので katex を import するが、MDX の描画には使わない。脆弱性のある
   # 0.16 を残さない
   'micromark-extension-math>katex': 'catalog:'
+  # @vercel/oidc は 3.8.2 から公開元の証明（provenance）が無く、trustPolicy が止める。証明のある版に
+  # 固定する。ai と @vercel/blob は読み込むだけで、Anthropic と Blob には鍵で直接つなぐので呼ばない。
+  # 証明の付いた版が出たら外す
+  '@vercel/oidc': 3.2.0
+  # linkedom の htmlparser2 10 は、脆弱性のある domutils 3 に依存する。linkedom が直った版に上げたら外す
+  'linkedom>htmlparser2': 12.0.0
+
+permissions:
+  ai:
+    skills: false
 
 trustPolicy: no-downgrade
 

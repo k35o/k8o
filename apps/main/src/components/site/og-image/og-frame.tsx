@@ -91,6 +91,7 @@ const sideCards = (): ReactNode[] =>
         top: card.y,
         width: card.width,
         height: card.height,
+        boxSizing: 'border-box',
         padding: Math.round(card.height * 0.15),
         display: 'flex',
         flexDirection: 'column',
@@ -225,9 +226,12 @@ export function OgFrame({
       {sideCards()}
       <div
         style={{
+          // 位置を指定した背景と脇のカードより手前に描く
+          position: 'relative',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
+          boxSizing: 'border-box',
           width: CARD_WIDTH,
           height: CARD_HEIGHT,
           padding: CARD_PADDING,
