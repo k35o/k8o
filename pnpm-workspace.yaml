@@ -66,6 +66,10 @@ overrides:
   # 0.16 を残さない
   'micromark-extension-math>katex': 'catalog:'
 
+permissions:
+  ai:
+    skills: false
+
 trustPolicy: no-downgrade
 
 verifyDepsBeforeRun: install
