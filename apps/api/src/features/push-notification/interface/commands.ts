@@ -1,1 +1,1 @@
-export { sendPushNotification } from '../application/send-push-notification.ts';
+export { recordPushLog } from '../application/record-push-log.ts';

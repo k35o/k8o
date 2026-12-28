@@ -14,8 +14,7 @@
         "DEPLOY_TARGET",
         "GOOGLE_ANALYTICS_ID",
         "K8O_TURSO_AUTH_TOKEN",
-        "K8O_TURSO_DATABASE_URL",
-        "VAPID_PUBLIC_KEY"
+        "K8O_TURSO_DATABASE_URL"
       ],
       "inputs": ["$TURBO_DEFAULT$", ".env", ".env.*"],
       "outputs": ["dist/**", ".vercel/output/**"]

@@ -1,6 +1,6 @@
-// push-notification は別 feature だが、通知の配線は HTTP 境界(interface)の責務と
+// push-notification は別 feature だが、通知の記録の配線は HTTP 境界(interface)の責務と
 // して interface 間 import を許容する（browser-support/interface/sync.ts と同じ扱い）。
-import { sendPushNotification } from '../../push-notification/interface/commands.ts';
+import { recordPushLog } from '../../push-notification/interface/commands.ts';
 import { generateDigests } from '../application/generate-digests.ts';
 import type { DigestResult } from '../application/generate-digests.ts';
 import { readingDayNotification } from '../application/reading-day-notification.ts';
@@ -51,14 +51,14 @@ export async function runArticleSync(): Promise<ArticleSyncSummary> {
   try {
     const day = await getNewlyPublishedReadingDay(Temporal.Now.instant());
     if (day !== null) {
-      await sendPushNotification({
+      await recordPushLog({
         kind: 'readings_updated',
         ...readingDayNotification(day),
       });
     }
   } catch (error) {
-    // 通知失敗で同期を失敗にしない（記事はDBに反映済み）。
-    console.error('プッシュ通知の送信に失敗しました:', error);
+    // 記録の失敗で同期を失敗にしない（記事はDBに反映済み）。
+    console.error('通知の記録に失敗しました:', error);
   }
 
   return {

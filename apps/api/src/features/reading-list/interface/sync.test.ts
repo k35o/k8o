@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { sendPushNotification } from '../../push-notification/interface/commands.ts';
+import { recordPushLog } from '../../push-notification/interface/commands.ts';
 import { generateDigests } from '../application/generate-digests.ts';
 import type { ReadingDay } from '../application/reading-days.ts';
 import { getNewlyPublishedReadingDay } from '../application/reading-list.ts';
@@ -9,7 +9,7 @@ import { syncArticles } from '../application/sync-articles.ts';
 import { runArticleSync } from './sync.ts';
 
 vi.mock('../../push-notification/interface/commands.ts', () => ({
-  sendPushNotification: vi.fn(),
+  recordPushLog: vi.fn(),
 }));
 vi.mock('../application/generate-digests.ts', () => ({
   generateDigests: vi.fn(),
@@ -72,7 +72,7 @@ describe('runArticleSync', () => {
   });
 
   describe('正常系', () => {
-    it('取り込み・要約・まとめの結果をまとめて返し、通知を1回送る', async () => {
+    it('取り込み・要約・まとめの結果をまとめて返し、通知を1回記録する', async () => {
       const result = await runArticleSync();
 
       expect(result).toStrictEqual({
@@ -86,24 +86,22 @@ describe('runArticleSync', () => {
         digestAborted: false,
         failedSources: [],
       });
-      expect(sendPushNotification).toHaveBeenCalledOnce();
+      expect(recordPushLog).toHaveBeenCalledOnce();
     });
 
-    it('同期の回で新しく出した日のまとめを通知する', async () => {
+    it('同期の回で新しく出した日のまとめの通知を記録する', async () => {
       await runArticleSync();
 
       expect(getNewlyPublishedReadingDay).toHaveBeenCalledWith(NOW);
-      expect(sendPushNotification).toHaveBeenCalledExactlyOnceWith(
-        dayNotification,
-      );
+      expect(recordPushLog).toHaveBeenCalledExactlyOnceWith(dayNotification);
     });
 
-    it('新しく出した日に記事が無ければ、通知しない', async () => {
+    it('新しく出した日に記事が無ければ、通知を記録しない', async () => {
       vi.mocked(getNewlyPublishedReadingDay).mockResolvedValue(null);
 
       await runArticleSync();
 
-      expect(sendPushNotification).not.toHaveBeenCalled();
+      expect(recordPushLog).not.toHaveBeenCalled();
     });
 
     it('要約の締め切りは、同期を始めてから180秒後にする', async () => {
@@ -130,7 +128,7 @@ describe('runArticleSync', () => {
   });
 
   describe('異常系', () => {
-    it('日ごとの話題の生成が投げても、同期の結果を返して通知を送る', async () => {
+    it('日ごとの話題の生成が投げても、同期の結果を返して通知を記録する', async () => {
       vi.mocked(generateDigests).mockRejectedValue(new Error('db'));
 
       const result = await runArticleSync();
@@ -140,7 +138,7 @@ describe('runArticleSync', () => {
         writtenDigests: 0,
         digestAborted: true,
       });
-      expect(sendPushNotification).toHaveBeenCalledOnce();
+      expect(recordPushLog).toHaveBeenCalledOnce();
     });
 
     it('取得に失敗したソースがあっても、通知には失敗を入れない', async () => {
@@ -154,25 +152,23 @@ describe('runArticleSync', () => {
       const result = await runArticleSync();
 
       expect(result.failedSources).toStrictEqual(['web.dev', 'WebKit']);
-      expect(sendPushNotification).toHaveBeenCalledExactlyOnceWith(
-        dayNotification,
-      );
+      expect(recordPushLog).toHaveBeenCalledExactlyOnceWith(dayNotification);
     });
 
     it('通知する日を読めなくても、同期の結果を返す', async () => {
       vi.mocked(getNewlyPublishedReadingDay).mockRejectedValue(new Error('db'));
 
       await expect(runArticleSync()).resolves.toMatchObject({ newArticles: 2 });
-      expect(sendPushNotification).not.toHaveBeenCalled();
+      expect(recordPushLog).not.toHaveBeenCalled();
     });
 
-    it('通知の送信に失敗しても、同期の結果を返す', async () => {
-      vi.mocked(sendPushNotification).mockRejectedValue(new Error('push'));
+    it('通知の記録に失敗しても、同期の結果を返す', async () => {
+      vi.mocked(recordPushLog).mockRejectedValue(new Error('db'));
 
       await expect(runArticleSync()).resolves.toMatchObject({ newArticles: 2 });
     });
 
-    it('要約が例外で失敗しても、打ち切りとして返し、通知は行う', async () => {
+    it('要約が例外で失敗しても、打ち切りとして返し、通知は記録する', async () => {
       vi.mocked(summarizeArticles).mockRejectedValue(new Error('db'));
 
       const result = await runArticleSync();
@@ -182,7 +178,7 @@ describe('runArticleSync', () => {
         failedSummaries: 0,
         summaryAborted: true,
       });
-      expect(sendPushNotification).toHaveBeenCalledOnce();
+      expect(recordPushLog).toHaveBeenCalledOnce();
     });
   });
 });
