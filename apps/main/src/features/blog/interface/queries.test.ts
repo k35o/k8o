@@ -96,9 +96,7 @@ const mockMetadata = (
             description: null,
             createdAt: createdAts[slug] ?? '2026-01-01T00:00:00.000Z',
             updatedAt: '2026-01-02T00:00:00.000Z',
-            ...(featureIds[slug] === undefined
-              ? {}
-              : { featureIds: featureIds[slug] }),
+            featureIds: featureIds[slug],
           },
     ),
   );

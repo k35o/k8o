@@ -35,7 +35,6 @@
     "@repo/mdx-preset": "workspace:*",
     "@repo/og": "workspace:*",
     "@repo/talk-deck": "workspace:*",
-    "@resvg/resvg-js": "2.6.2",
     "budoux": "0.11.0",
     "hono": "catalog:",
     "react": "catalog:",
@@ -44,9 +43,8 @@
     "remark-mdx": "3.1.1",
     "satori": "0.67.1",
     "sharp": "0.35.6",
-    "to-vfile": "8.0.0",
     "uqr": "0.1.3",
-    "vfile-matter": "5.0.1"
+    "yaml": "2.9.1"
   },
   "devDependencies": {
     "@better-css-modules/cli": "catalog:",
@@ -68,7 +66,6 @@
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/browser-playwright": "catalog:",
     "diff": "9.0.0",
-    "image-size": "2.4.0",
     "msw": "3.0.11",
     "msw-storybook-addon": "3.0.3",
     "oxc-transform-react": "catalog:",
