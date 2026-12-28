@@ -57,11 +57,9 @@ const registerAlias = (): void => {
     log(`portless が見つからないため alias 登録をスキップ: ${PORTLESS}`);
     return;
   }
-  const result = spawnSync(
-    PORTLESS,
-    ['alias', 'db.k8o', String(PORT), '--force'],
-    { stdio: 'inherit' },
-  );
+  const result = spawnSync(PORTLESS, ['alias', 'db.k8o', String(PORT)], {
+    stdio: 'inherit',
+  });
   if (result.status !== 0) {
     log(
       'portless alias 登録に失敗（proxy 未起動かも。pnpm dev 後に再実行で OK）',
@@ -76,7 +74,7 @@ const serve = async (): Promise<void> => {
     process.exit(1);
   }
 
-  // alias は --force で冪等。port 使用中（既存 DB を再利用）でも proxy 再起動
+  // alias は何度登録しても置き換わるだけ。port 使用中（既存 DB を再利用）でも proxy 再起動
   // などで未登録になり得るため、起動可否に関わらず先に登録しておく。
   registerAlias();
 
