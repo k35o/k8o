@@ -157,18 +157,7 @@ erDiagram
     text body
     text url
     text dedupe_key UK
-    integer succeeded
-    integer failed
     text sent_at
-  }
-  push_subscriptions {
-    integer id PK
-    text endpoint UK
-    text p256dh
-    text auth
-    text endpoint_host
-    text created_at
-    text updated_at
   }
   reading_digests {
     text date PK

@@ -12,7 +12,6 @@ import { browserSupportSyncRuns } from './browser-support-sync-runs.ts';
 import { comments, commentsRelations } from './comments.ts';
 import { feedbacks, feedbacksRelations } from './feedback.ts';
 import { pushLogs } from './push-logs.ts';
-import { pushSubscriptions } from './push-subscriptions.ts';
 import { readingDigests } from './reading-digests.ts';
 import { reportingReports } from './reporting-reports.ts';
 import { tags, tagsRelations } from './tags.ts';
@@ -28,7 +27,6 @@ export const schema = {
   browserSupportDatasets,
   browserSupportFeatureChanges,
   browserSupportSyncRuns,
-  pushSubscriptions,
   pushLogs,
   blogs,
   blogViews,

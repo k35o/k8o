@@ -11,7 +11,6 @@ type PublicPushLog = {
   sentAt: string;
 };
 
-// 送信の成否（succeeded・failed）は購読者の数を明かすので返さない
 export const findPublicPushLogsSince = (
   since: string,
 ): Promise<PublicPushLog[]> =>
