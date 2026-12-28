@@ -38,11 +38,6 @@
     white-space: pre;
   }
 
-  .code-editor-paint > code {
-    display: block;
-    font: inherit;
-  }
-
   /* 行の印を置く幅。使う側が入れる。書き換えて印の外れた行にも、入力欄にも同じ幅を空ける */
   .code-editor-line {
     padding-inline-start: var(--code-editor-gutter, 0px);

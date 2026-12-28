@@ -96,24 +96,22 @@ export const CodeEditor: FC<Props> = ({
       />
       {/* ページの翻訳は textarea の字を替えないので、敷いた字だけが訳されると、下の字とずれる */}
       <pre className="code-editor-paint" inert translate="no">
-        <code>
-          {paintLines(code, original).map(({ className, tokens }, index) => (
-            // oxlint-disable-next-line react/no-array-index-key -- 行には順番のほかの名前が無く、state も持たない
-            <Fragment key={index}>
-              <span
-                className={['code-editor-line', className].join(' ').trimEnd()}
-              >
-                {tokens.map(({ content, style }, at) => (
-                  // oxlint-disable-next-line react/no-array-index-key -- 断片にも順番のほかの名前が無い
-                  <span key={at} style={style}>
-                    {content}
-                  </span>
-                ))}
-              </span>
-              {'\n'}
-            </Fragment>
-          ))}
-        </code>
+        {paintLines(code, original).map(({ className, tokens }, index) => (
+          // oxlint-disable-next-line react/no-array-index-key -- 行には順番のほかの名前が無く、state も持たない
+          <Fragment key={index}>
+            <span
+              className={['code-editor-line', className].join(' ').trimEnd()}
+            >
+              {tokens.map(({ content, style }, at) => (
+                // oxlint-disable-next-line react/no-array-index-key -- 断片にも順番のほかの名前が無い
+                <span key={at} style={style}>
+                  {content}
+                </span>
+              ))}
+            </span>
+            {'\n'}
+          </Fragment>
+        ))}
       </pre>
     </div>
   );
