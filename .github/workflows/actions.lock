@@ -15,7 +15,6 @@ workflows:
         - 'renovatebot/github-action@v48.0.4'
     '.github/workflows/vercel-prebuilt.yml':
         - 'actions/checkout@v7.0.1'
-        - 'actions/create-github-app-token@v3.5.0'
         - 'jdx/mise-action@v5.6.2'
     '.github/workflows/vrt.yml':
         - 'actions/checkout@v7.0.1'

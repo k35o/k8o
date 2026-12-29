@@ -30,6 +30,15 @@ on:
 
 permissions: {}
 
+# cache の中身は検証されず、main の CI で動く依存からも書けるので、秘密を持つ job に戻さない
+cache-mode: none
+
+# 本番の run は1つずつ流す。重なると、遅れて始まった古いコミットのデプロイが、新しい方を取り消すことがある
+concurrency:
+  group: vercel-prebuilt-${{ (github.event_name == 'push' || inputs.production) && 'production' || github.run_id }}
+  # 書かないと、待っている push の run が、あとから起きた run（監視が起こす main だけのデプロイなど）に置き換えられる
+  queue: max
+
 jobs:
   detect:
     # fork PR は VERCEL_TOKEN を取得できず、renovate ブランチは preview 不要のため除外する
@@ -38,6 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: read
       contents: read
     outputs:
       apps: ${{ steps.detect.outputs.apps }}
@@ -58,6 +68,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           DISPATCH_APP: ${{ inputs.app }}
           PUSH_BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             echo "apps=[\"$DISPATCH_APP\"]" >> "$GITHUB_OUTPUT"
@@ -69,9 +80,17 @@ jobs:
           ALL='["api","main"]'
           if [ "$EVENT_NAME" = "push" ]; then
             ALL='["api","demo-runner","main"]'
-            BASE="$PUSH_BEFORE"
-            # force push 等で before が辿れないと判定不能なので、安全側で全 app をデプロイする
-            if ! git rev-parse --verify "$BASE^{commit}" > /dev/null 2>&1; then
+            BASE=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow vercel-prebuilt.yml \
+              --branch main --event push --status success --limit 1 --json headSha --jq '.[].headSha' || true)
+            # run の順番は保証されない。新しいコミットを先に配り終えていたら、古いコミットは配らない
+            if git merge-base --is-ancestor HEAD "$BASE" 2> /dev/null; then
+              echo 'apps=[]' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            # 落ちた run は、途中まで配っていることがある。落ちたコミットを戻した push では、配り終えたコミットからの
+            # 差が空になり、壊れた版が本番に残る。直前の push まで配り終えていないときと、force push で辿れない
+            # ときは、全 app をデプロイする
+            if [ "$BASE" != "$PUSH_BEFORE" ] || ! git rev-parse --verify "$BASE^{commit}" > /dev/null 2>&1; then
               echo "apps=$ALL" >> "$GITHUB_OUTPUT"
               exit 0
             fi
@@ -93,11 +112,10 @@ jobs:
             exit 0
           fi
 
-          apps=()
-          for app in $(jq -r '.[]' <<< "$ALL"); do
-            echo "$AFFECTED" | grep -q "\"path\": \"apps/$app\"" && apps+=("$app")
-          done
-          echo "apps=$(jq -cn '$ARGS.positional' --args "${apps[@]}")" >> "$GITHUB_OUTPUT"
+          APPS=$(jq -ce --argjson all "$ALL" \
+            '[.data.affectedPackages.items[] | .path // error] as $paths | $all | map(select("apps/\(.)" | IN($paths[])))' \
+            <<< "$AFFECTED") || APPS=$ALL
+          echo "apps=$APPS" >> "$GITHUB_OUTPUT"
 
       - name: Show detected apps
         env:
@@ -115,9 +133,6 @@ jobs:
     environment: production
     permissions:
       contents: read
-    # concurrency は付けない。同じグループで待っている run は新しい run に置き換えられ、その run の
-    # デプロイが全 app 分飛ばされる。重なっても、未適用のマイグレーションは1つのトランザクションで
-    # 流れるので、後から流した方が DB を壊さずに失敗する（再実行すればよい）
     steps:
       - name: Checkout branch
         uses: actions/checkout@v7.0.1
@@ -133,19 +148,109 @@ jobs:
           K8O_TURSO_AUTH_TOKEN: ${{ secrets.K8O_TURSO_AUTH_TOKEN }}
         run: pnpm -F @repo/database migrate
 
-  deploy:
+  # 本番と preview は job を分ける。job が参照する秘密は、使う段の env にだけ書いても、すべて runner に渡り、ビルドで
+  # 動く依存のコードから読める。本番の job は、preview だけが使う書き込みのトークンを参照しない
+  deploy-production:
     needs: [detect, migrate]
-    # preview では migrate がスキップされる。状態を見る関数が無いと暗黙の success() が付き、
-    # needs のスキップで deploy もスキップされるので、!cancelled() で外して result を明示確認する。
-    # 本番は migrate の成功を待つ。skip された detect（fork PR・renovate）では起動しない。
-    if: ${{ !cancelled() && (needs.detect.result == 'success' && needs.detect.outputs.apps != '[]') && (needs.migrate.result == 'success' || (github.event_name != 'push' && needs.migrate.result == 'skipped')) }}
+    # 手で出すときは migrate がスキップされる。状態を見る関数が無いと暗黙の success() が付き、needs のスキップで
+    # この job もスキップされるので、!cancelled() で外して result を明示確認する
+    if: ${{ !cancelled() && needs.detect.result == 'success' && needs.detect.outputs.apps != '[]' && (needs.migrate.result == 'success' || (inputs.production && needs.migrate.result == 'skipped')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # PR は workflow 自体を書き換えて任意の repo secret を参照できるため、本番の資格情報は
     # main に限定した production Environment にだけ置き、preview から届かないことを GitHub 側で担保する
-    environment: ${{ (github.event_name == 'push' || inputs.production) && 'production' || 'preview' }}
+    environment: production
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.detect.outputs.apps) }}
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      # プロジェクト ID は秘密情報ではないため、app との対応を workflow に直書きして自己文書化する
+      VERCEL_PROJECT_ID: ${{ fromJSON('{"main":"prj_OrrQ8Nnl4sJJii9kpjOAtb6EeIjD","api":"prj_aehv1FNgGlp0nGIZPyPFHShRqlAW","demo-runner":"prj_xP84jV2ZsoMTxcw1feAcTRBlg8Wp"}')[matrix.app] }}
+    steps:
+      # 失敗した job だけの流し直しでは detect が動かず、手で起こした run の detect は、配り終えたコミットを見ない。
+      # どちらも、main が進んだあとに動くと、古いコミットで本番を戻してしまう
+      - name: Refuse to deploy an old commit
+        if: ${{ github.run_attempt > 1 || github.event_name == 'workflow_dispatch' }}
+        run: |
+          LATEST=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
+          if [ "$LATEST" != "$GITHUB_SHA" ]; then
+            echo '::error::main が進んでいるので、古いコミットは配りません。配り直すなら、今の main で起こし直してください'
+            exit 1
+          fi
+
+      - name: Checkout branch
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup
+        uses: $/.github/actions/setup
+
+      - name: Install Vercel CLI
+        working-directory: .github/vercel-cli
+        run: pnpm install --frozen-lockfile
+
+      - name: Pull Vercel project settings
+        working-directory: .github/vercel-cli
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: pnpm exec vercel pull --cwd "$GITHUB_WORKSPACE" --yes --environment=production
+
+      # DB の接続情報は Vercel から pull せず、Environment の secrets から渡す（ambient な環境変数は
+      # pull された .env より優先される）。本番のトークンは sensitive で pull できず、main は実行時に DB を
+      # 読まないので Vercel に置いていない。main は k8o の DB を読み取り専用のトークンで読み、ほかはビルドで
+      # DB を読まない
+      - name: Build
+        working-directory: .github/vercel-cli
+        env:
+          K8O_TURSO_DATABASE_URL: ${{ matrix.app == 'main' && secrets.K8O_TURSO_DATABASE_URL || '' }}
+          K8O_TURSO_AUTH_TOKEN: ${{ matrix.app == 'main' && secrets.K8O_TURSO_READONLY_AUTH_TOKEN || '' }}
+          # PDF から作ったデッキのストア。未公開のデッキも読めるので、preview には渡さない
+          BLOB_READ_WRITE_TOKEN: ${{ matrix.app == 'main' && secrets.BLOB_READ_WRITE_TOKEN || '' }}
+        run: pnpm exec vercel build --cwd "$GITHUB_WORKSPACE" --prod
+
+      - name: Deploy
+        working-directory: .github/vercel-cli
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          APP: ${{ matrix.app }}
+        # Hobby には 24 時間 5,000 ファイルのアップロード上限（api-upload-free）があり、
+        # main の成果物は数千ファイルあるため、tarball 1 本にまとめてアップロードする
+        run: |
+          URL=$(pnpm exec vercel deploy --cwd "$GITHUB_WORKSPACE" --prebuilt --prod --archive=tgz)
+          echo "$APP (production): $URL" >> "$GITHUB_STEP_SUMMARY"
+
+      # 実行ページが壊れても、記事の側では読者にだけ知らせが出る。404・ログインへの転送（Deployment Protection の
+      # 範囲が All Deployments だと、本番の名前でも返る）・sandbox の欠けた頭・許すサイトの取り違え・js を data: で
+      # 読めない頭のどれでも、ここで落として気づく。配った直後は前の版が返ることがあり、それを見ると、壊れた版を
+      # 配っても気づけないので、この版の応答（x-commit-sha）が返るまで待つ
+      - name: Check runner page
+        if: ${{ matrix.app == 'demo-runner' }}
+        run: |
+          for _ in {1..20}; do
+            sleep 3
+            curl --silent --show-error --fail --max-time 30 --output /dev/null --dump-header "$RUNNER_TEMP/headers" https://k8o-demo.vercel.app/ &&
+              grep -qi "^x-commit-sha: $GITHUB_SHA" "$RUNNER_TEMP/headers" &&
+              grep -qi "^content-security-policy:.*; script-src 'unsafe-inline' data:;.*; frame-ancestors https://k8o\.me; sandbox allow-scripts allow-forms;" "$RUNNER_TEMP/headers" &&
+              exit 0
+          done
+          cat "$RUNNER_TEMP/headers"
+          exit 1
+
+  deploy-preview:
+    needs: detect
+    if: ${{ github.event_name != 'push' && !inputs.production && needs.detect.outputs.apps != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # VERCEL_TOKEN はチーム全体に効くので、PR のコードを動かす前に、持ち主がここで承認する
+    environment: preview
+    permissions:
+      contents: read
+      pull-requests: write
     strategy:
       fail-fast: false
       matrix:
@@ -153,13 +258,9 @@ jobs:
     concurrency:
       group: vercel-prebuilt-${{ github.ref }}-${{ matrix.app }}
       cancel-in-progress: true
-    # VERCEL_TOKEN はチーム全体に効く無期限のトークンなので、依存やアプリのコードを動かす Setup・Build に
-    # 見せないよう、job の env に置かず pull と deploy のステップにだけ渡す（vercel build はトークンを使わない）
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      # プロジェクト ID は秘密情報ではないため、app との対応を workflow に直書きして自己文書化する
       VERCEL_PROJECT_ID: ${{ fromJSON('{"main":"prj_OrrQ8Nnl4sJJii9kpjOAtb6EeIjD","api":"prj_aehv1FNgGlp0nGIZPyPFHShRqlAW","demo-runner":"prj_xP84jV2ZsoMTxcw1feAcTRBlg8Wp"}')[matrix.app] }}
-      DEPLOY_TARGET: ${{ (github.event_name == 'push' || inputs.production) && 'production' || 'preview' }}
     steps:
       - name: Checkout branch
         uses: actions/checkout@v7.0.1
@@ -177,12 +278,12 @@ jobs:
         working-directory: .github/vercel-cli
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: pnpm exec vercel pull --cwd "$GITHUB_WORKSPACE" --yes --environment="$DEPLOY_TARGET"
+        run: pnpm exec vercel pull --cwd "$GITHUB_WORKSPACE" --yes --environment=preview
 
       # preview は承認が要る Environment なので、承認を1回で済ませるよう migrate を別ジョブにせず
       # deploy の中で流す（k8o の DB は main のデプロイで流す）。preview では、ほかのアプリが先に出ることがある
       - name: Migrate preview k8o DB
-        if: ${{ env.DEPLOY_TARGET == 'preview' && matrix.app == 'main' }}
+        if: ${{ matrix.app == 'main' }}
         env:
           K8O_TURSO_DATABASE_URL: ${{ secrets.K8O_TURSO_DATABASE_URL }}
           K8O_TURSO_AUTH_TOKEN: ${{ secrets.K8O_TURSO_AUTH_TOKEN }}
@@ -192,35 +293,19 @@ jobs:
       # DB にしか書かないので、preview の DB にはここで取り込む。失敗しても、前に取り込んだデータがあれば
       # ビルドできるので止めない。データが無ければ、次のビルドが止まる
       - name: Sync browser support data to preview k8o DB
-        if: ${{ env.DEPLOY_TARGET == 'preview' && matrix.app == 'main' }}
+        if: ${{ matrix.app == 'main' }}
         continue-on-error: true
         env:
           K8O_TURSO_DATABASE_URL: ${{ secrets.K8O_TURSO_DATABASE_URL }}
           K8O_TURSO_AUTH_TOKEN: ${{ secrets.K8O_TURSO_AUTH_TOKEN }}
         run: pnpm -F @repo/api sync:browser-support
 
-      # DB の接続情報は Vercel から pull せず、Environment の secrets から渡す（ambient な環境変数は
-      # pull された .env より優先される）。本番のトークンは sensitive で pull できず、main は実行時に DB を
-      # 読まないので Vercel に置いていない。ビルドは依存のコードも動かすので、アプリがビルドで読む DB の
-      # 分だけを渡す。main は k8o の DB を読み（本番は読み取り専用のトークン）、
-      # api はビルドで DB を読まない
-      - name: Build preview
-        if: ${{ env.DEPLOY_TARGET == 'preview' }}
+      - name: Build
         working-directory: .github/vercel-cli
         env:
           K8O_TURSO_DATABASE_URL: ${{ matrix.app == 'main' && secrets.K8O_TURSO_DATABASE_URL || '' }}
           K8O_TURSO_AUTH_TOKEN: ${{ matrix.app == 'main' && secrets.K8O_TURSO_AUTH_TOKEN || '' }}
         run: pnpm exec vercel build --cwd "$GITHUB_WORKSPACE"
-
-      - name: Build production
-        if: ${{ env.DEPLOY_TARGET == 'production' }}
-        working-directory: .github/vercel-cli
-        env:
-          K8O_TURSO_DATABASE_URL: ${{ matrix.app == 'main' && secrets.K8O_TURSO_DATABASE_URL || '' }}
-          K8O_TURSO_AUTH_TOKEN: ${{ matrix.app == 'main' && secrets.K8O_TURSO_READONLY_AUTH_TOKEN || '' }}
-          # PDF から作ったデッキのストア。未公開のデッキも読めるので、preview には渡さない
-          BLOB_READ_WRITE_TOKEN: ${{ matrix.app == 'main' && secrets.BLOB_READ_WRITE_TOKEN || '' }}
-        run: pnpm exec vercel build --cwd "$GITHUB_WORKSPACE" --prod
 
       - name: Deploy
         id: deploy
@@ -228,49 +313,17 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           APP: ${{ matrix.app }}
-        # Hobby には 24 時間 5,000 ファイルのアップロード上限（api-upload-free）があり、
-        # main の成果物は数千ファイルあるため、tarball 1 本にまとめてアップロードする
         run: |
-          if [ "$DEPLOY_TARGET" = "production" ]; then
-            URL=$(pnpm exec vercel deploy --cwd "$GITHUB_WORKSPACE" --prebuilt --prod --archive=tgz)
-          else
-            URL=$(pnpm exec vercel deploy --cwd "$GITHUB_WORKSPACE" --prebuilt --archive=tgz)
-          fi
+          URL=$(pnpm exec vercel deploy --cwd "$GITHUB_WORKSPACE" --prebuilt --archive=tgz)
           echo "url=$URL" >> "$GITHUB_OUTPUT"
-          echo "$APP ($DEPLOY_TARGET): $URL" >> "$GITHUB_STEP_SUMMARY"
-
-      # 実行ページが壊れても、記事の側では読者にだけ知らせが出る。404・ログインへの転送（Deployment Protection の
-      # 範囲が All Deployments だと、本番の名前でも返る）・sandbox の欠けた頭・許すサイトの取り違え・js を data: で
-      # 読めない頭のどれでも、ここで落として気づく。配った直後は前の版が返ることがあり、それを見ると、壊れた版を
-      # 配っても気づけないので、この版の応答（x-commit-sha）が返るまで待つ
-      - name: Check runner page
-        if: ${{ matrix.app == 'demo-runner' && env.DEPLOY_TARGET == 'production' }}
-        run: |
-          for _ in {1..20}; do
-            sleep 3
-            curl --silent --show-error --fail --max-time 30 --output /dev/null --dump-header "$RUNNER_TEMP/headers" https://k8o-demo.vercel.app/ &&
-              grep -qi "^x-commit-sha: $GITHUB_SHA" "$RUNNER_TEMP/headers" &&
-              grep -qi "^content-security-policy:.*; script-src 'unsafe-inline' data:;.*; frame-ancestors https://k8o\.me; sandbox allow-scripts allow-forms;" "$RUNNER_TEMP/headers" &&
-              exit 0
-          done
-          cat "$RUNNER_TEMP/headers"
-          exit 1
-
-      - name: Generate k8o-bot token
-        if: ${{ github.event_name == 'pull_request' }}
-        id: app-token
-        uses: actions/create-github-app-token@v3.5.0
-        with:
-          client-id: ${{ secrets.K35O_BOT_CLIENT_ID }}
-          private-key: ${{ secrets.K35O_BOT_PRIVATE_KEY }}
-          permission-pull-requests: write
+          echo "$APP (preview): $URL" >> "$GITHUB_STEP_SUMMARY"
 
       # Git 連携停止で Vercel bot の preview URL コメントが来なくなる代わりに、
       # app ごとに 1 コメントを marker で更新し続ける
       - name: Comment preview URL
         if: ${{ github.event_name == 'pull_request' }}
         env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
           URL: ${{ steps.deploy.outputs.url }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}

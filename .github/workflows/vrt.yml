@@ -16,13 +16,14 @@ env:
 
 permissions:
   contents: read
-  pull-requests: write
-  actions: read
 
 jobs:
   vrt:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
     # --with-deps の apt は mirror が遅いと数分かかるので、OS の
     # ライブラリまで入ったイメージで走らせる。
     container:
@@ -145,9 +146,43 @@ jobs:
           path: vrt-site
           retention-days: 14
 
-      # fork PR は secrets（Cloudflareトークン）を取得できないため除外する
+      # 差分があっても CI は落とさず、warning 注釈で可視化するだけにする。
+      # 意図した変更かの判断は人間が PR コメント（sticky）と report を見て行う。
+      - name: Warn when differences exist
+        if: github.event_name == 'pull_request' && steps.compare.outputs.failed == 'true'
+        run: |
+          echo '::warning::視覚的な差分があります。PRコメントとvrt-report artifactを確認してください。'
+
+  # 撮影では、PR が上げた版の npm の依存が動く。Cloudflare のトークンと PR への書き込みは、撮影の結果だけを受け取って
+  # base の版の依存で動く、この job にだけ渡す
+  publish:
+    needs: vrt
+    # fork PR は secrets（Cloudflareトークン）を取得できず、GITHUB_TOKEN も read-only でコメントできないため除外する
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    # PR から書ける cache を、トークンのある job で使わない
+    cache-mode: none
+    steps:
+      - name: Checkout base
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - name: Setup
+        uses: $/.github/actions/setup
+
+      - name: Download report
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: vrt-report
+          path: vrt-site
+
       - name: Publish report to Workers Preview
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork != true
         id: preview
         # cf は実行したディレクトリの cloudflare.config.ts しか読まない
         working-directory: .github/vrt
@@ -165,31 +200,21 @@ jobs:
           base=$(printf '%s' "$output" | node -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSync(0, "utf8")).preview_urls[0])')
           echo "base=$base" | tee -a "$GITHUB_OUTPUT"
 
-      # fork PR は GITHUB_TOKEN が read-only でコメント投稿に失敗するため除外する
       # sticky コメントの upsert は svrt comment 本体がやる（--id でアプリごとに独立した
       # コメントを維持。差分ゼロかつ既存コメント無しのアプリは投稿しない）
       - name: Comment summary on PR
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork != true
         env:
           GITHUB_TOKEN: ${{ github.token }}
           REPORT_BASE: ${{ steps.preview.outputs.base }}
-        shell: bash
         run: |
           for app in $VRT_APPS; do
-            if [ ! -f "apps/$app/.vrt/report.json" ]; then
+            if [ ! -f "vrt-site/$app/report.json" ]; then
               echo "skip comment: $app (report not found)"
               continue
             fi
-            args=(--id "$app")
+            args=(--id "$app" --base-dir "$GITHUB_WORKSPACE/vrt-site/$app")
             if [ -n "$REPORT_BASE" ]; then
               args+=(--report-url "$REPORT_BASE/$app")
             fi
             pnpm -F "$app" exec svrt comment "${args[@]}"
           done
-
-      # 差分があっても CI は落とさず、warning 注釈で可視化するだけにする。
-      # 意図した変更かの判断は人間が PR コメント（sticky）と report を見て行う。
-      - name: Warn when differences exist
-        if: github.event_name == 'pull_request' && steps.compare.outputs.failed == 'true'
-        run: |
-          echo '::warning::視覚的な差分があります。PRコメントとvrt-report artifactを確認してください。'

@@ -8,6 +8,8 @@ runs:
       uses: jdx/mise-action@v5.6.2 # zizmor: ignore[unpinned-uses] $/ で呼ぶワークフローの actions.lock がコミットを固定する
       with:
         cache: true
+        # mise の本体も、公開されて7日たった版だけを使う
+        minimum_release_age: 7d
 
     - name: Install dependencies
       run: pnpm ci
