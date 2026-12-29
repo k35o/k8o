@@ -1,6 +1,7 @@
 import { scriptHash } from '@k8ordo/framework/vite';
 import { buildDemoDocument, demoScripts } from '@repo/demo-sandbox/document';
 import { prepareRun } from '@repo/demo-sandbox/run';
+import type { Run } from '@repo/demo-sandbox/run';
 import { runnerPage } from '@repo/demo-sandbox/runner-page';
 import { chromium } from 'playwright';
 import type { Browser, FrameLocator, Page } from 'playwright';
@@ -35,7 +36,7 @@ const escapeAttribute = (text: string): string =>
 const toDocument = (source: { html: string; js: string }): string =>
   buildDemoDocument({ name: 'demo', styles: [], css: '', ...source });
 
-// 本番の CSP を付けた記事のページと、実行ページを、本番の名前のまま返して開く。requested は、そのほかへの要求
+// 本番の CSP を付けた記事のページと、実行ページを、本番の名前のまま返して開く。requested は、そのほかへの要求の URL
 const openArticle = async ({
   body,
   scripts,
@@ -50,7 +51,7 @@ const openArticle = async ({
   const runner = runnerPage(SITE_URL);
   const responses = new Map([
     [
-      SITE_URL,
+      new URL(SITE_URL).href,
       {
         // 違反の報告を、本番の受け口（api.k8o.me）へ送らない
         headers: {
@@ -60,19 +61,16 @@ const openArticle = async ({
         body: `<!doctype html><meta http-equiv="Content-Security-Policy" content="${escapeAttribute(policy)}">${body}`,
       },
     ],
-    [
-      new URL(DEMO_RUNNER_URL).origin,
-      { headers: { ...runner.headers }, body: runner.html },
-    ],
+    [DEMO_RUNNER_URL, { headers: { ...runner.headers }, body: runner.html }],
   ]);
   const page = await browser.newPage();
   onTestFinished(() => page.close());
   const requested: string[] = [];
   await page.route('**/*', async (route) => {
-    const { origin } = new URL(route.request().url());
-    const response = responses.get(origin);
+    const url = route.request().url();
+    const response = responses.get(url);
     if (response === undefined) {
-      requested.push(origin);
+      requested.push(url);
       await route.abort();
       return;
     }
@@ -86,12 +84,14 @@ const openArticle = async ({
   return { page, frame: page.frameLocator('iframe'), requested };
 };
 
-const openDemo = async (source: {
-  html: string;
-  js: string;
-}): Promise<{ demo: FrameLocator; requested: string[] }> => {
+const openDemo = async (
+  source: { html: string; js: string },
+  document: Run['document'] = toDocument(source),
+): Promise<{ demo: FrameLocator; requested: string[] }> => {
+  const srcdoc = await document;
+  if (typeof srcdoc !== 'string') throw new TypeError('動かす文書が無い');
   const { frame, requested } = await openArticle({
-    body: `<iframe sandbox="allow-scripts allow-forms" srcdoc="${escapeAttribute(toDocument(source))}"></iframe>`,
+    body: `<iframe sandbox="allow-scripts allow-forms" srcdoc="${escapeAttribute(srcdoc)}"></iframe>`,
     scripts: demoScripts(source.js),
   });
   return { demo: frame, requested };
@@ -193,6 +193,18 @@ describe('記事の CSP の下で動く例', () => {
       expect(requested).toStrictEqual([]);
     });
 
+    it('書き換えた js から読めるサイトのファイルは、/demos/ の下だけ', async () => {
+      const { requested } = await openRunner(
+        `for (const path of ['/reading-list/feed?a', '/demos/../icon.png?a', '/demos/a.png']) {
+          new Image().src = path;
+        }`,
+      );
+
+      await expect
+        .poll(() => requested)
+        .toStrictEqual(['https://k8o.me/demos/a.png']);
+    });
+
     it('書き換えた js が最初の処理でほかのページへ移ろうとしても、移れず、動いたことは記事に届く', async () => {
       const { requested, received } = await openRunner(
         'location.href = "https://evil.example/";',
@@ -221,17 +233,24 @@ describe('記事の CSP の下で動く例', () => {
       },
     );
 
-    it('html の欄に書いた script は動かず、記事に書いた js だけが動く', async () => {
-      const { demo, requested } = await openDemo({
-        html: '<img src="https://evil.example/a.png"><script>document.body.dataset.html = "ran"</script>',
-        js: 'document.body.dataset.js = "ran";',
+    it('html の欄に書いた script は、記事に書いた js と同じ字でも動かず、外へ要求も出ない', async () => {
+      const original = {
+        html: '',
+        js: 'document.body.dataset.ran = Number(document.body.dataset.ran ?? 0) + 1;',
+      };
+      const html = `<img src="https://evil.example/a.png"><script type="module">\n${original.js}\n</script>`;
+      const { document } = prepareRun(toDocument(original), {
+        ...original,
+        html,
+        css: '',
       });
+      const { demo, requested } = await openDemo(original, document);
 
       await expect
         .poll(() =>
-          demo.locator('body').evaluate(({ dataset }) => Object.keys(dataset)),
+          demo.locator('body').evaluate(({ dataset }) => dataset['ran']),
         )
-        .toStrictEqual(['js']);
+        .toBe('1');
       expect(requested).toStrictEqual([]);
     });
   });

@@ -1,3 +1,4 @@
+import { DEMO_ASSETS } from './assets.ts';
 import { ORIGIN_PLACEHOLDER } from './document-parts.ts';
 
 // 実行ページの中の例には、応答の頭と文書の <meta> の両方が効き、使えるのは両方が許すものだけになる。script のほかは
@@ -5,10 +6,12 @@ import { ORIGIN_PLACEHOLDER } from './document-parts.ts';
 const fetchDirectives = (site: string, scripts: string): string[] => [
   "default-src 'none'",
   `script-src ${scripts}`,
+  // 書かないと script-src に倒れ、応答の頭だけでは data: の worker が止まらない
+  "worker-src 'none'",
   "style-src 'unsafe-inline'",
-  `img-src ${site} blob:`,
-  `media-src ${site}`,
-  `font-src ${site}`,
+  `img-src ${site}${DEMO_ASSETS} blob:`,
+  `media-src ${site}${DEMO_ASSETS}`,
+  `font-src ${site}${DEMO_ASSETS}`,
 ];
 
 const toPolicy = (directives: readonly string[]): string =>
@@ -22,7 +25,7 @@ export const DOCUMENT_POLICY = toPolicy([
 ]);
 
 // 実行ページの応答の頭。最後の sandbox が、実行ページと中の例から origin を奪う。data: の script は、書き換えた js を
-// 読ませるため。動かす文書の <meta> は、run.ts が nonce を付けた script しか許さないので、html に書いたものは動かない
+// 読ませるため。動かす文書の <meta> は、run.ts が nonce を付けた script しか許さない
 export const runnerPolicy = (site: string): string =>
   toPolicy([
     ...fetchDirectives(site, "'unsafe-inline' data:"),

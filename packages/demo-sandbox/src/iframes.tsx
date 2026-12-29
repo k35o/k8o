@@ -113,7 +113,6 @@ export const SrcdocFrame: FC<
   );
 };
 
-// 書き換えた js には、書き換える前の例に渡した権限も渡さない
 export const RunnerFrame: FC<
   FrameProps & { url: string; document: RunnerDocument }
 > = ({ url, document, title, colorScheme, css, onEvent, ...look }) => {

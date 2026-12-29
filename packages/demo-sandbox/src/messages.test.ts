@@ -51,15 +51,15 @@ describe('readFrameMessage', () => {
     it.each([
       [500, 'あ'.repeat(500)],
       [501, `${'あ'.repeat(500)}…`],
-    ])('%i字のエラーの文と行き先は、500字までを読む', (length, text) => {
+    ])('%i字の文と決まりと行き先は、500字までを読む', (length, text) => {
       const sent = 'あ'.repeat(length);
 
       expect([
         readFrameMessage({ type: MESSAGE.error, message: sent }),
-        readFrameMessage({ type: MESSAGE.blocked, by: 'call', what: sent }),
+        readFrameMessage({ type: MESSAGE.blocked, by: sent, what: sent }),
       ]).toStrictEqual([
         { type: MESSAGE.error, message: text, line: undefined },
-        { type: MESSAGE.blocked, by: 'call', what: text },
+        { type: MESSAGE.blocked, by: text, what: text },
       ]);
     });
   });

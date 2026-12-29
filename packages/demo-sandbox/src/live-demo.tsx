@@ -18,7 +18,6 @@ type Props = {
   // 書き換えた js を動かす、別のサイトのページ（runner-page.ts）
   runnerUrl: string;
   title: string;
-  permissions?: string | undefined;
   colorScheme: ColorScheme;
   className?: string | undefined;
   // 今の run の知らせだけを届ける。shown は、結果の欄に見えている run
@@ -38,13 +37,13 @@ const FRAME_STYLE: CSSProperties = {
   border: 0,
 };
 
-// 読者が書き換えたコードを動かす。新しい結果の準備ができるまで、前の結果を見せたまま裏で動かす
+// 読者が書き換えたコードを動かす。新しい結果の準備ができるまで、前の結果を見せたまま裏で動かす。例に渡す権限は
+// 受け取らない。渡すと、例の js が読んだクリップボードの中身を、書き換えた html と css が、読み込む画像の URL に写せる
 export const LiveDemo: FC<Props> = ({
   run,
   css,
   runnerUrl,
   title,
-  permissions,
   colorScheme,
   className,
   onEvent,
@@ -81,12 +80,7 @@ export const LiveDemo: FC<Props> = ({
             url={runnerUrl}
           />
         ) : (
-          <SrcdocFrame
-            {...shared}
-            document={each.document}
-            key={each.id}
-            permissions={permissions}
-          />
+          <SrcdocFrame {...shared} document={each.document} key={each.id} />
         );
       })}
     </div>

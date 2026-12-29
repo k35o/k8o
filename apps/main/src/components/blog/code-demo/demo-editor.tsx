@@ -43,7 +43,6 @@ export type PaintedCode = {
 
 export type DemoEditorProps = {
   name: string;
-  allow?: string | undefined;
   demoDocument: string;
   // 記事に書いたコード
   original: DemoSource;
@@ -56,7 +55,6 @@ export type DemoEditorProps = {
 
 export const DemoEditor: FC<DemoEditorProps> = ({
   name,
-  allow,
   demoDocument,
   original,
   draft,
@@ -84,8 +82,6 @@ export const DemoEditor: FC<DemoEditorProps> = ({
       ? ''
       : '今の結果は、書き換えた JS を使っていません。js の欄の「実行」を押すと動かします。',
   );
-  // 権限を渡す例の js は、書き換えて動かすと権限を失い、例が成り立たない
-  const canRun = allow === undefined;
 
   const start = (source: DemoSource): void => {
     setProblems(new Map());
@@ -160,7 +156,6 @@ export const DemoEditor: FC<DemoEditorProps> = ({
         <CodeGroup>
           {langs.map((lang) => {
             const code = painted.get(lang);
-            const isReadOnly = lang === 'js' && !canRun;
             return (
               <div
                 className={cn('code-annotate-block', styles.block)}
@@ -170,7 +165,7 @@ export const DemoEditor: FC<DemoEditorProps> = ({
                 key={lang}
               >
                 <div className={styles.tools}>
-                  {lang === 'js' && canRun && (
+                  {lang === 'js' && (
                     <Button
                       aria-disabled={isResting}
                       color="primary"
@@ -194,7 +189,6 @@ export const DemoEditor: FC<DemoEditorProps> = ({
                 <div className={cn('shiki', styles.editor)}>
                   <CodeEditor
                     code={draft[lang]}
-                    isReadOnly={isReadOnly}
                     label={`${lang} のコード`}
                     onChange={(text) => {
                       if (lang === 'css') {
@@ -251,7 +245,7 @@ export const DemoEditor: FC<DemoEditorProps> = ({
           {notice !== '' && <p className={styles.notice}>{notice}</p>}
         </div>
         <div role="status">
-          {isResting && canRun && (
+          {isResting && (
             <p className={styles.notice}>10秒ほど待つと、また実行できます。</p>
           )}
         </div>
@@ -260,7 +254,6 @@ export const DemoEditor: FC<DemoEditorProps> = ({
           colorScheme={scheme}
           css={draft.css}
           onEvent={handle}
-          permissions={allow}
           run={run}
           runnerUrl={runnerUrl}
           title={`${name} の結果`}

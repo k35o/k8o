@@ -70,14 +70,26 @@ describe('runnerPage', () => {
   describe('正常系', () => {
     it('応答の頭が、origin を奪い、埋め込める所と読み込める所を1つのサイトに限る', () => {
       expect(headers).toStrictEqual({
-        'Content-Security-Policy':
-          "default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline'; img-src https://k8o.example blob:; media-src https://k8o.example; font-src https://k8o.example; base-uri https://k8o.example; form-action 'none'; frame-ancestors https://k8o.example; sandbox allow-scripts allow-forms;",
+        'Content-Security-Policy': [
+          "default-src 'none';",
+          "script-src 'unsafe-inline' data:;",
+          "worker-src 'none';",
+          "style-src 'unsafe-inline';",
+          'img-src https://k8o.example/demos/ blob:;',
+          'media-src https://k8o.example/demos/;',
+          'font-src https://k8o.example/demos/;',
+          'base-uri https://k8o.example;',
+          "form-action 'none';",
+          'frame-ancestors https://k8o.example;',
+          'sandbox allow-scripts allow-forms;',
+        ].join(' '),
         'Connection-Allowlist': '("https://k8o.example")',
         'Cache-Control': 'no-store',
         'X-Content-Type-Options': 'nosniff',
         'X-Robots-Tag': 'noindex',
         'Referrer-Policy': 'no-referrer',
-        'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+        'Permissions-Policy':
+          'camera=(), microphone=(), geolocation=(), picture-in-picture=()',
       });
     });
 
@@ -120,19 +132,40 @@ describe('runnerPage', () => {
       expect(frames).toMatchObject([{ srcdoc: '<p>次の例</p>' }]);
     });
 
-    it('埋め込むサイトと例のあいだの合図を、そのまま渡す', () => {
+    it('埋め込むサイトと例のあいだの合図を渡す', () => {
       const { embedder, sentToEmbedder, frames, receive } = open();
       receive(embedder, SITE, RUN);
       sentToEmbedder.mockClear();
       const demo = frames[0]?.contentWindow;
+      const blocked = { type: 'k8o-demo:blocked', by: 'call', what: 'alert' };
       receive(embedder, SITE, { type: 'k8o-demo:css', css: 'p {}' });
       receive(demo, 'null', { type: 'k8o-demo:height', height: 56 });
+      receive(demo, 'null', blocked);
 
       expect(demo?.postMessage.mock.calls).toStrictEqual([
         [{ type: 'k8o-demo:css', css: 'p {}' }, '*'],
       ]);
       expect(sentToEmbedder.mock.calls).toStrictEqual([
         [{ type: 'k8o-demo:height', height: 56 }, SITE],
+        [blocked, SITE],
+      ]);
+    });
+
+    it('例から届いた値は、字と数だけを、記事が切る長さより1字だけ長く渡す', () => {
+      const { embedder, sentToEmbedder, frames, receive } = open();
+      receive(embedder, SITE, RUN);
+      sentToEmbedder.mockClear();
+      receive(frames[0]?.contentWindow, 'null', {
+        type: 'k8o-demo:error',
+        message: 'あ'.repeat(1000),
+        line: 3,
+        height: new Set([56]),
+        what: { toString: () => '/about' },
+        other: '読まない値',
+      });
+
+      expect(sentToEmbedder.mock.calls).toStrictEqual([
+        [{ type: 'k8o-demo:error', message: 'あ'.repeat(501), line: 3 }, SITE],
       ]);
     });
 

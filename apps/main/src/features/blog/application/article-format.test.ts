@@ -89,8 +89,7 @@ const misplacedDemoFiles = (slug: string): string[] =>
     .filter((url) => !url.startsWith('//'))
     .filter(
       (url) =>
-        !existsSync(join(publicDir, url)) ||
-        (url.startsWith('/demos/') && !url.startsWith(`/demos/${slug}/`)),
+        !existsSync(join(publicDir, url)) || !url.startsWith(`/demos/${slug}/`),
     );
 
 describe('src/content/blog の記事の書式', () => {
@@ -299,7 +298,7 @@ describe('src/content/blog の記事の書式', () => {
     );
 
     it.each(slugs)(
-      '%s の動く例が読むサイトのファイルは public にあり、/demos/ の下なら記事の slug のディレクトリに置く',
+      '%s の動く例が読むサイトのファイルは、public/demos の、記事の slug のディレクトリに置く（ほかは例の CSP が止める）',
       (slug) => {
         expect(misplacedDemoFiles(slug)).toStrictEqual([]);
       },

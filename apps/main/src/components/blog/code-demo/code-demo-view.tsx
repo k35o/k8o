@@ -112,11 +112,12 @@ export const CodeDemoView: FC<Props> = ({
   };
 
   // 書き換える欄は、広げたときに初めて読む。読めるまでと、読めなかったとき（公開し直したあとの古いタブなど）は、
-  // 読むだけの画面のまま。tsx の例は束ねた JS で動いているので、書き換えの対象にしない
+  // 読むだけの画面のまま。tsx の例は束ねた JS で動いているので、書き換えの対象にしない。権限を渡す例も、書き換えた
+  // コードには権限を渡さない（live-demo.tsx）ので、対象にしない
   const loadEditor = async (): Promise<void> => {
     if (editor !== undefined) return;
     const painted = readPaintedCode(codeRef.current);
-    if (painted.has('tsx')) {
+    if (allow !== undefined || painted.has('tsx')) {
       setNotice('この例のコードは書き換えられません。');
       return;
     }
@@ -177,9 +178,7 @@ export const CodeDemoView: FC<Props> = ({
             <div className={styles.detailBar}>
               {editor !== undefined && (
                 <p className={styles.hint}>
-                  {allow === undefined
-                    ? 'コードを書き換えて試せます。'
-                    : 'html と css を書き換えて試せます。'}
+                  コードを書き換えて試せます。
                   <span className={styles.hintDetail}>
                     書き換えは、このページを開いているあいだだけ残ります。
                   </span>
@@ -215,7 +214,6 @@ export const CodeDemoView: FC<Props> = ({
                 </div>
               ) : (
                 <editor.DemoEditor
-                  allow={allow}
                   demoDocument={demoDocument}
                   draft={draft ?? editor.original}
                   name={name}
