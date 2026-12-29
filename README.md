@@ -48,6 +48,13 @@ pnpm -F @repo/database db:status   # 稼働状況の確認
 - `apps/demo-runner` - 記事の動く例で、読者が書き換えた js を動かすページ（k8o-demo.vercel.app。`packages/demo-sandbox` の定義を配るだけ）
 - `packages/database` - k8o の DB（Drizzle ORM + Turso (libSQL)）
 - `packages/baseline`・`packages/safe-fetch`・`packages/og`・`packages/date`・`packages/feed` - main と api で共有する処理。関心ごとにパッケージを分ける
+- `packages/mdx-preset` - 記事の MDX に通す remark・rehype プラグインの preset（数式とコードハイライト）
+- `packages/code-highlight` - コードブロックにハイライトと注釈を付ける rehype プラグイン（Shiki のラッパー）
+- `packages/code-editor` - 色を付けたコードを重ねて見せる、コードの入力欄
+- `packages/talk-deck` - PDF から作るトークのデッキの形。作る側（`tools/media`）と読む側（`apps/main`）で共有する
+- `packages/oxlint-plugin` - このリポジトリ固有の oxlint のカスタムルール
+- `packages/typescript-config` - 共通の tsconfig
+- `tools/media` - 画像を AVIF にし、トークの PDF をデッキにして上げる、手で流す道具
 - `@k8ordo/ui` - UIコンポーネント ([npm](https://www.npmjs.com/package/@k8ordo/ui))
 
 **apps/main の配置方針**:
