@@ -7,6 +7,17 @@
   "buildCommand": "pnpm run build",
   "outputDirectory": "dist",
   "regions": ["hnd1"],
+  "routes": [
+    {
+      "src": "^(?!/[a-z0-9/-]*$).*$",
+      "status": 404
+    },
+    {
+      "src": "^/public/.*$",
+      "has": [{ "type": "header", "key": "authorization" }],
+      "status": 400
+    }
+  ],
   "crons": [
     {
       "path": "/cron/sync-articles",

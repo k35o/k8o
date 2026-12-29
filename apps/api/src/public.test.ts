@@ -23,7 +23,10 @@ import {
   findArticleSummaries,
   findRecentArticles,
 } from './features/reading-list/infrastructure/reading-list-repository.ts';
-import { insertReports } from './features/reports/infrastructure/report-repository.ts';
+import {
+  countReportsSince,
+  insertReports,
+} from './features/reports/infrastructure/report-repository.ts';
 import app from './index.ts';
 
 vi.mock('./features/blog/infrastructure/view-repository.ts', () => ({
@@ -64,6 +67,7 @@ vi.mock('./features/reading-list/infrastructure/digest-repository.ts', () => ({
   findLatestDigestBetween: vi.fn(),
 }));
 vi.mock('./features/reports/infrastructure/report-repository.ts', () => ({
+  countReportsSince: vi.fn(),
   insertReports: vi.fn(),
   findReports: vi.fn(),
   findReportTypeCounts: vi.fn(),
@@ -191,6 +195,7 @@ describe('公開 API', () => {
     vi.mocked(incrementBlogViewDaily).mockResolvedValue();
     vi.mocked(insertBlogFeedback).mockResolvedValue();
     vi.mocked(insertInquiry).mockResolvedValue();
+    vi.mocked(countReportsSince).mockResolvedValue(0);
     vi.mocked(insertReports).mockResolvedValue();
     vi.mocked(findActiveDataset).mockResolvedValue(ACTIVE_DATASET);
     vi.mocked(findRecentFeatureChanges).mockResolvedValue([FEATURE_CHANGE]);
@@ -1279,7 +1284,16 @@ describe('公開 API', () => {
         ]);
 
         expect(res.status).toBe(204);
-        expect(insertReports).toHaveBeenCalledWith([]);
+        expect(insertReports).not.toHaveBeenCalled();
+      });
+
+      it('1 日の上限まで保存していたら、送り直されないように 204 を返して捨てる', async () => {
+        vi.mocked(countReportsSince).mockResolvedValue(1000);
+
+        const res = await sendReports([CSP_REPORT]);
+
+        expect(res.status).toBe(204);
+        expect(insertReports).not.toHaveBeenCalled();
       });
 
       it.each([
