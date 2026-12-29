@@ -22,14 +22,17 @@
   --code-editor-gutter: var(--code-annotate-gutter, 0px);
 }
 
-/* 「実行」とコピーのボタンは、タブの帯の上に重ねる */
+/* 「実行」とコピーのボタンは、タブの帯の上に重ねる。
+   下のコードに少しでも重なると、欄の幅がボタンのぶん狭くなるので、高さと同じだけ上げる */
 .tools {
   position: relative;
   z-index: var(--z-index-raised);
   display: flex;
   float: inline-end;
+  align-items: center;
   gap: calc(var(--spacing) * 2);
-  margin-block-start: calc(var(--spacing) * -8.5);
+  block-size: calc(var(--spacing) * 8);
+  margin-block-start: calc(var(--spacing) * -8);
   margin-inline-end: calc(var(--spacing) * 2);
 }
 
