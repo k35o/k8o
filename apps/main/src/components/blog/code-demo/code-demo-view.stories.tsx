@@ -130,6 +130,18 @@ const runScript = async (
   await user.click(detail.getByRole('button', { name: /^実行/u }));
 };
 
+// toBeVisible は、ほかの要素の下に隠れていても通る
+const expectOnTop = async (button: HTMLElement): Promise<void> => {
+  await waitFor(async () => {
+    const { left, top, width, height } = button.getBoundingClientRect();
+    await expect(
+      document
+        .elementFromPoint(left + width / 2, top + height / 2)
+        ?.closest('button'),
+    ).toBe(button);
+  });
+};
+
 const closeDetail = async (
   canvas: Canvas,
   detail: Canvas,
@@ -720,21 +732,32 @@ export const KeepsCopyButtonAboveTabs = meta.story({
       await canvas.findByRole('dialog', { name: '動く例を広げて試す' }),
     );
     const copy = detail.getByRole('button', { name: 'コードをコピー' });
-    // toBeVisible は、ほかの要素の下に隠れていても通る
-    const expectOnTop = async (): Promise<void> => {
-      await waitFor(async () => {
-        const { left, top, width, height } = copy.getBoundingClientRect();
-        await expect(
-          document
-            .elementFromPoint(left + width / 2, top + height / 2)
-            ?.closest('button'),
-        ).toBe(copy);
-      });
+
+    await expectOnTop(copy);
+    detail.getByText('// 39').scrollIntoView({ block: 'nearest' });
+    await expectOnTop(copy);
+  },
+});
+
+export const AlignsEditorButtonsWithTabs = meta.story({
+  parameters: { vrt: { skip: true } },
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openDetail(canvas, userEvent);
+    const middleOf = (element: HTMLElement): number => {
+      const { top, bottom } = element.getBoundingClientRect();
+      return (top + bottom) / 2;
     };
 
-    await expectOnTop();
-    detail.getByText('// 39').scrollIntoView({ block: 'nearest' });
-    await expectOnTop();
+    for (const tab of detail.getAllByRole('tab')) {
+      await userEvent.click(tab);
+      const panel = within(detail.getByRole('tabpanel'));
+      for (const button of panel.getAllByRole('button')) {
+        await expectOnTop(button);
+        await expect(Math.abs(middleOf(button) - middleOf(tab))).toBeLessThan(
+          1,
+        );
+      }
+    }
   },
 });
 
