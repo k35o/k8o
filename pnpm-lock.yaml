@@ -256,8 +256,8 @@ catalogs:
       specifier: 0.45.4
       version: 0.45.4
     hono:
-      specifier: 5.0.4
-      version: 5.0.4
+      specifier: 5.0.5
+      version: 5.0.5
     oxc-transform-react:
       specifier: 0.156.0
       version: 0.156.0
@@ -361,14 +361,14 @@ importers:
         version: link:../../packages/safe-fetch
       hono:
         specifier: 'catalog:'
-        version: 5.0.4
+        version: 5.0.5
       linkedom:
         specifier: 0.18.15
         version: 0.18.15
     devDependencies:
       '@hono/node-server':
         specifier: 2.1.13
-        version: 2.1.13(hono@5.0.4)
+        version: 2.1.13(hono@5.0.5)
       '@modelcontextprotocol/client':
         specifier: 2.6.0
         version: 2.6.0
@@ -450,7 +450,7 @@ importers:
         version: 0.11.0
       hono:
         specifier: 'catalog:'
-        version: 5.0.4
+        version: 5.0.5
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -4258,8 +4258,8 @@ packages:
     resolution: {integrity: sha512-Ox1pJVrDCyGHMG9CFg1tmrRUMRPRsAWYc/PinY0XzJU4K7y7vjNoLKIQ7BR5UJMCxNN8EM1MNDmHWA/B3aZUuw==}
     engines: {node: '>=6'}
 
-  hono@5.0.4:
-    resolution: {integrity: sha512-W/f29eDpgufXaNC7fciTRv5kWzK8clsJ5a6iK2qqqFA/z+t+Px7XkzV57TTwwOPLZEi2eCzYBEePyJ/vHQQ4nQ==}
+  hono@5.0.5:
+    resolution: {integrity: sha512-mvf36xYOsOlniL5LK7y1wyFKoF3YjoMDn82/IXNgTsYy9XXkpgr3/sfasrgo+ezNMwFjdS9uTOIjiHvtSztumw==}
     engines: {node: '>=22.12.0'}
 
   html-escaper@3.0.3:
@@ -5676,9 +5676,9 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@hono/node-server@2.1.13(hono@5.0.4)':
+  '@hono/node-server@2.1.13(hono@5.0.5)':
     dependencies:
-      hono: 5.0.4
+      hono: 5.0.5
 
   '@img/colour@1.1.0': {}
 
@@ -7964,7 +7964,7 @@ snapshots:
 
   hex-rgb@4.3.0: {}
 
-  hono@5.0.4: {}
+  hono@5.0.5: {}
 
   html-escaper@3.0.3: {}
 
