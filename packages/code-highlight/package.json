@@ -33,13 +33,13 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
-    "@shikijs/rehype": "4.7.0",
-    "shiki": "4.7.0"
+    "@shikijs/rehype": "4.8.0",
+    "shiki": "4.8.0"
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
-    "@shikijs/themes": "4.7.0",
-    "@shikijs/types": "4.7.0",
+    "@shikijs/themes": "4.8.0",
+    "@shikijs/types": "4.8.0",
     "@types/hast": "3.0.5",
     "linkedom": "0.18.15",
     "unified": "11.0.5",
