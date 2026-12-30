@@ -2,9 +2,7 @@ type FeedItem = {
   title: string;
   description: string;
   url: string;
-  // URL 変更に強い安定した一意 ID。未指定なら url にフォールバックする
-  guid?: string;
-  date: string | Date;
+  date: string;
   categories: readonly string[];
 };
 
@@ -33,12 +31,12 @@ const buildItem = (item: FeedItem): string =>
   [
     '<item>',
     `<title>${escapeXml(item.title)}</title>`,
-    // 空の description は要素ごと省く（旧rssライブラリと同じ出力）
+    // 空の description は要素ごと省く
     ...(item.description === ''
       ? []
       : [`<description>${escapeXml(item.description)}</description>`]),
     `<link>${escapeXml(item.url)}</link>`,
-    `<guid isPermaLink="false">${escapeXml(item.guid ?? item.url)}</guid>`,
+    `<guid isPermaLink="false">${escapeXml(item.url)}</guid>`,
     ...item.categories.map(
       (category) => `<category>${escapeXml(category)}</category>`,
     ),
@@ -82,7 +80,6 @@ if (import.meta.vitest) {
               title: '記事タイトル',
               description: '記事の説明',
               url: 'https://k8o.me/blog/a',
-              guid: 'https://k8o.me/blog/a',
               date: '2026-01-02T03:04:05.000Z',
               categories: ['CSS', 'HTML'],
             },
@@ -109,28 +106,6 @@ if (import.meta.vitest) {
             '</item>' +
             '</channel>' +
             '</rss>',
-        );
-      });
-
-      it('guid 未指定の item は url を guid にする', () => {
-        const xml = buildRssFeed({
-          ...baseOptions,
-          items: [
-            {
-              title: 't',
-              description: 'd',
-              url: 'https://k8o.me/blog/a',
-              date: new Date('2026-01-02T03:04:05.000Z'),
-              categories: [],
-            },
-          ],
-        });
-
-        expect(xml).toContain(
-          '<guid isPermaLink="false">https://k8o.me/blog/a</guid>',
-        );
-        expect(xml).toContain(
-          '<pubDate>Fri, 02 Jan 2026 03:04:05 GMT</pubDate>',
         );
       });
 
