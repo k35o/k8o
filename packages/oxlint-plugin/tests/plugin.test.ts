@@ -71,34 +71,34 @@ const CONDITIONAL_CLASS = 'k8o(no-conditional-module-class)';
 
 describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
   describe('正常系', () => {
-    test('許可された層には診断が出ない', () => {
-      const cleanFiles = [
-        'apps/api/src/features/demo/infrastructure/demo-repository.ts',
-        'apps/api/src/features/demo/application/demo.ts',
-      ];
-      for (const file of cleanFiles) {
-        expect(
-          diagnostics.filter((diagnostic) => diagnostic.filename === file),
-        ).toStrictEqual([]);
-      }
-    });
-
     test('診断は想定した違反だけに限られる', () => {
       const found = diagnostics
         .map((diagnostic) => `${diagnostic.filename} ${diagnostic.code}`)
         .toSorted();
       expect(found).toStrictEqual(
+        // 許可された層（features/demo の infrastructure/demo-repository.ts と application/demo.ts）は載らない
         [
+          // features の外からの import
           `apps/api/src/entry.ts ${BOUNDARY}`,
+          // main からは、infrastructure でも import できない
           `apps/main/src/features/demo/infrastructure/blogs.ts ${BOUNDARY}`,
+          // interface からは、型だけの import もできない
           `apps/api/src/features/demo/interface/bad-import.ts ${BOUNDARY}`,
+          // features の外からの application の import（型だけ）
           `apps/api/src/feature-import.ts ${LAYER}`,
+          // interface から infrastructure への re-export
           `apps/api/src/features/demo/interface/routes.ts ${LAYER}`,
+          // 別の feature の infrastructure の動的 import
           `apps/api/src/features/other/application/other.ts ${LAYER}`,
+          // width か height の無い img。spread.tsx は、spread に width と height があるかを決められないので載らない
           `apps/main/src/components/demo/missing-size.tsx ${IMG}`,
+          // いちばん外の describe の直下にある、群でない describe
           `apps/api/src/features/demo/application/groups.test.ts ${DESCRIBE}`,
+          // application での DB の書き込み
           `apps/api/src/features/demo/application/write-demo.ts ${WRITE}`,
+          // Content-Type の無い Response。typed/route.ts は、無いのがエラーの応答だけで、書き出されないので載らない
           `apps/main/src/routes/untyped/route.ts ${ROUTE}`,
+          // CSS Modules のクラスを条件で付け外しする className が、三項と cn の && の 2 つある
           `apps/main/src/components/demo/conditional-class.tsx ${CONDITIONAL_CLASS}`,
           `apps/main/src/components/demo/conditional-class.tsx ${CONDITIONAL_CLASS}`,
         ].toSorted(),
@@ -107,10 +107,6 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
   });
 
   describe('異常系', () => {
-    test('features の外からの import を検出する', () => {
-      expect(diagnosticsFor('apps/api/src/entry.ts', BOUNDARY)).toHaveLength(1);
-    });
-
     test('main の infrastructure からの k8o の DB の import を検出する', () => {
       const found = diagnosticsFor(
         'apps/main/src/features/demo/infrastructure/blogs.ts',
@@ -118,15 +114,6 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
       );
       expect(found).toHaveLength(1);
       expect(found[0]?.message).toContain('@repo/api/build-data');
-    });
-
-    test('interface からの型だけの import も検出する', () => {
-      expect(
-        diagnosticsFor(
-          'apps/api/src/features/demo/interface/bad-import.ts',
-          BOUNDARY,
-        ),
-      ).toHaveLength(1);
     });
 
     test('features の外からの application の import を、型だけでも検出する', () => {
@@ -151,59 +138,6 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
       );
       expect(found).toHaveLength(1);
       expect(found[0]?.message).toContain('別の feature の infrastructure');
-    });
-
-    test('いちばん外の describe の直下にある、群でない describe を検出する', () => {
-      expect(
-        diagnosticsFor(
-          'apps/api/src/features/demo/application/groups.test.ts',
-          DESCRIBE,
-        ),
-      ).toHaveLength(1);
-    });
-
-    test('application での DB の書き込みを検出する', () => {
-      expect(
-        diagnosticsFor(
-          'apps/api/src/features/demo/application/write-demo.ts',
-          WRITE,
-        ),
-      ).toHaveLength(1);
-    });
-
-    test('Content-Type の無い route.ts の Response を検出する', () => {
-      expect(
-        diagnosticsFor('apps/main/src/routes/untyped/route.ts', ROUTE),
-      ).toHaveLength(1);
-    });
-
-    test('CSS Modules のクラスを条件で付け外しする className を検出する', () => {
-      expect(
-        diagnosticsFor(
-          'apps/main/src/components/demo/conditional-class.tsx',
-          CONDITIONAL_CLASS,
-        ),
-      ).toHaveLength(2);
-    });
-
-    test('width か height の無い img を検出する', () => {
-      expect(
-        diagnosticsFor('apps/main/src/components/demo/missing-size.tsx', IMG),
-      ).toHaveLength(1);
-    });
-  });
-
-  describe('エッジケース', () => {
-    test('エラーの応答は書き出されないので、Content-Type が無くても検出しない', () => {
-      expect(
-        diagnosticsFor('apps/main/src/routes/typed/route.ts', ROUTE),
-      ).toStrictEqual([]);
-    });
-
-    test('spread で属性を渡す img は、width と height を書いたかを決められないので検出しない', () => {
-      expect(
-        diagnosticsFor('apps/main/src/components/demo/spread.tsx', IMG),
-      ).toStrictEqual([]);
     });
   });
 });

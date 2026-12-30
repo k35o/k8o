@@ -14,7 +14,7 @@ describe('judgeDatabaseImport', () => {
           ),
           '@repo/database',
         ),
-      ).toBe('allowed');
+      ).toBeNull();
       expect(
         judgeDatabaseImport(
           file(
@@ -22,7 +22,7 @@ describe('judgeDatabaseImport', () => {
           ),
           '@repo/database/schema',
         ),
-      ).toBe('allowed');
+      ).toBeNull();
     });
 
     test('features/*/application からも import できる', () => {
@@ -31,7 +31,7 @@ describe('judgeDatabaseImport', () => {
           file('apps/api/src/features/blog/application/blogs.ts'),
           '@repo/database',
         ),
-      ).toBe('allowed');
+      ).toBeNull();
     });
 
     test('DB パッケージ以外の specifier は対象外', () => {
@@ -120,7 +120,7 @@ describe('judgeDatabaseImport', () => {
           ),
           '@repo/database',
         ),
-      ).toBe('allowed');
+      ).toBeNull();
     });
 
     test('Windows 形式のパス区切りでも判定できる', () => {
