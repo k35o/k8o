@@ -73,6 +73,8 @@ export default defineConfig({
           name: { label: 'features test', color: 'magenta' },
           // vitest は CSS の import を、?raw で読むものまで空の文字にする。動く例の文書に入れる tokens.css は中身ごと確かめる
           css: { include: [/@k8ordo\/ui\/dist\/styles\/tokens\.css\?raw$/u] },
+          // @k8ordo/framework の href() は import.meta.env を読むので、Node に読ませず Vite で変換する
+          server: { deps: { inline: [/@k8ordo\//u] } },
           include: ['src/features/**/*.test.ts'],
         },
       },

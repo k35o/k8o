@@ -4,19 +4,18 @@ import { toLiveDemoEvent } from './live-demo-event.ts';
 import type { LiveDemoEvent } from './live-demo-event.ts';
 import { MESSAGE } from './messages.ts';
 
-const run = { scriptLine: 10 };
 const error = (
   message: string,
   line: number | undefined,
 ): LiveDemoEvent | undefined =>
-  toLiveDemoEvent({ type: MESSAGE.error, message, line }, run);
+  toLiveDemoEvent({ type: MESSAGE.error, message, line });
 const blocked = (by: string, what: string): LiveDemoEvent | undefined =>
-  toLiveDemoEvent({ type: MESSAGE.blocked, by, what }, run);
+  toLiveDemoEvent({ type: MESSAGE.blocked, by, what });
 
 describe('toLiveDemoEvent', () => {
   describe('正常系', () => {
-    it('エラーの行を、文書の行から js の中の行に直す', () => {
-      expect(error('だめ', 12)).toStrictEqual({
+    it('エラーを、js の中の行と知らせる', () => {
+      expect(error('だめ', 2)).toStrictEqual({
         type: 'error',
         message: 'だめ',
         line: 2,
@@ -41,14 +40,14 @@ describe('toLiveDemoEvent', () => {
   describe('異常系', () => {
     it('読めない js は、js の中の行のまま知らせる', () => {
       expect(
-        toLiveDemoEvent({ type: 'unreadable', message: 'だめ', line: 2 }, run),
+        toLiveDemoEvent({ type: 'unreadable', message: 'だめ', line: 2 }),
       ).toStrictEqual({ type: 'unreadable', message: 'だめ', line: 2 });
     });
 
     it.each(['unreachable', 'stuck'] as const)(
       '動かせなかったとき（%s）は、固まったプロセスが消える10秒より長く待つように知らせる',
       (reason) => {
-        expect(toLiveDemoEvent({ type: 'failed', reason }, run)).toStrictEqual({
+        expect(toLiveDemoEvent({ type: 'failed', reason })).toStrictEqual({
           type: 'failed',
           reason,
           retryAfterMs: 11_000,
@@ -56,7 +55,7 @@ describe('toLiveDemoEvent', () => {
       },
     );
 
-    it.each([undefined, 3, 10])(
+    it.each([undefined, 0])(
       'js の行ではないエラー（%s）には、行を付けない',
       (line) => {
         expect(error('だめ', line)).toStrictEqual({
@@ -76,15 +75,15 @@ describe('toLiveDemoEvent', () => {
       expect(
         error(
           `${text}  location: "JS frame :: data:text/javascript,a%20 :: a :: line 1"  data: no]`,
-          11,
+          1,
         ),
       ).toStrictEqual({ type: 'error', message: `${text}]`, line: 1 });
     });
 
     it('準備・高さ・エラーとしても届く WebAssembly の違反・ResizeObserver の繰り越しは、知らせにしない', () => {
       expect([
-        toLiveDemoEvent({ type: MESSAGE.ready }, run),
-        toLiveDemoEvent({ type: MESSAGE.height, height: 56 }, run),
+        toLiveDemoEvent({ type: MESSAGE.ready }),
+        toLiveDemoEvent({ type: MESSAGE.height, height: 56 }),
         blocked('script-src', 'wasm-eval'),
         error(
           'ResizeObserver loop completed with undelivered notifications.',

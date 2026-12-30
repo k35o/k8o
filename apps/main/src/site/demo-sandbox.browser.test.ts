@@ -1,5 +1,8 @@
 import { scriptHash } from '@k8ordo/framework/vite';
-import { buildDemoDocument, demoScripts } from '@repo/demo-sandbox/document';
+import {
+  buildDemoDocument,
+  DOCUMENT_SCRIPTS,
+} from '@repo/demo-sandbox/document';
 import { prepareRun } from '@repo/demo-sandbox/run';
 import type { Run } from '@repo/demo-sandbox/run';
 import { runnerPage } from '@repo/demo-sandbox/runner-page';
@@ -18,6 +21,7 @@ import {
 import { DEMO_RUNNER_URL } from '@/shared/demo/demo-runner-url';
 import { SITE_URL } from '@/shared/site/site-url';
 
+import { DEMO_ASSETS_HEADERS } from './demo-assets';
 import { pagePolicy, securityHeaders } from './security-headers';
 
 let browser: Browser;
@@ -33,20 +37,31 @@ afterAll(async () => {
 const escapeAttribute = (text: string): string =>
   text.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
 
-const toDocument = (source: { html: string; js: string }): string =>
-  buildDemoDocument({ name: 'demo', styles: [], css: '', ...source });
+const SCRIPT_PATH = '/blog/a/demos/demo/script.js';
 
-// 本番の CSP を付けた記事のページと、実行ページを、本番の名前のまま返して開く。requested は、そのほかへの要求の URL
+const toDocument = (html: string): string =>
+  buildDemoDocument({
+    name: 'demo',
+    styles: [],
+    html,
+    css: '',
+    scriptPath: SCRIPT_PATH,
+  });
+
+// 本番の CSP を付けた記事のページと、例の js と、実行ページを、本番の名前のまま返して開く。requested は、そのほかへの要求の URL
 const openArticle = async ({
   body,
   scripts,
+  js = '',
 }: {
   body: string;
   scripts: readonly string[];
+  js?: string;
 }): Promise<{ page: Page; frame: FrameLocator; requested: string[] }> => {
   const hashes = await Promise.all(scripts.map(scriptHash));
+  // framework() は、渡した値の前に 'self' を足してページに書く
   const policy = Object.entries(pagePolicy('production', hashes))
-    .map(([name, sources]) => `${name} ${sources.join(' ')}`)
+    .map(([name, sources]) => `${name} 'self' ${sources.join(' ')}`)
     .join('; ');
   const runner = runnerPage(SITE_URL);
   const responses = new Map([
@@ -59,6 +74,14 @@ const openArticle = async ({
           'Reporting-Endpoints': '',
         },
         body: `<!doctype html><meta http-equiv="Content-Security-Policy" content="${escapeAttribute(policy)}">${body}`,
+      },
+    ],
+    [
+      new URL(SCRIPT_PATH, SITE_URL).href,
+      {
+        contentType: 'text/javascript; charset=utf-8',
+        headers: DEMO_ASSETS_HEADERS,
+        body: js,
       },
     ],
     [DEMO_RUNNER_URL, { headers: { ...runner.headers }, body: runner.html }],
@@ -86,13 +109,14 @@ const openArticle = async ({
 
 const openDemo = async (
   source: { html: string; js: string },
-  document: Run['document'] = toDocument(source),
+  document: Run['document'] = toDocument(source.html),
 ): Promise<{ demo: FrameLocator; requested: string[] }> => {
   const srcdoc = await document;
   if (typeof srcdoc !== 'string') throw new TypeError('動かす文書が無い');
   const { frame, requested } = await openArticle({
-    body: `<iframe sandbox="allow-scripts allow-forms" srcdoc="${escapeAttribute(srcdoc)}"></iframe>`,
-    scripts: demoScripts(source.js),
+    body: `<iframe sandbox="allow-scripts allow-forms" srcdoc="${escapeAttribute(srcdoc.replaceAll('https://k8o-demo-origin.invalid', new URL(SITE_URL).origin))}"></iframe>`,
+    scripts: DOCUMENT_SCRIPTS,
+    js: source.js,
   });
   return { demo: frame, requested };
 };
@@ -110,7 +134,10 @@ const openRunner = async (
     vi.unstubAllGlobals();
   });
   const original = { html: '', css: '', js: '' };
-  const { document } = prepareRun(toDocument(original), { ...original, js });
+  const { document } = prepareRun(
+    { document: toDocument(original.html), js: original.js },
+    { ...original, js },
+  );
   const run = { type: 'k8o-runner:run', document: await document };
   const script = `const frame = document.querySelector('iframe');
 addEventListener('message', ({ source, data }) => {
@@ -239,17 +266,16 @@ describe('記事の CSP の下で動く例', () => {
       },
     );
 
-    it('html の欄に書いた script は、記事に書いた js と同じ字でも動かず、外へ要求も出ない', async () => {
+    it('html の欄に書いた script は、記事の js のファイルを読むものでも動かず、外へ要求も出ない', async () => {
       const original = {
         html: '',
         js: 'document.body.dataset.ran = Number(document.body.dataset.ran ?? 0) + 1;',
       };
-      const html = `<img src="https://evil.example/a.png"><script type="module">\n${original.js}\n</script>`;
-      const { document } = prepareRun(toDocument(original), {
-        ...original,
-        html,
-        css: '',
-      });
+      const html = `<img src="https://evil.example/a.png"><script type="module" src="${new URL(SCRIPT_PATH, SITE_URL).href}"></script>`;
+      const { document } = prepareRun(
+        { document: toDocument(original.html), js: original.js },
+        { ...original, html, css: '' },
+      );
       const { demo, requested } = await openDemo(original, document);
 
       await expect

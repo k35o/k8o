@@ -1,4 +1,4 @@
-import { notFound } from '@k8ordo/framework';
+import { href, notFound } from '@k8ordo/framework';
 
 import {
   getBlogs as _getBlogs,
@@ -106,26 +106,44 @@ const demoScriptOf = async (slug: string, demo: BlogDemo): Promise<string> => {
   return getBundledDemoScript(slug, demo.name);
 };
 
-// 記事の動く例の文書。下書きの記事と、記事に無い名前の例は null
+// 下書きの記事と、記事に無い名前の例は null
+const findBlogDemo = async (
+  slug: string,
+  name: string,
+): Promise<BlogDemo | null> => {
+  if ((await findBlogContent(slug)) === null) {
+    return null;
+  }
+  return (await getBlogDemos(slug)).find((demo) => demo.name === name) ?? null;
+};
+
+// 記事の動く例の文書。例の js は、文書が findBlogDemoScript の URL から読む
 export const findBlogDemoDocument = async (
   slug: string,
   name: string,
 ): Promise<string | null> => {
-  if ((await findBlogContent(slug)) === null) {
+  const demo = await findBlogDemo(slug, name);
+  if (demo === null) {
     return null;
   }
-  const demo = (await getBlogDemos(slug)).find(
-    (candidate) => candidate.name === name,
-  );
-  if (demo === undefined) {
-    return null;
-  }
+  const hasScript = demo.js !== '' || demo.tsx !== '';
   return buildDemoDocument({
     name: demo.name,
     html: demo.html,
     css: demo.css,
-    js: await demoScriptOf(slug, demo),
+    scriptPath: hasScript
+      ? href('/blog/:slug/demos/:demo/script.js', { slug, demo: name })
+      : undefined,
   });
+};
+
+// 記事の動く例の js。js の無い例は空
+export const findBlogDemoScript = async (
+  slug: string,
+  name: string,
+): Promise<string | null> => {
+  const demo = await findBlogDemo(slug, name);
+  return demo === null ? null : demoScriptOf(slug, demo);
 };
 
 export const getBlogsByTags = async (slug: string): Promise<RelatedBlog[]> =>

@@ -17,12 +17,16 @@ const fetchDirectives = (site: string, scripts: string): string[] => [
 const toPolicy = (directives: readonly string[]): string =>
   directives.map((directive) => `${directive};`).join(' ');
 
-// 文書は応答の頭を通らずに srcdoc に入るので、制限は文書が <meta> で自分に持つ
-export const DOCUMENT_POLICY = toPolicy([
-  ...fetchDirectives(ORIGIN_PLACEHOLDER, "'unsafe-inline'"),
-  "base-uri 'none'",
-  "form-action 'none'",
-]);
+// 文書は応答の頭を通らずに srcdoc に入るので、制限は文書が <meta> で自分に持つ。scripts は、文書が読む script の URL
+export const documentPolicy = (scripts: readonly string[]): string =>
+  toPolicy([
+    ...fetchDirectives(
+      ORIGIN_PLACEHOLDER,
+      ["'unsafe-inline'", ...scripts].join(' '),
+    ),
+    "base-uri 'none'",
+    "form-action 'none'",
+  ]);
 
 // 実行ページの応答の頭。最後の sandbox が、実行ページと中の例から origin を奪う。data: の script は、書き換えた js を
 // 読ませるため。動かす文書の <meta> は、run.ts が nonce を付けた script しか許さない

@@ -18,7 +18,7 @@ const demoDocument = buildDemoDocument({
     '<textarea aria-label="文字の欄">文字</textarea>',
   ].join('\n'),
   css: '',
-  js: '',
+  scriptPath: undefined,
 });
 
 const BOX = [

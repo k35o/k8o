@@ -52,7 +52,7 @@ const importEditor = async (): Promise<FC<DemoEditorProps>> => {
   return DemoEditor;
 };
 
-const fetchDocument = async (src: string): Promise<string> => {
+const fetchText = async (src: string): Promise<string> => {
   const response = await fetch(src);
   if (!response.ok) {
     throw new Error(`${src} を読めなかった: ${response.status}`);
@@ -80,7 +80,7 @@ export const CodeDemoView: FC<Props> = ({
   const loadDocument = async (): Promise<string> => {
     const request =
       loading.current ??
-      fetchDocument(src).finally(() => {
+      fetchText(src).finally(() => {
         loading.current = undefined;
       });
     loading.current = request;
@@ -126,7 +126,9 @@ export const CodeDemoView: FC<Props> = ({
         importEditor(),
         demoDocument ?? loadDocument(),
       ]);
-      setEditor({ DemoEditor, painted, original: readDemoSource(text) });
+      const { scriptUrl, ...source } = readDemoSource(text);
+      const js = scriptUrl === undefined ? '' : await fetchText(scriptUrl);
+      setEditor({ DemoEditor, painted, original: { ...source, js } });
     } catch {
       setNotice('ページを読み直すと、コードを書き換えて試せます。');
     }

@@ -64,9 +64,10 @@ export const DemoEditor: FC<DemoEditorProps> = ({
 }) => {
   const [{ scheme }] = useColorScheme();
   const [{ isResting }, updateRunner] = useAppState(runnerState);
+  const demo = { document: demoDocument, js: original.js };
   // 書き換えた js は、押すまで動かさない。広げ直したときも、記事の js から始める
   const [run, setRun] = useState(() =>
-    prepareRun(demoDocument, { ...draft, js: original.js }),
+    prepareRun(demo, { ...draft, js: original.js }),
   );
   // 画面に出す文ごとに、止めたものの行き先を持つ。エラーでは空
   const [problems, setProblems] = useState<ReadonlyMap<string, string>>(
@@ -86,7 +87,7 @@ export const DemoEditor: FC<DemoEditorProps> = ({
   const start = (source: DemoSource): void => {
     setProblems(new Map());
     setCssUrls(findUrls(source.css));
-    setRun(prepareRun(demoDocument, source));
+    setRun(prepareRun(demo, source));
   };
 
   const execute = (): void => {

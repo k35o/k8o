@@ -47,8 +47,8 @@ const entryPlugin = (tsx: string, slugAndName: string): Plugin => ({
 const isOutput = (value: unknown): value is Rolldown.RolldownOutput =>
   typeof value === 'object' && value !== null && 'output' in value;
 
-// tsx を、本番版の React ごと 1 本の ESM に束ねて minify する。例の iframe は origin を持たず、
-// サイトの共有のファイルを module で読めないので、React も中に入れる
+// tsx を、本番版の React ごと 1 本の ESM に束ねて minify する。例の文書の CSP は
+// 例の js のほかのファイルを読ませないので、React も中に入れる
 export const bundleDemoScript = async (
   demo: Pick<TsxDemo, 'tsx'> & { label: string },
   { root, target }: BundleOptions,
@@ -85,8 +85,7 @@ export const bundleDemoScript = async (
 
 export type DemoBundler = (demo: TsxDemo) => Promise<string>;
 
-// 束ねた結果は tsx の中身ごとに覚える。ビルドは例の文書の CSP のハッシュと route.ts が読む JS に同じ
-// 結果を使い、dev は記事を保存したときに変わった例だけを束ね直す
+// 束ねた結果は tsx の中身ごとに覚え、dev は記事を保存したときに変わった例だけを束ね直す
 export const demoBundler = (options: BundleOptions): DemoBundler => {
   const bundles = new Map<string, Promise<string>>();
   return (demo) => {
@@ -105,7 +104,7 @@ export const demoBundler = (options: BundleOptions): DemoBundler => {
 
 const VIRTUAL_ID = 'virtual:blog-demo-scripts';
 const RESOLVED_VIRTUAL_ID = `\0${VIRTUAL_ID}`;
-export const ARTICLE_FILE = /\/content\/blog\/[^/]+\/article\.mdx$/u;
+const ARTICLE_FILE = /\/content\/blog\/[^/]+\/article\.mdx$/u;
 
 // 記事の tsx の例を束ねた JS を、route.ts が読む virtual:blog-demo-scripts にする
 export const blogDemoScripts = (

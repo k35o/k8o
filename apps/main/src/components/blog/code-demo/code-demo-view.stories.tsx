@@ -25,12 +25,23 @@ const demo = {
   js: "document.querySelector('.message').textContent = 'JS が書き換えた';",
 };
 
-// Storybook には例の route が無いので、同じ文書を data: の URL から fetch する
+// Storybook には例の route が無いので、例の js も文書も data: の URL から読む
+const SCRIPT_URL = 'https://k8o-demo-origin.invalid/script.js';
+const toDocument = ({ js, ...source }: typeof demo): string =>
+  buildDemoDocument({
+    ...source,
+    scriptPath: js === '' ? undefined : new URL(SCRIPT_URL).pathname,
+  })
+    .replace(`'unsafe-inline' ${SCRIPT_URL}`, "'unsafe-inline' data:")
+    .replace(
+      SCRIPT_URL,
+      `data:text/javascript;charset=utf-8,${encodeURIComponent(js)}`,
+    );
 const toSrc = (source: typeof demo): string =>
-  `data:text/plain;charset=utf-8,${encodeURIComponent(buildDemoDocument(source))}`;
+  `data:text/plain;charset=utf-8,${encodeURIComponent(toDocument(source))}`;
 // 記事は、読んだ文書の CSP の origin の置き場を自分の origin にして描く
 const toSrcdoc = (source: typeof demo): string =>
-  buildDemoDocument(source).replaceAll(
+  toDocument(source).replaceAll(
     'https://k8o-demo-origin.invalid',
     window.location.origin,
   );
@@ -153,18 +164,25 @@ const closeDetail = async (
   });
 };
 
-// 書き換える画面の文書は、実行のたびに変わる nonce を持つので、外して比べる
-const withoutNonce = (srcdoc: string | null): string | undefined =>
-  srcdoc
-    ?.replace(/'nonce-[^']*'/u, "'unsafe-inline'")
+const SCRIPT_TAG = /<script type="module" src="[^"]*"><\/script>/u;
+
+// 書き換える画面の文書は、実行のたびに変わる nonce を持ち、js を読む script の場所も違うので、そろえて比べる
+const comparable = (srcdoc: string | null): string => {
+  const text = (srcdoc ?? '')
+    .replace(/script-src [^;]*/u, '')
     .replaceAll(/ nonce="[^"]*"/gu, '');
+  const [script = ''] = SCRIPT_TAG.exec(text) ?? [];
+  return script + text.replace(SCRIPT_TAG, '').replaceAll(/\n+/gu, '\n');
+};
 
 // 新しい結果は、準備ができるまで隠れている。撮った画面が揺れないように、見えるまで待つ
 const expectResult = async (detail: Canvas, srcdoc: string): Promise<void> => {
   await waitFor(async () => {
     const frame = frameOf(detail);
     await expect(frame).toBeVisible();
-    await expect(withoutNonce(frame.getAttribute('srcdoc'))).toBe(srcdoc);
+    await expect(comparable(frame.getAttribute('srcdoc'))).toBe(
+      comparable(srcdoc),
+    );
   });
 };
 
