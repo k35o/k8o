@@ -1,6 +1,6 @@
-import { codeToTokens } from 'shiki';
-import type { BundledLanguage, ThemedToken } from 'shiki';
+import type { ThemedToken } from 'shiki/core';
 
+import { getHighlighter } from './highlighter.ts';
 import { COLOR_REPLACEMENTS } from './theme.ts';
 
 export type HighlightedCode = {
@@ -12,17 +12,12 @@ export const highlightCode = async (
   code: string,
   lang: string,
 ): Promise<HighlightedCode> => {
-  const result = await codeToTokens(code, {
-    lang: lang as BundledLanguage,
+  const highlighter = await getHighlighter();
+  const result = highlighter.codeToTokens(code, {
+    lang,
     theme: 'plastic',
     colorReplacements: COLOR_REPLACEMENTS,
-  }).catch(() =>
-    codeToTokens(code, {
-      lang: 'text',
-      theme: 'plastic',
-      colorReplacements: COLOR_REPLACEMENTS,
-    }),
-  );
+  });
 
   return {
     tokens: result.tokens,

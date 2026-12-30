@@ -1,8 +1,7 @@
-import { readFile } from 'node:fs/promises';
-
 import { findFrontmatter } from '@/shared/mdx/frontmatter';
 import type { Frontmatter } from '@/shared/mdx/frontmatter';
 
+import { readArticle } from './article';
 import { blogPath } from './path';
 import { getTocTree } from './toc-tree';
 import type { HeadingTree } from './toc-tree';
@@ -23,4 +22,4 @@ export const findBlogMetadata = async (
 };
 
 export const getBlogToc = async (slug: string): Promise<HeadingTree> =>
-  getTocTree(await readFile(blogPath(slug), 'utf-8'));
+  getTocTree((await readArticle(slug)).tree);

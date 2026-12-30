@@ -1,14 +1,13 @@
-import { readFile } from 'node:fs/promises';
-
 import { stripAnnotationComments } from '@repo/code-highlight/parser';
 import type { StripAnnotationOptions } from '@repo/code-highlight/parser';
-import type { Root, RootContent } from 'mdast';
+import type { RootContent } from 'mdast';
 
-import { mdxParser, stringAttribute } from '@/shared/mdx/mdx-tree';
+import { stringAttribute } from '@/shared/mdx/mdx-tree';
 import type { MdxJsxElement } from '@/shared/mdx/mdx-tree';
 import { SITE_URL } from '@/shared/site/site-url';
 
-import { blogPath } from './path';
+import { readArticle } from './article';
+import type { Article } from './article';
 
 type Edit = { start: number; end: number; text: string };
 
@@ -22,10 +21,9 @@ const nodeRange = (node: RootContent): [number, number] | undefined => {
 // 全体を再シリアライズせず、MDX固有ノードのスパンだけを元テキストから置換することで、
 // 本文のフォーマットを原文のまま保つ。
 export const mdxToMarkdown = (
-  source: string,
+  { source, tree }: Article,
   options: StripAnnotationOptions = {},
 ): string => {
-  const tree: Root = mdxParser.parse(source);
   const edits: Edit[] = [];
 
   const replace = (range: [number, number], text: string): void => {
@@ -121,5 +119,4 @@ export const mdxToMarkdown = (
 export const getMarkdown = async (
   slug: string,
   options: StripAnnotationOptions = {},
-): Promise<string> =>
-  mdxToMarkdown(await readFile(blogPath(slug), 'utf-8'), options);
+): Promise<string> => mdxToMarkdown(await readArticle(slug), options);

@@ -7,6 +7,7 @@ import { prepareRun } from '@repo/demo-sandbox/run';
 import { readDemoSource } from '@repo/demo-sandbox/source';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { parseArticle } from './article';
 import { buildDemoDocument } from './demo-document';
 import { readDemos } from './demos';
 import { blogPath } from './path';
@@ -35,7 +36,7 @@ const demo = {
 const articleDemos = readdirSync(join(cwd(), 'src/content/blog'))
   .filter((name) => !name.startsWith('.'))
   .flatMap((slug) =>
-    readDemos(readFileSync(blogPath(slug), 'utf8')).map(
+    readDemos(parseArticle(readFileSync(blogPath(slug), 'utf8')).tree).map(
       ({ name, html, css, js }) => ({ slug, name, html, css, js }),
     ),
   );

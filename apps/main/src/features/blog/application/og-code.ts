@@ -1,19 +1,14 @@
-import { readFile } from 'node:fs/promises';
-
 import { parseAnnotations } from '@repo/code-highlight/parser';
-import remarkPreset from '@repo/mdx-preset/remark';
-import { remark } from 'remark';
+import type { Root } from 'mdast';
 
-import { blogPath } from './path';
+import { readArticle } from './article';
 
 export type BlogOgCode = {
   lang: string;
   code: string;
 };
 
-export const findOgCode = (content: string): BlogOgCode | null => {
-  const tree = remark().use(remarkPreset).parse(content);
-
+export const findOgCode = (tree: Root): BlogOgCode | null => {
   for (const node of tree.children) {
     if (node.type !== 'code') {
       continue;
@@ -40,4 +35,4 @@ export const findOgCode = (content: string): BlogOgCode | null => {
 };
 
 export const getBlogOgCode = async (slug: string): Promise<BlogOgCode | null> =>
-  findOgCode(await readFile(blogPath(slug), 'utf-8'));
+  findOgCode((await readArticle(slug)).tree);

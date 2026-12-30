@@ -7,13 +7,13 @@ import { MdxContent } from './mdx-base';
 
 import styles from './mdx-base.stories.module.css';
 
-// コンパイルした MDX と同じく、`##` を components の h2 で描く
+// コンパイルした MDX と同じく、`##` を components の h2 で描き、preset が付けた id を渡す
 const Article: MDXContent = ({ components }) => {
   const H2 = components?.['h2'];
   if (typeof H2 !== 'function') {
     throw new TypeError('h2 の部品がありません');
   }
-  return <H2>はじめに</H2>;
+  return <H2 id="はじめに">はじめに</H2>;
 };
 
 const TERMS = Array.from({ length: 60 }, (_, index) => String(index + 1));
