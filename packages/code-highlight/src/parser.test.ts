@@ -93,14 +93,6 @@ describe('parseAnnotations', () => {
       expect(result.annotations).toStrictEqual([[{ type: 'highlight' }]]);
     });
 
-    it('// [!og] をOGP用マーカーとして扱い、ディレクティブ行はコードから削除する', () => {
-      const input = ['// [!og]', 'const x = 1;'].join('\n');
-      const result = parseAnnotations(input);
-
-      expect(result.code).toBe('const x = 1;');
-      expect(result.annotations).toStrictEqual([[{ type: 'og' }]]);
-    });
-
     it('[!fold] から [!fold-end] までの行に fold を付け、2つのディレクティブ行はコードから削除する', () => {
       const input = [
         '.chip:playing { color: teal; }',
@@ -215,8 +207,8 @@ describe('stripAnnotationComments', () => {
       expect(stripAnnotationComments(input)).toBe('<div class="chips"></div>');
     });
 
-    it('hl / og などの表示指示ディレクティブ行を削除する', () => {
-      const input = ['// [!hl]', 'const x = 1;', '/* [!og] */', 'x + 1;'].join(
+    it('hl / + などの表示指示ディレクティブ行を削除する', () => {
+      const input = ['// [!hl]', 'const x = 1;', '/* [!+] */', 'x + 1;'].join(
         '\n',
       );
 

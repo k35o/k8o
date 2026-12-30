@@ -3,7 +3,6 @@ export type Annotation =
   | { type: 'add' }
   | { type: 'remove' }
   | { type: 'callout'; text: string }
-  | { type: 'og' }
   | { type: 'fold' };
 
 type Directive =
@@ -31,7 +30,6 @@ const parseDirective = (raw: string): Directive | null => {
   }
   if (directive === '+') return { type: 'add' };
   if (directive === '-') return { type: 'remove' };
-  if (directive === 'og') return { type: 'og' };
   if (directive === 'fold') return { type: 'fold-start' };
   if (directive === 'fold-end') return { type: 'fold-end' };
 
