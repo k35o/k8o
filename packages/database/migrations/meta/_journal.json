@@ -1030,6 +1030,13 @@
       "when": 1798627539129,
       "tag": "0146_drop_unused_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 147,
+      "version": "6",
+      "when": 1798641569470,
+      "tag": "0147_drop_talks_slide_url",
+      "breakpoints": true
     }
   ]
 }
