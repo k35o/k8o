@@ -44,7 +44,7 @@ const withNonce = (parts: DocumentParts): DocumentParts => {
 
 // js は文書に直に書かず、data: の URL から読ませる。直に書くと、Safari が、イベントやタイマーの中で起きたエラーの文と行を伏せる。
 // ready を送る橋渡しより先に動かし、固まった js からは ready が届かないようにする。js の頭でも ready を送るのは、js が最初の
-// 処理でページを移ろうとすると、Chromium がそのあとの橋渡しを動かさないため
+// 処理で document.open() を呼ぶと、そのあとの橋渡しが動かず、枠も読み終わらないため
 const forRunner = (parts: DocumentParts, js: string): DocumentParts => {
   const url = `data:text/javascript;charset=utf-8,${encodeURIComponent(READY_SCRIPT + js.toWellFormed())}`;
   return withNonce({

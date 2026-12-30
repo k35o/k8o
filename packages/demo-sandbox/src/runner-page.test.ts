@@ -14,13 +14,21 @@ const script = html.slice(
 
 const RUN = { type: 'k8o-runner:run', document: '<p>書き換えた例</p>' };
 
-type Frame = { contentWindow: { postMessage: Mock } };
+type Frame = {
+  contentWindow: { postMessage: Mock };
+  onload?: (() => void) | null;
+};
 
 type Opened = {
   embedder: object;
   sentToEmbedder: Mock;
   frames: Frame[];
-  receive: (source: object | undefined, origin: string, data: object) => void;
+  load: () => void;
+  receive: (
+    source: object | null | undefined,
+    origin: string,
+    data: object,
+  ) => void;
   violate: (effectiveDirective: string, blockedURI: string) => void;
 };
 
@@ -33,6 +41,7 @@ const open = ({ isTop = false, origin = 'null' } = {}): Opened => {
   };
   const self = { origin };
   const frames: Frame[] = [];
+  let inserted: Frame | undefined;
   const listeners = new Map<string, (event: object) => void>();
   runInNewContext(script, {
     parent: isTop ? self : embedder,
@@ -48,6 +57,7 @@ const open = ({ isTop = false, origin = 'null' } = {}): Opened => {
         // ページに入れたあとで付けた sandbox は、もう読み始めた文書に効かないので、入れたときの値を写し取る
         replaceChildren: (child: Frame) => {
           frames.splice(0, frames.length, { ...child });
+          inserted = child;
         },
       },
     },
@@ -56,6 +66,9 @@ const open = ({ isTop = false, origin = 'null' } = {}): Opened => {
     embedder,
     sentToEmbedder,
     frames,
+    load: () => {
+      inserted?.onload?.();
+    },
     receive: (source, sourceOrigin, data) =>
       listeners.get('message')?.({ source, origin: sourceOrigin, data }),
     violate: (effectiveDirective, blockedURI) =>
@@ -169,6 +182,20 @@ describe('runnerPage', () => {
       ]);
     });
 
+    it('例の返事が届かないまま枠が読み終わったら、代わりに返事を送る', () => {
+      const { embedder, sentToEmbedder, load, receive } = open();
+      receive(embedder, SITE, RUN);
+      sentToEmbedder.mockClear();
+      // 例の文書が先に替わると、送り主が消える
+      receive(null, 'null', { type: 'k8o-demo:ready' });
+      expect(sentToEmbedder).not.toHaveBeenCalled();
+      load();
+
+      expect(sentToEmbedder.mock.calls).toStrictEqual([
+        [{ type: 'k8o-demo:ready' }, SITE],
+      ]);
+    });
+
     it('例がほかのページへ移ろうとして止まったら、行き先を知らせる', () => {
       const { sentToEmbedder, violate } = open();
       violate('frame-src', 'https://example.com');
@@ -231,6 +258,18 @@ describe('runnerPage', () => {
   });
 
   describe('エッジケース', () => {
+    it('例の返事を渡したあとは、枠が読み終わっても返事を送らない', () => {
+      const { embedder, sentToEmbedder, frames, load, receive } = open();
+      receive(embedder, SITE, RUN);
+      sentToEmbedder.mockClear();
+      receive(frames[0]?.contentWindow, 'null', { type: 'k8o-demo:ready' });
+      load();
+
+      expect(sentToEmbedder.mock.calls).toStrictEqual([
+        [{ type: 'k8o-demo:ready' }, SITE],
+      ]);
+    });
+
     it('移動のほかの違反は知らせない', () => {
       const { sentToEmbedder, violate } = open();
       sentToEmbedder.mockClear();
