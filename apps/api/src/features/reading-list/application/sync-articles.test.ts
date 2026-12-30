@@ -8,6 +8,7 @@ import { fetchGithubReleaseItems } from '../infrastructure/github-release-source
 import {
   findArticleTitlesByUrls,
   findArticleSources,
+  findRecentArticles,
   insertArticlesIgnoringDuplicates,
   updateArticleTitles,
 } from '../infrastructure/reading-list-repository.ts';
@@ -36,6 +37,7 @@ vi.mock('@repo/og/fetch-og-metadata', () => ({
 vi.mock('../infrastructure/reading-list-repository.ts', () => ({
   findArticleSources: vi.fn(),
   findArticleTitlesByUrls: vi.fn(),
+  findRecentArticles: vi.fn(),
   insertArticlesIgnoringDuplicates: vi.fn(),
   updateArticleTitles: vi.fn(),
 }));
@@ -71,6 +73,7 @@ describe('syncArticles', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-03-12T00:00:00Z'));
     givenStoredArticles([]);
+    vi.mocked(findRecentArticles).mockResolvedValue([]);
     vi.mocked(fetchOgMetadata).mockResolvedValue({
       title: undefined,
       description: undefined,
@@ -569,6 +572,95 @@ describe('syncArticles', () => {
   });
 
   describe('異常系', () => {
+    describe('URL の変わった投稿', () => {
+      const MOVED = {
+        title: 'Availability report',
+        link: 'https://blog.github.com/news/availability-report/',
+        publishedAt: '2026-03-10T17:00:00Z',
+      };
+
+      beforeEach(() => {
+        vi.mocked(findArticleSources).mockResolvedValue([
+          source({ id: 5, title: 'GitHub Blog' }),
+        ]);
+        vi.mocked(findRecentArticles).mockResolvedValue([
+          {
+            id: 1,
+            title: 'Availability report',
+            url: 'https://github.blog/news/availability-report/',
+            publishedAt: '2026-03-10T17:00:00.000Z',
+            imageUrl: null,
+            sourceTitle: 'GitHub Blog',
+          },
+        ]);
+      });
+
+      it('出どころ・題・日時が保存済みの記事と同じなら、URL が違っても追加しない', async () => {
+        vi.mocked(fetchFeedItems).mockResolvedValue([MOVED]);
+
+        const result = await syncArticles();
+
+        expect(result.newArticles).toBe(0);
+        expect(insertArticlesIgnoringDuplicates).not.toHaveBeenCalled();
+        expect(fetchOgMetadata).not.toHaveBeenCalled();
+        // 記事の範囲と同じ、直近 90 日の記事と比べる
+        expect(findRecentArticles).toHaveBeenCalledWith(
+          '2025-12-12T00:00:00.000Z',
+        );
+      });
+
+      it('1 つのフィードが同じ投稿を 2 つの URL で配ったら、先の 1 件だけを追加する', async () => {
+        vi.mocked(findRecentArticles).mockResolvedValue([]);
+        vi.mocked(fetchFeedItems).mockResolvedValue([
+          MOVED,
+          { ...MOVED, link: 'https://blog.github.com/news/report/' },
+        ]);
+
+        const result = await syncArticles();
+
+        expect(result.newArticles).toBe(1);
+        expect(insertArticlesIgnoringDuplicates).toHaveBeenCalledWith([
+          expect.objectContaining({ url: MOVED.link }),
+        ]);
+      });
+
+      it.each([
+        ['日時', { ...MOVED, publishedAt: '2026-03-10T17:00:01Z' }],
+        ['題', { ...MOVED, title: 'Availability report: March' }],
+      ])('%sが違えば、別の記事として追加する', async (_, item) => {
+        vi.mocked(fetchFeedItems).mockResolvedValue([item]);
+
+        const result = await syncArticles();
+
+        expect(result.newArticles).toBe(1);
+      });
+
+      it('出どころが違えば、別の記事として追加する', async () => {
+        vi.mocked(findArticleSources).mockResolvedValue([
+          source({ id: 6, title: 'GitHub Changelog' }),
+        ]);
+        vi.mocked(fetchFeedItems).mockResolvedValue([MOVED]);
+
+        const result = await syncArticles();
+
+        expect(result.newArticles).toBe(1);
+      });
+
+      it('ページの中の場所を指す項目は、題と日時が同じでも、別の記事として追加する', async () => {
+        vi.mocked(fetchFeedItems).mockResolvedValue([
+          {
+            ...MOVED,
+            link: 'https://blog.github.com/changelog#a',
+            text: '本文 a',
+          },
+        ]);
+
+        const result = await syncArticles();
+
+        expect(result.newArticles).toBe(1);
+      });
+    });
+
     it('フィード取得に失敗したソースを報告する', async () => {
       vi.mocked(findArticleSources).mockResolvedValue([source()]);
       vi.mocked(fetchFeedItems).mockRejectedValue(new Error('Network error'));
