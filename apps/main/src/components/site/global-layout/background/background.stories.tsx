@@ -22,7 +22,7 @@ export const SwaysOnScroll = meta.story({
     </div>
   ),
   play: async ({ canvasElement }) => {
-    const leg = canvasElement.querySelector('svg path:not([data-depth])');
+    const leg = canvasElement.querySelector('svg path[data-give="1"]');
     const shape = (): string | null => leg?.getAttribute('d') ?? null;
     const rest = shape();
 

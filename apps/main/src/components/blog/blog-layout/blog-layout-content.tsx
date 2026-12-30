@@ -16,10 +16,10 @@ import type {
 
 import { BlogHeader } from '../blog-header/blog-header';
 import { BlogTitleTransition } from '../blog-title-transition/blog-title-transition';
+import { ArticleEnd } from './article-end/article-end';
 import { ArticleFrame } from './article-frame';
 import { END_OF_CONTENT_ID } from './constants';
 import { CopyMarkdownButton } from './copy-markdown-button';
-import { Feedback } from './feedback/feedback';
 import { Recommend } from './recommend/recommend';
 import { SlideLinkButton } from './slide-link-button';
 import { TableOfContentsSideRail } from './table-of-contents/side-rail';
@@ -127,9 +127,7 @@ export const BlogLayoutContent: FC<BlogLayoutContentProps> = ({
           </ErrorBoundary>
           <Stack gap="xl" id={END_OF_CONTENT_ID}>
             <ErrorBoundary>
-              <section className={styles.feedback}>
-                <Feedback slug={slug} />
-              </section>
+              <ArticleEnd slug={slug} />
             </ErrorBoundary>
             <ErrorBoundary>
               <Recommend blogs={recommendedBlogs} />
