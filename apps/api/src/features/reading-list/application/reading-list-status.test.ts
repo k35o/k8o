@@ -24,7 +24,7 @@ describe('getReadingListStatus', () => {
   });
 
   describe('正常系', () => {
-    it('件数に、要約を選ぶときと同じ90日の窓と試行の上限で数えた進み具合を足して返す', async () => {
+    it('件数に、要約を選ぶときと同じ90日の窓・本文の短さ・試行の上限で数えた進み具合を足して返す', async () => {
       vi.mocked(countReadingList).mockResolvedValue({
         articles: 300,
         sources: 12,
@@ -42,10 +42,11 @@ describe('getReadingListStatus', () => {
         unsummarized: 5,
         summaryGaveUp: 1,
       });
-      expect(countSummaryProgress).toHaveBeenCalledWith(
-        '2026-07-11T00:00:00.000Z',
-        3,
-      );
+      expect(countSummaryProgress).toHaveBeenCalledWith({
+        since: '2026-07-11T00:00:00.000Z',
+        minBodyChars: 300,
+        maxAttempts: 3,
+      });
     });
   });
 });

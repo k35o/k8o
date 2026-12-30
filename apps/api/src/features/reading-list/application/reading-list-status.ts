@@ -8,17 +8,21 @@ import type {
   SummaryProgress,
 } from '../infrastructure/reading-list-repository.ts';
 import { readingWindowStart } from './reading-window.ts';
-import { MAX_SUMMARY_ATTEMPTS } from './summary-policy.ts';
+import {
+  MAX_SUMMARY_ATTEMPTS,
+  MIN_SUMMARY_INPUT_CHARS,
+} from './summary-policy.ts';
 
 export type ReadingListStatus = ReadingListTotals & SummaryProgress;
 
 export const getReadingListStatus = async (): Promise<ReadingListStatus> => {
   const [totals, summaryProgress] = await Promise.all([
     countReadingList(),
-    countSummaryProgress(
-      toTimestamp(readingWindowStart(Temporal.Now.instant())),
-      MAX_SUMMARY_ATTEMPTS,
-    ),
+    countSummaryProgress({
+      since: toTimestamp(readingWindowStart(Temporal.Now.instant())),
+      minBodyChars: MIN_SUMMARY_INPUT_CHARS,
+      maxAttempts: MAX_SUMMARY_ATTEMPTS,
+    }),
   ]);
   return { ...totals, ...summaryProgress };
 };

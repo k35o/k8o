@@ -1,15 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { summarizeArticle } from '../infrastructure/article-summarizer.ts';
 import {
   findSummaryTargets,
   releaseSummaryAttempt,
   reserveSummaryAttempt,
   saveArticleSummary,
 } from '../infrastructure/reading-list-repository.ts';
+import { summarizeArticle } from './summarize-article.ts';
 import { summarizeArticles } from './summarize-articles.ts';
 
-vi.mock('../infrastructure/article-summarizer.ts', () => ({
+vi.mock('./summarize-article.ts', () => ({
   summarizeArticle: vi.fn(),
 }));
 
@@ -51,16 +51,17 @@ describe('summarizeArticles', () => {
   });
 
   describe('正常系', () => {
-    it('直近90日の未要約の記事を、試行の上限と件数を付けて新しい順に選ぶ', async () => {
+    it('直近90日の未要約の記事を、本文の短さ・試行の上限・件数を付けて新しい順に選ぶ', async () => {
       vi.mocked(findSummaryTargets).mockResolvedValue([]);
 
       await summarizeArticles(LATER);
 
-      expect(findSummaryTargets).toHaveBeenCalledWith(
-        '2026-07-11T00:00:00.000Z',
-        3,
-        60,
-      );
+      expect(findSummaryTargets).toHaveBeenCalledWith({
+        since: '2026-07-11T00:00:00.000Z',
+        minBodyChars: 300,
+        maxAttempts: 3,
+        limit: 60,
+      });
     });
 
     it('読んだ試行回数で予約してから要約し、保存する', async () => {
