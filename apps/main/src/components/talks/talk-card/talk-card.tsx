@@ -7,7 +7,7 @@ import type { FC } from 'react';
 import styles from './talk-card.module.css';
 
 export const TalkCard: FC<{
-  headingType: 'h2' | 'h4';
+  headingType: 'h3' | 'h4';
   title: string;
   eventUrl: string;
   eventName: string;

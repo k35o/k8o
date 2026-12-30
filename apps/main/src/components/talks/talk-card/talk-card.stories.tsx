@@ -7,7 +7,7 @@ const meta = preview.meta({
   title: 'app/talks/talk-card',
   component: TalkCard,
   args: {
-    headingType: 'h2',
+    headingType: 'h3',
   },
 });
 
