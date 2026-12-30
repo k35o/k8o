@@ -1,6 +1,8 @@
 import { href } from '@k8ordo/framework';
 import type { FC, ReactNode } from 'react';
 
+import { BlackHoleStage } from '@/components/black-hole/black-hole-stage/black-hole-stage';
+import { BlackHoleProvider } from '@/components/black-hole/black-hole-state/black-hole-state';
 import { Logo } from '@/components/site/brand-icons/logo';
 import type { BaselineChecks } from '@/features/browser-support/interface/queries';
 
@@ -60,9 +62,14 @@ export const GlobalLayout: FC<{
         <HeaderActions />
       </Header>
     </ErrorBoundary>
-    <main className={styles.main} id={MAIN_ID}>
-      {children}
-    </main>
+    <BlackHoleProvider>
+      <main className={styles.main} id={MAIN_ID}>
+        {children}
+      </main>
+      <ErrorBoundary>
+        <BlackHoleStage pageId={MAIN_ID} />
+      </ErrorBoundary>
+    </BlackHoleProvider>
     <Footer />
     <ErrorBoundary>
       <Dock />

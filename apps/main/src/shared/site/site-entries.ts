@@ -36,6 +36,12 @@ export const siteEntries: readonly SiteEntry[] = [
     description: '色からHexコードを当てたり、Hexコードから色を選ぶクイズです。',
   },
   {
+    title: 'Black Hole',
+    link: '/black-hole',
+    description:
+      'このサイトにブラックホールを放ち、文字を曲げて飲み込ませます。',
+  },
+  {
     title: 'matière',
     link: 'https://matiere.k8o.me',
     description:

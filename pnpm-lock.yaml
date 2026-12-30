@@ -418,6 +418,9 @@ importers:
       '@repo/baseline':
         specifier: workspace:*
         version: link:../../packages/baseline
+      '@repo/black-hole':
+        specifier: workspace:*
+        version: link:../../packages/black-hole
       '@repo/code-editor':
         specifier: workspace:*
         version: link:../../packages/code-editor

@@ -9,6 +9,8 @@ import {
   ShieldCheckIcon,
 } from '@k8ordo/ui/icons';
 
+import { BlackHoleIcon } from '@/components/black-hole/black-hole-icon/black-hole-icon';
+
 export const LINKS = [
   { label: 'Blog', path: href('/blog'), icon: <BookTextIcon size="md" /> },
   {
@@ -48,6 +50,13 @@ export const LAB = [
     path: href('/browser-support'),
     description: 'Web の機能のブラウザ対応を追う。',
     icon: <ShieldCheckIcon size="md" />,
+    external: false,
+  },
+  {
+    label: 'Black Hole',
+    path: href('/black-hole'),
+    description: 'サイトの文字を曲げて飲み込む。',
+    icon: <BlackHoleIcon size="md" />,
     external: false,
   },
 ] as const;
