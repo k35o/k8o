@@ -1,10 +1,5 @@
-import {
-  startTransition,
-  useEffect,
-  useEffectEvent,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { useAnimationFrame } from '@k8ordo/effects';
+import { startTransition, useState, useSyncExternalStore } from 'react';
 
 const subscribeNavigation = (onChange: () => void): (() => void) => {
   // navigation.transition は、navigatesuccess と navigateerror を配り終えてから null になる
@@ -40,22 +35,10 @@ export const useShownCount = (
   const isAllShown = count >= total;
   // transition の更新は、描き終える前に同じ state へ重ねたものとまとめて描かれる。前の分を描き終える前に
   // 次のフレームが来ても 1 回分だけ足すよう、足す前の値を描き終えた件数から取る
-  const addBatch = useEffectEvent((): void => {
+  useAnimationFrame(!isAllShown, () => {
     startTransition(() => {
       setCount(count + batch);
     });
   });
-  useEffect(() => {
-    if (isAllShown) {
-      return undefined;
-    }
-    let frame = requestAnimationFrame(function onFrame(): void {
-      addBatch();
-      frame = requestAnimationFrame(onFrame);
-    });
-    return () => {
-      cancelAnimationFrame(frame);
-    };
-  }, [isAllShown]);
   return count;
 };

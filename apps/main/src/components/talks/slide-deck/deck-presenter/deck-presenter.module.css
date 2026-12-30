@@ -138,6 +138,10 @@
   color: var(--color-fg-base);
 }
 
+.note {
+  white-space: pre-wrap;
+}
+
 .empty {
   color: var(--color-fg-mute);
 }

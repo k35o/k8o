@@ -120,7 +120,7 @@ export const syncPdfDecks = async ({
       const files = await store.list(prefix);
       if (files.length === 0) {
         throw new Error(
-          `トーク "${slug}" のデッキは MDX が無く、ストアの ${prefix} にも中身が無い`,
+          `トーク "${slug}" のデッキの中身が、ストアの ${prefix} に無い`,
         );
       }
       const deckDir = join(decksDir, slug);

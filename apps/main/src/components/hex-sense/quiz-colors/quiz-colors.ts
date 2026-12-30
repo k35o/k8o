@@ -1,8 +1,13 @@
+import { between } from '@/shared/number/between';
+
+const toHex = (channels: readonly number[]): string =>
+  channels.map((channel) => channel.toString(16).padStart(2, '0')).join('');
+
 export const generateRandomHex = (): string => {
   const r = Math.floor(Math.random() * 256);
   const g = Math.floor(Math.random() * 256);
   const b = Math.floor(Math.random() * 256);
-  return [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
+  return toHex([r, g, b]);
 };
 
 // このモジュールが生成する #なし6桁hexだけを扱う前提の最小実装。
@@ -21,45 +26,27 @@ const colorDistance = (hex1: string, hex2: string): number => {
 const MIN_DISTANCE_FROM_CORRECT = 40;
 const MIN_DISTANCE_BETWEEN_OPTIONS = 25;
 
+// 明るいほうか暗いほうへ 40〜119 ずらす
+const shift = (channel: number): number => {
+  const sign = Math.random() > 0.5 ? 1 : -1;
+  return between(
+    channel + sign * (40 + Math.floor(Math.random() * 80)),
+    0,
+    255,
+  );
+};
+
 export const generateDistractors = (
   correctHex: string,
   count: number,
 ): string[] => {
-  const correct = hexToRgb(correctHex);
+  const { r, g, b } = hexToRgb(correctHex);
   const distractors: string[] = [];
 
   let attempts = 0;
   while (distractors.length < count && attempts < 1000) {
     attempts++;
-    const r = Math.max(
-      0,
-      Math.min(
-        255,
-        correct.r +
-          (Math.random() > 0.5 ? 1 : -1) *
-            (40 + Math.floor(Math.random() * 80)),
-      ),
-    );
-    const g = Math.max(
-      0,
-      Math.min(
-        255,
-        correct.g +
-          (Math.random() > 0.5 ? 1 : -1) *
-            (40 + Math.floor(Math.random() * 80)),
-      ),
-    );
-    const b = Math.max(
-      0,
-      Math.min(
-        255,
-        correct.b +
-          (Math.random() > 0.5 ? 1 : -1) *
-            (40 + Math.floor(Math.random() * 80)),
-      ),
-    );
-
-    const hex = [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
+    const hex = toHex([r, g, b].map((channel) => shift(channel)));
 
     const distFromCorrect = colorDistance(hex, correctHex);
     if (distFromCorrect < MIN_DISTANCE_FROM_CORRECT) continue;

@@ -25,7 +25,7 @@ export const talks = sqliteTable(
     eventName: text('event_name').notNull(),
     eventDate: text('event_date').notNull(),
     eventLocation: text('event_location'),
-    // どのコードも読まない。使わないコードが本番に出たあとの migration で消す
+    // どのコードも選ばない。選ばないコードが本番に出たあとの migration で消す（migrate はデプロイより先に流れる）
     slideUrl: text('slide_url'),
     blogId: integer('blog_id').references(() => blogs.id),
   },

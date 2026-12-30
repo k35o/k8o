@@ -25,32 +25,23 @@ export const LACKING_BASELINE_CHECKS: BaselineChecks = {
   },
 };
 
-export const lackBaseline = (): (() => void) => {
-  const descriptor = Object.getOwnPropertyDescriptor(
-    IDBObjectStore.prototype,
-    'getAllRecords',
-  );
+// 機能を 1 つ外したブラウザにする。戻り値は後始末で、beforeEach から返す
+const lack = (target: object, name: string): (() => void) => {
+  const descriptor = Object.getOwnPropertyDescriptor(target, name);
   if (descriptor === undefined) {
-    throw new Error('IDBObjectStore.prototype.getAllRecords が無い');
+    throw new Error(`${name} が無い`);
   }
-  Reflect.deleteProperty(IDBObjectStore.prototype, 'getAllRecords');
+  Reflect.deleteProperty(target, name);
   return () => {
-    Object.defineProperty(
-      IDBObjectStore.prototype,
-      'getAllRecords',
-      descriptor,
-    );
+    Object.defineProperty(target, name, descriptor);
   };
 };
 
-// Temporal の無いブラウザにする。戻り値は後始末で、beforeEach から返す
-export const lackTemporal = (): (() => void) => {
-  const temporal = Object.getOwnPropertyDescriptor(globalThis, 'Temporal');
-  if (temporal === undefined) {
-    throw new Error('Temporal が無い');
-  }
-  Reflect.deleteProperty(globalThis, 'Temporal');
-  return () => {
-    Object.defineProperty(globalThis, 'Temporal', temporal);
-  };
-};
+export const lackBaseline = (): (() => void) =>
+  lack(IDBObjectStore.prototype, 'getAllRecords');
+
+export const lackTemporal = (): (() => void) => lack(globalThis, 'Temporal');
+
+// Chrome 144 以前など
+export const lackGetOrInsertComputed = (): (() => void) =>
+  lack(Map.prototype, 'getOrInsertComputed');

@@ -19,7 +19,7 @@ export const TalksIndex: FC<{ talks: readonly Talk[] }> = ({ talks }) => (
       <Stack gap="md">
         <JsonLd data={talkEventsJsonLd(talks)} />
         {talks.map((talk) => (
-          <TalkCard headingType="h2" key={talk.id} {...talk} />
+          <TalkCard headingType="h3" key={talk.id} {...talk} />
         ))}
       </Stack>
     </Stack>

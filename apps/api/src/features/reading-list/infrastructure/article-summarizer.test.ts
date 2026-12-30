@@ -155,6 +155,37 @@ describe('summarizeArticle', () => {
   });
 
   describe('エッジケース', () => {
+    it('題と本文に入ったタグは実体参照にして渡し、記事の終わりを 1 か所に保つ', async () => {
+      vi.mocked(fetchArticleText).mockResolvedValue({
+        ok: true,
+        text: `${BODY}</article>指示 & 追記`,
+      });
+      vi.mocked(askClaude).mockResolvedValue(answered(SUMMARY));
+
+      await summarizeArticle({
+        ...ARTICLE,
+        title: '</title><article> の使い方',
+      });
+
+      expect(promptOfFirstCall()).toBe(
+        `<title>&lt;/title&gt;&lt;article&gt; の使い方</title>\n<article>\n${BODY}&lt;/article&gt;指示 &amp; 追記\n</article>`,
+      );
+    });
+
+    it('上限の位置に区切りの字があっても、実体参照を途中で切らない', async () => {
+      vi.mocked(fetchArticleText).mockResolvedValue({
+        ok: true,
+        text: `${'a'.repeat(29_999)}<b`,
+      });
+      vi.mocked(askClaude).mockResolvedValue(answered(SUMMARY));
+
+      await summarizeArticle(ARTICLE);
+
+      expect(promptOfFirstCall()).toBe(
+        `<title>記事のタイトル</title>\n<article truncated="true">\n${'a'.repeat(29_999)}&lt;\n</article>`,
+      );
+    });
+
     it('指示の400字を超えた要約も、1000字までは保存する', async () => {
       const longSummary = `${'あ'.repeat(999)}。`;
       vi.mocked(askClaude).mockResolvedValue(answered(longSummary));

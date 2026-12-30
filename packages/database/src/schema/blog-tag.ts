@@ -22,7 +22,6 @@ export const blogTag = sqliteTable(
       .references(() => tags.id),
   },
   (table) => [
-    index('blog_tag_blog_id_idx').on(table.blogId),
     index('blog_tag_tag_id_idx').on(table.tagId),
     uniqueIndex('blog_tag_unique_idx').on(table.blogId, table.tagId),
   ],

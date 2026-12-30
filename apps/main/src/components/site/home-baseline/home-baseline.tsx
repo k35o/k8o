@@ -1,10 +1,10 @@
 'use client';
 
+import { useResource } from '@k8ordo/effects';
 import { href } from '@k8ordo/framework';
 import { Badge } from '@k8ordo/ui';
 import { BookTextIcon, ShieldCheckIcon } from '@k8ordo/ui/icons';
 import { dateInJapan, formatDate } from '@repo/date';
-import { use } from 'react';
 import type { FC } from 'react';
 
 import { STATUS_META } from '../browser-support-status/status-meta';
@@ -13,7 +13,8 @@ import {
   HomePanelSkeleton,
   SkeletonLine,
 } from '../home-panel/home-panel';
-import { loadBaselineChanges } from './baseline-changes-source';
+import { VisuallyHidden } from '../visually-hidden/visually-hidden';
+import { baselineChanges } from './baseline-changes-source';
 import type { BaselineChange } from './baseline-changes-source';
 
 import styles from './home-baseline.module.css';
@@ -46,7 +47,7 @@ const Change: FC<{
       >
         <BookTextIcon size="sm" />
         <span aria-hidden="true">記事</span>
-        <span className={styles.srOnly}>{change.featureName}の記事</span>
+        <VisuallyHidden>{change.featureName}の記事</VisuallyHidden>
       </a>
     )}
   </li>
@@ -56,7 +57,7 @@ export const HomeBaseline: FC<{
   // web-features の機能の ID から、その機能を書いた記事の slug を引く表
   articleSlugs: Record<string, string>;
 }> = ({ articleSlugs }) => {
-  const changes = use(loadBaselineChanges());
+  const changes = useResource(baselineChanges, 'all');
   if (changes === null || changes.length === 0) {
     return null;
   }

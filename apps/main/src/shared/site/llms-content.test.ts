@@ -55,7 +55,7 @@ const talk = (overrides: Partial<Talk> = {}): Talk => ({
   eventLocation: null,
   blog: { id: 1, slug: 'sample-post' },
   tags: [{ id: 1, name: 'CSS' }],
-  deck: null,
+  deckSlug: null,
   cover: null,
   slidesHref: 'https://example.com/slide',
   ...overrides,

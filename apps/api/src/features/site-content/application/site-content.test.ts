@@ -20,7 +20,6 @@ const talkRow = (blog: TalkRow['blog']): TalkRow => ({
   eventName: 'イベント',
   eventDate: '2026-11-21',
   eventLocation: null,
-  slideUrl: null,
   blogId: blog?.id ?? null,
   blog,
   talkTag: [],

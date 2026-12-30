@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useEffectEvent } from 'react';
+import { useWindowEvent } from '@k8ordo/effects';
 
 const NEXT_KEYS = new Set(['ArrowRight', 'ArrowDown', 'PageDown', ' ']);
 const PREV_KEYS = new Set(['ArrowLeft', 'ArrowUp', 'PageUp']);
@@ -23,7 +23,7 @@ export const useKeyboardNav = ({
   onLast: () => void;
   onToggleFullscreen: () => void;
 }): void => {
-  const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
+  useWindowEvent('keydown', (event) => {
     if (event.defaultPrevented) return;
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.shiftKey && event.key.startsWith('Arrow')) return;
@@ -60,14 +60,4 @@ export const useKeyboardNav = ({
       onToggleFullscreen();
     }
   });
-
-  useEffect(() => {
-    const handler = (event: KeyboardEvent) => {
-      handleKeyDown(event);
-    };
-    window.addEventListener('keydown', handler);
-    return () => {
-      window.removeEventListener('keydown', handler);
-    };
-  }, []);
 };

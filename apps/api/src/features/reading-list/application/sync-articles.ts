@@ -2,6 +2,7 @@ import { fetchOgMetadata } from '@repo/og/fetch-og-metadata';
 import { isPublicHttpsUrl } from '@repo/safe-fetch/is-public-https-url';
 
 import { mapWithConcurrency } from '../../../shared/async/map-with-concurrency.ts';
+import { toTimestamp } from '../../../shared/time/to-timestamp.ts';
 import { fetchBrowserReleaseItems } from '../infrastructure/browser-release-source.ts';
 import { fetchDevsiteBlogItems } from '../infrastructure/devsite-blog-source.ts';
 import { fetchFeedItems } from '../infrastructure/feed-source.ts';
@@ -10,6 +11,7 @@ import { fetchGithubReleaseItems } from '../infrastructure/github-release-source
 import {
   findArticleTitlesByUrls,
   findArticleSources,
+  findRecentArticles,
   insertArticlesIgnoringDuplicates,
   updateArticleTitles,
 } from '../infrastructure/reading-list-repository.ts';
@@ -59,6 +61,13 @@ type FeedArticle = {
   publishedAt: string;
   body: string | null;
 };
+
+// 同じ投稿とみなすための、出どころ・日時・題の組
+const postKey = (post: {
+  sourceTitle: string | undefined;
+  publishedAt: string;
+  title: string;
+}): string => JSON.stringify([post.sourceTitle, post.publishedAt, post.title]);
 
 export type SyncResult = {
   newArticles: number;
@@ -143,11 +152,17 @@ export async function syncArticles(): Promise<SyncResult> {
     }
   }
 
-  const existingArticles =
+  const [existingArticles, recentArticles] =
     allCandidates.length === 0
-      ? []
-      : await findArticleTitlesByUrls(allCandidates.map(({ url }) => url));
+      ? [[], []]
+      : await Promise.all([
+          findArticleTitlesByUrls(allCandidates.map(({ url }) => url)),
+          findRecentArticles(toTimestamp(windowStart)),
+        ]);
   const existingByUrl = new Map(existingArticles.map((a) => [a.url, a.title]));
+
+  const sourceTitles = new Map(sources.map(({ id, title }) => [id, title]));
+  const knownPosts = new Set(recentArticles.map((article) => postKey(article)));
 
   const newArticles: FeedArticle[] = [];
   const seenNewUrls = new Set<string>();
@@ -162,6 +177,20 @@ export async function syncArticles(): Promise<SyncResult> {
         continue;
       }
       seenNewUrls.add(candidate.url);
+      // サイトがドメインや slug を変えると、フィードは前からある投稿を新しい URL で配り直す。
+      // 本文を持つ項目（ページの中の場所を指すもの）は、日付も最初の文から作った題も
+      // 重なり得るので、別の記事として扱う
+      if (candidate.body === null) {
+        const key = postKey({
+          sourceTitle: sourceTitles.get(candidate.articleSourceId),
+          publishedAt: candidate.publishedAt,
+          title: candidate.title,
+        });
+        if (knownPosts.has(key)) {
+          continue;
+        }
+        knownPosts.add(key);
+      }
       newArticles.push(candidate);
     } else if (existingTitle !== candidate.title) {
       articlesToUpdate.push({

@@ -59,12 +59,12 @@ describe('syncPdfDecks', () => {
       const decksDir = await tempSlidesDir();
       await mkdir(join(decksDir, 'unpublished'));
       await writeFile(join(decksDir, 'unpublished/deck.json'), '{}');
-      await writeFile(join(decksDir, 'sample-deck-k8o.avif'), 'avif');
+      await writeFile(join(decksDir, 'cover.avif'), 'avif');
 
       await syncPdfDecks({ slugs: [], decksDir, store: fakeStore({}) });
 
       expect(existsSync(join(decksDir, 'unpublished'))).toBe(false);
-      expect(existsSync(join(decksDir, 'sample-deck-k8o.avif'))).toBe(true);
+      expect(existsSync(join(decksDir, 'cover.avif'))).toBe(true);
     });
   });
 
@@ -75,7 +75,7 @@ describe('syncPdfDecks', () => {
       await expect(
         syncPdfDecks({ slugs: ['missing'], decksDir, store: fakeStore({}) }),
       ).rejects.toThrow(
-        'トーク "missing" のデッキは MDX が無く、ストアの talks/missing/ にも中身が無い',
+        'トーク "missing" のデッキの中身が、ストアの talks/missing/ に無い',
       );
     });
   });

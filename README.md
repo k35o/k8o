@@ -60,7 +60,7 @@ pnpm -F @repo/database db:status   # 稼働状況の確認
 
 **apps/main の配置方針**:
 
-- main の `routes/` - k8ordo の route ファイル（`page.tsx`・`layout.tsx`・`route.ts` など）。部品は `components/<area>/`、記事とスライドは `content/`
+- main の `routes/` - k8ordo の route ファイル（`page.tsx`・`layout.tsx`・`route.ts` など）。部品は `components/<area>/`、記事は `content/`
 - `features/` - 機能単位の非UIロジック。`interface` / `application` / `infrastructure` に分ける
 - `shared/` - アプリ内で横断利用する非UI共通処理
 - main だけが使う処理でも、アプリに依らず1つの仕組みとして説明できるもの（コードを書き換える入力欄など）は `packages/` に置く。`cn` のような数行の純粋な関数は `shared/` に置く

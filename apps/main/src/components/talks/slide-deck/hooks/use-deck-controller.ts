@@ -1,5 +1,6 @@
 'use client';
 
+import { useBroadcastChannel } from '@k8ordo/effects';
 import { useAppState } from '@k8ordo/state';
 import { useCallback, useState } from 'react';
 
@@ -10,9 +11,19 @@ import {
   slideHashOf,
   slideIndexOf,
 } from '../slide-deck/deck-state';
-import { useBroadcastListener } from './use-broadcast-listener';
 import { toggleFullscreen } from './use-is-fullscreen';
 import { useKeyboardNav } from './use-keyboard-nav';
+
+type SyncMessage = { type: 'sync'; index: number };
+
+// ほかのタブから届くものは信頼境界の外なので、形を確かめてから使う
+const parseSyncMessage = (data: unknown): SyncMessage | undefined => {
+  if (typeof data !== 'object' || data === null) return undefined;
+  const { type, index } = data as Record<string, unknown>;
+  return type === 'sync' && typeof index === 'number' && Number.isInteger(index)
+    ? { type, index }
+    : undefined;
+};
 
 type DeckController = {
   index: number;
@@ -36,10 +47,10 @@ export const useDeckController = ({
   const [{ hash }, update] = useAppState(slideDeckState, ['hash']);
   const index = between(slideIndexOf(hash), 0, total - 1);
 
-  const broadcast = useBroadcastListener({
-    channelName,
-    onReceive: (received) => {
-      update({ hash: slideHashOf(between(received, 0, total - 1)) });
+  const broadcast = useBroadcastChannel(channelName, {
+    parse: parseSyncMessage,
+    onMessage: (message) => {
+      update({ hash: slideHashOf(between(message.index, 0, total - 1)) });
     },
   });
 
@@ -48,7 +59,7 @@ export const useDeckController = ({
       if (window.location.pathname !== deckPathname) return;
       const clamped = between(target, 0, total - 1);
       update({ hash: slideHashOf(clamped) });
-      broadcast(clamped);
+      broadcast({ type: 'sync', index: clamped });
     },
     [total, broadcast, deckPathname, update],
   );

@@ -1,15 +1,15 @@
 import { href } from '@k8ordo/framework';
-import { Suspense } from 'react';
+import { dateInJapan } from '@repo/date';
 import type { ReactNode } from 'react';
 
+import { BrowserOnly } from '../../browser-only/browser-only';
 import { ErrorBoundary } from '../../error-boundary/error-boundary';
-import { Copyright } from './copyright';
+import { CurrentYear } from './current-year';
 
 import styles from './footer.module.css';
 
-const builtCopyright = (
-  <p className={styles.copyright}>©︎ 2024〜2026 k8o. All Rights Reserved.</p>
-);
+// ビルドした年。今の年をまだ求めていないか、求められないブラウザにはこれを出す
+const builtYear = dateInJapan(Temporal.Now.instant()).year;
 
 export function Footer(): ReactNode {
   return (
@@ -33,11 +33,15 @@ export function Footer(): ReactNode {
           </li>
         </ul>
       </nav>
-      <ErrorBoundary fallback={builtCopyright}>
-        <Suspense fallback={builtCopyright}>
-          <Copyright />
-        </Suspense>
-      </ErrorBoundary>
+      <p className={styles.copyright}>
+        ©︎ 2024〜
+        <ErrorBoundary fallback={builtYear}>
+          <BrowserOnly fallback={builtYear}>
+            <CurrentYear />
+          </BrowserOnly>
+        </ErrorBoundary>{' '}
+        k8o. All Rights Reserved.
+      </p>
     </footer>
   );
 }

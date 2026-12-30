@@ -4,9 +4,7 @@ import { expect, waitFor } from 'storybook/test';
 import type { ActivityItem } from '@/features/activity/interface/queries';
 
 import preview from '../../../../.storybook/preview';
-import { resetBaselineChanges } from '../home-baseline/baseline-changes-source';
 import type { BaselineChange } from '../home-baseline/baseline-changes-source';
-import { resetLatestReadingDay } from '../home-readings/latest-reading-source';
 import type { ReadingDay } from '../home-readings/latest-reading-source';
 import { Home } from './home';
 
@@ -161,8 +159,6 @@ const meta = preview.meta({
     },
   },
   beforeEach: ({ msw }) => {
-    resetLatestReadingDay();
-    resetBaselineChanges();
     msw.use(
       http.get(LATEST_READING_URL, () => HttpResponse.json(latestReading)),
       http.get(RECENT_CHANGES_URL, () => HttpResponse.json(recentChanges)),

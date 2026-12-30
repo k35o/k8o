@@ -1,3 +1,4 @@
+import { escapeMarkup } from '../../../shared/text/escape-markup.ts';
 import { fetchArticleText } from './article-text.ts';
 import { askClaude } from './ask-claude.ts';
 import { MIN_SUMMARY_INPUT_CHARS } from './summary-input.ts';
@@ -33,13 +34,15 @@ export type SummaryOutcome =
 
 const failed = (reason: string): SummaryOutcome => ({ kind: 'failed', reason });
 
+// 記事の題や本文は外から来る。タグを閉じて記事の外の文章に見せかけられないよう、区切りの字を実体参照にする
 const buildPrompt = (title: string, text: string): string => {
   const truncated = text.length > MAX_INPUT_CHARS;
   return [
-    `<title>${title}</title>`,
+    `<title>${escapeMarkup(title)}</title>`,
     `<article${truncated ? ' truncated="true"' : ''}>`,
-    // UTF-16 の単位で切るとサロゲートペアの片割れが残り、API が JSON として受け付けない
-    text.slice(0, MAX_INPUT_CHARS).toWellFormed(),
+    // 実体参照の途中で切れないよう、切ってから置き換える。UTF-16 の単位で切るとサロゲートペアの
+    // 片割れが残り、API が JSON として受け付けない
+    escapeMarkup(text.slice(0, MAX_INPUT_CHARS).toWellFormed()),
     '</article>',
   ].join('\n');
 };

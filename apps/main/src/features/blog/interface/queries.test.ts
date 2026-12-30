@@ -76,7 +76,7 @@ const talkOf = (
   eventLocation: null,
   blog: { id: blogId, slug: 'blog' },
   tags: [],
-  deck: slidesHref === null ? null : { slug: 'talk', kind: 'pdf' },
+  deckSlug: slidesHref === null ? null : 'talk',
   cover: null,
   slidesHref,
 });

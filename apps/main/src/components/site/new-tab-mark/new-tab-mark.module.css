@@ -1,0 +1,6 @@
+.root {
+  display: inline-flex;
+  margin-left: var(--spacing);
+  color: var(--color-fg-mute);
+  vertical-align: middle;
+}
