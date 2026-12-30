@@ -1,17 +1,29 @@
 import { Heading } from '@k8ordo/ui';
-import type { FC } from 'react';
+import type { MDXContent } from 'mdx/types';
+import type { FC, PropsWithChildren } from 'react';
 
 import { SectionBoundary } from '@/components/site/error-boundary/error-boundary';
+import { MdxContent } from '@/components/site/mdx-base/mdx-base';
 
 import { ReleaseButton } from '../release-button/release-button';
 
 import styles from './black-hole-index.module.css';
 
-export const BlackHoleIndex: FC = () => (
+const mechanicsComponents = {
+  h2: ({ children }: PropsWithChildren) => (
+    <div className={styles.heading}>
+      <Heading level="h3">{children}</Heading>
+    </div>
+  ),
+};
+
+export const BlackHoleIndex: FC<{ Mechanics: MDXContent }> = ({
+  Mechanics,
+}) => (
   <div className={styles.root}>
     <Heading level="h2">Black Hole</Heading>
     <p>
-      このサイトにブラックホールを放ちます。近くの文字は曲がって見え、近づきすぎた文字は1字ずつ落ちていきます。ほかのページへ移っても付いてくるので、ブログの一覧のような、文字の多いページへ連れていってみてください。
+      このサイトにブラックホールを放ちます。近くの文字は曲がって見え、近づきすぎた文字は1字ずつ飲み込まれます。ほかのページへ移っても付いてくるので、ブログの一覧のような、文字の多いページへ連れていってみてください。
     </p>
     <SectionBoundary>
       <div>
@@ -32,22 +44,8 @@ export const BlackHoleIndex: FC = () => (
         </li>
       </ul>
     </section>
-    <section className={styles.section}>
-      <Heading level="h3">しくみ</Heading>
-      <ul className={styles.list}>
-        <li>
-          曲がり方は、一般相対論の重力レンズの式どおりです。光は重いもののそばで曲がるので、穴の後ろにあるものは、外側へずれて見えます。ちょうど真後ろのものは輪になって見え、これをアインシュタインリングと呼びます。
-        </li>
-        <li>
-          輪の半径は、質量の平方根に比例します。4倍の文字を飲み込んで、ようやく2倍に近づきます。
-        </li>
-        <li>
-          蒸発は、ホーキング放射に合わせています。軽い穴ほど激しく光を出すので、はじめはゆっくり縮み、最後は一気に消えます。
-        </li>
-        <li>
-          レンズの端の曲がり方と、文字が落ちる速さは本物ではなく、画面で楽しめるように変えています。
-        </li>
-      </ul>
-    </section>
+    <div>
+      <MdxContent Content={Mechanics} components={mechanicsComponents} />
+    </div>
   </div>
 );

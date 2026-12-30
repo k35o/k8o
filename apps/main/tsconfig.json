@@ -6,7 +6,7 @@
       "@/*": ["./src/*"],
       "@content/*": ["./src/content/*"]
     },
-    "types": ["node", "vite/client", "vitest/importMeta"]
+    "types": ["mdx", "node", "vite/client", "vitest/importMeta"]
   },
   "include": [
     "**/*.ts",

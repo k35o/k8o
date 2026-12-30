@@ -1,3 +1,4 @@
+import Mechanics from '@content/black-hole/mechanics.mdx';
 import type { ReactNode } from 'react';
 
 import { BlackHoleIndex } from '@/components/black-hole/black-hole-index/black-hole-index';
@@ -11,7 +12,7 @@ export default function BlackHolePage(): ReactNode {
         path="/black-hole"
         title="Black Hole"
       />
-      <BlackHoleIndex />
+      <BlackHoleIndex Mechanics={Mechanics} />
     </>
   );
 }

@@ -19,3 +19,11 @@
   padding-inline-start: calc(var(--spacing) * 5);
   list-style: disc;
 }
+
+.heading {
+  margin-top: calc(var(--spacing) * 10);
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
