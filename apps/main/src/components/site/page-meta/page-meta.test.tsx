@@ -225,12 +225,6 @@ describe('PageMeta', () => {
       expect(linkOf(tags, 'canonical')?.['href']).toBe('https://k8o.me');
     });
 
-    it('canonical を外すと、noindex でなくても書かない', () => {
-      const tags = tagsOf({ path: '/about', canonical: false });
-
-      expect(linkOf(tags, 'canonical')).toBeUndefined();
-    });
-
     it('求めなければ、alternate・robots を書かない', () => {
       const tags = tagsOf({ path: '/about' });
 

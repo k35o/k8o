@@ -12,17 +12,15 @@ const textExceptionCode = (
   return status === 403 ? 'forbidden' : null;
 };
 
-export const createErrorHandler =
-  (apiName: string): ErrorHandler =>
-  (error, c) => {
-    if (error instanceof HTTPException) {
-      const res = error.getResponse();
-      const code = textExceptionCode(error.status);
-      return code === null ||
-        res.headers.get('Content-Type')?.startsWith('application/json') === true
-        ? res
-        : c.json({ ok: false, error: code } as const, error.status);
-    }
-    console.error(`${apiName} の処理に失敗しました:`, error);
-    return c.json({ ok: false, error: 'internal_error' } as const, 500);
-  };
+export const errorHandler: ErrorHandler = (error, c) => {
+  if (error instanceof HTTPException) {
+    const res = error.getResponse();
+    const code = textExceptionCode(error.status);
+    return code === null ||
+      res.headers.get('Content-Type')?.startsWith('application/json') === true
+      ? res
+      : c.json({ ok: false, error: code } as const, error.status);
+  }
+  console.error('公開 API の処理に失敗しました:', error);
+  return c.json({ ok: false, error: 'internal_error' } as const, 500);
+};

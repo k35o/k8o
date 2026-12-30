@@ -59,7 +59,7 @@ export const PdfPageText: FC<{
             <span
               aria-label={block.alt}
               className={styles.figure}
-              // 文字のまとまりと行は並び替わらないため index を key に使う
+              // oxlint-disable-next-line react/no-array-index-key -- 文字のまとまりは並び替わらない
               key={blockIndex}
               role="img"
             />
@@ -67,8 +67,10 @@ export const PdfPageText: FC<{
         }
         const { tag: Tag, lines } = block;
         return (
+          // oxlint-disable-next-line react/no-array-index-key -- 文字のまとまりは並び替わらない
           <Tag className={styles.block} key={blockIndex}>
             {lines.map((line, lineIndex) => (
+              // oxlint-disable-next-line react/no-array-index-key -- 行は並び替わらない
               <Fragment key={lineIndex}>
                 {lineIndex > 0 && ' '}
                 <span

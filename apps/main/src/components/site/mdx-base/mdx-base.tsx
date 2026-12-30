@@ -32,10 +32,9 @@ const extractText = (children: ReactNode): string => {
   return '';
 };
 
-type HeadingLevel = 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+type HeadingLevel = 'h3' | 'h4' | 'h5' | 'h6';
 
 const headingLevelClass: Record<HeadingLevel, string> = {
-  h2: styles.h2,
   h3: styles.h3,
   h4: styles.h4,
   h5: styles.h5,
@@ -64,7 +63,7 @@ const LinkHeading: FC<PropsWithChildren<{ type: HeadingLevel }>> = ({
           tabIndex={-1}
         >
           <span className={styles.anchorIcon}>
-            <LinkIcon size={['h2', 'h3'].includes(type) ? 'md' : 'sm'} />
+            <LinkIcon size={type === 'h3' ? 'md' : 'sm'} />
           </span>
         </a>
       )}

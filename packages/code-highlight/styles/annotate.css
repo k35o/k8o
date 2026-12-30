@@ -164,9 +164,7 @@
     /* .code-annotate-copy を描くのはブログの CodeBlock だけなので、スライドや書き換える欄の wrapper には見た目を足さない */
     :scope:has(> .code-annotate-copy) {
       --code-surface: var(--color-bg-surface);
-      --code-ink: var(--color-fg-base);
       --code-mute: var(--color-fg-mute);
-      --code-pill: var(--color-bg-mute);
       position: relative;
       margin-block: 1.75rem;
       border-radius: 0.75rem;
@@ -283,7 +281,6 @@
     --code-surface: var(--color-bg-surface);
     --code-ink: var(--color-fg-base);
     --code-mute: var(--color-fg-mute);
-    --code-pill: var(--color-bg-mute);
     --code-track: var(--color-bg-mute);
     --code-segment: var(--color-bg-base);
     writing-mode: horizontal-tb;

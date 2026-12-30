@@ -3,7 +3,7 @@
 import { createContext, use, useCallback, useMemo, useState } from 'react';
 import type { FC, ReactNode } from 'react';
 
-import type { WritingMode } from './writing-mode-params';
+type WritingMode = 'horizontal' | 'vertical';
 
 type WritingModeContextValue = {
   mode: WritingMode;

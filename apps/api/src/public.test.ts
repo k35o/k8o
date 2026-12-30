@@ -133,7 +133,6 @@ const LIMITED_OLD = {
   support: [{ browser: 'chrome', version: '120', date: '2024-01-15' }],
 } as const satisfies BaselineDataset['features'][number];
 const ACTIVE_DATASET = {
-  id: 3,
   upstreamVersion: '3.34.2',
   ingestedAt: '2026-07-19T06:00:00.000Z',
   dataset: {
@@ -1236,7 +1235,6 @@ describe('公開 API', () => {
       it.each([
         ['type が 65 字の', { type: 'a'.repeat(65) }],
         ['url が 2049 字の', { url: `https://k8o.me/${'a'.repeat(2034)}` }],
-        ['user_agent が 513 字の', { user_agent: 'a'.repeat(513) }],
         [
           'body が JSON で 8193 字の',
           { body: { sample: 'a'.repeat(8193 - '{"sample":""}'.length) } },
@@ -1675,7 +1673,6 @@ describe('公開 API', () => {
           ...CSP_REPORT,
           type: 'a'.repeat(64),
           url: `https://k8o.me/${'a'.repeat(2033)}`,
-          user_agent: 'a'.repeat(512),
           body: { sample: 'a'.repeat(8192 - '{"sample":""}'.length) },
         };
 

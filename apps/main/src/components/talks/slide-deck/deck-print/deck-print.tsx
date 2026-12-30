@@ -25,7 +25,7 @@ export const DeckPrint: FC<{ slides: Slide[] }> = ({ slides }) =>
       </style>
       <div className={styles.root} data-slide-print="true">
         {slides.map((slide, index) => (
-          // スライドは並び替わらないため index を key に使う
+          // oxlint-disable-next-line react/no-array-index-key -- スライドは並び替わらない
           <div className={styles.page} key={index}>
             <Stage flush>{slide.content}</Stage>
           </div>

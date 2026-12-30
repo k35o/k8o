@@ -56,7 +56,7 @@ export const PdfPage: FC<{
           aria-label={linkName(link.href)}
           className={styles.link}
           href={link.href}
-          // リンクは並び替わらないため index を key に使う
+          // oxlint-disable-next-line react/no-array-index-key -- リンクは並び替わらない
           key={index}
           rel="noreferrer"
           style={{

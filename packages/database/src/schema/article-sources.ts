@@ -1,14 +1,9 @@
-/* oxlint-disable import/no-cycle -- Drizzle relations は双方向参照で schema 間の循環を表現するため */
-
-import { relations } from 'drizzle-orm';
 import {
   integer,
   sqliteTable,
   text,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core';
-
-import { articles } from './articles.ts';
 
 // feed は RSS、browser-releases は browser-compat-data の版の一覧、devsite-blog は
 // Google の DevSite（developer.chrome.com・web.dev）のブログの一覧、github-releases は
@@ -37,11 +32,4 @@ export const articleSources = sqliteTable(
       .$defaultFn(() => new Date().toISOString()),
   },
   (table) => [uniqueIndex('article_sources_url_idx').on(table.url)],
-);
-
-export const articleSourcesRelations = relations(
-  articleSources,
-  ({ many }) => ({
-    articles: many(articles),
-  }),
 );

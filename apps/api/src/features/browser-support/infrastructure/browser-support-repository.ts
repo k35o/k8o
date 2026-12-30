@@ -18,7 +18,6 @@ export type {
 } from '@repo/database/schema';
 
 export type ActiveDatasetRecord = {
-  id: number;
   upstreamVersion: string;
   ingestedAt: string;
   dataset: BaselineDataset;
@@ -49,7 +48,6 @@ export const findActiveDataset =
   async (): Promise<ActiveDatasetRecord | null> => {
     const rows = await db
       .select({
-        id: db._schema.browserSupportDatasets.id,
         upstreamVersion: db._schema.browserSupportDatasets.upstreamVersion,
         ingestedAt: db._schema.browserSupportDatasets.ingestedAt,
         data: db._schema.browserSupportDatasets.data,
@@ -69,7 +67,6 @@ export const findActiveDataset =
       return null;
     }
     return {
-      id: row.id,
       upstreamVersion: row.upstreamVersion,
       ingestedAt: row.ingestedAt,
       dataset,

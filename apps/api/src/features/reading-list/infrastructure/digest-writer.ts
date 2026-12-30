@@ -4,6 +4,7 @@ import { toStandardSchema } from '@k8ordo/field/standard';
 import type { OutputOf } from '@k8ordo/field/standard';
 import { READING_DIGEST_KINDS } from '@repo/database/schema';
 
+import { escapeMarkup } from '../../../shared/text/escape-markup.ts';
 import { askClaude } from './ask-claude.ts';
 
 // 記事の要約（Sonnet）と違い、何が大きいかの判断が要で、呼ぶのは 1 日に数回
@@ -69,13 +70,6 @@ export type DigestOutcome =
   | { kind: 'failed'; reason: string };
 
 // 記事の題や本文は外から来る。タグを閉じて別の記事や指示に見せかけられないよう、区切りの字を実体参照にする
-const escapeMarkup = (text: string): string =>
-  text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
-
 const buildPrompt = (articles: DigestSourceArticle[]): string =>
   [
     '<articles>',

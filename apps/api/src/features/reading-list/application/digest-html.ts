@@ -1,11 +1,5 @@
+import { escapeMarkup } from '../../../shared/text/escape-markup.ts';
 import type { ReadingDay } from './reading-days.ts';
-
-const escapeHtml = (text: string): string =>
-  text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
 
 const topicLines = (
   day: ReadingDay,
@@ -32,14 +26,14 @@ const topicLines = (
 export const digestHtml = (overview: string, day: ReadingDay): string => {
   const topics = topicLines(day);
   return [
-    `<p>${escapeHtml(overview)}</p>`,
+    `<p>${escapeMarkup(overview)}</p>`,
     ...(day.picks.length === 0
       ? []
       : [
           '<h3>注目の記事</h3><ul>',
           ...day.picks.map(
             ({ article, reason }) =>
-              `<li><a href="${escapeHtml(article.url)}">${escapeHtml(article.title)}</a>（${escapeHtml(article.sourceTitle)}）<br>${escapeHtml(reason)}</li>`,
+              `<li><a href="${escapeMarkup(article.url)}">${escapeMarkup(article.title)}</a>（${escapeMarkup(article.sourceTitle)}）<br>${escapeMarkup(reason)}</li>`,
           ),
           '</ul>',
         ]),
@@ -49,7 +43,7 @@ export const digestHtml = (overview: string, day: ReadingDay): string => {
           '<h3>話題</h3><ul>',
           ...topics.map(
             ({ headline, count }) =>
-              `<li>${escapeHtml(headline)}（${count}件）</li>`,
+              `<li>${escapeMarkup(headline)}（${count}件）</li>`,
           ),
           '</ul>',
         ]),

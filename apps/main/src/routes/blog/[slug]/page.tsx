@@ -19,7 +19,6 @@ export default async function BlogPage({
           publishedTime: blog.createdAt,
           modifiedTime: blog.updatedAt,
         }}
-        canonical
         category={blog.tags.map((tag) => tag.name).join(', ')}
         description={blog.description}
         path={`/blog/${slug}`}

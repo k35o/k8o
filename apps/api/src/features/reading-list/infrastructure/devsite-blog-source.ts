@@ -1,11 +1,8 @@
 import { field } from '@k8ordo/field';
 import { parse } from '@k8ordo/field/standard';
-import { safeFetch } from '@repo/safe-fetch';
 
-import { readFeedText } from './feed-source.ts';
+import { fetchFeedText } from './feed-source.ts';
 import type { FeedItem } from './feed-source.ts';
-
-const TIMEOUT_MS = 10_000;
 
 // DevSite の RSS は更新されないことがあるので、ブログの一覧のページが読む非公開の API
 // （/_d/dynamic_content）を使う。要求は protobuf を位置で並べた JSON で、4 番目が
@@ -54,19 +51,11 @@ const nameEntries = (body: unknown): unknown => {
 };
 
 export async function fetchDevsiteBlogItems(url: string): Promise<FeedItem[]> {
-  // SSRF 対策: 公開 https URL のみ許可し、リダイレクト先も都度検証する
-  const response = await safeFetch(url, {
+  const text = await fetchFeedText(url, 'ブログの一覧の取得失敗', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json+protobuf' },
     body: REQUEST_BODY,
-    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  if (!response.ok) {
-    throw new Error(
-      `ブログの一覧の取得失敗: ${response.status} ${response.statusText}`,
-    );
-  }
-  const text = await readFeedText(response);
   const parsed = text.startsWith(XSSI_PREFIX)
     ? parse(
         entriesField,

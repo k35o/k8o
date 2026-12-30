@@ -146,6 +146,14 @@ describe('src/content/blog の記事', () => {
       },
     );
 
+    it('src/content/link-card-metadata.json にあるのは、記事の LinkCard の href だけである', () => {
+      const hrefs = slugs.flatMap((slug) =>
+        collectLinkCardHrefs(readFileSync(blogPath(slug), 'utf8')),
+      );
+
+      expect(linkCardMetadataHrefs).toStrictEqual(new Set(hrefs));
+    });
+
     it.each(slugs)(
       '%s の動く例（demo のメタを書いたコードブロック）は、HTML・CSS・JS で隣り合わせに書いてある',
       (slug) => {

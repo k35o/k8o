@@ -1,14 +1,14 @@
 export const mapWithConcurrency = async <T, R>(
   items: readonly T[],
   concurrency: number,
-  fn: (item: T, index: number) => Promise<R>,
+  fn: (item: T) => Promise<R>,
 ): Promise<R[]> => {
   const results = Array.from<R>({ length: items.length });
   const iterator = items.entries();
 
   const worker = async (): Promise<void> => {
     for (const [index, item] of iterator) {
-      results[index] = await fn(item, index);
+      results[index] = await fn(item);
     }
   };
 
