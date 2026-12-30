@@ -205,6 +205,29 @@ describe('browser-support-repository', () => {
       });
     });
 
+    it('重なった同期が同じ版の同じ変化を 2 回書いても、履歴には機能ごとに 1 行だけ残る', async () => {
+      await applyDataset(datasetOf('3.39.0'), [GRID]);
+      const changes = [ANCHOR_POSITIONING, GRID];
+      await applyDataset(datasetOf('3.40.0'), changes);
+
+      await applyDataset(datasetOf('3.40.0'), changes);
+
+      const expected = [
+        { featureId: 'grid', upstreamVersion: '3.40.0' },
+        { featureId: 'anchor-positioning', upstreamVersion: '3.40.0' },
+        { featureId: 'grid', upstreamVersion: '3.39.0' },
+      ];
+      await expect(findRecentFeatureChanges(NOW, 100)).resolves.toMatchObject(
+        expected,
+      );
+
+      // 前の同期のあとの強制の再同期には、変化が無い
+      await applyDataset(datasetOf('3.40.0'), []);
+      await expect(findRecentFeatureChanges(NOW, 100)).resolves.toMatchObject(
+        expected,
+      );
+    });
+
     it('取り込むときに 90 日より前の履歴を消し、ちょうど 90 日前の履歴は残す', async () => {
       await db.insert(db._schema.browserSupportFeatureChanges).values([
         {

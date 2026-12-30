@@ -1,7 +1,15 @@
 import { parseBaselineDataset } from '@repo/baseline/model';
 import type { BaselineDataset } from '@repo/baseline/model';
 import { db } from '@repo/database';
-import { and, desc, eq, gte, lt, notInArray } from '@repo/database/orm';
+import {
+  and,
+  desc,
+  eq,
+  gte,
+  inArray,
+  lt,
+  notInArray,
+} from '@repo/database/orm';
 import type {
   BrowserSupportChangeStatus,
   BrowserSupportSyncResult,
@@ -186,6 +194,18 @@ export const applyDataset = async (
       ),
     ...(changes.length > 0
       ? [
+          // 同期が重なると、どちらも同じ前の版と比べて同じ変化を持つ。この版の同じ機能の行を
+          // 消してから入れ、履歴に 2 回載せない。変化の無い再同期で履歴を消さないよう、
+          // 変化があるときだけ流す
+          db.delete(featureChanges).where(
+            and(
+              eq(featureChanges.upstreamVersion, dataset.upstreamVersion),
+              inArray(
+                featureChanges.featureId,
+                changes.map(({ featureId }) => featureId),
+              ),
+            ),
+          ),
           db.insert(featureChanges).values(
             changes.map((change) => ({
               ...change,
