@@ -48,6 +48,7 @@ if (parent !== self && self.origin === 'null') {
       if (typeof value === 'number') message[name] = value;
       if (typeof value === 'string') message[name] = value.slice(0, ${MAX_TEXT_LENGTH + 1});
     }
+    if (message.type === '${MESSAGE.ready}') demo.onload = null;
     tell(message);
   };
   const run = (srcdoc) => {
@@ -55,6 +56,9 @@ if (parent !== self && self.origin === 'null') {
     demo.sandbox = 'allow-scripts allow-forms';
     demo.title = '動く例';
     demo.srcdoc = srcdoc;
+    // Chromium では、例の js が最初の処理でほかのページへ移ろうとすると、例の ready が届く前に枠の文書が替わり、source が
+    // null になって送り主を確かめられない。止めたときも移ったときも枠は読み終わるので、まだ届いていなければここで送る
+    demo.onload = () => tell({ type: '${MESSAGE.ready}' });
     document.body.replaceChildren(demo);
   };
   addEventListener('message', ({ source, origin, data }) => {

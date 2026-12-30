@@ -205,14 +205,20 @@ describe('記事の CSP の下で動く例', () => {
         .toStrictEqual(['https://k8o.me/demos/a.png']);
     });
 
-    it('書き換えた js が最初の処理でほかのページへ移ろうとしても、移れず、動いたことは記事に届く', async () => {
-      const { requested, received } = await openRunner(
-        'location.href = "https://evil.example/";',
-      );
+    // 移ったあとも処理が続くと、Chromium は、例が送った返事を実行ページに渡す前に、枠の文書を替える
+    it.each(['https://evil.example/', 'about:blank'])(
+      '書き換えた js が最初の処理で %s へ移ろうとしても、外へ要求は出ず、動いたことは記事に届く',
+      async (url) => {
+        const { requested, received } = await openRunner(
+          `location.href = "${url}";
+          const end = performance.now() + 100;
+          while (performance.now() < end);`,
+        );
 
-      await expect.poll(received).toContain('k8o-demo:ready');
-      expect(requested).toStrictEqual([]);
-    });
+        await expect.poll(received).toContain('k8o-demo:ready');
+        expect(requested).toStrictEqual([]);
+      },
+    );
 
     it.each([
       ['終わらなくても', 'while (true) {}'],
