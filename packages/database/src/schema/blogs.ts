@@ -8,10 +8,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core';
 
-import { blogComment } from './blog-comment.ts';
 import { blogTag } from './blog-tag.ts';
-import { blogViews } from './blog-views.ts';
-import { talks } from './talks.ts';
 
 export const blogs = sqliteTable(
   'blogs',
@@ -27,9 +24,6 @@ export const blogs = sqliteTable(
   (table) => [uniqueIndex('blogs_slug_idx').on(table.slug)],
 );
 
-export const blogsRelations = relations(blogs, ({ one, many }) => ({
-  views: one(blogViews),
+export const blogsRelations = relations(blogs, ({ many }) => ({
   blogTag: many(blogTag),
-  blogComment: many(blogComment),
-  talks: many(talks),
 }));
