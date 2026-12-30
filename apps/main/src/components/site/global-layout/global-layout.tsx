@@ -1,16 +1,14 @@
-import { href } from '@k8ordo/framework';
 import type { FC, ReactNode } from 'react';
 
-import { Logo } from '@/components/site/brand-icons/logo';
 import type { BaselineChecks } from '@/features/browser-support/interface/queries';
 
 import { BrowserSupportNotice } from '../browser-support-notice/browser-support-notice';
 import { ErrorBoundary } from '../error-boundary/error-boundary';
-import { VisuallyHidden } from '../visually-hidden/visually-hidden';
 import { Background } from './background/background';
 import { Dock } from './dock/dock';
 import { Footer } from './footer/footer';
 import { HeaderActions } from './header-actions/header-actions';
+import { HeaderLogo } from './header-logo/header-logo';
 import { HeaderNav } from './header-nav/header-nav';
 import { Header } from './header/header';
 
@@ -49,12 +47,7 @@ export const GlobalLayout: FC<{
     </ErrorBoundary>
     <ErrorBoundary>
       <Header>
-        <a href={href('/')}>
-          <h1>
-            <VisuallyHidden>k8o</VisuallyHidden>
-            <Logo className={styles.logo} />
-          </h1>
-        </a>
+        <HeaderLogo />
         <ErrorBoundary>
           <HeaderNav />
         </ErrorBoundary>

@@ -1,0 +1,3 @@
+.logo {
+  height: calc(var(--spacing) * 10);
+}
