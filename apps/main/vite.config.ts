@@ -14,6 +14,7 @@ import { defineConfig } from 'vite';
 import type { ConfigEnv, Plugin, UserConfigFnPromise } from 'vite';
 
 import { readDemos } from './src/features/blog/application/demos.ts';
+import { mdxParser } from './src/shared/mdx/mdx-tree.ts';
 import { SITE_URL } from './src/shared/site/site-url.ts';
 import { blogDemoScripts, demoBundler } from './src/site/blog-demo-scripts.ts';
 import type { DemoBundler, TsxDemo } from './src/site/blog-demo-scripts.ts';
@@ -47,6 +48,25 @@ type ArticleDemo = {
   demo: ReturnType<typeof readDemos>[number];
 };
 
+const parsedDemos = new Map<
+  string,
+  { source: string; demos: ReturnType<typeof readDemos> }
+>();
+
+// 中身の変わっていない記事は、解析し直さない
+const demosOf = (
+  slug: string,
+  source: string,
+): ReturnType<typeof readDemos> => {
+  const parsed = parsedDemos.get(slug);
+  if (parsed?.source === source) {
+    return parsed.demos;
+  }
+  const demos = readDemos(mdxParser.parse(source));
+  parsedDemos.set(slug, { source, demos });
+  return demos;
+};
+
 // dev で記事を直したら束ね直すので、そのつど記事のファイルを読む
 const readArticleDemos = async (): Promise<ArticleDemo[]> => {
   const blogDir = join(CONTENT_DIR, 'blog');
@@ -54,7 +74,8 @@ const readArticleDemos = async (): Promise<ArticleDemo[]> => {
     readdirSync(blogDir)
       .filter((slug) => existsSync(join(blogDir, slug, 'article.mdx')))
       .map(async (slug) =>
-        readDemos(
+        demosOf(
+          slug,
           await readFile(join(blogDir, slug, 'article.mdx'), 'utf8'),
         ).map((demo) => ({ slug, demo })),
       ),

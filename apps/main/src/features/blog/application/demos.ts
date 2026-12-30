@@ -1,11 +1,8 @@
-import { readFile } from 'node:fs/promises';
-
 import { parseDemoAllow, parseDemoName } from '@repo/code-highlight/demo';
 import { parseAnnotations } from '@repo/code-highlight/parser';
-import type { RootContent } from 'mdast';
+import type { Root, RootContent } from 'mdast';
 
-import { mdxParser } from '../../../shared/mdx/mdx-tree.ts';
-import { blogPath } from './path.ts';
+import { readArticle } from './article.ts';
 
 const DEMO_LANGS = ['html', 'css', 'js', 'tsx'] as const;
 
@@ -27,7 +24,7 @@ const assertOneScript = (demo: BlogDemo): void => {
 
 // 記事の MDX から、メタに demo="<名前>" を書いたコードブロックを例ごとに集める。記事に描くときは
 // @repo/code-highlight が、隣り合う同じ名前のブロックを1つの例にまとめる
-export const readDemos = (source: string): BlogDemo[] => {
+export const readDemos = (tree: Root): BlogDemo[] => {
   const demos = new Map<string, BlogDemo>();
 
   const visit = (nodes: readonly RootContent[]): void => {
@@ -65,7 +62,7 @@ export const readDemos = (source: string): BlogDemo[] => {
     }
   };
 
-  visit(mdxParser.parse(source).children);
+  visit(tree.children);
   const collected = [...demos.values()];
   for (const demo of collected) {
     assertOneScript(demo);
@@ -74,4 +71,4 @@ export const readDemos = (source: string): BlogDemo[] => {
 };
 
 export const getBlogDemos = async (slug: string): Promise<BlogDemo[]> =>
-  readDemos(await readFile(blogPath(slug), 'utf-8'));
+  readDemos((await readArticle(slug)).tree);

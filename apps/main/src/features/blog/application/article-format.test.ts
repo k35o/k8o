@@ -76,7 +76,7 @@ const SITE_FILE_URL_PATTERN =
 const publicDir = join(cwd(), 'public');
 
 const misplacedDemoFiles = (slug: string): string[] =>
-  readDemos(readFileSync(blogPath(slug), 'utf8'))
+  readDemos(parse(slug))
     .flatMap((demo) =>
       Array.from(
         [demo.html, demo.css, demo.js, demo.tsx]
@@ -257,7 +257,7 @@ describe('src/content/blog の記事の書式', () => {
       '%s の動く例は、固定の文字列でない値を HTML として入れず、location の query・hash を読まない',
       (slug) => {
         expect(
-          readDemos(readFileSync(blogPath(slug), 'utf8')).flatMap((demo) =>
+          readDemos(parse(slug)).flatMap((demo) =>
             [demo.js, demo.tsx].flatMap((code) =>
               Array.from(
                 code.matchAll(
@@ -275,7 +275,7 @@ describe('src/content/blog の記事の書式', () => {
       '%s の動く例は html に script を書かない（記事の CSP は js と tsx のブロックの分だけを許すので、書いても動かない）',
       (slug) => {
         expect(
-          readDemos(readFileSync(blogPath(slug), 'utf8'))
+          readDemos(parse(slug))
             .filter((demo) => /<script\b/iu.test(demo.html))
             .map((demo) => demo.name),
         ).toStrictEqual([]);
@@ -286,7 +286,7 @@ describe('src/content/blog の記事の書式', () => {
       '%s の動く例は prefers-color-scheme を読まない（配色は記事が postMessage で送る）',
       (slug) => {
         expect(
-          readDemos(readFileSync(blogPath(slug), 'utf8'))
+          readDemos(parse(slug))
             .filter((demo) =>
               /prefers-color-scheme/u.test(
                 [demo.css, demo.js, demo.tsx].join('\n'),
@@ -308,7 +308,7 @@ describe('src/content/blog の記事の書式', () => {
       '%s の動く例は dark のクラスを使わない（例の文書には初めから .dark の規則がある）',
       (slug) => {
         expect(
-          readDemos(readFileSync(blogPath(slug), 'utf8'))
+          readDemos(parse(slug))
             .filter((demo) =>
               DARK_CLASS_PATTERN.test(
                 [demo.html, demo.css, demo.js, demo.tsx].join('\n'),
@@ -323,7 +323,7 @@ describe('src/content/blog の記事の書式', () => {
       '%s の動く例の @layer に base を書くなら最初に並べる（例の文書には初めから base のレイヤーがある）',
       (slug) => {
         expect(
-          readDemos(readFileSync(blogPath(slug), 'utf8'))
+          readDemos(parse(slug))
             .filter((demo) => layerOrder(demo.css).indexOf('base') > 0)
             .map((demo) => demo.name),
         ).toStrictEqual([]);

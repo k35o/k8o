@@ -1,15 +1,17 @@
-import { readFile } from 'node:fs/promises';
-
 import { describe, expect, it, vi } from 'vitest';
 
 import { findFrontmatter } from '@/shared/mdx/frontmatter';
 
+import { parseArticle, readArticle } from './article';
 import { findBlogMetadata, getBlogToc } from './blog';
 import { blogPath } from './path';
 import { getTocTree } from './toc-tree';
 
-vi.mock('node:fs/promises');
 vi.mock('@/shared/mdx/frontmatter');
+vi.mock(import('./article'), async (importOriginal) => ({
+  ...(await importOriginal()),
+  readArticle: vi.fn(),
+}));
 vi.mock('./toc-tree');
 vi.mock('./path');
 
@@ -80,15 +82,14 @@ describe('getBlogToc', () => {
           },
         ],
       };
-      vi.mocked(blogPath).mockReturnValue('/path/to/blog');
-      vi.mocked(readFile).mockResolvedValue('## Introduction');
+      const article = parseArticle('## Introduction');
+      vi.mocked(readArticle).mockResolvedValue(article);
       vi.mocked(getTocTree).mockReturnValue(toc);
 
       const result = await getBlogToc('test-slug');
 
-      expect(blogPath).toHaveBeenCalledWith('test-slug');
-      expect(readFile).toHaveBeenCalledWith('/path/to/blog', 'utf-8');
-      expect(getTocTree).toHaveBeenCalledWith('## Introduction');
+      expect(readArticle).toHaveBeenCalledWith('test-slug');
+      expect(getTocTree).toHaveBeenCalledWith(article.tree);
       expect(result).toBe(toc);
     });
   });

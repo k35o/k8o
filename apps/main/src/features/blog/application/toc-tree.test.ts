@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { parseArticle } from './article';
 import { getTocTree } from './toc-tree';
 
 describe('getTocTree', () => {
@@ -19,7 +20,7 @@ title: test
 ## まとめ
 `;
 
-    expect(getTocTree(content)).toStrictEqual({
+    expect(getTocTree(parseArticle(content).tree)).toStrictEqual({
       depth: 0,
       children: [
         {
@@ -56,7 +57,7 @@ title: test
 ## セクション2
 `;
 
-    expect(getTocTree(content)).toStrictEqual({
+    expect(getTocTree(parseArticle(content).tree)).toStrictEqual({
       depth: 0,
       children: [
         {
@@ -94,7 +95,7 @@ title: test
 #### 孤立したh4
 `;
 
-    expect(getTocTree(content)).toStrictEqual({
+    expect(getTocTree(parseArticle(content).tree)).toStrictEqual({
       depth: 0,
       children: [
         {
@@ -112,7 +113,7 @@ title: test
 ### 方式1: \`renderToString\`で**HTML文字列**を返す
 `;
 
-    expect(getTocTree(content)).toStrictEqual({
+    expect(getTocTree(parseArticle(content).tree)).toStrictEqual({
       depth: 0,
       children: [
         {
@@ -140,7 +141,7 @@ title: test
 ##### 無視される見出し
 `;
 
-    expect(getTocTree(content)).toStrictEqual({
+    expect(getTocTree(parseArticle(content).tree)).toStrictEqual({
       depth: 0,
       children: [
         {

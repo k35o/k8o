@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { parseArticle } from './article';
 import { readDemos } from './demos';
 
 const fence = (lang: string, meta: string, code: string): string =>
@@ -18,7 +19,7 @@ describe('readDemos', () => {
         fence('js', 'demo="dots"', 'console.log(1);'),
       );
 
-      expect(readDemos(source)).toStrictEqual([
+      expect(readDemos(parseArticle(source).tree)).toStrictEqual([
         {
           name: 'dots',
           html: '<ul class="dots"></ul>',
@@ -34,7 +35,7 @@ describe('readDemos', () => {
         fence('tsx', 'demo="counter"', 'export default function App() {}'),
       );
 
-      expect(readDemos(source)[0]?.tsx).toBe(
+      expect(readDemos(parseArticle(source).tree)[0]?.tsx).toBe(
         'export default function App() {}',
       );
     });
@@ -48,7 +49,9 @@ describe('readDemos', () => {
         ),
       );
 
-      expect(readDemos(source)[0]?.css).toBe('.dots {\n  display: flex;\n}');
+      expect(readDemos(parseArticle(source).tree)[0]?.css).toBe(
+        '.dots {\n  display: flex;\n}',
+      );
     });
 
     it('本文を挟めば、別の名前の例を並べられる', () => {
@@ -58,10 +61,9 @@ describe('readDemos', () => {
         fence('html', 'demo="second"', '<p>2</p>'),
       );
 
-      expect(readDemos(source).map(({ name }) => name)).toStrictEqual([
-        'first',
-        'second',
-      ]);
+      expect(
+        readDemos(parseArticle(source).tree).map(({ name }) => name),
+      ).toStrictEqual(['first', 'second']);
     });
   });
 
@@ -73,7 +75,9 @@ describe('readDemos', () => {
         fence('css', 'demo="dots"', 'p {}'),
       );
 
-      expect(() => readDemos(source)).toThrow(/demo="dots"/u);
+      expect(() => readDemos(parseArticle(source).tree)).toThrow(
+        /demo="dots"/u,
+      );
     });
 
     it('同じ例に同じ言語のブロックを2つ書くと投げる', () => {
@@ -82,7 +86,9 @@ describe('readDemos', () => {
         fence('css', 'demo="dots"', '.b {}'),
       );
 
-      expect(() => readDemos(source)).toThrow(/css のコードブロックが2つある/u);
+      expect(() => readDemos(parseArticle(source).tree)).toThrow(
+        /css のコードブロックが2つある/u,
+      );
     });
 
     it('js と tsx を同じ例に書くと投げる', () => {
@@ -91,7 +97,7 @@ describe('readDemos', () => {
         fence('tsx', 'demo="dots"', 'export default function App() {}'),
       );
 
-      expect(() => readDemos(source)).toThrow(/js と tsx/u);
+      expect(() => readDemos(parseArticle(source).tree)).toThrow(/js と tsx/u);
     });
 
     it('決めた権限のほかを allow に書くと投げる', () => {
@@ -99,13 +105,15 @@ describe('readDemos', () => {
         fence('js', 'demo="cam" allow="camera"', 'console.log(1);'),
       );
 
-      expect(() => readDemos(source)).toThrow(/allow="camera"/u);
+      expect(() => readDemos(parseArticle(source).tree)).toThrow(
+        /allow="camera"/u,
+      );
     });
 
     it('HTML・CSS・JS・tsx 以外の言語は投げる', () => {
       const source = article(fence('ts', 'demo="dots"', 'const a = 1;'));
 
-      expect(() => readDemos(source)).toThrow(/ts/u);
+      expect(() => readDemos(parseArticle(source).tree)).toThrow(/ts/u);
     });
   });
 
@@ -113,7 +121,7 @@ describe('readDemos', () => {
     it('demo を書いていないコードブロックは集めない', () => {
       const source = article(fence('css', 'title="a.css"', 'p {}'));
 
-      expect(readDemos(source)).toStrictEqual([]);
+      expect(readDemos(parseArticle(source).tree)).toStrictEqual([]);
     });
   });
 });

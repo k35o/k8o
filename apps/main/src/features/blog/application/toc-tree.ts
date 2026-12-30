@@ -1,6 +1,5 @@
-import remarkPreset from '@repo/mdx-preset/remark';
-import type { PhrasingContent } from 'mdast';
-import { remark } from 'remark';
+import { headingText } from '@repo/mdx-preset/heading';
+import type { Root } from 'mdast';
 
 export type HeadingTree = {
   depth: 0;
@@ -18,28 +17,11 @@ export type HeadingTree = {
   }>;
 };
 
-// インラインコードや強調を含む見出しでも全文を採用する。
-// components/site/mdx-base の LinkHeading が id に使うテキスト抽出と同じ結果になる必要がある
-const phrasingText = (nodes: readonly PhrasingContent[]): string => {
-  let result = '';
-  for (const node of nodes) {
-    if (node.type === 'text' || node.type === 'inlineCode') {
-      result += node.value;
-      continue;
-    }
-    if ('children' in node) {
-      result += phrasingText(node.children);
-    }
-  }
-  return result;
-};
-
-export const getTocTree = (content: string): HeadingTree => {
+export const getTocTree = (tree: Root): HeadingTree => {
   const headingTree: HeadingTree = {
     depth: 0,
     children: [],
   };
-  const tree = remark().use(remarkPreset).parse(content);
   for (const node of tree.children) {
     if (node.type !== 'heading') {
       continue;
@@ -47,7 +29,7 @@ export const getTocTree = (content: string): HeadingTree => {
     if (node.depth > 4) {
       continue;
     }
-    const text = phrasingText(node.children);
+    const text = headingText(node);
     if (text === '') {
       continue;
     }

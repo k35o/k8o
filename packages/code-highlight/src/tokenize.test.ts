@@ -12,4 +12,10 @@ describe('highlightCode (server)', () => {
       );
     });
   });
+
+  describe('異常系', () => {
+    it('読み込んでいない言語は、ただの文字として描かずに投げる', async () => {
+      await expect(highlightCode('a', 'tss')).rejects.toThrow(/tss/u);
+    });
+  });
 });

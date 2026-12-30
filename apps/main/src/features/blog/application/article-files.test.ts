@@ -92,7 +92,7 @@ const namesIn = (code: string, pattern: RegExp): Set<string | undefined> =>
   );
 
 const undeclaredTokens = (slug: string): string[] =>
-  readDemos(readFileSync(blogPath(slug), 'utf8')).flatMap((demo) => {
+  readDemos(parse(slug)).flatMap((demo) => {
     const code = [demo.html, demo.css, demo.js, demo.tsx].join('\n');
     const declared = namesIn(
       code,
@@ -157,9 +157,7 @@ describe('src/content/blog の記事', () => {
     it.each(slugs)(
       '%s の動く例（demo のメタを書いたコードブロック）は、HTML・CSS・JS で隣り合わせに書いてある',
       (slug) => {
-        expect(() =>
-          readDemos(readFileSync(blogPath(slug), 'utf8')),
-        ).not.toThrow();
+        expect(() => readDemos(parse(slug))).not.toThrow();
       },
     );
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { parseArticle } from './article';
 import { mdxToMarkdown } from './markdown';
 
 describe('mdxToMarkdown', () => {
@@ -18,7 +19,7 @@ describe('mdxToMarkdown', () => {
         '本文です。',
       ].join('\n');
 
-      expect(mdxToMarkdown(source)).toBe(
+      expect(mdxToMarkdown(parseArticle(source))).toBe(
         ['# 見出し', '', '本文です。', ''].join('\n'),
       );
     });
@@ -26,13 +27,15 @@ describe('mdxToMarkdown', () => {
     it('LinkCardをオートリンクへ変換する', () => {
       const source = '<LinkCard href="https://example.com/page" />\n';
 
-      expect(mdxToMarkdown(source)).toBe('<https://example.com/page>\n');
+      expect(mdxToMarkdown(parseArticle(source))).toBe(
+        '<https://example.com/page>\n',
+      );
     });
 
     it('LinkCardの相対hrefはサイトURLを前置する', () => {
       const source = '<LinkCard href="/blog/other-article" />\n';
 
-      expect(mdxToMarkdown(source)).toBe(
+      expect(mdxToMarkdown(parseArticle(source))).toBe(
         '<https://k8o.me/blog/other-article>\n',
       );
     });
@@ -44,7 +47,7 @@ describe('mdxToMarkdown', () => {
         '<Image src={monitor} alt="アクティビティモニタの画面" />',
       ].join('\n');
 
-      expect(mdxToMarkdown(source)).toBe(
+      expect(mdxToMarkdown(parseArticle(source))).toBe(
         '（画像: アクティビティモニタの画面）\n',
       );
     });
@@ -58,7 +61,7 @@ describe('mdxToMarkdown', () => {
         '本文です。',
       ].join('\n');
 
-      expect(mdxToMarkdown(source)).toBe(
+      expect(mdxToMarkdown(parseArticle(source))).toBe(
         ['# 見出し', '', '本文です。', ''].join('\n'),
       );
     });
@@ -66,7 +69,9 @@ describe('mdxToMarkdown', () => {
     it('Alertをmessageの引用に置き換える', () => {
       const source = '<Alert tone="warning" message="注意してください。" />\n';
 
-      expect(mdxToMarkdown(source)).toBe('> 注意してください。\n');
+      expect(mdxToMarkdown(parseArticle(source))).toBe(
+        '> 注意してください。\n',
+      );
     });
 
     it('コードブロック内の注釈ディレクティブを整理する', () => {
@@ -80,7 +85,7 @@ describe('mdxToMarkdown', () => {
         '```',
       ].join('\n');
 
-      expect(mdxToMarkdown(source)).toBe(
+      expect(mdxToMarkdown(parseArticle(source))).toBe(
         [
           '```css',
           '.button {',
@@ -105,7 +110,7 @@ describe('mdxToMarkdown', () => {
         '```',
       ].join('\n');
 
-      expect(mdxToMarkdown(source, { folded: 'omit' })).toBe(
+      expect(mdxToMarkdown(parseArticle(source), { folded: 'omit' })).toBe(
         [
           '本文',
           '',
@@ -128,25 +133,25 @@ describe('mdxToMarkdown', () => {
         '```',
       ].join('\n');
 
-      expect(mdxToMarkdown(source)).toBe(`${source}\n`);
+      expect(mdxToMarkdown(parseArticle(source))).toBe(`${source}\n`);
     });
 
     it('MDXのコメント式を削除する', () => {
       const source = ['{/* TODO: あとで直す */}', '', '本文です。'].join('\n');
 
-      expect(mdxToMarkdown(source)).toBe('本文です。\n');
+      expect(mdxToMarkdown(parseArticle(source))).toBe('本文です。\n');
     });
 
     it('未知のコンポーネントは子要素だけ残す', () => {
       const source = ['<Wrapper>', '本文です。', '</Wrapper>'].join('\n');
 
-      expect(mdxToMarkdown(source)).toBe('本文です。\n');
+      expect(mdxToMarkdown(parseArticle(source))).toBe('本文です。\n');
     });
 
     it('子のない未知のコンポーネントは削除する', () => {
       const source = ['<CustomDemo />', '', '本文です。'].join('\n');
 
-      expect(mdxToMarkdown(source)).toBe('本文です。\n');
+      expect(mdxToMarkdown(parseArticle(source))).toBe('本文です。\n');
     });
 
     it('小文字のHTMLタグは残しつつ中のJSXは変換する', () => {
@@ -156,7 +161,7 @@ describe('mdxToMarkdown', () => {
         '</figure>',
       ].join('\n');
 
-      expect(mdxToMarkdown(source)).toBe(
+      expect(mdxToMarkdown(parseArticle(source))).toBe(
         ['<figure>', '  <https://example.com>', '</figure>', ''].join('\n'),
       );
     });
@@ -175,7 +180,7 @@ describe('mdxToMarkdown', () => {
         '- リスト2',
       ].join('\n');
 
-      expect(mdxToMarkdown(source)).toBe(`${source}\n`);
+      expect(mdxToMarkdown(parseArticle(source))).toBe(`${source}\n`);
     });
   });
 });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { parseArticle } from './article';
 import { findOgCode } from './og-code';
 
 describe('findOgCode', () => {
@@ -19,7 +20,7 @@ describe('findOgCode', () => {
         '```',
       ].join('\n');
 
-      expect(findOgCode(content)).toStrictEqual({
+      expect(findOgCode(parseArticle(content).tree)).toStrictEqual({
         lang: 'css',
         code: ['.anchor {', '  anchor-name: --anchor;', '}'].join('\n'),
       });
@@ -41,7 +42,7 @@ describe('findOgCode', () => {
         '```',
       ].join('\n');
 
-      expect(findOgCode(content)).toStrictEqual({
+      expect(findOgCode(parseArticle(content).tree)).toStrictEqual({
         lang: 'css',
         code: ['.anchor {', '  anchor-name: --anchor;', '}'].join('\n'),
       });
@@ -52,7 +53,7 @@ describe('findOgCode', () => {
     it('[!og] の付いたコードブロックが無ければ null を返す', () => {
       const content = ['```css', '.anchor {}', '```'].join('\n');
 
-      expect(findOgCode(content)).toBeNull();
+      expect(findOgCode(parseArticle(content).tree)).toBeNull();
     });
   });
 });
