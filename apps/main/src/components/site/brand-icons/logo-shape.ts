@@ -1,3 +1,5 @@
+import { at, smoothPath } from '@/shared/svg/smooth-path';
+
 // ロゴは、線を「中心線の向きと太さ」で持ち、描くときに輪郭へ起こす。向きを揺らすだけで、
 // 太さを保ったまま足がなびく。座標は viewBox（1280 × 896）の升目で、点は [x, y, 太さ]
 
@@ -197,20 +199,6 @@ const toPoints = ({ root, step, angles, widths }: Line): Point[] => {
   }
   return points;
 };
-
-const at = (x: number, y: number): string => `${x.toFixed(1)} ${y.toFixed(1)}`;
-
-// 点の中ほどを通る 2 次ベジェでつなぎ、角を立てない
-const smoothPath = (side: ReadonlyArray<readonly [number, number]>): string =>
-  side
-    .slice(1)
-    .map(([x, y], index) => {
-      const next = side[index + 2];
-      return next === undefined
-        ? `L${at(x, y)}`
-        : `Q${at(x, y)} ${at((x + next[0]) / 2, (y + next[1]) / 2)}`;
-    })
-    .join('');
 
 // 中心線の両側へ太さの半分ずつ離した輪郭。両端は丸める
 const outline = (points: readonly Point[]): string => {

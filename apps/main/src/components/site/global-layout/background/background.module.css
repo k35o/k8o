@@ -1,7 +1,10 @@
 /*
  * サイト全体の装飾背景。
  * - 下地: オフホワイト/深色 + 上部からのブランドカラー(ティール)のグロー
- * - クラゲの足(細いライン)を四隅(左上・右下)から流す。傘は描かない。
+ * - 水面から差す光と、読み進めるほど濃くなる深さの色
+ * - クラゲの足(細いライン)を左上と右下から流す。傘は描かない。奥にもぼんやり足を置く
+ * - 左右の端に漂う粒
+ * スクロールすると足・粒・光が水に揺れる(components/site/water)。止まっているあいだは動かない
  * - 全面に極薄のグレイン
  * ライト/ダークは独立したトーンで設計する（単純反転にしない）。
  * 色はデザインシステムのトークンを color-mix() で合成し、モードは light-dark() で分ける。
@@ -58,37 +61,24 @@
   transform: rotate(180deg);
 }
 
-/* 足と点は同じ色。くすませたティールを半透明にする */
-.legs {
-  color: light-dark(
-    color-mix(
-      in oklch,
-      color-mix(
-          in oklch,
-          var(--color-primary-border) 55%,
-          var(--color-fg-subtle)
-        )
-        50%,
-      transparent
-    ),
-    color-mix(
-      in oklch,
-      color-mix(in oklch, var(--color-primary-fg) 60%, var(--color-fg-subtle))
-        38%,
-      transparent
-    )
+/* 読み進めるほど、深い水の色を重ねる。短いページで急に沈まないよう、割合ではなく画面 4 枚ぶんの長さで沈む */
+.depth {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-color: light-dark(
+    color-mix(in oklab, var(--color-primary-border) 26%, var(--color-bg-base)),
+    oklch(from var(--color-primary-bg-subtle) 0.14 0.03 h)
   );
+  animation: sink linear both;
+  animation-timeline: scroll(root);
+  animation-range: 0 400vh;
 }
 
-.leg {
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 1.4;
-  stroke-linecap: round;
-}
-
-.dot {
-  fill: currentcolor;
+@keyframes sink {
+  to {
+    opacity: 0.8;
+  }
 }
 
 .grain {

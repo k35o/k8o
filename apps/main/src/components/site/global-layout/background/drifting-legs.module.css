@@ -1,0 +1,46 @@
+/* 足と点は同じ色。くすませたティールを半透明にする */
+.root {
+  overflow: visible;
+  color: light-dark(
+    color-mix(
+      in oklch,
+      color-mix(
+          in oklch,
+          var(--color-primary-border) 55%,
+          var(--color-fg-subtle)
+        )
+        50%,
+      transparent
+    ),
+    color-mix(
+      in oklch,
+      color-mix(in oklch, var(--color-primary-fg) 60%, var(--color-fg-subtle))
+        38%,
+      transparent
+    )
+  );
+}
+
+.leg {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.dot {
+  fill: currentcolor;
+}
+
+/* 奥の足は本文の後ろまで届くので、余白の無い狭い幅では描かない */
+.far {
+  display: none;
+  opacity: 0.3;
+  stroke: currentcolor;
+  stroke-width: 4;
+  stroke-linecap: round;
+
+  @media (width >= 48rem) {
+    display: inline;
+  }
+}

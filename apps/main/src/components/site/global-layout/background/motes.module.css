@@ -1,0 +1,14 @@
+.root {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: light-dark(
+    color-mix(
+      in oklch,
+      var(--color-primary-border) 70%,
+      var(--color-fg-subtle)
+    ),
+    color-mix(in oklch, var(--color-primary-fg) 70%, var(--color-fg-subtle))
+  );
+}

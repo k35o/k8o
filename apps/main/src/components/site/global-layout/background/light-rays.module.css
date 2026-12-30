@@ -1,0 +1,26 @@
+.root {
+  /* 光の色。弱い筋は、これをさらに薄める */
+  color: light-dark(
+    color-mix(in oklch, var(--color-bg-base) 85%, transparent),
+    color-mix(in oklch, var(--color-primary-fg) 9%, transparent)
+  );
+
+  position: absolute;
+  inset: -10% -20% 20%;
+  transform-origin: 50% -20%;
+  mask-image: linear-gradient(black, transparent 92%);
+  background-image: conic-gradient(
+    from 180deg at 50% -30%,
+    transparent -34deg,
+    currentcolor -27deg,
+    transparent -21deg,
+    transparent -13deg,
+    color-mix(in oklch, currentcolor 65%, transparent) -9deg,
+    transparent -3deg,
+    transparent 5deg,
+    currentcolor 13deg,
+    transparent 19deg,
+    color-mix(in oklch, currentcolor 65%, transparent) 27deg,
+    transparent 33deg
+  );
+}
