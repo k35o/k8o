@@ -112,7 +112,7 @@ export const getArtifacts = (): Artifact[] => [
       'CSS Modulesの型定義を生成し、未使用のクラスや、デザイントークンにない値を検出するツール。',
     githubUrl: 'https://github.com/k35o/better-css-modules',
     websiteUrl: null,
-    npmPackageName: '@better-css-modules/core',
+    npmPackageName: 'better-css-modules',
   },
   {
     name: '@k8o/oxc-config',
