@@ -2,8 +2,8 @@ import { db } from '@repo/database';
 import { count, desc, eq, inArray, sum } from '@repo/database/orm';
 import type { SQL } from '@repo/database/orm';
 
-export type BlogStatus = 'all' | 'published' | 'draft';
-export type BlogSort = 'recent' | 'views';
+type BlogStatus = 'all' | 'published' | 'draft';
+type BlogSort = 'recent' | 'views';
 
 type BlogRecord = {
   slug: string;
