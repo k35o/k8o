@@ -9,33 +9,22 @@ const THEMES = { 'one-light': oneLight, plastic } as const;
 
 // コードの字が載る面。--color-* は @k8ordo/ui のトークン、注釈の行は annotate.css の color-mix
 // （--color-border-* を 12〜18%）をその面に重ねた色。注釈の色には sRGB の外の色があり、計算した色と
-// Chromium が描いた色が 1〜8 ずれるので、字とのコントラストが低くなる方を取った。
-// plastic にスライドの注釈の行を入れないのは、入れるとコメント・紫・赤の字の色をブログでも明るくすることになるから
+// Chromium が描いた色が 1〜8 ずれるので、字とのコントラストが低くなる方を取った
 const SURFACES = {
   'one-light': {
     'ブログ（--color-bg-surface）': '#f6f7f7',
-    'スライド（--color-bg-subtle）': '#eff0f1',
     'ai（one-light の背景）': '#fafafa',
     'ブログの hl の行': '#ede5cf',
     'ブログの + の行': '#d4eeda',
     'ブログの - の行': '#f7d9df',
     'ブログの callout の行': '#cee2f9',
-    'スライドの hl の行': '#e7e0ca',
-    'スライドの + の行': '#cee8d5',
-    'スライドの - の行': '#f1d3d9',
-    'スライドの callout の行': '#c8ddf3',
     'ブログの hl の行（prefers-contrast: more）': '#e3decf',
     'ブログの + の行（prefers-contrast: more）': '#d4e5d8',
     'ブログの - の行（prefers-contrast: more）': '#efd9db',
     'ブログの callout の行（prefers-contrast: more）': '#cad7f6',
-    'スライドの hl の行（prefers-contrast: more）': '#ddd8ca',
-    'スライドの + の行（prefers-contrast: more）': '#cedfd3',
-    'スライドの - の行（prefers-contrast: more）': '#e9d3d5',
-    'スライドの callout の行（prefers-contrast: more）': '#c4d2f1',
   },
   plastic: {
     'ブログ（--color-bg-surface）': '#111212',
-    'スライド（--color-bg-subtle）': '#212222',
     'OG（plastic の背景）': '#21252b',
     'ブログの hl の行': '#32290f',
     'ブログの + の行': '#0f2d1b',
