@@ -6,6 +6,13 @@ updatedAt: 2026-12-18
 featureIds:
   - highlight
   - highlightsfrompoint
+cover:
+  lang: css
+  code: |
+    ::highlight(my-highlight) {
+      background-color: yellow;
+      color: black;
+    }
 ---
 
 # CSS Custom Highlight APIでテキストをハイライト
@@ -78,7 +85,6 @@ CSS.highlights.set('my-highlight', highlight);
 最後に、`::highlight(my-highlight)`で、登録した範囲のスタイルを書きます。
 
 ```css
-/* [!og] */
 ::highlight(my-highlight) {
   background-color: yellow;
   color: black;

@@ -5,6 +5,15 @@ createdAt: 2026-09-27
 updatedAt: 2026-11-09
 featureIds:
   - wasm-exnref-exceptions
+cover:
+  lang: wasm
+  code: |
+    try_table (catch_all_ref $handler)
+      call $work
+    end
+    ;; $handler で受け取り、投げ直す
+    call $cleanup
+    throw_ref
 ---
 
 # exnrefでWebAssemblyの例外を捕まえて投げ直す
@@ -117,7 +126,6 @@ JavaScriptと違うのは、`catch_all`に変数`e`がないことです。旧�
 書き方の構造も変わります。旧形式では`catch_all`の下に後始末を書きましたが、新形式の`try_table`は、例外を捕まえたときの行き先を指定するだけです。後始末は、その行き先に書きます。先ほどの処理を新形式で書くと、こうなります。
 
 ```wasm
-;; [!og]
 (func $with_cleanup (param $input i32)
   ;; 捕まえた例外を入れておく変数。JavaScriptの e に当たる
   (local $err exnref)

@@ -1,14 +1,14 @@
 import { BookTextIcon } from '@k8ordo/ui/icons';
 import { describe, expect, it, vi } from 'vitest';
 
-import { OgCodeImage } from '@/components/site/og-image/og-code-image';
+import { OgCoverImage } from '@/components/site/og-image/og-cover-image';
 import { OgImage } from '@/components/site/og-image/og-image';
 import {
   findBlogContent,
   findBlogDemoDocument,
   findBlogDemoScript,
   findBlogMarkdown,
-  getBlogOgCode,
+  getBlogOgCover,
 } from '@/features/blog/interface/queries';
 
 import { GET as getArticleMarkdown } from '../routes/blog/[slug]/article.md/route';
@@ -21,13 +21,13 @@ vi.mock('@/features/blog/interface/queries', () => ({
   findBlogDemoDocument: vi.fn(),
   findBlogDemoScript: vi.fn(),
   findBlogMarkdown: vi.fn(),
-  getBlogOgCode: vi.fn(),
+  getBlogOgCover: vi.fn(),
 }));
 vi.mock('@/components/site/og-image/og-image', () => ({
   OgImage: vi.fn(),
 }));
-vi.mock('@/components/site/og-image/og-code-image', () => ({
-  OgCodeImage: vi.fn(),
+vi.mock('@/components/site/og-image/og-cover-image', () => ({
+  OgCoverImage: vi.fn(),
 }));
 
 const requestMarkdown = async (slug: string): Promise<Response> =>
@@ -153,56 +153,37 @@ describe('GET /blog/:slug/demos/:demo/script.js', () => {
 });
 
 describe('GET /blog/:slug/og.png', () => {
+  const blog = {
+    id: 1,
+    slug: 'blog-a',
+    tags: [],
+    slidesHref: null,
+    title: 'タイトル',
+    description: null,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  };
+  const image = new Response('png', {
+    headers: { 'Content-Type': 'image/png' },
+  });
+
   describe('正常系', () => {
-    it('OG のコードがある記事は、題とコードとブログの区分で描いた画像をそのまま返す', async () => {
-      vi.mocked(findBlogContent).mockResolvedValue({
-        id: 1,
-        slug: 'blog-a',
-        tags: [],
-        slidesHref: null,
-        title: 'タイトル',
-        description: null,
-        createdAt: '2026-01-01T00:00:00.000Z',
-        updatedAt: '2026-01-01T00:00:00.000Z',
-      });
-      const code = { lang: 'ts', code: 'const a = 1;' };
-      const image = new Response('png', {
-        headers: { 'Content-Type': 'image/png' },
-      });
-      vi.mocked(getBlogOgCode).mockResolvedValue(code);
-      vi.mocked(OgCodeImage).mockResolvedValue(image);
+    it('cover のある記事は、題と cover で描いた画像をそのまま返す', async () => {
+      const cover = { kind: 'code', lang: 'ts', code: 'const a = 1;' } as const;
+      vi.mocked(findBlogContent).mockResolvedValue(blog);
+      vi.mocked(getBlogOgCover).mockResolvedValue(cover);
+      vi.mocked(OgCoverImage).mockResolvedValue(image);
 
-      const res = await requestOgImage('blog-a');
-
-      expect(res).toBe(image);
-      expect(OgCodeImage).toHaveBeenCalledWith({
-        title: 'タイトル',
-        code,
-        icon: BookTextIcon,
-        label: 'Blog',
-      });
+      await expect(requestOgImage('blog-a')).resolves.toBe(image);
+      expect(OgCoverImage).toHaveBeenCalledWith({ title: 'タイトル', cover });
     });
 
-    it('OG のコードが無い記事は、題とブログの区分で描いた画像をそのまま返す', async () => {
-      vi.mocked(findBlogContent).mockResolvedValue({
-        id: 1,
-        slug: 'blog-a',
-        tags: [],
-        slidesHref: null,
-        title: 'タイトル',
-        description: null,
-        createdAt: '2026-01-01T00:00:00.000Z',
-        updatedAt: '2026-01-01T00:00:00.000Z',
-      });
-      const image = new Response('png', {
-        headers: { 'Content-Type': 'image/png' },
-      });
-      vi.mocked(getBlogOgCode).mockResolvedValue(null);
+    it('cover の無い記事は、題とブログの区分で描いた画像をそのまま返す', async () => {
+      vi.mocked(findBlogContent).mockResolvedValue(blog);
+      vi.mocked(getBlogOgCover).mockResolvedValue(null);
       vi.mocked(OgImage).mockResolvedValue(image);
 
-      const res = await requestOgImage('blog-a');
-
-      expect(res).toBe(image);
+      await expect(requestOgImage('blog-a')).resolves.toBe(image);
       expect(OgImage).toHaveBeenCalledWith({
         title: 'タイトル',
         icon: BookTextIcon,
@@ -212,13 +193,13 @@ describe('GET /blog/:slug/og.png', () => {
   });
 
   describe('異常系', () => {
-    it('記事が無い slug は 404 を返し、OG のコードを読みに行かない（MDX を読むと ENOENT で落ちるため）', async () => {
+    it('記事が無い slug は 404 を返し、cover を読みに行かない', async () => {
       vi.mocked(findBlogContent).mockResolvedValue(null);
 
       const res = await requestOgImage('missing-blog');
 
       expect(res.status).toBe(404);
-      expect(getBlogOgCode).not.toHaveBeenCalled();
+      expect(getBlogOgCover).not.toHaveBeenCalled();
     });
   });
 });

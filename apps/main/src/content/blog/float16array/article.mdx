@@ -5,6 +5,14 @@ createdAt: 2025-04-13
 updatedAt: 2026-11-09
 featureIds:
   - float16array
+cover:
+  lang: js
+  code: |
+    const float16 = new Float16Array(2);
+
+    float16[0] = 1.5;
+    float16[1] = 100000;
+    console.log(float16[1]); // Infinity
 ---
 
 # Float16Arrayで16bit浮動小数点数を扱うときの範囲と精度
@@ -22,7 +30,6 @@ JavaScriptの中の計算には、`Float32Array`や`Float64Array`、普通の配
 プロパティやメソッドは、ほかの`TypedArray`と同じです。1要素は2バイトで、-65,504から65,504までの数を扱えます。
 
 ```js
-// [!og]
 // 要素数3のFloat16Arrayを作る。初期値は0
 const float16 = new Float16Array(3);
 float16[0] = 1.5;

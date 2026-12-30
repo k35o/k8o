@@ -5,6 +5,14 @@ createdAt: 2026-05-26
 updatedAt: 2026-11-09
 featureIds:
   - container-style-queries
+cover:
+  lang: css
+  code: |
+    @container surface style(--size: sm) {
+      .button {
+        padding: 4px 8px;
+      }
+    }
 ---
 
 # Container style queriesでCSS変数で条件分岐
@@ -58,7 +66,6 @@ Container style queriesは、`@container style(--theme: dark)`のように、祖
 `.surface`に置いた`--size`の値に応じて、子孫の`.button`のパディングを切り替える例です。
 
 ```css
-/* [!og] */
 .surface {
   container-name: surface;
   --size: md;

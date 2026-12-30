@@ -5,6 +5,8 @@ createdAt: 2026-12-15
 updatedAt: 2026-12-15
 featureIds:
   - text-box
+cover:
+  image: cover.png
 ---
 
 import buttonPadding from './_images/button-padding.avif?img';
@@ -32,7 +34,6 @@ import textBoxEdges from './_images/text-box-edges.avif?img';
 `line-height`を小さくするか負の`margin`を書いても2つの余白は減らせますが、書く数字や残る余白がフォントと`line-height`ごとに変わります。`text-box`は削る位置を指定するだけで、フォントや`line-height`に依存しません。`trim-both cap alphabetic`と書くと、2つの余白を削り、大文字の上端からベースラインまでを残します。同じ`padding: 12px`のボタンで、何も書かないものと`text-box`を書いたものを並べます。
 
 ```css demo="trim"
-/* [!og] */
 button {
   padding: 12px;
   border: 1px solid;

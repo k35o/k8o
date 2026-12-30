@@ -5,6 +5,15 @@ createdAt: 2026-09-10
 updatedAt: 2026-11-09
 featureIds:
   - progress-function
+cover:
+  lang: css
+  code: |
+    h1 {
+      font-size: calc(
+        1rem + 1rem *
+          progress(100vw, 400px, 1200px)
+      );
+    }
 ---
 
 # progress()で画面幅に応じて文字サイズを滑らかに変える
@@ -22,7 +31,6 @@ featureIds:
 引数は3つで、順に今の値、開始値、終了値です。3つは数値や長さ、時間、角度のように型が揃っていれば、単位が違っていても構いません。`progress(100vw, 400px, 1200px)`は長さ同士なので有効で、`progress(3s, 0px, 100px)`のように時間と長さが混ざると関数全体が無効になります。返り値は`(value - start) / (end - start)`を計算した数値で、0から1に収まります。冒頭の例を`progress()`で書き直すと、こうなります。
 
 ```css
-/* [!og] */
 /* これまで: 傾き2vwと切片0.5remを400pxと1200pxから逆算する */
 h1 {
   font-size: clamp(1rem, 0.5rem + 2vw, 2rem);

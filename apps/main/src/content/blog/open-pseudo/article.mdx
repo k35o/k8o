@@ -5,6 +5,14 @@ createdAt: 2026-05-23
 updatedAt: 2026-11-09
 featureIds:
   - open-pseudo
+cover:
+  lang: css
+  code: |
+    dialog:open,
+    details:open,
+    select:open {
+      border-color: var(--color-accent);
+    }
 ---
 
 # :open疑似クラスで開いている要素をまとめてスタイリングする
@@ -61,7 +69,6 @@ detailsを開くと赤い枠が付き、閉じると消えます。selectは、�
 要素を絞るときは、要素のセレクタと組み合わせます。
 
 ```css
-/* [!og] */
 /* dialogとdetailsが開いているとき */
 dialog:open,
 details:open {

@@ -5,6 +5,13 @@ createdAt: 2026-08-04
 updatedAt: 2026-11-09
 featureIds:
   - intl-locale-info
+cover:
+  lang: js
+  code: |
+    const locale = new Intl.Locale('ja-JP');
+
+    locale.getWeekInfo().firstDay; // 7
+    locale.getTextInfo().direction; // 'ltr'
 ---
 
 # Intl.Localeで週の始まりの曜日や書字方向を調べる
@@ -18,7 +25,6 @@ Intl.Locale infoは、`Intl.Locale`に`getWeekInfo()`や`getTextInfo()`などの
 日付や数値をロケールに合わせて表示するときは、`Intl.DateTimeFormat`や`Intl.NumberFormat`がロケールの慣習に従って整形します。カレンダーの列を何曜日から並べるかや、ページの`dir`属性のように、慣習の値そのものを受け取ってUIを組むときに、Intl.Locale infoが要ります。
 
 ```js
-// [!og]
 const locale = new Intl.Locale('ja-JP');
 
 console.log(locale.getWeekInfo());

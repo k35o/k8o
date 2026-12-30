@@ -5,6 +5,14 @@ createdAt: 2026-09-28
 updatedAt: 2026-11-09
 featureIds:
   - container-name-queries
+cover:
+  lang: css
+  code: |
+    @container sidebar {
+      .card {
+        flex-direction: column;
+      }
+    }
 ---
 
 # @containerの名前だけで親要素に応じてスタイルを変える
@@ -22,7 +30,6 @@ Name-only container queriesは、`@container sidebar`のように名前だけを
 配置先の要素に`container-name`で名前を付け、`@container`にその名前だけを書きます。
 
 ```css
-/* [!og] */
 .sidebar {
   container-name: sidebar;
 }

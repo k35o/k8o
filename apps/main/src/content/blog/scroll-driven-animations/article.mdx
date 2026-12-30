@@ -5,6 +5,8 @@ createdAt: 2026-11-07
 updatedAt: 2026-11-09
 featureIds:
   - scroll-driven-animations
+cover:
+  image: cover.png
 ---
 
 # animation-timelineでスクロール連動アニメーション
@@ -20,7 +22,6 @@ Scroll-driven animationsは、CSSのアニメーションを時間ではなく�
 `animation-timeline: scroll()`を書くと、アニメーションはスクロールコンテナのスクロール位置で進みます。このタイムラインは、先頭にいるときが0%、末尾までスクロールしたときが100%です。
 
 ```css demo="progress"
-/* [!og] */
 @keyframes grow {
   from {
     transform: scaleX(0);

@@ -5,6 +5,15 @@ createdAt: 2026-09-27
 updatedAt: 2026-11-09
 featureIds:
   - wasm-jspi
+cover:
+  lang: js
+  code: |
+    const fetchSize =
+      new WebAssembly.Suspending(getSize);
+
+    const run =
+      WebAssembly.promising(exports.run);
+    await run();
 ---
 
 # JSPIでWebAssemblyから非同期関数の結果を待つ
@@ -107,7 +116,6 @@ JSPIでは、この途中経過の保存と復元をブラウザのエンジン�
 先ほどの例の`log`を、URLから取得した内容のバイト数を返す関数`fetch_size`に置き換えてインポートします。
 
 ```js
-// [!og]
 let memory;
 
 async function fetchSize(ptr, len) {

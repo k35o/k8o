@@ -6,6 +6,8 @@ updatedAt: 2026-11-09
 featureIds:
   - view-transitions
   - view-transition-class
+cover:
+  image: cover.png
 ---
 
 # View Transitions APIでページ遷移をアニメーション
@@ -54,7 +56,6 @@ document.startViewTransition(reverseList);
 引数にオブジェクトを渡すと、DOMを書き換える関数を`update`に、遷移の種類を表す名前を`types`に書けます。種類ごとに、遷移アニメーションのスタイルを変えられます。
 
 ```js
-// [!og]
 document.startViewTransition({
   update: reverseList,
   types: ['reverse'],

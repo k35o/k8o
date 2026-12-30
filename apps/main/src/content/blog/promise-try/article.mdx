@@ -5,6 +5,12 @@ createdAt: 2025-03-08
 updatedAt: 2026-11-09
 featureIds:
   - promise-try
+cover:
+  lang: js
+  code: |
+    Promise.try(() => fn(1, 2))
+      .then((value) => console.log(value))
+      .catch((error) => report(error));
 ---
 
 # Promise.tryで同期関数の例外もcatchで受け取る
@@ -82,7 +88,6 @@ Promise.try(asyncFn).catch(console.log); // async
 関数に引数を渡すには、`Promise.try`の第2引数以降に渡すか、引数を渡して呼ぶ関数で包みます。
 
 ```js
-// [!og]
 const fn = (arg1, arg2) => {
   return arg1 + arg2;
 };

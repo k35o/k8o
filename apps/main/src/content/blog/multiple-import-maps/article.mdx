@@ -5,6 +5,15 @@ createdAt: 2026-12-14
 updatedAt: 2026-12-14
 featureIds:
   - import-maps-multiple
+cover:
+  lang: html
+  code: |
+    <script type="importmap">
+      { "imports": { "lit": "/lit.js" } }
+    </script>
+    <script type="importmap">
+      { "imports": { "chart": "/c.js" } }
+    </script>
 ---
 
 # Multiple import mapsでimport mapを複数に分けて書く
@@ -22,7 +31,6 @@ Multiple import mapsは、1つのページに`<script type="importmap">`を複�
 次のページでは、1つ目が全ページ共通のマップ、2つ目がこのページのマップです。
 
 ```html title="index.html"
-<!-- [!og] -->
 <!doctype html>
 <html lang="ja">
   <head>

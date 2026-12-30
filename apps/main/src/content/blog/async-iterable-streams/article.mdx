@@ -5,6 +5,14 @@ createdAt: 2026-09-25
 updatedAt: 2026-11-09
 featureIds:
   - async-iterable-streams
+cover:
+  lang: js
+  code: |
+    const { body } = await fetch('/data');
+
+    for await (const chunk of body) {
+      process(chunk);
+    }
 ---
 
 # ReadableStreamをfor awaitで少しずつ読む
@@ -48,7 +56,6 @@ print('読み終わった');
 リーダーを取って`done`になるまで回すループは、`for await...of`に置き換えられます。
 
 ```js
-// [!og]
 // これまで: リーダーを取って done になるまで回す
 const reader = response.body.getReader();
 while (true) {

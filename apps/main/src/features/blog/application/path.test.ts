@@ -3,7 +3,7 @@ import { cwd } from 'node:process';
 
 import { describe, expect, it } from 'vitest';
 
-import { blogPath } from './path';
+import { blogCoverImagePath, blogPath } from './path';
 
 describe('blogPath', () => {
   describe('正常系', () => {
@@ -35,6 +35,16 @@ describe('blogPath', () => {
       ['ヌル文字', 'slug\0'],
     ])('%s を含むslugは例外を投げる', (_name, slug) => {
       expect(() => blogPath(slug)).toThrow(`Invalid slug: ${slug}`);
+    });
+  });
+});
+
+describe('blogCoverImagePath', () => {
+  describe('正常系', () => {
+    it('slugから cover の画像のファイルパスを生成する', () => {
+      expect(blogCoverImagePath('test-slug')).toBe(
+        join(cwd(), 'src/content/blog/test-slug/_images/cover.png'),
+      );
     });
   });
 });

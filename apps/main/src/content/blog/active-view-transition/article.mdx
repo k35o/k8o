@@ -5,6 +5,8 @@ createdAt: 2026-01-24
 updatedAt: 2026-11-09
 featureIds:
   - active-view-transition
+cover:
+  image: cover.png
 ---
 
 # View Transitionのtypesで進む・戻るの動きを変える
@@ -64,7 +66,6 @@ document.querySelector('#prev').addEventListener('click', () => go('backwards', 
 ### 同一Document内（SPA）
 
 ```js
-// [!og]
 document.startViewTransition({
   update: () => {
     // DOMの更新処理

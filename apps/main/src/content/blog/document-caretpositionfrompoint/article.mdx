@@ -5,6 +5,13 @@ createdAt: 2025-12-30
 updatedAt: 2026-11-09
 featureIds:
   - document-caretpositionfrompoint
+cover:
+  lang: js
+  code: |
+    const { offsetNode, offset } =
+      document.caretPositionFromPoint(x, y);
+
+    offsetNode.textContent[offset];
 ---
 
 # caretPositionFromPointでクリック位置の文字を取得

@@ -5,6 +5,14 @@ createdAt: 2025-09-21
 updatedAt: 2026-11-09
 featureIds:
   - uint8array-base64-hex
+cover:
+  lang: js
+  code: |
+    const bytes =
+      Uint8Array.fromBase64('SGVsbG8=');
+
+    bytes.toHex(); // '48656c6c6f'
+    bytes.toBase64(); // 'SGVsbG8='
 ---
 
 # Uint8Arrayとbase64・Hex文字列を相互に変換する
@@ -103,7 +111,6 @@ console.log(new Uint8Array(digest).toHex()); // "2cf24dba5fb0a30e26e83b2ac5b9e29
 `fromBase64()`は、base64の文字列をデコードして新しい`Uint8Array`を返します。第2引数のオプションで、`alphabet`と`lastChunkHandling`を指定できます。
 
 ```ts
-// [!og]
 const base64 = "SGVsbG8=";
 const uint8Array = Uint8Array.fromBase64(base64, {
   alphabet: "base64url",

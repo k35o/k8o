@@ -5,6 +5,15 @@ createdAt: 2026-10-10
 updatedAt: 2026-11-09
 featureIds:
   - animations-css-animation-accessors
+cover:
+  lang: js
+  code: |
+    panel.addEventListener(
+      'transitionrun',
+      (event) => {
+        event.animation.playbackRate = 3;
+      },
+    );
 ---
 
 # event.animationでCSSアニメーションを止める・速める
@@ -32,7 +41,6 @@ element.addEventListener('animationstart', (event) => {
 `animationstart`などの`AnimationEvent`には`CSSAnimation`が、`transitionrun`などの`TransitionEvent`には`CSSTransition`が入ります。どちらも`Animation`のサブクラスなので、`playbackRate`や`pause()`、`finished`をそのまま使えます。
 
 ```js
-// [!og]
 panel.addEventListener('transitionrun', (event) => {
   const transition = event.animation;
   if (transition.transitionProperty !== 'opacity') return;

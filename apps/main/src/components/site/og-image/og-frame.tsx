@@ -12,7 +12,7 @@ export const mPlus2Font = (): SatoriOptions['fonts'][number] => ({
   weight: 400,
 });
 
-const TITLE_LINE_HEIGHT = 1.35;
+export const TITLE_LINE_HEIGHT = 1.35;
 const ASCII_WIDTH = 0.55;
 
 // 題の字の大きさ。幅に 4 行までで、高さに収まる大きさを sizes の大きいほうから選び、どれも収まらなければ min。
@@ -167,14 +167,13 @@ function OgSignature(): ReactNode {
   );
 }
 
-// 背景と脇のカードを敷き、真ん中のカードの上に区分のアイコンと名前、下に k8o の名前を置く
+// 背景と脇のカードを敷き、真ん中のカードの上に区分のアイコンと名前（eyebrow。無ければ出さない）、
+// 下に k8o の名前を置く
 export function OgFrame({
-  icon: Icon,
-  label,
+  eyebrow,
   children,
 }: {
-  icon: FC;
-  label?: string | undefined;
+  eyebrow?: ReactNode;
   children: ReactNode;
 }): ReactNode {
   return (
@@ -229,31 +228,41 @@ export function OgFrame({
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 12,
-              color: '#0d9488',
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                width: EYEBROW_ICON_SIZE,
-                height: EYEBROW_ICON_SIZE,
-              }}
-            >
-              <Icon />
-            </div>
-            {label !== undefined && (
-              <span style={{ fontSize: 26 }}>{label}</span>
-            )}
-          </div>
+          {eyebrow}
           {children}
         </div>
         <OgSignature />
       </div>
+    </div>
+  );
+}
+
+export function OgEyebrow({
+  icon: Icon,
+  label,
+}: {
+  icon: FC;
+  label?: string | undefined;
+}): ReactNode {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 12,
+        color: '#0d9488',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          width: EYEBROW_ICON_SIZE,
+          height: EYEBROW_ICON_SIZE,
+        }}
+      >
+        <Icon />
+      </div>
+      {label !== undefined && <span style={{ fontSize: 26 }}>{label}</span>}
     </div>
   );
 }

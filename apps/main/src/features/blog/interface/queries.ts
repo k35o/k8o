@@ -4,6 +4,7 @@ import {
   getBlogs as _getBlogs,
   selectRelatedBlogs,
 } from '@/features/blog/application/blogs';
+import { readBlogCoverImage } from '@/features/blog/application/cover-image';
 import { buildDemoDocument } from '@/features/blog/application/demo-document';
 import { getBlogDemos } from '@/features/blog/application/demos';
 import type { BlogDemo } from '@/features/blog/application/demos';
@@ -88,6 +89,21 @@ export const getBlogContent = async (slug: string): Promise<BlogDetail> => {
   return blog;
 };
 
+export type BlogOgCover =
+  | Extract<Blog['cover'], { kind: 'code' }>
+  | { kind: 'image'; src: string };
+
+// OG に描く cover。画像は data URL で返す
+export const getBlogOgCover = async (
+  slug: string,
+): Promise<BlogOgCover | null> => {
+  const cover =
+    (await getBlogs()).find((blog) => blog.slug === slug)?.cover ?? null;
+  return cover?.kind === 'image'
+    ? { kind: 'image', src: await readBlogCoverImage(slug) }
+    : cover;
+};
+
 export const findBlogMarkdown = async (slug: string): Promise<string | null> =>
   (await findBlogContent(slug)) === null ? null : getMarkdown(slug);
 
@@ -162,6 +178,5 @@ export const getBlogFeatureIds = async (): Promise<string[]> =>
   (await getBlogs()).flatMap((blog) => blog.featureIds);
 
 export { getBlogToc } from '@/features/blog/application/blog';
-export { getBlogOgCode } from '@/features/blog/application/og-code';
 export type { BlogLink } from '@/features/blog/application/feature-blog-map';
 export type { HeadingTree } from '@/features/blog/application/toc-tree';

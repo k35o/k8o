@@ -5,6 +5,15 @@ createdAt: 2025-11-15
 updatedAt: 2026-11-09
 featureIds:
   - atomics-wait-async
+cover:
+  lang: js
+  code: |
+    const result = Atomics.waitAsync(
+      int32, 0, 0, 1000,
+    );
+
+    // スレッドを止めずに待つ
+    await result.value; // 'ok'
 ---
 
 # Atomics.waitAsyncでメインスレッドを止めずに待つ
@@ -75,7 +84,6 @@ type ReturnValue =
 ふだん返るのは`{ async: true; value: Promise<"ok" | "timed-out"> }`です。`value`の`Promise`は、`notify`で起こされると`"ok"`に、その前にタイムアウトすると`"timed-out"`になります。
 
 ```ts
-// [!og]
 const sab = new SharedArrayBuffer(4);
 const int32 = new Int32Array(sab);
 const result = Atomics.waitAsync(int32, 0, 0, 1000);

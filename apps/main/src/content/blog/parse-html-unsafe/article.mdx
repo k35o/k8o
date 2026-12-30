@@ -5,6 +5,15 @@ createdAt: 2025-10-11
 updatedAt: 2026-11-09
 featureIds:
   - parse-html-unsafe
+cover:
+  lang: js
+  code: |
+    const doc =
+      Document.parseHTMLUnsafe(html);
+
+    doc.querySelector('my-card')
+      .shadowRoot.innerHTML;
+    // "<p>shadow</p>"
 ---
 
 # parseHTMLUnsafeでHTML文字列をパースする
@@ -25,7 +34,6 @@ HTML文字列の解析は、`DOMParser`の`parseFromString()`メソッドでも�
 ```
 
 ```js demo="parse" selected
-// [!og]
 const html =
   '<my-card><template shadowrootmode="open"><p>shadow</p></template>light</my-card>';
 

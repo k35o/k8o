@@ -5,6 +5,15 @@ createdAt: 2026-09-25
 updatedAt: 2026-11-09
 featureIds:
   - light-dark-image
+cover:
+  lang: css
+  code: |
+    .logo {
+      content: light-dark(
+        url('/logo-light.svg'),
+        url('/logo-dark.svg')
+      );
+    }
 ---
 
 # light-dark()でダークモードの背景画像を切り替える
@@ -22,7 +31,6 @@ featureIds:
 引数に画像を2つ渡すと、`color-scheme`がライトなら1つ目、ダークなら2つ目が使われます。渡せるのは`url()`やグラデーションといった`<image>`型の値です。
 
 ```css
-/* [!og] */
 :root {
   color-scheme: light dark;
 }

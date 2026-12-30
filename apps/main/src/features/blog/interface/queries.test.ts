@@ -1,12 +1,14 @@
 import { isNotFound } from '@k8ordo/framework';
 import { getDraftBlogs, getPublishedBlogs } from '@repo/api/build-data';
 import type { SiteBlog } from '@repo/api/build-data';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { findBlogMetadata } from '@/features/blog/application/blog';
+import { readBlogCoverImage } from '@/features/blog/application/cover-image';
 import { getBlogDemos } from '@/features/blog/application/demos';
 import { getMarkdown } from '@/features/blog/application/markdown';
 import { getTalks } from '@/features/talks/interface/queries';
+import type { Cover } from '@/shared/mdx/frontmatter';
 
 import {
   findBlogContent,
@@ -16,6 +18,7 @@ import {
   getBlogContent,
   getBlogContents,
   getBlogDemoNames,
+  getBlogOgCover,
   getBlogsByTags,
   getFeatureBlogMap,
 } from './queries';
@@ -31,8 +34,8 @@ vi.mock('@/features/blog/application/blog', () => ({
   findBlogMetadata: vi.fn(),
   getBlogToc: vi.fn(),
 }));
-vi.mock('@/features/blog/application/og-code', () => ({
-  getBlogOgCode: vi.fn(),
+vi.mock('@/features/blog/application/cover-image', () => ({
+  readBlogCoverImage: vi.fn(),
 }));
 vi.mock('@/features/blog/application/markdown', () => ({
   getMarkdown: vi.fn(),
@@ -92,6 +95,7 @@ const mockMetadata = (
   missing: readonly string[] = [],
   featureIds: Readonly<Record<string, string[]>> = {},
   createdAts: Readonly<Record<string, string>> = {},
+  covers: Readonly<Record<string, Cover>> = {},
 ): void => {
   vi.mocked(findBlogMetadata).mockImplementation((slug) =>
     Promise.resolve(
@@ -103,6 +107,7 @@ const mockMetadata = (
             createdAt: createdAts[slug] ?? '2026-01-01T00:00:00.000Z',
             updatedAt: '2026-01-02T00:00:00.000Z',
             featureIds: featureIds[slug],
+            cover: covers[slug] ?? null,
           },
     ),
   );
@@ -261,6 +266,42 @@ describe('findBlogContent', () => {
       mockMetadata(['missing-blog']);
 
       await expect(findBlogContent('missing-blog')).resolves.toBeNull();
+    });
+  });
+});
+
+describe('getBlogOgCover', () => {
+  const code = { kind: 'code', lang: 'js', code: 'a;' } as const;
+
+  beforeEach(() => {
+    vi.mocked(getPublishedBlogs).mockResolvedValue([
+      published(1, 'with-code'),
+      published(2, 'with-image'),
+      published(3, 'without-cover'),
+    ]);
+    mockMetadata(
+      [],
+      {},
+      {},
+      { 'with-code': code, 'with-image': { kind: 'image' } },
+    );
+    vi.mocked(readBlogCoverImage).mockResolvedValue('data:image/png;base64,');
+  });
+
+  describe('正常系', () => {
+    it('コードの cover は、そのまま返す', async () => {
+      await expect(getBlogOgCover('with-code')).resolves.toStrictEqual(code);
+    });
+
+    it('画像の cover は、画像を data URL にして返す', async () => {
+      await expect(getBlogOgCover('with-image')).resolves.toStrictEqual({
+        kind: 'image',
+        src: 'data:image/png;base64,',
+      });
+    });
+
+    it('cover の無い記事は null を返す', async () => {
+      await expect(getBlogOgCover('without-cover')).resolves.toBeNull();
     });
   });
 });

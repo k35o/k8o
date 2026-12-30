@@ -1,11 +1,11 @@
 import type { RouteContext } from '@k8ordo/framework';
 import { BookTextIcon } from '@k8ordo/ui/icons';
 
-import { OgCodeImage } from '@/components/site/og-image/og-code-image';
+import { OgCoverImage } from '@/components/site/og-image/og-cover-image';
 import { OgImage } from '@/components/site/og-image/og-image';
 import {
   findBlogContent,
-  getBlogOgCode,
+  getBlogOgCover,
 } from '@/features/blog/interface/queries';
 
 export async function GET({
@@ -16,14 +16,9 @@ export async function GET({
   if (blog === null) {
     return new Response('Not Found', { status: 404 });
   }
-  const code = await getBlogOgCode(slug);
-  if (code === null) {
+  const cover = await getBlogOgCover(slug);
+  if (cover === null) {
     return OgImage({ title: blog.title, icon: BookTextIcon, label: 'Blog' });
   }
-  return OgCodeImage({
-    title: blog.title,
-    code,
-    icon: BookTextIcon,
-    label: 'Blog',
-  });
+  return OgCoverImage({ title: blog.title, cover });
 }

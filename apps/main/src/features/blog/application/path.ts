@@ -6,9 +6,15 @@ import { CONTENT_DIR } from '../../../shared/site/content-dir.ts';
 // %2F デコードで `../` 脱出を許さないよう、英小文字・数字・ハイフンのみ許可。
 const SLUG_RE = /^[a-z0-9-]+$/u;
 
-export const blogPath = (slug: string): string => {
+const articleFile = (slug: string, file: string): string => {
   if (!SLUG_RE.test(slug)) {
     throw new Error(`Invalid slug: ${slug}`);
   }
-  return join(CONTENT_DIR, `blog/${slug}/article.mdx`);
+  return join(CONTENT_DIR, `blog/${slug}/${file}`);
 };
+
+export const blogPath = (slug: string): string =>
+  articleFile(slug, 'article.mdx');
+
+export const blogCoverImagePath = (slug: string): string =>
+  articleFile(slug, '_images/cover.png');

@@ -151,16 +151,23 @@ describe('src/content/blog の記事の書式', () => {
       ).toStrictEqual([]);
     });
 
-    it.each(slugs)('%s の _images/ には AVIF だけを置く', (slug) => {
-      const imagesDir = join(cwd(), 'src/content/blog', slug, '_images');
-      expect(
-        existsSync(imagesDir)
-          ? readdirSync(imagesDir).filter(
-              (name) => !name.startsWith('.') && !name.endsWith('.avif'),
-            )
-          : [],
-      ).toStrictEqual([]);
-    });
+    // cover.png は OG の絵にも使い、satori が AVIF を読めないので PNG で置く
+    it.each(slugs)(
+      '%s の _images/ には、cover.png のほかは AVIF だけを置く',
+      (slug) => {
+        const imagesDir = join(cwd(), 'src/content/blog', slug, '_images');
+        expect(
+          existsSync(imagesDir)
+            ? readdirSync(imagesDir).filter(
+                (name) =>
+                  !name.startsWith('.') &&
+                  name !== 'cover.png' &&
+                  !name.endsWith('.avif'),
+              )
+            : [],
+        ).toStrictEqual([]);
+      },
+    );
 
     it.each(slugs)('%s の Image と FloatImage は alt を持つ', (slug) => {
       expect(

@@ -5,6 +5,13 @@ createdAt: 2025-09-21
 updatedAt: 2026-11-09
 featureIds:
   - link-rel-dns-prefetch
+cover:
+  lang: html
+  code: |
+    <link
+      rel="dns-prefetch"
+      href="https://example.com"
+    />
 ---
 
 # dns-prefetchで外部ドメインのDNS解決を先に済ませる
@@ -16,7 +23,6 @@ featureIds:
 同じオリジンのリソースなら、ページを開いた時点で名前解決が済んでいるので、指定は要りません。`dns-prefetch`が効くのは、JavaScriptやユーザーの操作で後から読み込む、ほかのオリジンのリソースです。
 
 ```html
-<!-- [!og] -->
 <head>
   <!-- example.comに対してDNSルックアップを行う -->
   <link rel="dns-prefetch" href="https://example.com">

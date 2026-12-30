@@ -5,6 +5,14 @@ createdAt: 2025-05-28
 updatedAt: 2026-11-09
 featureIds:
   - requestclose
+cover:
+  lang: js
+  code: |
+    dialog.oncancel = (event) => {
+      if (isDirty) event.preventDefault();
+    };
+
+    dialog.requestClose();
 ---
 
 # requestCloseでdialogを閉じる前に確認を挟む
@@ -107,7 +115,6 @@ document.getElementById('close').addEventListener('click', () => {
 `close`メソッドと同じく、`requestClose`メソッドにも文字列を渡せます。渡した文字列は、閉じたあとの`returnValue`になります。
 
 ```js
-// [!og]
 const requestClose = () => {
   dialogElement.requestClose('some value');
 };

@@ -5,6 +5,15 @@ createdAt: 2026-12-24
 updatedAt: 2026-12-24
 featureIds:
   - font-metric-overrides
+cover:
+  lang: css
+  code: |
+    @font-face {
+      font-family: 'Adjusted Arial';
+      src: local('Arial Bold');
+      ascent-override: 113.7%;
+      descent-override: 28.2%;
+    }
 ---
 
 import { OverrideValues } from './_components/override-values';
@@ -133,7 +142,6 @@ span {
 ```
 
 ```css demo="swap" selected
-/* [!og] */
 @font-face {
   font-family: 'Adjusted Arial';
   font-weight: 700;
