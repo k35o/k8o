@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { cwd } from 'node:process';
 
+import { parseAnnotations } from '@repo/code-highlight/parser';
 import type { Nodes } from 'mdast';
 import { describe, expect, it } from 'vitest';
 
@@ -62,6 +63,17 @@ const collectImageSources = (node: Nodes): Array<string | undefined> => {
     (node.name === 'Image' || node.name === 'FloatImage')
     ? [attributeValue(node, 'src'), ...children]
     : children;
+};
+
+const unparsedAnnotations = (node: Nodes): string[] => {
+  if (node.type === 'code') {
+    return parseAnnotations(node.value)
+      .code.split('\n')
+      .filter((line) => line.includes('[!'));
+  }
+  return 'children' in node
+    ? node.children.flatMap((child) => unparsedAnnotations(child))
+    : [];
 };
 
 const imageSlugs = slugs.filter(
@@ -153,6 +165,13 @@ describe('src/content/blog の記事', () => {
 
       expect(linkCardMetadataHrefs).toStrictEqual(new Set(hrefs));
     });
+
+    it.each(slugs)(
+      '%s のコードブロックに、注釈として読めない [!…] の行が残っていない（残った行は記事と Markdown にそのまま出る）',
+      (slug) => {
+        expect(unparsedAnnotations(parse(slug))).toStrictEqual([]);
+      },
+    );
 
     it.each(slugs)(
       '%s の動く例（demo のメタを書いたコードブロック）は、HTML・CSS・JS で隣り合わせに書いてある',
