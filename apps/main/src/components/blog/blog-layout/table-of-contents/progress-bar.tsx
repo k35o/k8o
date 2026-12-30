@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { FC } from 'react';
 
+import { VisuallyHidden } from '@/components/site/visually-hidden/visually-hidden';
 import type { HeadingTree } from '@/features/blog/interface/queries';
 
 import { END_OF_CONTENT_ID } from '../constants';
@@ -26,7 +27,7 @@ export const ProgressBar: FC<{
 
   return (
     <div className={styles.root} data-size={size}>
-      <span className={styles.srOnly}>読了率 {currentPercentage}%</span>
+      <VisuallyHidden>読了率 {currentPercentage}%</VisuallyHidden>
       <svg aria-hidden="true" className={styles.ring} viewBox="0 0 32 32">
         <circle
           className={styles.track}

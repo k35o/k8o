@@ -3,6 +3,7 @@ import type { FC } from 'react';
 import { BrowserLogo } from '@/components/site/brand-icons/browser-logo/browser-logo';
 import type { BrowserAvailability } from '@/features/browser-support/interface/queries';
 
+import { VisuallyHidden } from '../visually-hidden/visually-hidden';
 import { toBrowserFamilies } from './browser-families';
 
 import styles from './browser-family-list.module.css';
@@ -21,7 +22,7 @@ export const BrowserFamilyList: FC<{
           <BrowserLogo name={family.label} size="sm" />
         </span>
         {/* アイコンには名前が無いので、ブラウザ名は読み上げ用に補う。 */}
-        <span className={styles.srOnly}>{family.label}</span>
+        <VisuallyHidden>{family.label}</VisuallyHidden>
         <span className={styles.version}>
           {family.supported ? (family.version ?? '対応') : '未対応'}
         </span>

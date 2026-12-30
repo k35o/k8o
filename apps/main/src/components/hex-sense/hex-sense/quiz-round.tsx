@@ -5,6 +5,7 @@ import { ArrowRightIcon, CircleCheckIcon, CircleXIcon } from '@k8ordo/ui/icons';
 import { useRef, useState } from 'react';
 import type { CSSProperties, FC } from 'react';
 
+import { VisuallyHidden } from '@/components/site/visually-hidden/visually-hidden';
 import { shuffle } from '@/shared/array/shuffle';
 
 import {
@@ -101,11 +102,13 @@ export const QuizRound: FC<{
 
   return (
     <div className={styles.root}>
-      <output className={styles.srOnly}>
-        {answered
-          ? `${isCorrect ? '正解' : '不正解'}。正解は #${targetHex} です`
-          : ''}
-      </output>
+      <VisuallyHidden>
+        <output>
+          {answered
+            ? `${isCorrect ? '正解' : '不正解'}。正解は #${targetHex} です`
+            : ''}
+        </output>
+      </VisuallyHidden>
       <div className={styles.stage} data-split={comparedHex !== null}>
         <div
           className={styles.swatch}

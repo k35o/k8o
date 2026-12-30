@@ -236,25 +236,6 @@
   }
 }
 
-.external {
-  display: inline-flex;
-  margin-left: var(--spacing);
-  color: var(--color-fg-mute);
-  vertical-align: middle;
-}
-
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: calc(var(--spacing) * -0.25);
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border-width: 0;
-}
-
 .meta {
   display: flex;
   flex-wrap: wrap;

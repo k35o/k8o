@@ -6,6 +6,7 @@ import type { BaselineChecks } from '@/features/browser-support/interface/querie
 
 import { BrowserSupportNotice } from '../browser-support-notice/browser-support-notice';
 import { ErrorBoundary } from '../error-boundary/error-boundary';
+import { VisuallyHidden } from '../visually-hidden/visually-hidden';
 import { Background } from './background/background';
 import { Dock } from './dock/dock';
 import { Footer } from './footer/footer';
@@ -50,7 +51,7 @@ export const GlobalLayout: FC<{
       <Header>
         <a href={href('/')}>
           <h1>
-            <span className={styles.srOnly}>k8o</span>
+            <VisuallyHidden>k8o</VisuallyHidden>
             <Logo className={styles.logo} />
           </h1>
         </a>

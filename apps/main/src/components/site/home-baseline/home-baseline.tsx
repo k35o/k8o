@@ -13,6 +13,7 @@ import {
   HomePanelSkeleton,
   SkeletonLine,
 } from '../home-panel/home-panel';
+import { VisuallyHidden } from '../visually-hidden/visually-hidden';
 import { loadBaselineChanges } from './baseline-changes-source';
 import type { BaselineChange } from './baseline-changes-source';
 
@@ -46,7 +47,7 @@ const Change: FC<{
       >
         <BookTextIcon size="sm" />
         <span aria-hidden="true">記事</span>
-        <span className={styles.srOnly}>{change.featureName}の記事</span>
+        <VisuallyHidden>{change.featureName}の記事</VisuallyHidden>
       </a>
     )}
   </li>

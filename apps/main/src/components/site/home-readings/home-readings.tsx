@@ -1,7 +1,7 @@
 'use client';
 
 import { href } from '@k8ordo/framework';
-import { ExternalLinkIcon, ListIcon } from '@k8ordo/ui/icons';
+import { ListIcon } from '@k8ordo/ui/icons';
 import { formatDate } from '@repo/date';
 import { use } from 'react';
 import type { FC } from 'react';
@@ -13,6 +13,7 @@ import {
   HomePanelSkeleton,
   SkeletonLine,
 } from '../home-panel/home-panel';
+import { NewTabMark } from '../new-tab-mark/new-tab-mark';
 import { loadLatestReadingDay } from './latest-reading-source';
 import type { ReadingDay } from './latest-reading-source';
 
@@ -36,10 +37,7 @@ const Pick: FC<{ article: ReadingDay['picks'][number]['article'] }> = ({
         target="_blank"
       >
         {article.title}
-        <span className={styles.external}>
-          <ExternalLinkIcon size="sm" />
-          <span className={styles.srOnly}>（新しいタブで開く）</span>
-        </span>
+        <NewTabMark />
       </a>
     ) : (
       <p className={styles.pickTitle}>{article.title}</p>
