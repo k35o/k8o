@@ -47,8 +47,6 @@
     "yaml": "2.9.1"
   },
   "devDependencies": {
-    "@better-css-modules/cli": "catalog:",
-    "@better-css-modules/core": "catalog:",
     "@better-css-modules/vite": "catalog:",
     "@k8ordo/framework": "catalog:",
     "@k8ordo/router": "catalog:",
@@ -65,6 +63,7 @@
     "@vercel/blob": "3.0.1",
     "@vitejs/plugin-react": "6.4.0",
     "@vitest/browser-playwright": "catalog:",
+    "better-css-modules": "catalog:",
     "diff": "9.0.0",
     "msw": "3.0.13",
     "msw-storybook-addon": "3.0.3",
