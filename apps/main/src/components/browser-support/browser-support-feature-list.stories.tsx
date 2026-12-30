@@ -258,9 +258,12 @@ export const WriteFiltersToUrl = meta.story({
 
     await userEvent.click(canvas.getByRole('tab', { name: /^2025/u }));
     await expectParamInUrl('year', '2025');
-    await expect(canvas.getByText('Promise.try()')).toBeInTheDocument();
+    await expect(await canvas.findByText('Promise.try()')).toBeInTheDocument();
     await userEvent.click(canvas.getByRole('tab', { name: /^2026/u }));
     await expectParamInUrl('year', null);
+    // react-dom 19.3.1 は ViewTransition を始めてから DOM を替えるまで、イベントを捨て、替えるときに
+    // focus を始めた時の要素へ戻す。URL はその前に変わるので、パネルが替わるのを待ってから打つ
+    await expect(await canvas.findByText('Popover API')).toBeInTheDocument();
 
     await userEvent.type(canvas.getByRole('textbox', { name: '検索' }), 'pop');
     await expectParamInUrl('q', 'pop');
