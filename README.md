@@ -49,6 +49,7 @@ pnpm -F @repo/database db:status   # 稼働状況の確認
 - `packages/database` - k8o の DB（Drizzle ORM + Turso (libSQL)）
 - `packages/baseline`・`packages/safe-fetch`・`packages/og`・`packages/date`・`packages/feed` - main と api で共有する処理。関心ごとにパッケージを分ける
 - `packages/mdx-preset` - 記事の MDX に通す remark・rehype プラグインの preset（数式とコードハイライト）
+- `packages/black-hole` - ページを重力レンズで曲げ、近づいた文字を飲み込むブラックホール
 - `packages/code-highlight` - コードブロックにハイライトと注釈を付ける rehype プラグイン（Shiki のラッパー）
 - `packages/code-editor` - 色を付けたコードを重ねて見せる、コードの入力欄
 - `packages/talk-deck` - PDF から作るトークのデッキの形。作る側（`tools/media`）と読む側（`apps/main`）で共有する

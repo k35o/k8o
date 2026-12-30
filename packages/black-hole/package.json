@@ -1,0 +1,23 @@
+{
+  "name": "@repo/black-hole",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ページを重力レンズで曲げ、近づいた文字を飲み込むブラックホール",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/black-hole.ts",
+      "default": "./src/black-hole.ts"
+    },
+    "./styles.css": "./styles/black-hole.css"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "vitest": "catalog:"
+  }
+}

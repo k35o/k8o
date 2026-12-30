@@ -1,0 +1,77 @@
+@layer components {
+  .black-hole-sky {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    & > svg {
+      position: absolute;
+    }
+  }
+
+  .black-hole-letter {
+    position: absolute;
+    top: 0;
+    left: 0;
+    white-space: pre;
+    will-change: transform;
+  }
+
+  .black-hole {
+    --glow: calc(14px + var(--black-hole-heat, 0) * 40px);
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--black-hole-size, 0);
+    height: var(--black-hole-size, 0);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: #000;
+    box-shadow:
+      0 0 0 2px #ffe3b8,
+      0 0 var(--glow) calc(2px + var(--black-hole-heat, 0) * 10px)
+        rgb(255 170 80 / 0.75);
+    cursor: grab;
+    pointer-events: auto;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+
+    /* 影が小さくても、指でつかめる大きさ */
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: max(100%, 48px);
+      height: max(100%, 48px);
+      border-radius: 50%;
+      translate: -50% -50%;
+    }
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--color-border-info);
+      outline-offset: 8px;
+    }
+
+    @media (forced-colors: active) {
+      border: 2px solid ButtonText;
+      forced-color-adjust: none;
+    }
+  }
+
+  @media not print {
+    [data-black-hole-bent] {
+      filter: url('#black-hole-lens');
+    }
+
+    ::highlight(black-hole-taken) {
+      color: transparent;
+    }
+  }
+}
