@@ -68,6 +68,27 @@ export default defineConfig({
         },
       },
       {
+        files: ['apps/*/src/features/*/application/**'],
+        rules: {
+          // override は規則の設定を丸ごと置き換えるので、apps/** の drizzle の制限も並べる
+          'no-restricted-imports': [
+            'error',
+            {
+              paths: [
+                '@repo/safe-fetch',
+                '@repo/og/fetch-og-metadata',
+                '@anthropic-ai/sdk',
+              ].map((name) => ({
+                name,
+                message:
+                  '外への接続は features/*/infrastructure に置き、application はそれを呼ぶ。',
+              })),
+              patterns: [drizzleImportPattern],
+            },
+          ],
+        },
+      },
+      {
         files: ['apps/main/src/**/*.tsx', 'packages/*/src/**/*.tsx'],
         rules: {
           'k8o/img-dimensions': 'error',

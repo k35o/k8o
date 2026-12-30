@@ -5,16 +5,24 @@ import {
 import type { VersionNegotiationMode } from '@modelcontextprotocol/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { findBlogs } from './features/blog/infrastructure/blog-repository.ts';
+import {
+  countBlogs,
+  findBlogs,
+} from './features/blog/infrastructure/blog-repository.ts';
 import {
   findActiveDatasetMeta,
   findRecentSyncAlerts,
   findRecentSyncRuns,
 } from './features/browser-support/infrastructure/browser-support-repository.ts';
-import { findInquiries } from './features/inquiries/infrastructure/inquiry-repository.ts';
-import { findOverview } from './features/overview/infrastructure/overview-repository.ts';
-import { findArticleSources } from './features/reading-list/infrastructure/reading-list-repository.ts';
-import { getSummaryProgress } from './features/reading-list/interface/queries.ts';
+import {
+  countInquiries,
+  findInquiries,
+} from './features/inquiries/infrastructure/inquiry-repository.ts';
+import {
+  countReadingList,
+  countSummaryProgress,
+  findArticleSources,
+} from './features/reading-list/infrastructure/reading-list-repository.ts';
 import {
   findReports,
   findReportTypeCounts,
@@ -22,6 +30,7 @@ import {
 import app from './index.ts';
 
 vi.mock('./features/blog/infrastructure/blog-repository.ts', () => ({
+  countBlogs: vi.fn(),
   findBlogs: vi.fn(),
 }));
 vi.mock(
@@ -33,20 +42,17 @@ vi.mock(
   }),
 );
 vi.mock('./features/inquiries/infrastructure/inquiry-repository.ts', () => ({
+  countInquiries: vi.fn(),
   findInquiries: vi.fn(),
-}));
-vi.mock('./features/overview/infrastructure/overview-repository.ts', () => ({
-  findOverview: vi.fn(),
 }));
 vi.mock(
   './features/reading-list/infrastructure/reading-list-repository.ts',
   () => ({
+    countReadingList: vi.fn(),
+    countSummaryProgress: vi.fn(),
     findArticleSources: vi.fn(),
   }),
 );
-vi.mock('./features/reading-list/interface/queries.ts', () => ({
-  getSummaryProgress: vi.fn(),
-}));
 vi.mock('./features/reports/infrastructure/report-repository.ts', () => ({
   findReports: vi.fn(),
   findReportTypeCounts: vi.fn(),
@@ -450,7 +456,7 @@ describe('MCP の tool', () => {
     });
 
     describe('get_overview', () => {
-      it('リポジトリの集計に、reading-list の要約の進み具合と browser-support の取り込み状況を足して返す', async () => {
+      it('記事・お問い合わせ・reading-list の件数と、要約の進み具合、browser-support の取り込み状況をまとめて返す', async () => {
         const overview = {
           blogs: { published: 90, drafts: 1, totalViews: 1234 },
           inquiries: { total: 3, latestReceivedAt: '2026-10-07T00:00:00.000Z' },
@@ -460,7 +466,9 @@ describe('MCP の tool', () => {
             latestPublishedAt: '2026-10-08T00:00:00.000Z',
           },
         };
-        vi.mocked(findOverview).mockResolvedValue(overview);
+        vi.mocked(countBlogs).mockResolvedValue(overview.blogs);
+        vi.mocked(countInquiries).mockResolvedValue(overview.inquiries);
+        vi.mocked(countReadingList).mockResolvedValue(overview.readingList);
         vi.mocked(findActiveDatasetMeta).mockResolvedValue({
           upstreamVersion: '3.40.1',
           ingestedAt: '2026-10-08T14:40:34.555Z',
@@ -479,7 +487,7 @@ describe('MCP の tool', () => {
             createdAt: '2026-10-08T14:40:36.027Z',
           },
         ]);
-        vi.mocked(getSummaryProgress).mockResolvedValue({
+        vi.mocked(countSummaryProgress).mockResolvedValue({
           unsummarized: 20,
           summaryGaveUp: 2,
         });
@@ -823,11 +831,13 @@ describe('MCP の tool', () => {
             latestPublishedAt: null,
           },
         };
-        vi.mocked(findOverview).mockResolvedValue(overview);
+        vi.mocked(countBlogs).mockResolvedValue(overview.blogs);
+        vi.mocked(countInquiries).mockResolvedValue(overview.inquiries);
+        vi.mocked(countReadingList).mockResolvedValue(overview.readingList);
         vi.mocked(findActiveDatasetMeta).mockResolvedValue(null);
         vi.mocked(findRecentSyncRuns).mockResolvedValue([]);
         vi.mocked(findRecentSyncAlerts).mockResolvedValue([]);
-        vi.mocked(getSummaryProgress).mockResolvedValue({
+        vi.mocked(countSummaryProgress).mockResolvedValue({
           unsummarized: 0,
           summaryGaveUp: 0,
         });

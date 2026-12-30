@@ -1,7 +1,7 @@
 import { db } from '@repo/database';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { findBlogs } from './blog-repository.ts';
+import { countBlogs, findBlogs } from './blog-repository.ts';
 
 vi.mock('@repo/database', async () => {
   const { createTestDb } = await import('@repo/database/testing');
@@ -12,16 +12,20 @@ const slugsOf = async (
   query: Parameters<typeof findBlogs>[0],
 ): Promise<string[]> => (await findBlogs(query)).items.map(({ slug }) => slug);
 
+// マイグレーションが入れた記事と、それを指す行を空にする
+const clearBlogs = async (): Promise<void> => {
+  await db.delete(db._schema.blogViewDailies);
+  await db.delete(db._schema.blogViews);
+  await db.delete(db._schema.blogComment);
+  await db.delete(db._schema.blogTag);
+  await db.delete(db._schema.talkTag);
+  await db.delete(db._schema.talks);
+  await db.delete(db._schema.blogs);
+};
+
 describe('findBlogs', () => {
   beforeAll(async () => {
-    // マイグレーションが入れた記事と、それを指す行を空にする
-    await db.delete(db._schema.blogViewDailies);
-    await db.delete(db._schema.blogViews);
-    await db.delete(db._schema.blogComment);
-    await db.delete(db._schema.blogTag);
-    await db.delete(db._schema.talkTag);
-    await db.delete(db._schema.talks);
-    await db.delete(db._schema.blogs);
+    await clearBlogs();
 
     // same-1 と same-2 は、作った日時も閲覧数も同じ
     await db.insert(db._schema.blogs).values([
@@ -169,6 +173,40 @@ describe('findBlogs', () => {
       await expect(
         findBlogs({ status: 'all', sort: 'recent', page: 2, pageSize: 10 }),
       ).resolves.toStrictEqual({ items: [], total: 4 });
+    });
+  });
+});
+
+describe('countBlogs', () => {
+  beforeEach(clearBlogs);
+
+  describe('正常系', () => {
+    it('公開済みと下書きの記事を分けて数え、閲覧数の合計を添えて返す', async () => {
+      await db.insert(db._schema.blogs).values([
+        { id: 1, slug: 'a', published: true },
+        { id: 2, slug: 'b', published: true },
+        { id: 3, slug: 'c', published: false },
+      ]);
+      await db.insert(db._schema.blogViews).values([
+        { blogId: 1, views: 30 },
+        { blogId: 2, views: 5 },
+      ]);
+
+      await expect(countBlogs()).resolves.toStrictEqual({
+        published: 2,
+        drafts: 1,
+        totalViews: 35,
+      });
+    });
+  });
+
+  describe('エッジケース', () => {
+    it('記事が無ければ、どれも 0 にする', async () => {
+      await expect(countBlogs()).resolves.toStrictEqual({
+        published: 0,
+        drafts: 0,
+        totalViews: 0,
+      });
     });
   });
 });

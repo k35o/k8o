@@ -7,10 +7,7 @@ import {
   pageSizeInput,
 } from '../../../shared/mcp/pagination-input.ts';
 import { READ_ONLY_TOOL_ANNOTATIONS } from '../../../shared/mcp/read-only-annotations.ts';
-import {
-  listReports,
-  REPORT_PAGE_SIZE_MAX,
-} from '../application/list-reports.ts';
+import { listReports } from '../application/list-reports.ts';
 import { MAX_REPORTS_PER_DAY } from '../application/submit-reports.ts';
 
 export const registerReportTools = (server: McpServer): void => {
@@ -23,7 +20,7 @@ export const registerReportTools = (server: McpServer): void => {
         field.object({
           type: field.optional(field.string({ minLength: 1 })),
           page: pageInput,
-          pageSize: pageSizeInput(REPORT_PAGE_SIZE_MAX, 10),
+          pageSize: pageSizeInput(20, 10),
         }),
       ),
       outputSchema: toStandardSchema(

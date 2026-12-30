@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { summarizeArticle } from './article-summarizer.ts';
-import { fetchArticleText } from './article-text.ts';
-import { askClaude } from './ask-claude.ts';
-import type { ClaudeAnswer } from './ask-claude.ts';
+import { fetchArticleText } from '../infrastructure/article-text.ts';
+import { askClaude } from '../infrastructure/ask-claude.ts';
+import type { ClaudeAnswer } from '../infrastructure/ask-claude.ts';
+import { summarizeArticle } from './summarize-article.ts';
 
-vi.mock('./ask-claude.ts', () => ({
+vi.mock('../infrastructure/ask-claude.ts', () => ({
   askClaude: vi.fn(),
 }));
 
-vi.mock('./article-text.ts', () => ({
+vi.mock('../infrastructure/article-text.ts', () => ({
   fetchArticleText: vi.fn(),
 }));
 

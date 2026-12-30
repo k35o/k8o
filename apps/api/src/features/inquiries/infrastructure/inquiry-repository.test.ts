@@ -1,7 +1,11 @@
 import { db } from '@repo/database';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { findInquiries, insertInquiry } from './inquiry-repository.ts';
+import {
+  countInquiries,
+  findInquiries,
+  insertInquiry,
+} from './inquiry-repository.ts';
 
 vi.mock('@repo/database', async () => {
   const { createTestDb } = await import('@repo/database/testing');
@@ -83,9 +87,28 @@ describe('inquiry-repository', () => {
         },
       ]);
     });
+
+    it('お問い合わせとフィードバックを数え、最後に受けた時刻を添えて返す', async () => {
+      await db.insert(db._schema.comments).values([
+        { message: '1', createdAt: '2026-10-02T00:00:00.000Z' },
+        { message: '2', createdAt: '2026-10-01T00:00:00.000Z' },
+      ]);
+
+      await expect(countInquiries()).resolves.toStrictEqual({
+        total: 2,
+        latestReceivedAt: '2026-10-02T00:00:00.000Z',
+      });
+    });
   });
 
   describe('エッジケース', () => {
+    it('1 件も無ければ、数は 0、時刻は null にする', async () => {
+      await expect(countInquiries()).resolves.toStrictEqual({
+        total: 0,
+        latestReceivedAt: null,
+      });
+    });
+
     it('同じ時刻のお問い合わせがページの境目にかかっても、1 回ずつ返す', async () => {
       const createdAt = '2026-10-01T00:00:00.000Z';
       await db.insert(db._schema.comments).values([
