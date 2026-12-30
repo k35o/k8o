@@ -1023,6 +1023,13 @@
       "when": 1798445384470,
       "tag": "0145_drop_push_logs_delivery_counts",
       "breakpoints": true
+    },
+    {
+      "idx": 146,
+      "version": "6",
+      "when": 1798627539129,
+      "tag": "0146_drop_unused_indexes",
+      "breakpoints": true
     }
   ]
 }

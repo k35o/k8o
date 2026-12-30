@@ -1,11 +1,5 @@
 import { sql } from 'drizzle-orm';
-import {
-  check,
-  index,
-  integer,
-  sqliteTable,
-  text,
-} from 'drizzle-orm/sqlite-core';
+import { check, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 const SYNC_TRIGGERS = ['cron', 'manual', 'monitor'] as const;
 export type BrowserSupportSyncTrigger = (typeof SYNC_TRIGGERS)[number];
@@ -38,7 +32,6 @@ export const browserSupportSyncRuns = sqliteTable(
       .$defaultFn(() => new Date().toISOString()),
   },
   (table) => [
-    index('browser_support_sync_runs_created_at_idx').on(table.createdAt),
     check(
       'browser_support_sync_runs_trigger_check',
       sql`${table.trigger} IN ('cron', 'manual', 'monitor')`,
