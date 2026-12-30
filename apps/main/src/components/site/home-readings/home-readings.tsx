@@ -1,9 +1,9 @@
 'use client';
 
+import { useResource } from '@k8ordo/effects';
 import { href } from '@k8ordo/framework';
 import { ListIcon } from '@k8ordo/ui/icons';
 import { formatDate } from '@repo/date';
-import { use } from 'react';
 import type { FC } from 'react';
 
 import { isHttpUrl } from '@/shared/url/is-http-url';
@@ -14,7 +14,7 @@ import {
   SkeletonLine,
 } from '../home-panel/home-panel';
 import { NewTabMark } from '../new-tab-mark/new-tab-mark';
-import { loadLatestReadingDay } from './latest-reading-source';
+import { latestReadingDay } from './latest-reading-source';
 import type { ReadingDay } from './latest-reading-source';
 
 import styles from './home-readings.module.css';
@@ -47,7 +47,7 @@ const Pick: FC<{ article: ReadingDay['picks'][number]['article'] }> = ({
 );
 
 export const HomeReadings: FC = () => {
-  const day = use(loadLatestReadingDay());
+  const day = useResource(latestReadingDay, 'all');
   if (day === null) {
     return null;
   }

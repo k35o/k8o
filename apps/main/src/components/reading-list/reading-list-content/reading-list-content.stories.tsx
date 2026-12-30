@@ -10,7 +10,6 @@ import type {
   ReadingArticle,
   ReadingDay,
 } from '../reading-list-source/reading-list-source';
-import { resetReadingSummaries } from '../reading-summary/reading-summary-source';
 import { ReadingListContent } from './reading-list-content';
 
 const tanstack: ReadingArticle = {
@@ -83,7 +82,6 @@ const meta = preview.meta({
   args: { days },
   beforeEach: [
     mountStoryUrl,
-    resetReadingSummaries,
     ({ msw }) => {
       msw.use(
         http.get('https://api.k8o.me/public/reading-list/summaries', () =>

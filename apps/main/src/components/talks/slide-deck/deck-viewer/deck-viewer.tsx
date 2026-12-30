@@ -1,9 +1,10 @@
 'use client';
 
+import { useWindowEvent } from '@k8ordo/effects';
 import { href } from '@k8ordo/framework';
 import { IconButton } from '@k8ordo/ui';
 import { XIcon } from '@k8ordo/ui/icons';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { FC } from 'react';
 
 import { useDeckController } from '../hooks/use-deck-controller';
@@ -55,18 +56,11 @@ export const DeckViewer: FC<{
     hash: slideHashOf(index),
   });
 
-  useEffect(() => {
-    if (!isPresenting) return undefined;
-    const handler = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setIsPresenting(false);
-      }
-    };
-    window.addEventListener('keydown', handler);
-    return () => {
-      window.removeEventListener('keydown', handler);
-    };
-  }, [isPresenting]);
+  useWindowEvent(isPresenting ? 'keydown' : null, (event) => {
+    if (event.key === 'Escape') {
+      setIsPresenting(false);
+    }
+  });
 
   return (
     <section

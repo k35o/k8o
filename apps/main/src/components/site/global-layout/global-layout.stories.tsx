@@ -4,6 +4,7 @@ import preview from '../../../../.storybook/preview';
 import {
   LACKING_BASELINE_CHECKS,
   lackBaseline,
+  lackGetOrInsertComputed,
   lackTemporal,
 } from '../browser-support-notice/lack-baseline-story';
 import { GlobalLayout } from './global-layout';
@@ -199,5 +200,19 @@ export const WithoutTemporal = meta.story({
     await expect(
       canvas.getByRole('heading', { level: 1, name: 'k8o' }),
     ).toBeInTheDocument();
+  },
+});
+
+// 新しい Map のメソッドが無くても、ヘッダーとナビゲーションは残る
+export const WithoutGetOrInsertComputed = meta.story({
+  args: { children: <p>ページの本文</p> },
+  parameters: { vrt: { skip: true } },
+  beforeEach: lackGetOrInsertComputed,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('banner')).toBeInTheDocument();
+    await expect(
+      canvas.getByRole('navigation', { name: 'メイン' }),
+    ).toBeInTheDocument();
+    await expect(canvas.getByText('ページの本文')).toBeInTheDocument();
   },
 });

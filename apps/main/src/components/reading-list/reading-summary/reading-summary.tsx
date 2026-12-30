@@ -1,14 +1,15 @@
 'use client';
 
-import { Suspense, use } from 'react';
+import { useResource } from '@k8ordo/effects';
+import { Suspense } from 'react';
 import type { FC } from 'react';
 
-import { loadReadingSummaries } from './reading-summary-source';
+import { readingSummaries } from './reading-summary-source';
 
 import styles from './reading-summary.module.css';
 
 const Summary: FC<{ articleId: number }> = ({ articleId }) => {
-  const summary = use(loadReadingSummaries())?.get(articleId);
+  const summary = useResource(readingSummaries, 'all')?.get(articleId);
   return summary !== undefined && <p className={styles.summary}>{summary}</p>;
 };
 
