@@ -1,6 +1,8 @@
 import { Badge, Heading, Card } from '@k8ordo/ui';
-import { CalendarIcon, ClockIcon, TagIcon } from '@k8ordo/ui/icons';
-import type { FC } from 'react';
+import { CalendarIcon, TagIcon } from '@k8ordo/ui/icons';
+import type { FC, ReactNode } from 'react';
+
+import { VisuallyHidden } from '../visually-hidden/visually-hidden';
 
 import styles from './content-card.module.css';
 
@@ -10,9 +12,9 @@ type ContentCardProps = {
   tags: string[];
   title: string;
   description: string | null;
+  // カードの上に出す、横 5 : 縦 2 の絵やコード。無ければ同じ大きさの面に説明を出す
+  cover?: ReactNode;
   publishedOn: string;
-  updatedOn: string;
-  readingTime?: number;
 };
 
 export const ContentCard: FC<ContentCardProps> = ({
@@ -21,22 +23,30 @@ export const ContentCard: FC<ContentCardProps> = ({
   tags,
   title,
   description,
+  cover = null,
   publishedOn,
-  updatedOn,
-  readingTime,
 }) => (
   <Card interactive>
     <div className={styles.root}>
-      <div className={styles.heading}>
-        <Heading lineClamp={3} level={headingType}>
-          <a className={styles.link} href={href}>
-            {title}
-          </a>
-        </Heading>
-        {description !== null && (
-          <p className={styles.description}>{description}</p>
-        )}
-      </div>
+      {cover === null ? (
+        description !== null && (
+          <div className={styles.face}>
+            <p className={styles.description}>{description}</p>
+          </div>
+        )
+      ) : (
+        <>
+          {cover}
+          {description !== null && (
+            <VisuallyHidden>{description}</VisuallyHidden>
+          )}
+        </>
+      )}
+      <Heading lineClamp={3} level={headingType}>
+        <a className={styles.link} href={href}>
+          {title}
+        </a>
+      </Heading>
       <div className={styles.meta}>
         {tags.length > 0 && (
           <div className={styles.tags}>
@@ -46,20 +56,9 @@ export const ContentCard: FC<ContentCardProps> = ({
             ))}
           </div>
         )}
-        <div className={styles.dates}>
-          {readingTime !== undefined && (
-            <span>約{readingTime}分で読めます</span>
-          )}
-          <div className={styles.dateRow}>
-            <div className={styles.date}>
-              <CalendarIcon size="sm" />
-              <span>公開: {publishedOn}</span>
-            </div>
-            <div className={styles.date}>
-              <ClockIcon size="sm" />
-              <span>更新: {updatedOn}</span>
-            </div>
-          </div>
+        <div className={styles.date}>
+          <CalendarIcon size="sm" />
+          <span>公開: {publishedOn}</span>
         </div>
       </div>
     </div>

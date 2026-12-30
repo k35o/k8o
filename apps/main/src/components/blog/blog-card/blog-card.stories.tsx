@@ -1,6 +1,7 @@
 import { expect, within } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
+import { BlogCoverView } from '../blog-cover/blog-cover-view';
 import { BlogCard } from './blog-card';
 
 const meta = preview.meta({
@@ -16,7 +17,32 @@ export const Primary = meta.story({
     description:
       'Reactのルーティングには主にNextjs等のフレームワークやReact Routeが利用されます。この記事では新たなルーティング手法の選択肢としてTanStack Routerを紹介します。TanStack Routerでは最初に挙げた選択肢の使い心地を踏襲しつつ、ルーティングやサーチパラメータの型安全性や他にない便利な機能を提供します。',
     publishedOn: '2023年5月1日',
-    updatedOn: '2023年7月13日',
+  },
+});
+
+export const WithCover = meta.story({
+  args: {
+    ...Primary.input.args,
+    title: 'user-selectでコピーしたい文字だけを選択させる',
+    tags: ['CSS', 'Baseline'],
+    description:
+      'user-selectは、文字を選択できるかどうかを決めるCSSのプロパティです。',
+    cover: (
+      <BlogCoverView
+        cover={{
+          kind: 'code',
+          lines: ['time,', 'button {', '  user-select: none;', '}'].map(
+            (content) => [{ content, light: '#383a42', dark: '#a9b2c3' }],
+          ),
+        }}
+      />
+    ),
+  },
+  play: async ({ canvas }) => {
+    // 説明は画面に出さないが、読み上げには残す
+    await expect(canvas.getByText(/文字を選択できるか/u)).toHaveStyle({
+      position: 'absolute',
+    });
   },
 });
 
@@ -27,7 +53,6 @@ export const DisplaysTitle = meta.story({
     title: 'テスト記事のタイトル',
     description: 'テスト説明文',
     publishedOn: '2024年1月15日',
-    updatedOn: '2024年2月20日',
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -45,7 +70,6 @@ export const DisplaysTags = meta.story({
     title: 'テスト記事',
     description: null,
     publishedOn: '2024年1月15日',
-    updatedOn: '2024年2月20日',
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -56,20 +80,18 @@ export const DisplaysTags = meta.story({
   },
 });
 
-export const DisplaysDates = meta.story({
+export const DisplaysDate = meta.story({
   args: {
     slug: 'test-slug',
     tags: [],
     title: 'テスト記事',
     description: null,
     publishedOn: '2024年1月15日',
-    updatedOn: '2024年2月20日',
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     await expect(canvas.getByText('公開: 2024年1月15日')).toBeInTheDocument();
-    await expect(canvas.getByText('更新: 2024年2月20日')).toBeInTheDocument();
   },
 });
 
@@ -80,7 +102,6 @@ export const HasLinkToBlog = meta.story({
     title: 'ブログ記事リンクテスト',
     description: null,
     publishedOn: '2024年1月15日',
-    updatedOn: '2024年2月20日',
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

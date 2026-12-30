@@ -124,7 +124,6 @@ describe('getBlogContents', () => {
       vi.mocked(getPublishedBlogs).mockResolvedValue([published(1, 'blog-a')]);
       vi.mocked(getDraftBlogs).mockResolvedValue([published(2, 'draft-b')]);
       mockMetadata([], {}, { 'draft-b': '2026-03-01T00:00:00.000Z' });
-      vi.mocked(getMarkdown).mockResolvedValue('本文');
 
       await expect(
         getBlogContents().then((blogs) => blogs.map((blog) => blog.slug)),
@@ -136,20 +135,23 @@ describe('getBlogContents', () => {
       vi.mocked(getPublishedBlogs).mockResolvedValue([published(1, 'blog-a')]);
       vi.mocked(getDraftBlogs).mockResolvedValue([published(2, 'draft-b')]);
       mockMetadata();
-      vi.mocked(getMarkdown).mockResolvedValue('本文');
 
       await expect(
         getBlogContents().then((blogs) => blogs.map((blog) => blog.slug)),
       ).resolves.toStrictEqual(['blog-a']);
     });
 
-    it('MDX の createdAt の新しい順に、タグの名前・MDX の題と日付・読了時間を付けて返す', async () => {
+    it('MDX の createdAt の新しい順に、タグの名前・MDX の題と日付・cover を付けて返す', async () => {
       vi.mocked(getPublishedBlogs).mockResolvedValue([
         published(2, 'blog-b', [CSS, BASELINE]),
         published(1, 'blog-a'),
       ]);
-      mockMetadata([], {}, { 'blog-a': '2026-02-01T00:00:00.000Z' });
-      vi.mocked(getMarkdown).mockResolvedValue('本文');
+      mockMetadata(
+        [],
+        {},
+        { 'blog-a': '2026-02-01T00:00:00.000Z' },
+        { 'blog-a': { kind: 'code', lang: 'js', code: 'a;' } },
+      );
 
       await expect(getBlogContents()).resolves.toStrictEqual([
         {
@@ -160,7 +162,7 @@ describe('getBlogContents', () => {
           description: null,
           createdAt: '2026-02-01T00:00:00.000Z',
           updatedAt: '2026-01-02T00:00:00.000Z',
-          readingTime: 1,
+          cover: { kind: 'code', lang: 'js', code: 'a;' },
         },
         {
           id: 2,
@@ -170,7 +172,7 @@ describe('getBlogContents', () => {
           description: null,
           createdAt: '2026-01-01T00:00:00.000Z',
           updatedAt: '2026-01-02T00:00:00.000Z',
-          readingTime: 1,
+          cover: null,
         },
       ]);
     });
@@ -183,7 +185,6 @@ describe('getBlogContents', () => {
         published(2, 'missing-blog'),
       ]);
       mockMetadata(['missing-blog']);
-      vi.mocked(getMarkdown).mockResolvedValue('本文');
 
       const result = await getBlogContents();
 
@@ -206,7 +207,6 @@ describe('getBlogContents', () => {
         published(1, 'blog-a'),
       ]);
       mockMetadata();
-      vi.mocked(getMarkdown).mockResolvedValue('本文');
 
       await expect(
         getBlogContents().then((blogs) => blogs.map((blog) => blog.slug)),

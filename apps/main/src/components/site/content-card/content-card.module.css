@@ -2,7 +2,6 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   gap: calc(var(--spacing) * 4);
   height: 100%;
   padding: calc(var(--spacing) * 4);
@@ -18,10 +17,13 @@
   }
 }
 
-.heading {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing);
+.face {
+  display: grid;
+  align-content: center;
+  aspect-ratio: 5 / 2;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-surface);
 }
 
 .link {
@@ -48,10 +50,10 @@
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 5;
   color: var(--color-fg-mute);
   font-size: var(--font-size-sm);
-  line-height: var(--line-height-sm);
+  line-height: var(--line-height-relaxed);
 }
 
 .meta {
@@ -59,7 +61,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: calc(var(--spacing) * 4);
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  margin-top: auto;
 }
 
 .tags {
@@ -69,25 +72,12 @@
   gap: calc(var(--spacing) * 2);
 }
 
-.dates {
+.date {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
   gap: var(--spacing);
   margin-left: auto;
   color: var(--color-fg-mute);
   font-size: var(--font-size-xs);
   line-height: var(--line-height-xs);
-}
-
-.dateRow {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--spacing) * 4);
-}
-
-.date {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing);
 }

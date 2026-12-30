@@ -10,22 +10,21 @@ const blog = {
   description: null,
   createdAt: '2024-03-01T00:00:00.000Z',
   updatedAt: '2024-11-20T00:00:00.000Z',
-  readingTime: 5,
+  cover: null,
 };
 
 describe('toBlogCard', () => {
   describe('正常系', () => {
-    it('公開日と更新日を、画面に出す文字列にするべき', () => {
+    it('公開日を、画面に出す文字列にするべき', () => {
       expect(toBlogCard(blog)).toStrictEqual({
         id: 1,
         slug: 'slug',
         tags: ['CSS'],
         title: 'タイトル',
         description: null,
-        readingTime: 5,
+        cover: null,
         year: 2024,
         publishedOn: '2024年3月1日',
-        updatedOn: '2024年11月20日',
       });
     });
   });

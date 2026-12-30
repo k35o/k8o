@@ -4,7 +4,7 @@ import { TagIcon } from '@k8ordo/ui/icons';
 import { useId } from 'react';
 import type { ComponentProps, FC } from 'react';
 
-import { BlogCard } from '@/components/blog/blog-card/blog-card';
+import { BlogCardList } from '@/components/blog/blog-card-list/blog-card-list';
 import { toBlogCard } from '@/components/blog/blog-card/to-blog-card';
 import { TalkCard } from '@/components/talks/talk-card/talk-card';
 import type { BlogSummary } from '@/features/blog/interface/queries';
@@ -86,11 +86,7 @@ export const TagContent: FC<{
         {blogs.length > 0 && (
           <section className={styles.section}>
             <Heading level="h3">Blog</Heading>
-            <Stack gap="md">
-              {blogs.map((blog) => (
-                <BlogCard key={blog.id} {...toBlogCard(blog)} />
-              ))}
-            </Stack>
+            <BlogCardList blogs={blogs.map((blog) => toBlogCard(blog))} />
           </section>
         )}
       </Stack>

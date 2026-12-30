@@ -18,8 +18,8 @@ type Blog = Awaited<ReturnType<typeof _getBlogs>>[number];
 
 export type BlogSummary = Pick<
   Blog,
-  'id' | 'slug' | 'title' | 'description' | 'createdAt' | 'updatedAt'
-> & { tags: string[]; readingTime: number };
+  'id' | 'slug' | 'title' | 'description' | 'createdAt' | 'updatedAt' | 'cover'
+> & { tags: string[] };
 
 export type BlogDetail = Pick<
   Blog,
@@ -48,18 +48,16 @@ export const getBlogReadingTime = memoizeInBuild(
 
 export const getBlogContents = memoizeInBuild(
   async (): Promise<BlogSummary[]> =>
-    Promise.all(
-      (await getBlogs()).map(async (blog) => ({
-        id: blog.id,
-        slug: blog.slug,
-        tags: blog.tags.map((tag) => tag.name),
-        title: blog.title,
-        description: blog.description,
-        createdAt: blog.createdAt,
-        updatedAt: blog.updatedAt,
-        readingTime: await getBlogReadingTime(blog.slug),
-      })),
-    ),
+    (await getBlogs()).map((blog) => ({
+      id: blog.id,
+      slug: blog.slug,
+      tags: blog.tags.map((tag) => tag.name),
+      title: blog.title,
+      description: blog.description,
+      createdAt: blog.createdAt,
+      updatedAt: blog.updatedAt,
+      cover: blog.cover,
+    })),
 );
 
 export const findBlogContent = async (

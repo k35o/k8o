@@ -43,7 +43,7 @@ export const Primary = meta.story({
           'useReducerの型引数がReact 19で変わった背景と、reducerから型を推論させる書き方をまとめます。',
         createdAt: '2025-05-30',
         updatedAt: '2025-06-02',
-        readingTime: 8,
+        cover: null,
       },
       {
         id: 3,
@@ -53,7 +53,7 @@ export const Primary = meta.story({
         description: null,
         createdAt: '2024-05-12',
         updatedAt: '2024-05-12',
-        readingTime: 3,
+        cover: null,
       },
     ],
   },
