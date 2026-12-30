@@ -79,6 +79,7 @@ export const DeckPresenter: FC<{
               <p className={styles.empty}>ノートはありません</p>
             ) : (
               current.notes.map((note, i) => (
+                // oxlint-disable-next-line react/no-array-index-key -- ノートは並び替わらない
                 <div key={i.toString()}>{note}</div>
               ))
             )}

@@ -132,7 +132,22 @@ export default defineConfig({
           'import/extensions': ['error', 'always', { ignorePackages: true }],
         },
       },
-      { files: [...TEST_GLOBS], ...test },
+      {
+        // 端末から動かす道具は、結果を標準出力に書く
+        files: ['apps/*/scripts/**', 'packages/*/scripts/**', 'tools/**'],
+        rules: {
+          'no-console': 'off',
+        },
+      },
+      {
+        files: [...TEST_GLOBS],
+        ...test,
+        rules: {
+          ...test.rules,
+          // 期待を分ける if だけでなく、filter や map の中の && や ?? も警告にする
+          'vitest/no-conditional-in-test': 'off',
+        },
+      },
     ],
   },
   staged: {

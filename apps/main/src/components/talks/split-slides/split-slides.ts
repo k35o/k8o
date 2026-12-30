@@ -22,6 +22,7 @@ const isNotesElement = (
 
 export const splitSlides = (children: ReactNode): Slide[] => {
   const slides: Slide[] = [{ content: [], notes: [] }];
+  // oxlint-disable-next-line react/no-react-children -- MDX の本文を、直下の hr とノートで分ける
   for (const child of Children.toArray(children)) {
     const current = slides.at(-1);
     if (current === undefined) continue;

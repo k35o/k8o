@@ -11,6 +11,7 @@ type Props = {
 
 export const Video: FC<Props> = ({ src, caption, width, height }) => (
   <figure className={styles.figure}>
+    {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- 音の無い画面の録画で、内容は figcaption に書く */}
     <video
       className={styles.video}
       controls
