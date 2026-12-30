@@ -15,6 +15,7 @@ import type {
 } from '@/features/blog/interface/queries';
 
 import { BlogHeader } from '../blog-header/blog-header';
+import { BlogTitleTransition } from '../blog-title-transition/blog-title-transition';
 import { ArticleFrame } from './article-frame';
 import { END_OF_CONTENT_ID } from './constants';
 import { CopyMarkdownButton } from './copy-markdown-button';
@@ -82,7 +83,9 @@ export const BlogLayoutContent: FC<BlogLayoutContentProps> = ({
             </ErrorBoundary>
           </div>
         </div>
-        <h2 className={styles.title}>{blog.title}</h2>
+        <BlogTitleTransition slug={slug}>
+          <h2 className={styles.title}>{blog.title}</h2>
+        </BlogTitleTransition>
         {blog.description !== null && (
           <p className={styles.description}>{blog.description}</p>
         )}

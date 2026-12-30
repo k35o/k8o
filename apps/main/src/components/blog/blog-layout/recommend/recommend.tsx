@@ -6,6 +6,8 @@ import type { FC } from 'react';
 
 import type { RelatedBlog } from '@/features/blog/interface/queries';
 
+import { BlogTitleTransition } from '../../blog-title-transition/blog-title-transition';
+
 import styles from './recommend.module.css';
 
 type RecommendProps = {
@@ -29,7 +31,9 @@ export const Recommend: FC<RecommendProps> = ({ blogs }) => {
             >
               <div className={styles.card}>
                 <Heading level="h4" lineClamp={2}>
-                  {blog.title}
+                  <BlogTitleTransition slug={blog.slug}>
+                    <span className={styles.title}>{blog.title}</span>
+                  </BlogTitleTransition>
                 </Heading>
                 {blog.description !== null && (
                   <p className={styles.description}>{blog.description}</p>

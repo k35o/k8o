@@ -4,6 +4,7 @@ import type { BaselineChecks } from '@/features/browser-support/interface/querie
 
 import { BrowserSupportNotice } from '../browser-support-notice/browser-support-notice';
 import { ErrorBoundary } from '../error-boundary/error-boundary';
+import { PageTransition } from '../page-transition/page-transition';
 import { WaterDriver } from '../water/water-driver';
 import { Background } from './background/background';
 import { Dock } from './dock/dock';
@@ -41,6 +42,7 @@ export const GlobalLayout: FC<{
     </a>
     <Background />
     <WaterDriver />
+    <PageTransition />
     <ErrorBoundary>
       <BrowserSupportNotice
         probeIds={baselineChecks.features.map(({ featureId }) => featureId)}
