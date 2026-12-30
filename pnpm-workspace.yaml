@@ -8,7 +8,7 @@ allowBuilds:
   workerd: false
 
 catalog:
-  '@anthropic-ai/sdk': 1.24.0
+  '@anthropic-ai/sdk': 1.25.0
   '@better-css-modules/vite': 0.10.0
   '@k8o/oxc-config': 1.1.1
   '@k8ordo/color-scheme': 6.2.0
