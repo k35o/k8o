@@ -186,14 +186,14 @@ export const UnsupportedBrowser = meta.story({
   },
 });
 
-// 今年を求められなくても、ビルドで決めた著作権表示に替わるだけで、ページの残りは描く
+// 今年を求められなくても、ビルドした年に替わるだけで、ページの残りは描く
 export const WithoutTemporal = meta.story({
   args: { children: <p>ページの本文</p> },
   parameters: { vrt: { skip: true } },
   beforeEach: lackTemporal,
   play: async ({ canvas }) => {
     await expect(
-      await canvas.findByText('©︎ 2024〜2026 k8o. All Rights Reserved.'),
+      await canvas.findByText(/^©︎ 2024〜\d{4} k8o\. All Rights Reserved\.$/u),
     ).toBeInTheDocument();
     await expect(canvas.getByText('ページの本文')).toBeInTheDocument();
     await expect(
