@@ -35,8 +35,8 @@ import { pagePolicy, securityHeaders } from './src/site/security-headers.ts';
 import type { DeployTarget } from './src/site/security-headers.ts';
 import { BEFORE_FILES, BEFORE_NOT_FOUND } from './src/site/vercel-routes.ts';
 
-// vercel build は VERCEL_ENV を自分では付けないので、vercel-prebuilt.yml の deploy の job が
-// 付ける DEPLOY_TARGET で preview のビルドを見分ける
+// vercel build は VERCEL_ENV を自分では付けないので、vercel-prebuilt.yml の deploy-production と
+// deploy-preview が付ける DEPLOY_TARGET で preview のビルドを見分ける
 const deployTarget: DeployTarget =
   process.env['DEPLOY_TARGET'] === 'preview' ? 'preview' : 'production';
 

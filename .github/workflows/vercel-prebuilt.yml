@@ -170,6 +170,7 @@ jobs:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       # プロジェクト ID は秘密情報ではないため、app との対応を workflow に直書きして自己文書化する
       VERCEL_PROJECT_ID: ${{ fromJSON('{"main":"prj_OrrQ8Nnl4sJJii9kpjOAtb6EeIjD","api":"prj_aehv1FNgGlp0nGIZPyPFHShRqlAW","demo-runner":"prj_xP84jV2ZsoMTxcw1feAcTRBlg8Wp"}')[matrix.app] }}
+      DEPLOY_TARGET: production
     steps:
       # 失敗した job だけの流し直しでは detect が動かず、手で起こした run の detect は、配り終えたコミットを見ない。
       # どちらも、main が進んだあとに動くと、古いコミットで本番を戻してしまう
@@ -261,6 +262,7 @@ jobs:
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ fromJSON('{"main":"prj_OrrQ8Nnl4sJJii9kpjOAtb6EeIjD","api":"prj_aehv1FNgGlp0nGIZPyPFHShRqlAW","demo-runner":"prj_xP84jV2ZsoMTxcw1feAcTRBlg8Wp"}')[matrix.app] }}
+      DEPLOY_TARGET: preview
     steps:
       - name: Checkout branch
         uses: actions/checkout@v7.0.1
