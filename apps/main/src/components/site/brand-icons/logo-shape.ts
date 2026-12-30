@@ -260,7 +260,7 @@ const swayed = (line: Line, order: number, pose: LogoPose): Line => ({
     return (
       angle +
       pose.wave *
-        Math.sin(ratio * 7 - pose.phase + order * 0.8) *
+        Math.sin(ratio * 5 - pose.phase + order * 0.8) *
         (0.25 + ratio)
     );
   }),
@@ -314,21 +314,30 @@ export const logoPaths = (pose: LogoPose): LogoPaths => ({
   shade: shadePath(pose.squash),
 });
 
-// ひとかきは素早く縮み、ゆっくり開く
-const stroke = (t: number): number => {
-  if (t <= 0 || t >= 1) return 0;
-  return t < 0.3
-    ? Math.sin((t / 0.3) * (Math.PI / 2))
-    : Math.cos(((t - 0.3) / 0.7) * (Math.PI / 2)) ** 2;
+// 0 から 1 へ、速さも加速も 0 で始まり 0 で終わる
+const ease = (from: number, to: number, value: number): number => {
+  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
+  return t ** 3 * (t * (6 * t - 15) + 10);
 };
 
-/** ひと泳ぎの途中の姿。`progress` は 0 から 1 で、両端は止まったロゴと同じ */
+// `peak` で 1 になり、`end` で 0 に戻る山
+const swell = (
+  start: number,
+  peak: number,
+  end: number,
+  value: number,
+): number => ease(start, peak, value) * (1 - ease(peak, end, value));
+
+/**
+ * ひと泳ぎの途中の姿。`progress` は 0 から 1 で、両端は止まったロゴと同じ。
+ * 傘が縮み、少し遅れて浮き、足は最後まで残って水に引かれる
+ */
 export const swimPose = (progress: number): LogoPose => {
   if (progress <= 0 || progress >= 1) return REST_POSE;
   return {
-    squash: stroke(progress * 1.6),
-    wave: 0.2 * Math.sin(Math.PI * progress) ** 2,
-    phase: progress * 9,
-    lift: 34 * Math.sin(Math.PI * Math.min(1, progress * 1.15)) ** 2,
+    squash: swell(0, 0.32, 0.85, progress),
+    wave: 0.17 * swell(0, 0.42, 1, progress),
+    phase: progress * 5,
+    lift: 46 * swell(0.04, 0.46, 1, progress),
   };
 };

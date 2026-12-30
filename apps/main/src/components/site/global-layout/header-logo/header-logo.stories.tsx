@@ -26,9 +26,10 @@ export const SwimsOnHover = meta.story({
     });
     await waitFor(
       async () => {
-        await expect(shapeOf(link)).toBe(rest);
+        // 文字列のまま比べると、外れるたびに長い差分を作ってコマが止まる
+        await expect(shapeOf(link) === rest).toBe(true);
       },
-      { timeout: 3000 },
+      { timeout: 5000 },
     );
   },
 });

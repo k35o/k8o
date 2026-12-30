@@ -9,6 +9,17 @@ describe('swimPose', () => {
     expect(swimPose(1.2)).toStrictEqual(REST_POSE);
   });
 
+  it('動き出しと止まり際に、姿が急に変わらない', () => {
+    const frame = 1 / 114;
+
+    for (const progress of [frame, 1 - frame]) {
+      const pose = swimPose(progress);
+      expect(pose.squash).toBeLessThan(0.01);
+      expect(pose.wave).toBeLessThan(0.01);
+      expect(pose.lift).toBeLessThan(0.5);
+    }
+  });
+
   it('途中では傘が縮み、足がなびいて浮き上がる', () => {
     const pose = swimPose(0.2);
 
