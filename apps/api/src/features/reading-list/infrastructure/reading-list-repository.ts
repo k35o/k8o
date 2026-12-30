@@ -8,6 +8,7 @@ import {
   inArray,
   isNull,
   lt,
+  max,
   or,
   sql,
 } from '@repo/database/orm';
@@ -212,6 +213,29 @@ export const saveArticleSummary = async (
       and(eq(db._schema.articles.id, id), isNull(db._schema.articles.summary)),
     );
   return result.rowsAffected > 0;
+};
+
+export type ReadingListTotals = {
+  articles: number;
+  sources: number;
+  latestPublishedAt: string | null;
+};
+
+export const countReadingList = async (): Promise<ReadingListTotals> => {
+  const [articleRow, sourceRow] = await Promise.all([
+    db
+      .select({
+        value: count(),
+        latestPublishedAt: max(db._schema.articles.publishedAt),
+      })
+      .from(db._schema.articles),
+    db.select({ value: count() }).from(db._schema.articleSources),
+  ]);
+  return {
+    articles: articleRow[0]?.value ?? 0,
+    sources: sourceRow[0]?.value ?? 0,
+    latestPublishedAt: articleRow[0]?.latestPublishedAt ?? null,
+  };
 };
 
 export type SummaryProgress = {

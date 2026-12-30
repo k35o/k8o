@@ -1,5 +1,5 @@
 import { db } from '@repo/database';
-import { count, desc, eq, inArray } from '@repo/database/orm';
+import { count, desc, eq, inArray, sum } from '@repo/database/orm';
 import type { SQL } from '@repo/database/orm';
 
 export type BlogStatus = 'all' | 'published' | 'draft';
@@ -115,5 +115,28 @@ export const findBlogs = async ({
       tags: tagsByBlogId.get(row.id) ?? [],
     })),
     total,
+  };
+};
+
+export type BlogTotals = {
+  published: number;
+  drafts: number;
+  totalViews: number;
+};
+
+export const countBlogs = async (): Promise<BlogTotals> => {
+  const [blogCounts, viewRow] = await Promise.all([
+    db
+      .select({ published: db._schema.blogs.published, value: count() })
+      .from(db._schema.blogs)
+      .groupBy(db._schema.blogs.published),
+    db
+      .select({ value: sum(db._schema.blogViews.views) })
+      .from(db._schema.blogViews),
+  ]);
+  return {
+    published: blogCounts.find((row) => row.published)?.value ?? 0,
+    drafts: blogCounts.find((row) => !row.published)?.value ?? 0,
+    totalViews: Number(viewRow[0]?.value ?? 0),
   };
 };
