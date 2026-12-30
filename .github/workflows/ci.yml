@@ -22,15 +22,7 @@ jobs:
       - name: Setup
         uses: $/.github/actions/setup
 
-      - name: Cache turbo
-        uses: actions/cache@v6.1.0
-        with:
-          path: .turbo
-          key: ${{ runner.os }}-turbo-${{ github.job }}-${{ github.ref_name }}-${{ github.sha }}
-          restore-keys: |
-            ${{ runner.os }}-turbo-${{ github.job }}-${{ github.ref_name }}-
-            ${{ runner.os }}-turbo-${{ github.job }}-
-
+      # turbo のキャッシュは置かない。型検査をそのまま流すより、戻して保存するほうが長くかかる
       - name: Run ls-lint
         run: pnpm run ls-lint
 
