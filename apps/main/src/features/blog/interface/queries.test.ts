@@ -11,6 +11,7 @@ import { getTalks } from '@/features/talks/interface/queries';
 import {
   findBlogContent,
   findBlogDemoDocument,
+  findBlogDemoScript,
   findBlogMarkdown,
   getBlogContent,
   getBlogContents,
@@ -40,8 +41,13 @@ vi.mock('@/features/blog/application/demos', () => ({
   getBlogDemos: vi.fn(),
 }));
 vi.mock('@/features/blog/application/demo-document', () => ({
-  buildDemoDocument: ({ name, js }: { name: string; js: string }) =>
-    `<title>${name}</title><script>${js}</script>`,
+  buildDemoDocument: ({
+    name,
+    scriptPath,
+  }: {
+    name: string;
+    scriptPath: string | undefined;
+  }) => `${name}: ${String(scriptPath)}`,
 }));
 vi.mock('@/features/blog/application/demo-scripts', () => ({
   getBundledDemoScript: (slug: string, name: string) =>
@@ -322,35 +328,30 @@ describe('getBlogDemoNames', () => {
   });
 });
 
+const counter = {
+  name: 'counter',
+  html: '',
+  css: '',
+  js: '',
+  tsx: 'export default function App() { return null; }',
+};
+
 describe('findBlogDemoDocument', () => {
   describe('正常系', () => {
-    it('一覧の記事の、名前の合う例の文書を、例の JS をそのまま置いて返す', async () => {
-      vi.mocked(getPublishedBlogs).mockResolvedValue([published(1, 'blog-a')]);
-      mockMetadata();
-      vi.mocked(getBlogDemos).mockResolvedValue([dots]);
+    it.each([dots, counter])(
+      '一覧の記事の、名前の合う例（$name）の文書を、例の js の URL を入れて返す',
+      async (demo) => {
+        vi.mocked(getPublishedBlogs).mockResolvedValue([
+          published(1, 'blog-a'),
+        ]);
+        mockMetadata();
+        vi.mocked(getBlogDemos).mockResolvedValue([demo]);
 
-      await expect(findBlogDemoDocument('blog-a', 'dots')).resolves.toBe(
-        '<title>dots</title><script>console.log(1);</script>',
-      );
-    });
-
-    it('tsx の例は、ビルドが React ごと束ねた JS を置く', async () => {
-      vi.mocked(getPublishedBlogs).mockResolvedValue([published(1, 'blog-a')]);
-      mockMetadata();
-      vi.mocked(getBlogDemos).mockResolvedValue([
-        {
-          name: 'counter',
-          html: '',
-          css: '',
-          js: '',
-          tsx: 'export default function App() { return null; }',
-        },
-      ]);
-
-      await expect(findBlogDemoDocument('blog-a', 'counter')).resolves.toBe(
-        '<title>counter</title><script>bundled(blog-a/counter)</script>',
-      );
-    });
+        await expect(findBlogDemoDocument('blog-a', demo.name)).resolves.toBe(
+          `${demo.name}: /blog/blog-a/demos/${demo.name}/script.js`,
+        );
+      },
+    );
   });
 
   describe('異常系', () => {
@@ -371,6 +372,50 @@ describe('findBlogDemoDocument', () => {
       await expect(
         findBlogDemoDocument('blog-a', 'missing'),
       ).resolves.toBeNull();
+    });
+  });
+
+  describe('エッジケース', () => {
+    it('js の無い例の文書には、js の URL を入れない', async () => {
+      vi.mocked(getPublishedBlogs).mockResolvedValue([published(1, 'blog-a')]);
+      mockMetadata();
+      vi.mocked(getBlogDemos).mockResolvedValue([{ ...dots, js: '' }]);
+
+      await expect(findBlogDemoDocument('blog-a', 'dots')).resolves.toBe(
+        'dots: undefined',
+      );
+    });
+  });
+});
+
+describe('findBlogDemoScript', () => {
+  describe('正常系', () => {
+    it.each([
+      { what: '例の js をそのまま', demo: dots, script: dots.js },
+      {
+        what: 'tsx の例は、ビルドが React ごと束ねた JS を',
+        demo: counter,
+        script: 'bundled(blog-a/counter)',
+      },
+    ])('$what返す', async ({ demo, script }) => {
+      vi.mocked(getPublishedBlogs).mockResolvedValue([published(1, 'blog-a')]);
+      mockMetadata();
+      vi.mocked(getBlogDemos).mockResolvedValue([demo]);
+
+      await expect(findBlogDemoScript('blog-a', demo.name)).resolves.toBe(
+        script,
+      );
+    });
+  });
+
+  describe('異常系', () => {
+    it('一覧に無い記事は null を返し、例を読まない', async () => {
+      vi.mocked(getPublishedBlogs).mockResolvedValue([]);
+
+      await expect(
+        findBlogDemoScript('draft-blog', 'dots'),
+      ).resolves.toBeNull();
+      expect(getBlogDemos).not.toHaveBeenCalled();
     });
   });
 });

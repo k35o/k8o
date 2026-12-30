@@ -1,5 +1,4 @@
 import { buildDemoDocument as buildSandboxDocument } from '@repo/demo-sandbox/document';
-import type { DemoSource } from '@repo/demo-sandbox/source';
 
 // ?inline だと Lightning CSS を通り、対象のブラウザ次第で light-dark() が書き換わる。配られたままの文字を入れる
 import TOKENS_STYLE from '@k8ordo/ui/tokens.css?raw';
@@ -97,6 +96,6 @@ body {
 }`;
 
 export const buildDemoDocument = (
-  demo: DemoSource & { name: string },
+  demo: Omit<Parameters<typeof buildSandboxDocument>[0], 'styles'>,
 ): string =>
   buildSandboxDocument({ ...demo, styles: [TOKENS_STYLE, BASE_STYLE] });

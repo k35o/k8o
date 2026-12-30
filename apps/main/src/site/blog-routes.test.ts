@@ -6,17 +6,20 @@ import { OgImage } from '@/components/site/og-image/og-image';
 import {
   findBlogContent,
   findBlogDemoDocument,
+  findBlogDemoScript,
   findBlogMarkdown,
   getBlogOgCode,
 } from '@/features/blog/interface/queries';
 
 import { GET as getArticleMarkdown } from '../routes/blog/[slug]/article.md/route';
 import { GET as getDemo } from '../routes/blog/[slug]/demos/[demo]/document.txt/route';
+import { GET as getDemoScript } from '../routes/blog/[slug]/demos/[demo]/script.js/route';
 import { GET as getOgImage } from '../routes/blog/[slug]/og.png/route';
 
 vi.mock('@/features/blog/interface/queries', () => ({
   findBlogContent: vi.fn(),
   findBlogDemoDocument: vi.fn(),
+  findBlogDemoScript: vi.fn(),
   findBlogMarkdown: vi.fn(),
   getBlogOgCode: vi.fn(),
 }));
@@ -102,6 +105,47 @@ describe('GET /blog/:slug/demos/:demo/document.txt', () => {
       vi.mocked(findBlogDemoDocument).mockResolvedValue(null);
 
       const res = await requestDemo('blog-a', 'missing');
+
+      expect(res.status).toBe(404);
+    });
+  });
+});
+
+const requestDemoScript = async (
+  slug: string,
+  demo: string,
+): Promise<Response> =>
+  getDemoScript({
+    request: new Request(
+      `http://k8ordo.localhost/blog/${slug}/demos/${demo}/script.js`,
+    ),
+    params: { slug, demo },
+  });
+
+describe('GET /blog/:slug/demos/:demo/script.js', () => {
+  describe('正常系', () => {
+    it.each(['console.log(1);', ''])(
+      '例の js（%j）を、module で読める型で返す',
+      async (script) => {
+        vi.mocked(findBlogDemoScript).mockResolvedValue(script);
+
+        const res = await requestDemoScript('blog-a', 'dots');
+
+        expect(res.status).toBe(200);
+        expect(res.headers.get('Content-Type')).toBe(
+          'text/javascript; charset=utf-8',
+        );
+        await expect(res.text()).resolves.toBe(script);
+        expect(findBlogDemoScript).toHaveBeenCalledWith('blog-a', 'dots');
+      },
+    );
+  });
+
+  describe('異常系', () => {
+    it('下書きの記事や記事に無い例は 404 を返す', async () => {
+      vi.mocked(findBlogDemoScript).mockResolvedValue(null);
+
+      const res = await requestDemoScript('blog-a', 'missing');
 
       expect(res.status).toBe(404);
     });

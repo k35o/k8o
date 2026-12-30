@@ -107,16 +107,17 @@ describe('vercel() の規則', () => {
       );
     });
 
-    it('例だけが使うファイルは、origin を持たない例が CORS で読めるように返す', () => {
-      expect(
-        headersOf('/demos/async-clipboard/mint.png')[
-          'Access-Control-Allow-Origin'
-        ],
-      ).toBe('*');
-      expect(
-        headersOf('/icon.png')['Access-Control-Allow-Origin'],
-      ).toBeUndefined();
-    });
+    it.each([
+      ['/demos/async-clipboard/mint.png', '*'],
+      ['/blog/abs-sign/demos/dots/script.js', '*'],
+      ['/blog/abs-sign/demos/dots/document.txt', undefined],
+      ['/icon.png', undefined],
+    ])(
+      '例だけが使うファイルに限り、origin を持たない例が CORS で読めるように返す（%s は %s）',
+      (path, origin) => {
+        expect(headersOf(path)['Access-Control-Allow-Origin']).toBe(origin);
+      },
+    );
 
     it('記事の動く例の文書は、ページと同じ CSP で返す（埋め込ませない）', () => {
       expect(

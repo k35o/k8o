@@ -7,17 +7,17 @@ import betterCssModules from '@better-css-modules/vite';
 import { vercel } from '@k8ordo/framework/vercel';
 import { framework, scriptHash } from '@k8ordo/framework/vite';
 import mdx from '@mdx-js/rollup';
-import { demoScripts } from '@repo/demo-sandbox/document';
+import { DOCUMENT_SCRIPTS } from '@repo/demo-sandbox/document';
 import rehypePreset from '@repo/mdx-preset/rehype';
 import remarkPreset from '@repo/mdx-preset/remark';
 import { defineConfig } from 'vite';
-import type { ConfigEnv, Plugin, UserConfigFnPromise } from 'vite';
+import type { Plugin, UserConfigFnPromise } from 'vite';
 
 import { readDemos } from './src/features/blog/application/demos.ts';
 import { mdxParser } from './src/shared/mdx/mdx-tree.ts';
 import { SITE_URL } from './src/shared/site/site-url.ts';
 import { blogDemoScripts, demoBundler } from './src/site/blog-demo-scripts.ts';
-import type { DemoBundler, TsxDemo } from './src/site/blog-demo-scripts.ts';
+import type { TsxDemo } from './src/site/blog-demo-scripts.ts';
 import { blogReviewApi } from './src/site/blog-review-api.ts';
 import {
   browserTargets,
@@ -25,7 +25,7 @@ import {
 } from './src/site/browser-targets.ts';
 import { demoAssetsCors } from './src/site/demo-assets.ts';
 import { demoRunnerDev } from './src/site/demo-runner-dev.ts';
-import { restartOnNewDemoScripts } from './src/site/demo-script-restart.ts';
+import { devPagePolicy } from './src/site/dev-page-policy.ts';
 import {
   blobStore,
   fillMissingPdfDecks,
@@ -43,81 +43,23 @@ const deployTarget: DeployTarget =
 
 const CONTENT_DIR = join(import.meta.dirname, 'src/content');
 
-type ArticleDemo = {
-  slug: string;
-  demo: ReturnType<typeof readDemos>[number];
-};
-
-const parsedDemos = new Map<
-  string,
-  { source: string; demos: ReturnType<typeof readDemos> }
->();
-
-// 中身の変わっていない記事は、解析し直さない
-const demosOf = (
-  slug: string,
-  source: string,
-): ReturnType<typeof readDemos> => {
-  const parsed = parsedDemos.get(slug);
-  if (parsed?.source === source) {
-    return parsed.demos;
-  }
-  const demos = readDemos(mdxParser.parse(source));
-  parsedDemos.set(slug, { source, demos });
-  return demos;
-};
-
 // dev で記事を直したら束ね直すので、そのつど記事のファイルを読む
-const readArticleDemos = async (): Promise<ArticleDemo[]> => {
+const readTsxDemos = async (): Promise<TsxDemo[]> => {
   const blogDir = join(CONTENT_DIR, 'blog');
   const perArticle = await Promise.all(
     readdirSync(blogDir)
       .filter((slug) => existsSync(join(blogDir, slug, 'article.mdx')))
       .map(async (slug) =>
-        demosOf(
-          slug,
-          await readFile(join(blogDir, slug, 'article.mdx'), 'utf8'),
-        ).map((demo) => ({ slug, demo })),
+        readDemos(
+          mdxParser.parse(
+            await readFile(join(blogDir, slug, 'article.mdx'), 'utf8'),
+          ),
+        )
+          .filter(({ tsx }) => tsx !== '')
+          .map(({ name, tsx }) => ({ slug, name, tsx })),
       ),
   );
   return perArticle.flat();
-};
-
-const readTsxDemos = async (): Promise<TsxDemo[]> =>
-  (await readArticleDemos())
-    .filter(({ demo }) => demo.tsx !== '')
-    .map(({ slug, demo }) => ({ slug, name: demo.name, tsx: demo.tsx }));
-
-// 記事の動く例の js と橋渡しの script を、どのページの CSP でも許すハッシュ（pagePolicy）。
-// tsx は route.ts が読む JS と同じ束ねた結果を使う
-const readDemoScriptHashes = async (
-  bundleTsxDemo: DemoBundler,
-): Promise<string[]> => {
-  const scripts = await Promise.all(
-    (await readArticleDemos()).map(async ({ slug, demo }) =>
-      demoScripts(
-        demo.tsx === ''
-          ? demo.js
-          : await bundleTsxDemo({ slug, name: demo.name, tsx: demo.tsx }),
-      ),
-    ),
-  );
-  return Promise.all([...new Set(scripts.flat())].map(scriptHash));
-};
-
-// dev は書きかけの記事で例を読めなくても立ち上げ、どの例の script も許さずに始める。記事を直して保存すると
-// restartOnNewDemoScripts が立て直し、ここで取り直す
-const readAllowedDemoScriptHashes = async (
-  command: ConfigEnv['command'],
-  bundleTsxDemo: DemoBundler,
-): Promise<string[]> => {
-  try {
-    return await readDemoScriptHashes(bundleTsxDemo);
-  } catch (error) {
-    if (command === 'build') throw error;
-    console.warn('記事の動く例の script のハッシュを取れなかった', error);
-    return [];
-  }
 };
 
 // 本番と preview のビルドは、DB の active のデータセットの最低版をターゲットにする。dev は framework() の既定に任せる
@@ -204,10 +146,6 @@ const config: UserConfigFnPromise = async ({ command, isPreview }) => {
     root: import.meta.dirname,
     target: buildTargets?.targets.build,
   });
-  const demoScriptHashes = await readAllowedDemoScriptHashes(
-    command,
-    bundleTsxDemo,
-  );
   return {
     resolve: { tsconfigPaths: true },
     // @repo/baseline などの共有パッケージは in-source のテストを持つ。置き換えないとテストの本体が client のバンドルに残る
@@ -244,7 +182,10 @@ const config: UserConfigFnPromise = async ({ command, isPreview }) => {
             ? 'development'
             : deployTarget,
         ),
-        csp: pagePolicy(deployTarget, demoScriptHashes),
+        csp: pagePolicy(
+          deployTarget,
+          await Promise.all(DOCUMENT_SCRIPTS.map(scriptHash)),
+        ),
         deploy: vercel({
           beforeFiles: BEFORE_FILES,
           beforeNotFound: BEFORE_NOT_FOUND,
@@ -252,12 +193,10 @@ const config: UserConfigFnPromise = async ({ command, isPreview }) => {
       }),
       betterCssModules(),
       blogDemoScripts(readTsxDemos, bundleTsxDemo),
-      restartOnNewDemoScripts(demoScriptHashes, () =>
-        readDemoScriptHashes(bundleTsxDemo),
-      ),
       blogReviewApi,
       demoAssetsCors,
       demoRunnerDev,
+      devPagePolicy,
       buildTargets === null
         ? null
         : emitBrowserTargetsVersion(buildTargets.upstreamVersion),
