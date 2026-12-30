@@ -17,12 +17,6 @@ const meta = preview.meta({
   ],
 });
 
-export const Empty = meta.story({
-  args: {
-    children: null,
-  },
-});
-
 export const WithContent = meta.story({
   args: {
     children: (
@@ -37,35 +31,5 @@ export const WithContent = meta.story({
     await expect(
       canvas.getByRole('heading', { name: 'サンプル見出し' }),
     ).toBeInTheDocument();
-  },
-});
-
-export const WithQRCode = meta.story({
-  args: {
-    qrUrl: 'https://k8o.me/talks/sample-deck',
-    children: <h2>QR 付き</h2>,
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole('img', { name: /QRコード/u }),
-    ).toBeInTheDocument();
-  },
-});
-
-export const Bleed = meta.story({
-  args: {
-    bleed: true,
-    qrUrl: 'https://k8o.me/talks/sample-deck',
-    children: <h2>全面に描く</h2>,
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole('heading', { name: '全面に描く' }),
-    ).toBeInTheDocument();
-    await expect(
-      canvas.queryByRole('img', { name: /QRコード/u }),
-    ).not.toBeInTheDocument();
   },
 });

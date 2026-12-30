@@ -6,8 +6,6 @@ import { XIcon } from '@k8ordo/ui/icons';
 import { useEffect, useState } from 'react';
 import type { FC } from 'react';
 
-import type { Slide } from '@/components/talks/split-slides/split-slides';
-
 import { useDeckController } from '../hooks/use-deck-controller';
 import { useIsFullscreen } from '../hooks/use-is-fullscreen';
 import { useHoldViewerLock } from '../hooks/use-presenter-lifecycle';
@@ -15,6 +13,7 @@ import { NavButton } from '../nav-button/nav-button';
 import { ProgressBar } from '../progress-bar/progress-bar';
 import { coverSite } from '../slide-deck/cover-site';
 import { slideDeckState, slideHashOf } from '../slide-deck/deck-state';
+import type { Slide } from '../slide-deck/slide';
 import { SlideStatus } from '../slide-status/slide-status';
 import { Stage } from '../stage/stage';
 import { DeckTitle } from './deck-title';
@@ -25,9 +24,7 @@ export const DeckViewer: FC<{
   slug: string;
   title: string;
   slides: Slide[];
-  qrUrl: string;
-  bleed?: boolean;
-}> = ({ slug, title, slides, qrUrl, bleed = false }) => {
+}> = ({ slug, title, slides }) => {
   const total = slides.length;
   const { index, next, prev, goTo } = useDeckController({
     total,
@@ -97,17 +94,6 @@ export const DeckViewer: FC<{
             >
               発表者モード
             </button>
-            {!bleed && (
-              <button
-                className={styles.action}
-                onClick={() => {
-                  window.print();
-                }}
-                type="button"
-              >
-                PDF出力
-              </button>
-            )}
           </div>
         </header>
       )}
@@ -115,7 +101,7 @@ export const DeckViewer: FC<{
         <ProgressBar current={index} onSeek={goTo} total={total} />
       )}
       <div className={styles.stage} data-maximized={isMaximized}>
-        <Stage bleed={bleed} flush={isMaximized} key={index} qrUrl={qrUrl}>
+        <Stage flush={isMaximized} key={index}>
           {current?.content}
         </Stage>
       </div>

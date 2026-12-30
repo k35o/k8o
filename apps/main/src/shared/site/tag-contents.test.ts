@@ -40,7 +40,7 @@ const talk = (id: number, title: string): Talk => ({
   eventLocation: null,
   blog: { id: 1, slug: 'blog-1' },
   tags: [],
-  deck: null,
+  deckSlug: null,
   cover: null,
   slidesHref: 'https://example.com/slide.pdf',
 });

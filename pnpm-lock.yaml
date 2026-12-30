@@ -466,9 +466,6 @@ importers:
       sharp:
         specifier: 0.35.6
         version: 0.35.6(@types/node@26.6.12)
-      uqr:
-        specifier: 0.1.3
-        version: 0.1.3
       yaml:
         specifier: 2.9.1
         version: 2.9.1
@@ -5166,9 +5163,6 @@ packages:
   until-async@3.0.3:
     resolution: {integrity: sha512-Ix78tBf1shsd8V8zc+msjiUk8Yf6upBuqR9iTgcWTyNFkTPy7hMonnsG/W6jhu53vrNTB0VZHxSNayRHrF+Auw==}
 
-  uqr@0.1.3:
-    resolution: {integrity: sha512-0rjE8iEJe4YmT9TOhwsZtqCMRLc5DXZUI2UEYUUg63ikBkqqE5EYWaI0etFe/5KUcmcYwLih2RND1kq+hrUJXA==}
-
   vfile-location@5.0.4:
     resolution: {integrity: sha512-vEvxatYZCIpNvzGk2UD+u4I/sZkSKoOsdRCbkOIsN73QpJbriJ1qvvBAL1PeI0y55Leoqf7pORbaSPpG/smmOg==}
 
@@ -9404,8 +9398,6 @@ snapshots:
       webpack-virtual-modules: 0.6.2
 
   until-async@3.0.3: {}
-
-  uqr@0.1.3: {}
 
   vfile-location@5.0.4:
     dependencies:

@@ -4,7 +4,6 @@ import type { ReactNode } from 'react';
 import { PageMeta } from '@/components/site/page-meta/page-meta';
 import { DeckFrame } from '@/components/talks/deck-frame/deck-frame';
 import { PdfDeckArticle } from '@/components/talks/pdf-deck-article/pdf-deck-article';
-import { SlideArticle } from '@/components/talks/slide-article/slide-article';
 import { getTalkDeck } from '@/features/talks/interface/queries';
 
 export default async function TalkDeckPage({
@@ -23,11 +22,7 @@ export default async function TalkDeckPage({
         titleTemplate={false}
       />
       <DeckFrame>
-        {talk.deck.kind === 'pdf' ? (
-          <PdfDeckArticle key={slug} slug={slug} title={talk.title} />
-        ) : (
-          <SlideArticle key={slug} slug={slug} />
-        )}
+        <PdfDeckArticle key={slug} slug={slug} title={talk.title} />
       </DeckFrame>
     </>
   );

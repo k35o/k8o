@@ -7,37 +7,66 @@ import { GlobalLayout } from '@/components/site/global-layout/global-layout';
 
 import preview from '../../../../../.storybook/preview';
 import { mountStoryUrl } from '../../../../../.storybook/url-state-story';
-import { H1, H2 } from '../../mdx-parts/heading/heading';
-import { P } from '../../mdx-parts/paragraph/paragraph';
-import { Cover } from '../../slide-mdx/cover/cover';
-import { Notes } from '../../slide-mdx/notes/notes';
-import { SlideDeckShell } from '../../slide-mdx/slide-deck-shell/slide-deck-shell';
+import { PdfPage } from '../../pdf-page/pdf-page';
+import type { Slide } from './slide';
+import { SlideDeck } from './slide-deck';
 
 import styles from './slide-deck.stories.module.css';
 
 const NOTE = 'これは2枚目のノート。発表者モードでのみ表示される。';
 
+const slideOf = ({
+  tag,
+  heading,
+  color,
+  notes = '',
+}: {
+  tag: 'h1' | 'h2';
+  heading: string;
+  color: string;
+  notes?: string;
+}): Slide => {
+  const image = `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' width='1920' height='1080'><rect width='1920' height='1080' fill='${color}'/><rect x='192' y='432' width='1152' height='108' fill='white'/></svg>`,
+  )}`;
+  return {
+    content: (
+      <PdfPage
+        blocks={[
+          {
+            tag,
+            lines: [
+              { text: heading, left: 0.1, top: 0.4, width: 0.6, height: 0.1 },
+            ],
+          },
+        ]}
+        height={1080}
+        label={heading}
+        links={[]}
+        src={image}
+        srcSet={`${image} 1920w`}
+        width={1920}
+      />
+    ),
+    notes,
+  };
+};
+
 const meta = preview.meta({
   title: 'app/talks/slide-deck/slide-deck',
-  component: SlideDeckShell,
-  // MDX と同じく、hr で区切った子を並べて渡す
+  component: SlideDeck,
   args: {
     slug: 'sample-deck',
     title: 'サンプルスライド',
-    children: [
-      <Cover key="cover">
-        <H1>k8o のスライド機能</H1>
-        <H2>サンプルプレゼンテーション</H2>
-      </Cover>,
-      <hr key="hr-1" />,
-      <H2 key="intro">スライド機能のご紹介</H2>,
-      <P key="intro-body">
-        k8o.meに追加されたスライド機能のサンプルデッキです。
-      </P>,
-      <Notes key="intro-notes">{NOTE}</Notes>,
-      <hr key="hr-2" />,
-      <H2 key="end">まとめ</H2>,
-      <P key="end-body">ありがとうございました。</P>,
+    slides: [
+      slideOf({ tag: 'h1', heading: 'k8o のスライド機能', color: 'teal' }),
+      slideOf({
+        tag: 'h2',
+        heading: 'スライド機能のご紹介',
+        color: 'navy',
+        notes: NOTE,
+      }),
+      slideOf({ tag: 'h2', heading: 'まとめ', color: 'purple' }),
     ],
   },
   beforeEach: mountStoryUrl,
@@ -503,18 +532,19 @@ export const PresenterOnNarrowScreen = meta.story({
   },
   decorators: [inNarrowScreen],
   play: async ({ canvas }) => {
-    const nextSlide = await canvas.findByRole('heading', {
-      name: 'スライド機能のご紹介',
-    });
+    const nextSlide = await canvas.findByText('スライド機能のご紹介');
 
-    const { width, height } = nextSlide.getBoundingClientRect();
-    await expect(width).toBeGreaterThan(0);
-    await expect(height).toBeGreaterThan(0);
-    await expect(
-      canvas
-        .getByRole('region', { name: '次のスライド' })
-        .contains(document.elementFromPoint(...centerOf(nextSlide))),
-    ).toBe(true);
+    // 文字の位置は、描いたあとに画像の幅へ合わせて決まる
+    await waitFor(async () => {
+      const { width, height } = nextSlide.getBoundingClientRect();
+      await expect(width).toBeGreaterThan(0);
+      await expect(height).toBeGreaterThan(0);
+      await expect(
+        canvas
+          .getByRole('region', { name: '次のスライド' })
+          .contains(document.elementFromPoint(...centerOf(nextSlide))),
+      ).toBe(true);
+    });
   },
 });
 

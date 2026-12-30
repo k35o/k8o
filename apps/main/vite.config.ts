@@ -114,6 +114,14 @@ const readBuildTargets = async () => {
   };
 };
 
+// slug を持つトークのデッキ
+const readPdfDeckSlugs = async (): Promise<string[]> => {
+  const { getTalks } = await import('@repo/api/build-data');
+  return (await getTalks()).flatMap(({ slug }) =>
+    slug === null ? [] : [slug],
+  );
+};
+
 let pdfDecks: Promise<void> | undefined;
 
 // PDF から作ったデッキの中身は公開のリポジトリに置かず、slug を持つトークのものだけをストアから
@@ -123,16 +131,6 @@ let pdfDecks: Promise<void> | undefined;
 // 手元は、手元に無いデッキだけを、k8o.me に公開されているファイルから写す。/talks/:slug は値が 1 つも無いと
 // ビルドが止まるので、ストアを読めないビルドにも公開済みのデッキを持たせる。upload:talk-deck が手元に書いた
 // デッキは置き換えない
-// slug を持ち、MDX の無いトーク
-const readPdfDeckSlugs = async (): Promise<string[]> => {
-  const { getTalks } = await import('@repo/api/build-data');
-  return (await getTalks()).flatMap(({ slug }) =>
-    slug === null || existsSync(join(CONTENT_DIR, 'talks', slug, 'content.mdx'))
-      ? []
-      : [slug],
-  );
-};
-
 const syncPdfDecksOfTalks = (): Promise<void> => {
   pdfDecks ??= (async () => {
     // workflow は、secret の無い環境にも空の文字列でこの変数を渡す

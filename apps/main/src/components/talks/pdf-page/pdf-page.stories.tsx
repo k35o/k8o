@@ -25,7 +25,7 @@ const meta = preview.meta({
   decorators: [
     (Story) => (
       <div className={styles.frame}>
-        <Stage bleed flush>
+        <Stage flush>
           <Story />
         </Stage>
       </div>
