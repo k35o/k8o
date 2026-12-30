@@ -133,7 +133,6 @@ const LIMITED_OLD = {
   support: [{ browser: 'chrome', version: '120', date: '2024-01-15' }],
 } as const satisfies BaselineDataset['features'][number];
 const ACTIVE_DATASET = {
-  id: 3,
   upstreamVersion: '3.34.2',
   ingestedAt: '2026-07-19T06:00:00.000Z',
   dataset: {

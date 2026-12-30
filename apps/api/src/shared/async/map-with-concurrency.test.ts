@@ -8,14 +8,7 @@ describe('mapWithConcurrency', () => {
       const result = await mapWithConcurrency([1, 2, 3, 4, 5], 2, (n) =>
         Promise.resolve(n * 2),
       );
-      expect(result).toEqual([2, 4, 6, 8, 10]);
-    });
-
-    it('index を渡す', async () => {
-      const result = await mapWithConcurrency(['a', 'b', 'c'], 2, (_, i) =>
-        Promise.resolve(i),
-      );
-      expect(result).toEqual([0, 1, 2]);
+      expect(result).toStrictEqual([2, 4, 6, 8, 10]);
     });
 
     it('同時実行数が concurrency を超えない', async () => {
@@ -39,28 +32,21 @@ describe('mapWithConcurrency', () => {
   describe('エッジケース', () => {
     it('空配列なら空配列を返す', async () => {
       const result = await mapWithConcurrency([], 3, () => Promise.resolve(1));
-      expect(result).toEqual([]);
+      expect(result).toStrictEqual([]);
     });
 
     it('concurrency が要素数より大きくても全要素を処理する', async () => {
       const result = await mapWithConcurrency([1, 2], 10, (n) =>
         Promise.resolve(n + 1),
       );
-      expect(result).toEqual([2, 3]);
+      expect(result).toStrictEqual([2, 3]);
     });
 
-    it('undefined 要素もスキップせず index に対応して処理する', async () => {
-      const seen: number[] = [];
-      const result = await mapWithConcurrency(
-        [1, undefined, 3],
-        2,
-        (value, index) => {
-          seen.push(index);
-          return Promise.resolve(value);
-        },
+    it('undefined 要素もスキップせずに処理する', async () => {
+      const result = await mapWithConcurrency([1, undefined, 3], 2, (value) =>
+        Promise.resolve(String(value)),
       );
-      expect(result).toEqual([1, undefined, 3]);
-      expect(seen.toSorted((a, b) => a - b)).toEqual([0, 1, 2]);
+      expect(result).toStrictEqual(['1', 'undefined', '3']);
     });
   });
 });

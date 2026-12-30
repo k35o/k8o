@@ -75,7 +75,6 @@ describe('syncBrowserSupport', () => {
     });
     // 前回と同一 features にして、update 通知が出ない取り込みにする
     vi.mocked(findActiveDataset).mockResolvedValue({
-      id: 1,
       upstreamVersion: '3.1.0',
       ingestedAt: new Date().toISOString(),
       dataset: makeDataset([feature('a', 'newly')]),
@@ -252,7 +251,6 @@ describe('syncBrowserSupport', () => {
         major: 3,
       });
       vi.mocked(findActiveDataset).mockResolvedValue({
-        id: 1,
         upstreamVersion: '3.1.0',
         ingestedAt: new Date(
           Date.now() - 46 * 24 * 60 * 60 * 1000,
