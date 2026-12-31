@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
-import { ContactIndex } from '@/components/contact/contact-index/contact-index';
 import { PageMeta } from '@/components/site/page-meta/page-meta';
+import { ContactIndex } from '@/features/contact/ui/contact-index/contact-index';
 
 export default function ContactPage(): ReactNode {
   return (

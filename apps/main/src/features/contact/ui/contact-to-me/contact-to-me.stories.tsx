@@ -1,7 +1,7 @@
 import { HttpResponse, http } from 'msw/http';
 import { expect, fn, screen, waitFor } from 'storybook/test';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../../../../.storybook/preview';
 import { preparedContactForm } from './contact-fields';
 import { ContactToMe } from './contact-to-me';
 
