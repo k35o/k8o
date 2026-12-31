@@ -1,25 +1,15 @@
 import { db } from '@repo/database';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { insertBlogFeedback } from './feedback-repository.ts';
-
-vi.mock('@repo/database', async () => {
-  const { createTestDb } = await import('@repo/database/testing');
-  return { db: await createTestDb() };
-});
 
 const BLOG_ID = 9001;
 
 describe('insertBlogFeedback', () => {
-  beforeAll(async () => {
+  beforeEach(async () => {
     await db
       .insert(db._schema.blogs)
       .values({ id: BLOG_ID, slug: 'test-published', published: true });
-  });
-
-  beforeEach(async () => {
-    await db.delete(db._schema.blogComment);
-    await db.delete(db._schema.comments);
   });
 
   describe('正常系', () => {

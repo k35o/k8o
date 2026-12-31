@@ -168,6 +168,14 @@ export default defineConfig({
           'vitest/no-conditional-in-test': 'off',
         },
       },
+      {
+        // api のテストは、メモリーの DB に行を入れて確かめる
+        files: ['apps/api/src/**/*.test.ts', 'apps/api/src/testing/**'],
+        rules: {
+          'k8o/database-import-boundary': 'off',
+          'k8o/application-db-read-only': 'off',
+        },
+      },
     ],
   },
   staged: {

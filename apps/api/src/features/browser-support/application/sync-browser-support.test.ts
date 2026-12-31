@@ -1,119 +1,84 @@
-import type { BaselineDataset, BaselineFeature } from '@repo/baseline/model';
-import { transformUpstreamData } from '@repo/baseline/transform-upstream';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { db } from '@repo/database';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { breakTable } from '../../../testing/break-table.ts';
 import {
-  applyDataset,
-  findActiveDataset,
-  recordSyncAlert,
-  recordSyncRun,
-} from '../infrastructure/browser-support-repository.ts';
-import {
-  discoverLatestVersion,
-  fetchUpstreamData,
-} from '../infrastructure/upstream-release-source.ts';
-import { checkBaselineInvariants } from './baseline-invariants.ts';
+  stubWebFeatures,
+  upstreamFeature,
+  webFeaturesWith,
+} from '../../../testing/stub-web-features.ts';
 import { syncBrowserSupport } from './sync-browser-support.ts';
+import type { SyncNotifier } from './sync-browser-support.ts';
 
-// infrastructure と @repo/baseline をモックし、実 DB クライアントや外部通信なしで
-// application 層のオーケストレーション(通知・警報・記録の分岐)を検証する。
-vi.mock('../infrastructure/browser-support-repository.ts', () => ({
-  applyDataset: vi.fn(),
-  findActiveDataset: vi.fn(),
-  recordSyncAlert: vi.fn(),
-  recordSyncRun: vi.fn(),
-}));
-vi.mock('../infrastructure/upstream-release-source.ts', () => ({
-  discoverLatestVersion: vi.fn(),
-  fetchUpstreamData: vi.fn(),
-  UpstreamDiscoveryError: class UpstreamDiscoveryError extends Error {},
-}));
-vi.mock('@repo/baseline/transform-upstream', () => ({
-  transformUpstreamData: vi.fn(),
-  UpstreamFormatError: class UpstreamFormatError extends Error {},
-}));
-vi.mock('./baseline-invariants.ts', () => ({
-  checkBaselineInvariants: vi.fn(),
-}));
+const activeVersion = async (): Promise<string | undefined> =>
+  (await db.query.browserSupportDatasets.findMany()).find(
+    ({ state }) => state === 'active',
+  )?.upstreamVersion;
 
-const feature = (
-  featureId: string,
-  status: BaselineFeature['status'],
-  date = '2026-01-01',
-): BaselineFeature => ({
-  featureId,
-  name: featureId,
-  status,
-  baselineDate: status === 'limited' ? null : date,
-  resolvedDate: date,
-  support: [],
-});
+const storedAlerts = async (): Promise<
+  Array<{ title: string; body: string; dedupeKey: string }>
+> =>
+  (await db.query.browserSupportAlerts.findMany()).map(
+    ({ title, body, dedupeKey }) => ({ title, body, dedupeKey }),
+  );
 
-const makeDataset = (features: BaselineFeature[]): BaselineDataset => ({
-  schemaVersion: 2,
-  upstreamVersion: '3.2.0',
-  features,
-  redirects: {},
-  minVersions: {},
-});
+const lastRun = async (): Promise<unknown> =>
+  (await db.query.browserSupportSyncRuns.findMany()).at(-1);
 
 describe('syncBrowserSupport', () => {
-  const notify =
-    vi.fn<
-      (notification: {
-        title: string;
-        body: string;
-        dedupeKey: string;
-      }) => Promise<void>
-    >();
+  const notify = vi.fn<SyncNotifier>();
+
+  const sync = (): ReturnType<typeof syncBrowserSupport> =>
+    syncBrowserSupport({ trigger: 'cron', notify });
+
+  const importVersion310 = async (): Promise<void> => {
+    stubWebFeatures(
+      '3.1.0',
+      webFeaturesWith({ a: upstreamFeature('A', 'low', '122') }),
+    );
+    await sync();
+  };
 
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date', 'Temporal'] });
+    vi.setSystemTime(new Date('2026-10-09T06:00:00.000Z'));
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     notify.mockResolvedValue(undefined);
-    vi.mocked(discoverLatestVersion).mockResolvedValue({
-      version: '3.2.0',
-      major: 3,
-    });
-    // 前回と同一 features にして、update 通知が出ない取り込みにする
-    vi.mocked(findActiveDataset).mockResolvedValue({
-      upstreamVersion: '3.1.0',
-      ingestedAt: new Date().toISOString(),
-      dataset: makeDataset([feature('a', 'newly')]),
-    });
-    vi.mocked(fetchUpstreamData).mockResolvedValue({});
-    vi.mocked(transformUpstreamData).mockReturnValue({
-      dataset: makeDataset([feature('a', 'newly')]),
-      skippedFeatures: [],
-    });
-    vi.mocked(checkBaselineInvariants).mockReturnValue({
-      violations: [],
-      warnings: [],
-    });
-    vi.mocked(applyDataset).mockResolvedValue(undefined);
-    vi.mocked(recordSyncRun).mockResolvedValue(undefined);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   describe('正常系', () => {
     it('機能の状態が前回と変わらない新しい版は、取り込んで applied を返し、通知しない', async () => {
-      const summary = await syncBrowserSupport({ trigger: 'cron', notify });
+      await importVersion310();
+      stubWebFeatures(
+        '3.2.0',
+        webFeaturesWith({ a: upstreamFeature('A', 'low', '122') }),
+      );
+
+      const summary = await sync();
 
       expect(summary.result).toBe('applied');
-      expect(applyDataset).toHaveBeenCalledOnce();
+      await expect(activeVersion()).resolves.toBe('3.2.0');
       expect(notify).not.toHaveBeenCalled();
     });
-    it('機能が baseline に届けば更新を通知し、フロアの変化と警告は通知せずに警報として残す', async () => {
-      vi.mocked(transformUpstreamData).mockReturnValue({
-        dataset: {
-          ...makeDataset([feature('a', 'widely'), feature('b', 'newly')]),
-          minVersions: { chrome: '121' },
-        },
-        skippedFeatures: [{ featureId: 'x', reason: 'unknown kind' }],
-      });
-      vi.mocked(checkBaselineInvariants).mockReturnValue({
-        violations: [],
-        warnings: ['minVersionsが下がった: chrome 122 -> 121'],
-      });
 
-      const summary = await syncBrowserSupport({ trigger: 'cron', notify });
+    it('機能が baseline に届けば更新を通知し、フロアの変化と警告は通知せずに警報として残す', async () => {
+      await importVersion310();
+      stubWebFeatures(
+        '3.2.0',
+        webFeaturesWith({
+          a: upstreamFeature('A', 'high', '121'),
+          b: upstreamFeature('B', 'low', '121'),
+          x: { kind: 'unknown' },
+        }),
+      );
+
+      const summary = await sync();
 
       expect(summary).toStrictEqual({
         newlyCount: 1,
@@ -126,12 +91,10 @@ describe('syncBrowserSupport', () => {
       expect(notify).toHaveBeenCalledExactlyOnceWith({
         title:
           '1件の機能がBaseline Newly available、1件がWidely availableになりました',
-        body: 'Newly available: b / Widely available: a',
+        body: 'Newly available: B / Widely available: A',
         dedupeKey: 'browser-support:v3.2.0',
       });
-      expect(
-        vi.mocked(recordSyncAlert).mock.calls.map(([alert]) => alert),
-      ).toStrictEqual([
+      await expect(storedAlerts()).resolves.toStrictEqual([
         {
           title: 'Browser Support: 最低対応バージョンが変化',
           body: 'v3.2.0 でブラウザ最低版フロアが変わりました。外形監視が本番のサイトをデプロイし直し、ビルドのターゲットを合わせます。',
@@ -143,16 +106,18 @@ describe('syncBrowserSupport', () => {
           dedupeKey: 'browser-support:alert:warning:v3.2.0',
         },
       ]);
-      expect(applyDataset).toHaveBeenCalledWith(expect.anything(), [
+      await expect(
+        db.query.browserSupportFeatureChanges.findMany(),
+      ).resolves.toMatchObject([
         {
           featureId: 'b',
-          featureName: 'b',
+          featureName: 'B',
           status: 'newly',
           previousStatus: null,
         },
         {
           featureId: 'a',
-          featureName: 'a',
+          featureName: 'A',
           status: 'widely',
           previousStatus: 'newly',
         },
@@ -160,118 +125,161 @@ describe('syncBrowserSupport', () => {
     });
 
     it('取り込み済みの版なら noop を返し、通知しない', async () => {
-      vi.mocked(discoverLatestVersion).mockResolvedValue({
-        version: '3.1.0',
-        major: 3,
-      });
+      await importVersion310();
 
-      const summary = await syncBrowserSupport({ trigger: 'cron', notify });
+      const summary = await sync();
 
       expect(summary.result).toBe('noop');
-      expect(applyDataset).not.toHaveBeenCalled();
       expect(notify).not.toHaveBeenCalled();
+    });
+
+    it('force を付ければ、取り込み済みの版でも取り込み直す', async () => {
+      await importVersion310();
+      stubWebFeatures(
+        '3.1.0',
+        webFeaturesWith({ a: upstreamFeature('A', 'high', '122') }),
+      );
+
+      const summary = await syncBrowserSupport({
+        trigger: 'manual',
+        force: true,
+        notify,
+      });
+
+      expect(summary.result).toBe('applied');
+      await expect(
+        db.query.browserSupportFeatureChanges.findMany(),
+      ).resolves.toMatchObject([{ featureId: 'a', status: 'widely' }]);
+    });
+
+    it('変化の無い回も、同期の履歴に残す', async () => {
+      await importVersion310();
+
+      await sync();
+
+      await expect(lastRun()).resolves.toMatchObject({
+        trigger: 'cron',
+        result: 'noop',
+        upstreamVersion: '3.1.0',
+        createdAt: '2026-10-09T06:00:00.000Z',
+      });
     });
   });
 
   describe('異常系', () => {
     it('上流のメジャーが変わったら取り込まず、通知せずに警報を残す', async () => {
-      vi.mocked(discoverLatestVersion).mockResolvedValue({
-        version: '4.0.1',
-        major: 4,
-      });
+      await importVersion310();
+      stubWebFeatures('4.0.1', webFeaturesWith());
 
-      const summary = await syncBrowserSupport({ trigger: 'cron', notify });
+      const summary = await sync();
 
       expect(summary).toMatchObject({
         result: 'skipped_major',
         upstreamVersion: '4.0.1',
         detail: 'supported=3',
       });
-      expect(recordSyncAlert).toHaveBeenCalledExactlyOnceWith({
-        title: 'Browser Support同期: 上流メジャーバージョン変化',
-        body: 'web-features v4.0.1 が公開されています。変換・検証の対応後に SUPPORTED_MAJOR を更新してください。それまで前回データで表示を継続します。',
-        dedupeKey: 'browser-support:alert:major:v4',
-      });
+      await expect(storedAlerts()).resolves.toStrictEqual([
+        {
+          title: 'Browser Support同期: 上流メジャーバージョン変化',
+          body: 'web-features v4.0.1 が公開されています。変換・検証の対応後に SUPPORTED_MAJOR を更新してください。それまで前回データで表示を継続します。',
+          dedupeKey: 'browser-support:alert:major:v4',
+        },
+      ]);
       expect(notify).not.toHaveBeenCalled();
-      expect(applyDataset).not.toHaveBeenCalled();
+      await expect(activeVersion()).resolves.toBe('3.1.0');
     });
 
     it('検証で違反があれば取り込まず、違反の内容を警報に残す', async () => {
-      vi.mocked(checkBaselineInvariants).mockReturnValue({
-        violations: ['番人featureが見つからない: grid', 'skip数が多い'],
-        warnings: [],
-      });
+      await importVersion310();
+      stubWebFeatures(
+        '3.2.0',
+        webFeaturesWith({
+          grid: { kind: 'moved' },
+        }),
+      );
 
-      const summary = await syncBrowserSupport({ trigger: 'cron', notify });
+      const summary = await sync();
 
       expect(summary).toMatchObject({
         result: 'validation_failed',
-        detail: '番人featureが見つからない: grid / skip数が多い',
+        detail: '番人featureが見つからない: grid',
       });
-      expect(recordSyncAlert).toHaveBeenCalledExactlyOnceWith({
-        title: 'Browser Support同期: 検証で拒否',
-        body: 'v3.2.0: 番人featureが見つからない: grid / skip数が多い',
-        dedupeKey: 'browser-support:alert:invariant:v3.2.0',
-      });
-      expect(applyDataset).not.toHaveBeenCalled();
+      await expect(storedAlerts()).resolves.toStrictEqual([
+        {
+          title: 'Browser Support同期: 検証で拒否',
+          body: 'v3.2.0: 番人featureが見つからない: grid',
+          dedupeKey: 'browser-support:alert:invariant:v3.2.0',
+        },
+      ]);
+      await expect(activeVersion()).resolves.toBe('3.1.0');
     });
 
-    it('警報を残せなくても、同期の結果を返す', async () => {
-      vi.spyOn(console, 'error').mockImplementation(() => undefined);
-      vi.mocked(discoverLatestVersion).mockResolvedValue({
-        version: '4.0.1',
-        major: 4,
-      });
-      vi.mocked(recordSyncAlert).mockRejectedValue(new Error('db'));
+    it('警報を残せなくても、同期の結果を返して履歴に残す', async () => {
+      stubWebFeatures('4.0.1', webFeaturesWith());
+      await breakTable(db._schema.browserSupportAlerts);
 
-      const summary = await syncBrowserSupport({ trigger: 'cron', notify });
+      const summary = await sync();
 
       expect(summary.result).toBe('skipped_major');
-      expect(recordSyncRun).toHaveBeenCalledOnce();
+      await expect(lastRun()).resolves.toMatchObject({
+        result: 'skipped_major',
+      });
     });
 
-    it('取得に失敗したら fetch_failed を返し、通知しない', async () => {
-      vi.mocked(fetchUpstreamData).mockRejectedValue(new Error('timeout'));
+    it('どの配布元からも取得できなければ fetch_failed を返し、通知しない', async () => {
+      stubWebFeatures('3.2.0', null);
 
-      const summary = await syncBrowserSupport({ trigger: 'cron', notify });
+      const summary = await sync();
 
       expect(summary).toMatchObject({
         result: 'fetch_failed',
         upstreamVersion: '3.2.0',
-        detail: 'Error: timeout',
+        detail: expect.stringContaining('HTTP 503'),
       });
+      expect(notify).not.toHaveBeenCalled();
+    });
+
+    it('取り込みの途中で DB が失敗したら db_failed を返し、前の版を残して通知しない', async () => {
+      await importVersion310();
+      stubWebFeatures(
+        '3.2.0',
+        webFeaturesWith({ a: upstreamFeature('A', 'high', '122') }),
+      );
+      await breakTable(db._schema.browserSupportFeatureChanges);
+
+      const summary = await sync();
+
+      expect(summary.result).toBe('db_failed');
+      await expect(activeVersion()).resolves.toBe('3.1.0');
       expect(notify).not.toHaveBeenCalled();
     });
   });
 
   describe('エッジケース', () => {
     it('取り込み済みの版が45日を超えて変わらなければ、上流の停滞を警報に残す', async () => {
-      vi.mocked(discoverLatestVersion).mockResolvedValue({
-        version: '3.1.0',
-        major: 3,
-      });
-      vi.mocked(findActiveDataset).mockResolvedValue({
-        upstreamVersion: '3.1.0',
-        ingestedAt: new Date(
-          Date.now() - 46 * 24 * 60 * 60 * 1000,
-        ).toISOString(),
-        dataset: makeDataset([feature('a', 'newly')]),
-      });
+      await importVersion310();
+      // 取り込みから 46 日後
+      vi.setSystemTime(new Date('2026-11-24T06:00:00.000Z'));
 
-      const summary = await syncBrowserSupport({ trigger: 'cron', notify });
+      const summary = await sync();
 
       expect(summary.result).toBe('noop');
-      expect(recordSyncAlert).toHaveBeenCalledExactlyOnceWith({
-        title: 'Browser Support同期: 上流リリースが停滞',
-        body: 'web-features が 45 日以上更新されていません(現行 v3.1.0)。上流の動向を確認してください。',
-        dedupeKey: 'browser-support:alert:stale:v3.1.0',
-      });
+      await expect(storedAlerts()).resolves.toStrictEqual([
+        {
+          title: 'Browser Support同期: 上流リリースが停滞',
+          body: 'web-features が 45 日以上更新されていません(現行 v3.1.0)。上流の動向を確認してください。',
+          dedupeKey: 'browser-support:alert:stale:v3.1.0',
+        },
+      ]);
     });
 
-    it('初回の取り込みは、全件が新規になるので更新を通知しない', async () => {
-      vi.mocked(findActiveDataset).mockResolvedValue(null);
+    it('初回の取り込みは、全件が新規になるので更新を通知せず、履歴にも残さない', async () => {
+      stubWebFeatures(
+        '3.2.0',
+        webFeaturesWith({ a: upstreamFeature('A', 'low') }),
+      );
 
-      const summary = await syncBrowserSupport({ trigger: 'cron', notify });
+      const summary = await sync();
 
       expect(summary).toMatchObject({
         result: 'applied',
@@ -279,7 +287,9 @@ describe('syncBrowserSupport', () => {
         widelyCount: 0,
         statusChangeCount: 0,
       });
-      expect(applyDataset).toHaveBeenCalledWith(expect.anything(), []);
+      await expect(
+        db.query.browserSupportFeatureChanges.findMany(),
+      ).resolves.toStrictEqual([]);
       expect(notify).not.toHaveBeenCalled();
     });
   });

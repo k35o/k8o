@@ -1,5 +1,6 @@
 import type { BaselineDataset } from '@repo/baseline/model';
 import { db } from '@repo/database';
+import { eq } from '@repo/database/orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -13,11 +14,6 @@ import {
   recordSyncRun,
 } from './browser-support-repository.ts';
 import type { FeatureChangeInput } from './browser-support-repository.ts';
-
-vi.mock('@repo/database', async () => {
-  const { createTestDb } = await import('@repo/database/testing');
-  return { db: await createTestDb() };
-});
 
 const NOW = '2026-10-09T06:00:00.000Z';
 const LONG_AGO = '2000-01-01T00:00:00.000Z';
@@ -60,13 +56,9 @@ const storedVersions = async (): Promise<
     .map(({ upstreamVersion, state }) => ({ upstreamVersion, state }));
 
 describe('browser-support-repository', () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date', 'Temporal'] });
     vi.setSystemTime(new Date(NOW));
-    await db.delete(db._schema.browserSupportDatasets);
-    await db.delete(db._schema.browserSupportFeatureChanges);
-    await db.delete(db._schema.browserSupportSyncRuns);
-    await db.delete(db._schema.browserSupportAlerts);
   });
 
   afterEach(() => {
@@ -226,6 +218,37 @@ describe('browser-support-repository', () => {
       await expect(findRecentFeatureChanges(NOW, 100)).resolves.toMatchObject(
         expected,
       );
+    });
+
+    it('同じ版をもう一度取り込んでも、変化に挙がらない機能の履歴は消さない', async () => {
+      await applyDataset(datasetOf('3.40.0'), [ANCHOR_POSITIONING, GRID]);
+
+      await applyDataset(datasetOf('3.40.0'), [GRID]);
+
+      const changes = await findRecentFeatureChanges(NOW, 100);
+      expect(changes.map(({ featureId }) => featureId)).toStrictEqual([
+        'grid',
+        'anchor-positioning',
+      ]);
+    });
+
+    it('前の版に戻したら、あとから取り込んだ版ではなく、戻した版を返す', async () => {
+      const datasets = db._schema.browserSupportDatasets;
+      await applyDataset(datasetOf('3.40.0'), []);
+      await applyDataset(datasetOf('3.41.0'), []);
+
+      await db.update(datasets).set({ state: 'superseded' });
+      await db
+        .update(datasets)
+        .set({ state: 'active' })
+        .where(eq(datasets.upstreamVersion, '3.40.0'));
+
+      await expect(findActiveDataset()).resolves.toMatchObject({
+        upstreamVersion: '3.40.0',
+      });
+      await expect(findActiveDatasetMeta()).resolves.toMatchObject({
+        upstreamVersion: '3.40.0',
+      });
     });
 
     it('取り込むときに 90 日より前の履歴を消し、ちょうど 90 日前の履歴は残す', async () => {

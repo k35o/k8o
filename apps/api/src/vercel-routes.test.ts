@@ -1,9 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import config from '../vercel.json' with { type: 'json' };
 import app from './index.ts';
-
-vi.mock('@repo/database', () => ({ db: {} }));
 
 // Vercel は、届いたままの字のパスを、大文字と小文字を区別せずに src と比べる
 const refusedStatus = (

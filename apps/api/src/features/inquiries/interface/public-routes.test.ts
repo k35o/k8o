@@ -1,21 +1,13 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { db } from '@repo/database';
+import { describe, expect, it } from 'vitest';
 
 import app from '../../../index.ts';
 import { ORIGIN, sendJson } from '../../../shared/http/testing.ts';
-import { insertInquiry } from '../infrastructure/inquiry-repository.ts';
 
-// app はほかの機能の repository も読み込み、DB のクライアントを作ってしまうので、空の db に差し替える
-vi.mock('@repo/database', () => ({ db: {} }));
-vi.mock('../infrastructure/inquiry-repository.ts', () => ({
-  insertInquiry: vi.fn(),
-  findInquiries: vi.fn(),
-}));
+const storedMessages = async (): Promise<Array<string | null>> =>
+  (await db.query.comments.findMany()).map(({ message }) => message);
 
 describe('POST /public/inquiries', () => {
-  beforeEach(() => {
-    vi.mocked(insertInquiry).mockResolvedValue();
-  });
-
   describe('正常系', () => {
     it('お問い合わせを保存して 204 を返す', async () => {
       const res = await sendJson('/public/inquiries', {
@@ -24,7 +16,7 @@ describe('POST /public/inquiries', () => {
 
       expect(res.status).toBe(204);
       expect(res.headers.get('access-control-allow-origin')).toBe(ORIGIN);
-      expect(insertInquiry).toHaveBeenCalledWith('質問です');
+      await expect(storedMessages()).resolves.toStrictEqual(['質問です']);
     });
 
     it('JSON のプリフライトに Content-Type を許可して答える', async () => {
@@ -62,7 +54,7 @@ describe('POST /public/inquiries', () => {
         ok: false,
         error: 'invalid_request',
       });
-      expect(insertInquiry).not.toHaveBeenCalled();
+      await expect(storedMessages()).resolves.toStrictEqual([]);
     });
 
     it('Content-Type が JSON でなければ、本文が正しい JSON でも 400 にして保存しない', async () => {
@@ -73,7 +65,7 @@ describe('POST /public/inquiries', () => {
       });
 
       expect(res.status).toBe(400);
-      expect(insertInquiry).not.toHaveBeenCalled();
+      await expect(storedMessages()).resolves.toStrictEqual([]);
     });
 
     it('壊れた JSON は 400 の invalid_request にして保存しない', async () => {
@@ -88,7 +80,7 @@ describe('POST /public/inquiries', () => {
         ok: false,
         error: 'invalid_request',
       });
-      expect(insertInquiry).not.toHaveBeenCalled();
+      await expect(storedMessages()).resolves.toStrictEqual([]);
     });
 
     it('許可していない Origin からのフォームと同じ形の POST は 403 にする', async () => {
@@ -102,7 +94,7 @@ describe('POST /public/inquiries', () => {
       });
 
       expect(res.status).toBe(403);
-      expect(insertInquiry).not.toHaveBeenCalled();
+      await expect(storedMessages()).resolves.toStrictEqual([]);
     });
   });
 
@@ -116,7 +108,7 @@ describe('POST /public/inquiries', () => {
         const res = await sendJson('/public/inquiries', { message });
 
         expect(res.status).toBe(204);
-        expect(insertInquiry).toHaveBeenCalledWith(message);
+        await expect(storedMessages()).resolves.toStrictEqual([message]);
       },
     );
 
@@ -124,7 +116,7 @@ describe('POST /public/inquiries', () => {
       const res = await sendJson('/public/inquiries', { message: ' \n' });
 
       expect(res.status).toBe(204);
-      expect(insertInquiry).toHaveBeenCalledWith(' \n');
+      await expect(storedMessages()).resolves.toStrictEqual([' \n']);
     });
   });
 });

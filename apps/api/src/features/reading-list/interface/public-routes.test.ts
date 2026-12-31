@@ -1,26 +1,13 @@
+import { db } from '@repo/database';
+import { eq, ne } from '@repo/database/orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import app from '../../../index.ts';
 import { DAILY_CACHE_CONTROL } from '../../../shared/http/testing.ts';
 import {
-  findDigestsSince,
-  findLatestDigestBetween,
-} from '../infrastructure/digest-repository.ts';
-import {
-  findArticleSummaries,
-  findRecentArticles,
-} from '../infrastructure/reading-list-repository.ts';
-
-// app はほかの機能の repository も読み込み、DB のクライアントを作ってしまうので、空の db に差し替える
-vi.mock('@repo/database', () => ({ db: {} }));
-vi.mock('../infrastructure/reading-list-repository.ts', () => ({
-  findArticleSummaries: vi.fn(),
-  findRecentArticles: vi.fn(),
-}));
-vi.mock('../infrastructure/digest-repository.ts', () => ({
-  findDigestsSince: vi.fn(),
-  findLatestDigestBetween: vi.fn(),
-}));
+  insertArticles,
+  insertArticleSource,
+} from '../../../testing/insert-articles.ts';
 
 const SUMMARIZED_ARTICLE = {
   id: 10,
@@ -47,7 +34,18 @@ const BARE_ARTICLE = {
   sourceTitle: 'Example & Blog',
 };
 
-const DIGESTS: Awaited<ReturnType<typeof findDigestsSince>> = [
+type Digest = Omit<
+  typeof db._schema.readingDigests.$inferInsert,
+  'articleKey' | 'updatedAt'
+>;
+
+const insertDigests = async (digests: Digest[]): Promise<void> => {
+  await db
+    .insert(db._schema.readingDigests)
+    .values(digests.map((digest) => ({ ...digest, articleKey: '' })));
+};
+
+const DIGESTS: Digest[] = [
   {
     date: '2026-07-18',
     overview: 'CSS の話が中心の日。',
@@ -66,40 +64,48 @@ const DIGESTS: Awaited<ReturnType<typeof findDigestsSince>> = [
   },
 ];
 
+const LATEST_DIGEST: Digest = {
+  date: '2026-07-17',
+  overview: 'ブラウザの説明の日。',
+  picks: [{ articleId: 11, reason: '仕様が固まった。' }],
+  topics: [],
+  createdAt: '2026-07-18T00:05:00.000Z',
+};
+
+const keepOnlySummarizedArticle = async (): Promise<void> => {
+  await db
+    .delete(db._schema.articles)
+    .where(ne(db._schema.articles.id, SUMMARIZED_ARTICLE.id));
+};
+
 const readingListEtag = async (): Promise<string> => {
   const res = await app.request('/public/reading-list');
   return String(res.headers.get('etag'));
 };
 
 describe('/public/reading-list', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.useFakeTimers({ toFake: ['Date', 'Temporal'] });
     vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
-    vi.mocked(findRecentArticles).mockResolvedValue([
-      SUMMARIZED_ARTICLE,
-      DESCRIBED_ARTICLE,
+    await insertArticleSource('Example & Blog');
+    await insertArticles([
+      { ...SUMMARIZED_ARTICLE, summary: '要約 <b>' },
+      { ...DESCRIBED_ARTICLE, description: '元の記事の説明' },
       BARE_ARTICLE,
-    ]);
-    vi.mocked(findDigestsSince).mockResolvedValue([]);
-    vi.mocked(findLatestDigestBetween).mockResolvedValue({
-      date: '2026-07-17',
-      overview: 'ブラウザの説明の日。',
-      picks: [{ articleId: 11, reason: '仕様が固まった。' }],
-      topics: [],
-    });
-    vi.mocked(findArticleSummaries).mockResolvedValue([
-      { id: 10, summary: '要約 <b>' },
+      // 直近 90 日より前の記事
+      { id: 9, publishedAt: '2026-04-20T23:59:59.999Z', summary: '古い要約' },
     ]);
   });
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   describe('正常系', () => {
     describe('GET /public/reading-list', () => {
       it('直近90日の記事を、日ごとのまとめに入れて新しい日から返す', async () => {
-        vi.mocked(findDigestsSince).mockResolvedValue([
+        await insertDigests([
           {
             date: '2026-07-18',
             overview: 'CSS の話が中心の日。',
@@ -143,9 +149,6 @@ describe('/public/reading-list', () => {
             },
           ],
         });
-        expect(findRecentArticles).toHaveBeenCalledWith(
-          '2026-04-21T00:00:00.000Z',
-        );
       });
 
       it('本文から作った ETag を付ける', async () => {
@@ -171,16 +174,16 @@ describe('/public/reading-list', () => {
     describe('GET /public/reading-list/summaries', () => {
       const PATH = '/public/reading-list/summaries';
 
-      it('一覧と同じ直近90日の記事の要約を、記事の id を添えて返す', async () => {
+      it('一覧と同じ直近90日の記事の要約を、記事の id を添えて返す。要約が無ければ元の記事の説明で代える', async () => {
         const res = await app.request(PATH);
 
         expect(res.status).toBe(200);
         await expect(res.json()).resolves.toStrictEqual({
-          summaries: [{ id: 10, summary: '要約 <b>' }],
+          summaries: [
+            { id: 10, summary: '要約 <b>' },
+            { id: 11, summary: '元の記事の説明' },
+          ],
         });
-        expect(findArticleSummaries).toHaveBeenCalledWith(
-          '2026-04-21T00:00:00.000Z',
-        );
       });
 
       it('CDN に1時間持たせ、本文から作った ETag を付ける', async () => {
@@ -193,6 +196,10 @@ describe('/public/reading-list', () => {
 
     describe('GET /public/reading-list/latest', () => {
       const PATH = '/public/reading-list/latest';
+
+      beforeEach(async () => {
+        await insertDigests([LATEST_DIGEST]);
+      });
 
       it('まとめのある最新の日を、記事の画像まで含めて返す', async () => {
         const res = await app.request(PATH);
@@ -211,15 +218,6 @@ describe('/public/reading-list', () => {
       });
 
       it('GET /public/reading-list の同じ日と同じ値を返す', async () => {
-        vi.mocked(findDigestsSince).mockResolvedValue([
-          {
-            date: '2026-07-17',
-            overview: 'ブラウザの説明の日。',
-            picks: [{ articleId: 11, reason: '仕様が固まった。' }],
-            topics: [],
-            createdAt: '2026-07-18T00:05:00.000Z',
-          },
-        ]);
         const list = await (await app.request('/public/reading-list')).json();
 
         const res = await app.request(PATH);
@@ -231,16 +229,18 @@ describe('/public/reading-list', () => {
         });
       });
 
-      it('直近90日の出した日のまとめから選び、その日の始まり（日本時間）からの記事を読む', async () => {
-        await app.request(PATH);
+      it('その日の始まり（日本時間）に出た記事も入れる', async () => {
+        await insertArticles([
+          { id: 13, publishedAt: '2026-07-16T15:00:00.000Z' },
+          { id: 14, publishedAt: '2026-07-16T14:59:59.999Z' },
+        ]);
 
-        expect(findLatestDigestBetween).toHaveBeenCalledWith(
-          '2026-04-21',
-          '2026-07-20',
-        );
-        expect(findRecentArticles).toHaveBeenCalledWith(
-          '2026-07-16T15:00:00.000Z',
-        );
+        const res = await app.request(PATH);
+
+        const { day } = (await res.json()) as {
+          day: { remainingArticles: Array<{ id: number }> };
+        };
+        expect(day.remainingArticles.map(({ id }) => id)).toStrictEqual([13]);
       });
 
       it('CDN に1時間持たせ、本文から作った ETag を付ける', async () => {
@@ -254,8 +254,8 @@ describe('/public/reading-list', () => {
     describe('GET /public/reading-list/feed', () => {
       const PATH = '/public/reading-list/feed';
 
-      beforeEach(() => {
-        vi.mocked(findDigestsSince).mockResolvedValue(DIGESTS);
+      beforeEach(async () => {
+        await insertDigests(DIGESTS);
       });
 
       it('まとめのある日を 1 日 1 件の HTML にし、self を k8o.me の URL にした RSS で返す', async () => {
@@ -302,10 +302,6 @@ describe('/public/reading-list', () => {
             '</channel>' +
             '</rss>',
         );
-        expect(findRecentArticles).toHaveBeenCalledWith(
-          '2026-04-21T00:00:00.000Z',
-        );
-        expect(findDigestsSince).toHaveBeenCalledWith('2026-04-21');
       });
 
       it('同じ ETag の If-None-Match には、本文を送らずに 304 を返し、Cache-Control と ETag を保つ', async () => {
@@ -328,7 +324,7 @@ describe('/public/reading-list', () => {
     describe('GET /public/reading-list', () => {
       it('記事が変わると ETag も変わり、前の ETag の If-None-Match には本文を返す', async () => {
         const etag = await readingListEtag();
-        vi.mocked(findRecentArticles).mockResolvedValue([SUMMARIZED_ARTICLE]);
+        await keepOnlySummarizedArticle();
 
         const res = await app.request('/public/reading-list', {
           headers: { 'If-None-Match': etag },
@@ -354,20 +350,21 @@ describe('/public/reading-list', () => {
         const res = await app.request('/public/reading-list?v=1');
 
         expect(res.status).toBe(400);
-        expect(findRecentArticles).not.toHaveBeenCalled();
       });
     });
 
     describe('GET /public/reading-list/feed', () => {
       const PATH = '/public/reading-list/feed';
 
-      beforeEach(() => {
-        vi.mocked(findDigestsSince).mockResolvedValue(DIGESTS);
+      beforeEach(async () => {
+        await insertDigests(DIGESTS);
       });
 
       it('まとめが変わると、前の ETag の If-None-Match にも本文を返す', async () => {
         const etag = String((await app.request(PATH)).headers.get('etag'));
-        vi.mocked(findDigestsSince).mockResolvedValue(DIGESTS.slice(0, 1));
+        await db
+          .delete(db._schema.readingDigests)
+          .where(ne(db._schema.readingDigests.date, '2026-07-18'));
 
         const res = await app.request(PATH, {
           headers: { 'If-None-Match': etag },
@@ -384,24 +381,16 @@ describe('/public/reading-list', () => {
 
   describe('エッジケース', () => {
     describe('GET /public/reading-list', () => {
-      const TODAY_ARTICLE = {
-        ...BARE_ARTICLE,
-        id: 21,
-        publishedAt: '2026-07-19T15:00:00.000Z',
-      };
-      const YESTERDAY_ARTICLE = {
-        ...BARE_ARTICLE,
-        id: 20,
-        publishedAt: '2026-07-19T14:59:59.000Z',
-      };
+      beforeEach(async () => {
+        await keepOnlySummarizedArticle();
+        await insertArticles([
+          // 日本時間では 7 月 20 日の始まりと、その直前
+          { id: 21, publishedAt: '2026-07-19T15:00:00.000Z' },
+          { id: 20, publishedAt: '2026-07-19T14:59:59.000Z' },
+        ]);
+      });
 
       it('日本時間 9 時の同期のあとは、前日までの日を返し、当日の記事は返さない', async () => {
-        vi.mocked(findRecentArticles).mockResolvedValue([
-          TODAY_ARTICLE,
-          YESTERDAY_ARTICLE,
-          SUMMARIZED_ARTICLE,
-        ]);
-
         const res = await app.request('/public/reading-list');
 
         const { days } = (await res.json()) as {
@@ -415,11 +404,6 @@ describe('/public/reading-list', () => {
 
       it('日本時間 9 時の同期の前は、前日の記事も返さない', async () => {
         vi.setSystemTime(new Date('2026-07-19T23:59:59.000Z'));
-        vi.mocked(findRecentArticles).mockResolvedValue([
-          TODAY_ARTICLE,
-          YESTERDAY_ARTICLE,
-          SUMMARIZED_ARTICLE,
-        ]);
 
         const res = await app.request('/public/reading-list');
 
@@ -447,25 +431,40 @@ describe('/public/reading-list', () => {
         // 日本時間では 7 月 20 日の 8 時
         vi.setSystemTime(new Date('2026-07-19T23:00:00.000Z'));
 
-        await app.request(PATH);
+        await insertArticles([
+          { id: 20, publishedAt: '2026-07-19T14:59:59.000Z' },
+        ]);
+        await insertDigests([
+          LATEST_DIGEST,
+          {
+            date: '2026-07-19',
+            overview: '前日の全体像',
+            picks: [],
+            topics: [],
+          },
+        ]);
 
-        expect(findLatestDigestBetween).toHaveBeenCalledWith(
-          '2026-04-21',
-          '2026-07-19',
-        );
+        const res = await app.request(PATH);
+
+        await expect(res.json()).resolves.toMatchObject({
+          day: { date: '2026-07-17' },
+        });
       });
 
-      it('直近90日にまとめが無ければ、記事を読まずに day を null にする', async () => {
-        vi.mocked(findLatestDigestBetween).mockResolvedValue(null);
+      it('直近90日にまとめが無ければ、day を null にする', async () => {
+        await insertDigests([{ ...LATEST_DIGEST, date: '2026-04-20' }]);
+        await insertArticles([
+          { id: 8, publishedAt: '2026-04-20T03:00:00.000Z' },
+        ]);
 
         const res = await app.request(PATH);
 
         await expect(res.json()).resolves.toStrictEqual({ day: null });
-        expect(findRecentArticles).not.toHaveBeenCalled();
       });
 
       it('まとめの日の記事が残っていなければ、day を null にする', async () => {
-        vi.mocked(findRecentArticles).mockResolvedValue([SUMMARIZED_ARTICLE]);
+        await insertDigests([LATEST_DIGEST]);
+        await keepOnlySummarizedArticle();
 
         const res = await app.request(PATH);
 
@@ -476,14 +475,13 @@ describe('/public/reading-list', () => {
     describe('GET /public/reading-list/feed', () => {
       const PATH = '/public/reading-list/feed';
 
-      beforeEach(() => {
-        vi.mocked(findDigestsSince).mockResolvedValue(DIGESTS);
+      beforeEach(async () => {
+        await insertDigests(DIGESTS);
       });
 
       it('まとめのどこにも入らなかった記事は、話題の最後に「そのほかの記事」として数える', async () => {
-        vi.mocked(findRecentArticles).mockResolvedValue([
-          { ...BARE_ARTICLE, id: 13, publishedAt: '2026-07-18T10:00:00.000Z' },
-          SUMMARIZED_ARTICLE,
+        await insertArticles([
+          { id: 13, publishedAt: '2026-07-18T10:00:00.000Z' },
         ]);
 
         const res = await app.request(PATH);
@@ -497,16 +495,10 @@ describe('/public/reading-list', () => {
       });
 
       it('見てほしい記事も話題も無いまとめの日は、その日の記事を「この日の記事」として数える', async () => {
-        vi.mocked(findDigestsSince).mockResolvedValue([
-          {
-            date: '2026-07-18',
-            overview: 'CSS の話が中心の日。',
-            picks: [],
-            topics: [],
-            createdAt: '2026-07-19T00:05:00.000Z',
-          },
-        ]);
-        vi.mocked(findRecentArticles).mockResolvedValue([SUMMARIZED_ARTICLE]);
+        await db
+          .update(db._schema.readingDigests)
+          .set({ topics: [] })
+          .where(eq(db._schema.readingDigests.date, '2026-07-18'));
 
         const res = await app.request(PATH);
 
@@ -518,7 +510,7 @@ describe('/public/reading-list', () => {
       });
 
       it('まとめがあっても、その日の記事が直近90日に無ければ配らない', async () => {
-        vi.mocked(findRecentArticles).mockResolvedValue([]);
+        await db.delete(db._schema.articles);
 
         const res = await app.request(PATH);
 
@@ -545,6 +537,8 @@ describe('/public/reading-list', () => {
       ])(
         'query 付きの %s %s は、DB を読まずに query の無い k8o.me のフィードの URL へ 308 で戻す',
         async (method, path) => {
+          const findMany = vi.spyOn(db.query.articles, 'findMany');
+
           const res = await app.request(path, { method });
 
           expect(res.status).toBe(308);
@@ -552,7 +546,7 @@ describe('/public/reading-list', () => {
             'https://k8o.me/reading-list/feed',
           );
           expect(res.headers.get('cache-control')).toBe(DAILY_CACHE_CONTROL);
-          expect(findRecentArticles).not.toHaveBeenCalled();
+          expect(findMany).not.toHaveBeenCalled();
         },
       );
     });

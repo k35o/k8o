@@ -1,43 +1,19 @@
+import { db } from '@repo/database';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  findPublishedBlogId,
-  incrementBlogView,
-  incrementBlogViewDaily,
-} from './features/blog/infrastructure/view-repository.ts';
-import {
-  findActiveDataset,
-  findRecentFeatureChanges,
-} from './features/browser-support/infrastructure/browser-support-repository.ts';
 import app from './index.ts';
 import { DAILY_CACHE_CONTROL, ORIGIN, post } from './shared/http/testing.ts';
-
-// app はほかの機能の repository も読み込み、DB のクライアントを作ってしまうので、空の db に差し替える
-vi.mock('@repo/database', () => ({ db: {} }));
-vi.mock('./features/blog/infrastructure/view-repository.ts', () => ({
-  findPublishedBlogId: vi.fn(),
-  incrementBlogView: vi.fn(),
-  incrementBlogViewDaily: vi.fn(),
-}));
-vi.mock(
-  './features/browser-support/infrastructure/browser-support-repository.ts',
-  () => ({
-    findActiveDataset: vi.fn(),
-    findRecentFeatureChanges: vi.fn(),
-  }),
-);
+import { breakTable } from './testing/break-table.ts';
 
 const VIEWS_PATH = '/public/blogs/media-pseudos/views';
 
 // 経路ごとの応答は、それぞれの features/*/interface/public-routes.test.ts で確かめる
 describe('公開 API', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    vi.mocked(findPublishedBlogId).mockResolvedValue(7);
-    vi.mocked(incrementBlogView).mockResolvedValue();
-    vi.mocked(incrementBlogViewDaily).mockResolvedValue();
-    vi.mocked(findActiveDataset).mockResolvedValue(null);
-    vi.mocked(findRecentFeatureChanges).mockResolvedValue([]);
+    await db
+      .insert(db._schema.blogs)
+      .values({ id: 7, slug: 'media-pseudos', published: true });
   });
 
   afterEach(() => {
@@ -179,7 +155,9 @@ describe('公開 API', () => {
             ok: false,
             error: 'forbidden',
           });
-          expect(incrementBlogView).not.toHaveBeenCalled();
+          await expect(db.query.blogViews.findMany()).resolves.toStrictEqual(
+            [],
+          );
         },
       );
     });
@@ -224,12 +202,13 @@ describe('公開 API', () => {
       ])(
         'query 付きの %s %s は、DB を読まずに 400 を返し、キャッシュさせない',
         async (method, path) => {
+          const select = vi.spyOn(db, 'select');
+
           const res = await app.request(path, { method });
 
           expect(res.status).toBe(400);
           expect(res.headers.get('cache-control')).toBe('no-store');
-          expect(findActiveDataset).not.toHaveBeenCalled();
-          expect(findRecentFeatureChanges).not.toHaveBeenCalled();
+          expect(select).not.toHaveBeenCalled();
         },
       );
 
@@ -243,7 +222,7 @@ describe('公開 API', () => {
       });
 
       it('DB が失敗したら、中身を出さずに 500 を返し、キャッシュさせない', async () => {
-        vi.mocked(findActiveDataset).mockRejectedValue(new Error('db secret'));
+        await breakTable(db._schema.browserSupportDatasets);
 
         const res = await app.request(PATH);
 
@@ -279,7 +258,7 @@ describe('公開 API', () => {
 
         expect(res.status).toBe(413);
         expect(res.headers.get('access-control-allow-origin')).toBe(ORIGIN);
-        expect(incrementBlogView).not.toHaveBeenCalled();
+        await expect(db.query.blogViews.findMany()).resolves.toStrictEqual([]);
       });
 
       it('Content-Length で上限を超えると分かれば、本文を読まずに 413 を返す', async () => {

@@ -1,22 +1,10 @@
 import type { BaselineDataset } from '@repo/baseline/model';
+import { db } from '@repo/database';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import app from '../../../index.ts';
 import { DAILY_CACHE_CONTROL } from '../../../shared/http/testing.ts';
-import {
-  findActiveDataset,
-  findRecentFeatureChanges,
-  findRecentSyncRuns,
-} from '../infrastructure/browser-support-repository.ts';
-import type { SyncRunSummary } from '../infrastructure/browser-support-repository.ts';
-
-// app はほかの機能の repository も読み込み、DB のクライアントを作ってしまうので、空の db に差し替える
-vi.mock('@repo/database', () => ({ db: {} }));
-vi.mock('../infrastructure/browser-support-repository.ts', () => ({
-  findActiveDataset: vi.fn(),
-  findRecentFeatureChanges: vi.fn(),
-  findRecentSyncRuns: vi.fn(),
-}));
+import { breakTable } from '../../../testing/break-table.ts';
 
 const ANCHOR_POSITIONING = {
   featureId: 'anchor-positioning',
@@ -42,17 +30,13 @@ const LIMITED_OLD = {
   resolvedDate: '2024-01-15',
   support: [{ browser: 'chrome', version: '120', date: '2024-01-15' }],
 } as const satisfies BaselineDataset['features'][number];
-const ACTIVE_DATASET = {
+const DATASET = {
+  schemaVersion: 2,
   upstreamVersion: '3.34.2',
-  ingestedAt: '2026-07-19T06:00:00.000Z',
-  dataset: {
-    schemaVersion: 2,
-    upstreamVersion: '3.34.2',
-    features: [ANCHOR_POSITIONING, GRID, LIMITED_OLD],
-    redirects: { 'old-grid': 'grid' },
-    minVersions: { chrome: '120' },
-  },
-} satisfies NonNullable<Awaited<ReturnType<typeof findActiveDataset>>>;
+  features: [ANCHOR_POSITIONING, GRID, LIMITED_OLD],
+  redirects: { 'old-grid': 'grid' },
+  minVersions: { chrome: '120' },
+} satisfies BaselineDataset;
 const FEATURE_CHANGE = {
   featureId: 'anchor-positioning',
   featureName: 'Anchor positioning',
@@ -68,21 +52,32 @@ const NOOP_RUN = {
   trigger: 'cron',
 } as const;
 
-// 読む件数を減らしても気づけるよう、固定の配列ではなく、渡された件数だけを新しい順に返す
-const stubRuns = (runs: SyncRunSummary[]): void => {
-  vi.mocked(findRecentSyncRuns).mockImplementation((limit) =>
-    Promise.resolve(runs.slice(0, limit)),
-  );
+type SyncRun = typeof db._schema.browserSupportSyncRuns.$inferInsert;
+
+// 古い順に渡す
+const replaceRuns = async (runs: SyncRun[]): Promise<void> => {
+  await db.delete(db._schema.browserSupportSyncRuns);
+  await db.insert(db._schema.browserSupportSyncRuns).values(runs);
 };
 
 describe('/public/browser-support', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     vi.useFakeTimers({ toFake: ['Date', 'Temporal'] });
     vi.setSystemTime(new Date('2026-07-20T00:00:00.000Z'));
-    vi.mocked(findActiveDataset).mockResolvedValue(ACTIVE_DATASET);
-    vi.mocked(findRecentFeatureChanges).mockResolvedValue([FEATURE_CHANGE]);
-    stubRuns([NOOP_RUN]);
+    await db.insert(db._schema.browserSupportDatasets).values({
+      upstreamVersion: '3.34.2',
+      state: 'active',
+      data: DATASET,
+      ingestedAt: '2026-07-19T06:00:00.000Z',
+    });
+    await db
+      .insert(db._schema.browserSupportFeatureChanges)
+      .values([
+        { ...FEATURE_CHANGE, changedAt: '2026-06-19T23:59:59.999Z' },
+        FEATURE_CHANGE,
+      ]);
+    await db.insert(db._schema.browserSupportSyncRuns).values(NOOP_RUN);
   });
 
   afterEach(() => {
@@ -107,10 +102,6 @@ describe('/public/browser-support', () => {
           recentChanges: [FEATURE_CHANGE],
           generatedAt: '2026-07-20T00:00:00.000Z',
         });
-        expect(findRecentFeatureChanges).toHaveBeenCalledWith(
-          '2026-06-20T00:00:00.000Z',
-          100,
-        );
       });
 
       it('CDN に1時間持たせ、DB が落ちても古い値を返させる', async () => {
@@ -124,17 +115,15 @@ describe('/public/browser-support', () => {
       const PATH = '/public/browser-support/recent-changes';
 
       it('直近30日の更新だけを返し、機能の一覧は読まない', async () => {
+        const select = vi.spyOn(db, 'select');
+
         const res = await app.request(PATH);
 
         expect(res.status).toBe(200);
         await expect(res.json()).resolves.toStrictEqual({
           recentChanges: [FEATURE_CHANGE],
         });
-        expect(findRecentFeatureChanges).toHaveBeenCalledWith(
-          '2026-06-20T00:00:00.000Z',
-          100,
-        );
-        expect(findActiveDataset).not.toHaveBeenCalled();
+        expect(select).toHaveBeenCalledOnce();
       });
 
       it('CDN に1時間持たせ、DB が落ちても古い値を返させる', async () => {
@@ -203,7 +192,7 @@ describe('/public/browser-support', () => {
           result: 'validation_failed',
           trigger: 'manual',
         } as const;
-        stubRuns([cronFailedRun, manualFailedRun, NOOP_RUN]);
+        await replaceRuns([NOOP_RUN, manualFailedRun, cronFailedRun]);
 
         const res = await app.request(PATH);
 
@@ -218,7 +207,7 @@ describe('/public/browser-support', () => {
       it.each(['applied', 'skipped_major'] as const)(
         '%s の run も心拍として数える',
         async (result) => {
-          stubRuns([{ ...NOOP_RUN, result }]);
+          await replaceRuns([{ ...NOOP_RUN, result }]);
 
           const res = await app.request(PATH);
 
@@ -232,24 +221,29 @@ describe('/public/browser-support', () => {
     describe('GET /public/browser-support/features/:featureId', () => {
       const PATH = '/public/browser-support/features';
 
-      it.each([
-        ['データに無い ID', 'unknown-feature', ACTIVE_DATASET],
-        ['同期前の', 'grid', null],
-      ])(
-        '%sは 404 を返し、200 と同じだけキャッシュさせる',
-        async (_, featureId, active) => {
-          vi.mocked(findActiveDataset).mockResolvedValue(active);
+      it('データに無い ID は 404 を返し、200 と同じだけキャッシュさせる', async () => {
+        const res = await app.request(`${PATH}/unknown-feature`);
 
-          const res = await app.request(`${PATH}/${featureId}`);
+        expect(res.status).toBe(404);
+        expect(res.headers.get('cache-control')).toBe(DAILY_CACHE_CONTROL);
+        await expect(res.json()).resolves.toStrictEqual({
+          ok: false,
+          error: 'not_found',
+        });
+      });
 
-          expect(res.status).toBe(404);
-          expect(res.headers.get('cache-control')).toBe(DAILY_CACHE_CONTROL);
-          await expect(res.json()).resolves.toStrictEqual({
-            ok: false,
-            error: 'not_found',
-          });
-        },
-      );
+      it('同期前は 404 を返し、200 と同じだけキャッシュさせる', async () => {
+        await db.delete(db._schema.browserSupportDatasets);
+
+        const res = await app.request(`${PATH}/grid`);
+
+        expect(res.status).toBe(404);
+        expect(res.headers.get('cache-control')).toBe(DAILY_CACHE_CONTROL);
+        await expect(res.json()).resolves.toStrictEqual({
+          ok: false,
+          error: 'not_found',
+        });
+      });
 
       it.each([
         ['大文字を含む', 'Grid'],
@@ -259,11 +253,13 @@ describe('/public/browser-support', () => {
       ])(
         '%s ID は DB を読まずに 400 を返し、キャッシュさせない',
         async (_, featureId) => {
+          const select = vi.spyOn(db, 'select');
+
           const res = await app.request(`${PATH}/${featureId}`);
 
           expect(res.status).toBe(400);
           expect(res.headers.get('cache-control')).toBe('no-store');
-          expect(findActiveDataset).not.toHaveBeenCalled();
+          expect(select).not.toHaveBeenCalled();
           await expect(res.json()).resolves.toStrictEqual({
             ok: false,
             error: 'invalid_request',
@@ -295,7 +291,7 @@ describe('/public/browser-support', () => {
       it.each(['fetch_failed', 'validation_failed', 'db_failed'] as const)(
         '直近の run が %s だけなら、stale を 503 で返す',
         async (result) => {
-          stubRuns([{ ...NOOP_RUN, result }]);
+          await replaceRuns([{ ...NOOP_RUN, result }]);
 
           const res = await app.request(PATH);
 
@@ -308,7 +304,7 @@ describe('/public/browser-support', () => {
       );
 
       it('同期が生きていても active のデータが無ければ、stale を 503 で返し、フロアは null にする', async () => {
-        vi.mocked(findActiveDataset).mockResolvedValue(null);
+        await db.delete(db._schema.browserSupportDatasets);
 
         const res = await app.request(PATH);
 
@@ -322,12 +318,12 @@ describe('/public/browser-support', () => {
       });
 
       it.each([
-        ['active のデータ', findActiveDataset],
-        ['同期の履歴', findRecentSyncRuns],
+        ['active のデータ', db._schema.browserSupportDatasets],
+        ['同期の履歴', db._schema.browserSupportSyncRuns],
       ] as const)(
         '%sを DB から読めなければ、中身を出さずに degraded を 503 で返し、キャッシュさせない',
-        async (_, read) => {
-          vi.mocked(read).mockRejectedValue(new Error('db secret'));
+        async (_, table) => {
+          await breakTable(table);
 
           const res = await app.request(PATH);
 
@@ -349,7 +345,7 @@ describe('/public/browser-support', () => {
       const PATH = '/public/browser-support';
 
       it('同期前で active のデータが無くても、更新の履歴は返す', async () => {
-        vi.mocked(findActiveDataset).mockResolvedValue(null);
+        await db.delete(db._schema.browserSupportDatasets);
 
         const res = await app.request(PATH);
 
@@ -367,7 +363,7 @@ describe('/public/browser-support', () => {
       const PATH = '/public/browser-support/recent-changes';
 
       it('直近30日に更新が無ければ、空の配列を返す', async () => {
-        vi.mocked(findRecentFeatureChanges).mockResolvedValue([]);
+        await db.delete(db._schema.browserSupportFeatureChanges);
 
         const res = await app.request(PATH);
 
@@ -378,11 +374,10 @@ describe('/public/browser-support', () => {
     describe('GET /public/browser-support/features/:featureId', () => {
       const PATH = '/public/browser-support/features';
 
-      it('100字の ID は受け付けて DB を読む', async () => {
+      it('100字の ID は受け付けて探す', async () => {
         const res = await app.request(`${PATH}/${'a'.repeat(100)}`);
 
         expect(res.status).toBe(404);
-        expect(findActiveDataset).toHaveBeenCalledOnce();
       });
     });
 
@@ -402,7 +397,7 @@ describe('/public/browser-support', () => {
       });
 
       it('同期の履歴が無ければ、stale を 503 で返す', async () => {
-        stubRuns([]);
+        await db.delete(db._schema.browserSupportSyncRuns);
 
         const res = await app.request(PATH);
 
@@ -415,10 +410,12 @@ describe('/public/browser-support', () => {
       });
 
       it('query 付きの GET は DB を読まずに 400 を返す', async () => {
+        const select = vi.spyOn(db, 'select');
+
         const res = await app.request(`${PATH}?v=1`);
 
         expect(res.status).toBe(400);
-        expect(findRecentSyncRuns).not.toHaveBeenCalled();
+        expect(select).not.toHaveBeenCalled();
       });
     });
   });

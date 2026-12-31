@@ -4,11 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import app from '../../../index.ts';
 import { insertPushLog } from './push-log-repository.ts';
 
-vi.mock('@repo/database', async () => {
-  const { createTestDb } = await import('@repo/database/testing');
-  return { db: await createTestDb() };
-});
-
 const READINGS = {
   kind: 'readings_updated',
   title: '10月8日(木)のReadings（3本）',
@@ -32,10 +27,9 @@ const publicPushLogs = async (): Promise<unknown> => {
 };
 
 describe('通知の記録', () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date', 'Temporal'] });
     vi.setSystemTime(new Date('2026-10-09T00:21:00.000Z'));
-    await db.delete(db._schema.pushLogs);
   });
 
   afterEach(() => {

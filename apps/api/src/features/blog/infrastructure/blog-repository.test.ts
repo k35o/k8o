@@ -1,32 +1,14 @@
 import { db } from '@repo/database';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { countBlogs, findBlogs } from './blog-repository.ts';
-
-vi.mock('@repo/database', async () => {
-  const { createTestDb } = await import('@repo/database/testing');
-  return { db: await createTestDb() };
-});
 
 const slugsOf = async (
   query: Parameters<typeof findBlogs>[0],
 ): Promise<string[]> => (await findBlogs(query)).items.map(({ slug }) => slug);
 
-// マイグレーションが入れた記事と、それを指す行を空にする
-const clearBlogs = async (): Promise<void> => {
-  await db.delete(db._schema.blogViewDailies);
-  await db.delete(db._schema.blogViews);
-  await db.delete(db._schema.blogComment);
-  await db.delete(db._schema.blogTag);
-  await db.delete(db._schema.talkTag);
-  await db.delete(db._schema.talks);
-  await db.delete(db._schema.blogs);
-};
-
 describe('findBlogs', () => {
-  beforeAll(async () => {
-    await clearBlogs();
-
+  beforeEach(async () => {
     // same-1 と same-2 は、作った日時も閲覧数も同じ
     await db.insert(db._schema.blogs).values([
       {
@@ -59,7 +41,6 @@ describe('findBlogs', () => {
       { blogId: 2, views: 5 },
       { blogId: 3, views: 5 },
     ]);
-    await db.delete(db._schema.tags);
     await db.insert(db._schema.tags).values([
       { id: 1, name: 'CSS' },
       { id: 2, name: 'React' },
@@ -178,8 +159,6 @@ describe('findBlogs', () => {
 });
 
 describe('countBlogs', () => {
-  beforeEach(clearBlogs);
-
   describe('正常系', () => {
     it('公開済みと下書きの記事を分けて数え、閲覧数の合計を添えて返す', async () => {
       await db.insert(db._schema.blogs).values([
