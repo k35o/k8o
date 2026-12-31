@@ -186,39 +186,39 @@ catalogs:
     '@anthropic-ai/sdk':
       specifier: 1.25.0
       version: 1.25.0
-    '@better-css-modules/vite':
-      specifier: 0.10.0
-      version: 0.10.0
     '@k8o/oxc-config':
       specifier: 1.1.1
       version: 1.1.1
     '@k8ordo/color-scheme':
-      specifier: 6.2.2
-      version: 6.2.2
+      specifier: 7.0.0
+      version: 7.0.0
+    '@k8ordo/css-modules':
+      specifier: 7.0.0
+      version: 7.0.0
     '@k8ordo/effects':
-      specifier: 6.2.2
-      version: 6.2.2
+      specifier: 7.0.0
+      version: 7.0.0
     '@k8ordo/field':
-      specifier: 6.2.2
-      version: 6.2.2
+      specifier: 7.0.0
+      version: 7.0.0
     '@k8ordo/form':
-      specifier: 6.2.2
-      version: 6.2.2
+      specifier: 7.0.0
+      version: 7.0.0
     '@k8ordo/framework':
-      specifier: 6.2.2
-      version: 6.2.2
+      specifier: 7.0.0
+      version: 7.0.0
     '@k8ordo/i18n':
-      specifier: 6.2.2
-      version: 6.2.2
+      specifier: 7.0.0
+      version: 7.0.0
     '@k8ordo/router':
-      specifier: 6.2.2
-      version: 6.2.2
+      specifier: 7.0.0
+      version: 7.0.0
     '@k8ordo/state':
-      specifier: 6.2.2
-      version: 6.2.2
+      specifier: 7.0.0
+      version: 7.0.0
     '@k8ordo/ui':
-      specifier: 6.2.2
-      version: 6.2.2
+      specifier: 7.0.0
+      version: 7.0.0
     '@libsql/client':
       specifier: 0.18.0
       version: 0.18.0
@@ -243,9 +243,6 @@ catalogs:
     '@vitest/browser-playwright':
       specifier: 5.1.2
       version: 5.1.2
-    better-css-modules:
-      specifier: 0.10.0
-      version: 0.10.0
     cf:
       specifier: 1.4.0
       version: 1.4.0
@@ -285,6 +282,9 @@ catalogs:
     vitest:
       specifier: 5.1.2
       version: 5.1.2
+    web-features:
+      specifier: 3.51.0
+      version: 3.51.0
 
 overrides:
   drizzle-kit>@esbuild-kit/esm-loader: '-'
@@ -331,7 +331,7 @@ importers:
         version: 1.25.0(zod@4.6.7)
       '@k8ordo/field':
         specifier: 'catalog:'
-        version: 6.2.2(typescript@7.1.2)
+        version: 7.0.0(typescript@7.1.2)
       '@modelcontextprotocol/server':
         specifier: 2.6.0
         version: 2.6.0
@@ -396,25 +396,25 @@ importers:
     dependencies:
       '@k8ordo/color-scheme':
         specifier: 'catalog:'
-        version: 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/state@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/router@6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
+        version: 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/state@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/router@7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
       '@k8ordo/effects':
         specifier: 'catalog:'
-        version: 6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
+        version: 7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
       '@k8ordo/field':
         specifier: 'catalog:'
-        version: 6.2.2(typescript@7.1.2)
+        version: 7.0.0(typescript@7.1.2)
       '@k8ordo/form':
         specifier: 'catalog:'
-        version: 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/i18n@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
+        version: 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/i18n@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
       '@k8ordo/i18n':
         specifier: 'catalog:'
-        version: 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
+        version: 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
       '@k8ordo/state':
         specifier: 'catalog:'
-        version: 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/router@6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
+        version: 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/router@7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
       '@k8ordo/ui':
         specifier: 'catalog:'
-        version: 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/i18n@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)(typescript@7.1.2)
+        version: 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/i18n@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)(typescript@7.1.2)
       '@repo/api':
         specifier: workspace:*
         version: link:../api
@@ -470,15 +470,15 @@ importers:
         specifier: 0.35.6
         version: 0.35.6(@types/node@26.6.12)
     devDependencies:
-      '@better-css-modules/vite':
+      '@k8ordo/css-modules':
         specifier: 'catalog:'
-        version: 0.10.0(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+        version: 7.0.0(typescript@7.1.2)(web-features@3.51.0)
       '@k8ordo/framework':
         specifier: 'catalog:'
-        version: 6.2.2(08bfe4732a6b5ecd0e350cbef06812f6)
+        version: 7.0.0(42ef308080461805d4bcfe32ab4c931c)
       '@k8ordo/router':
         specifier: 'catalog:'
-        version: 6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
+        version: 7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
       '@mdx-js/rollup':
         specifier: 3.1.1
         version: 3.1.1(rollup@5.1.0)(supports-color@10.2.2)
@@ -518,9 +518,6 @@ importers:
       '@vitest/browser-playwright':
         specifier: 'catalog:'
         version: 5.1.2(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)))(playwright@1.66.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
-      better-css-modules:
-        specifier: 'catalog:'
-        version: 0.10.0(typescript@7.1.2)
       diff:
         specifier: 10.0.1
         version: 10.0.1
@@ -557,6 +554,9 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+      web-features:
+        specifier: 'catalog:'
+        version: 3.51.0
 
   packages/baseline:
     devDependencies:
@@ -580,10 +580,10 @@ importers:
     dependencies:
       '@k8ordo/field':
         specifier: 'catalog:'
-        version: 6.2.2(typescript@7.1.2)
+        version: 7.0.0(typescript@7.1.2)
       '@k8ordo/ui':
         specifier: 'catalog:'
-        version: 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/i18n@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)(typescript@7.1.2)
+        version: 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/i18n@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)(typescript@7.1.2)
       '@repo/code-highlight':
         specifier: workspace:*
         version: link:../code-highlight
@@ -609,6 +609,9 @@ importers:
         specifier: 2.9.1
         version: 2.9.1
     devDependencies:
+      '@k8ordo/css-modules':
+        specifier: 'catalog:'
+        version: 7.0.0(typescript@7.1.2)(web-features@3.51.0)
       '@repo/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
@@ -621,9 +624,6 @@ importers:
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.4
-      better-css-modules:
-        specifier: 'catalog:'
-        version: 0.10.0(typescript@7.1.2)
       sharp:
         specifier: 0.35.6
         version: 0.35.6(@types/node@26.6.12)
@@ -633,6 +633,9 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+      web-features:
+        specifier: 'catalog:'
+        version: 3.51.0
 
   packages/code-editor:
     dependencies:
@@ -819,7 +822,7 @@ importers:
     dependencies:
       '@k8ordo/field':
         specifier: 'catalog:'
-        version: 6.2.2(typescript@7.1.2)
+        version: 7.0.0(typescript@7.1.2)
     devDependencies:
       '@repo/typescript-config':
         specifier: workspace:*
@@ -877,12 +880,6 @@ packages:
   '@babel/runtime@7.29.20':
     resolution: {integrity: sha512-Q7uQeXR2XfuvErVZpkPQR71QDIuQ7jNCDgERD8JWLWyREcNj3MGHnt8DMstJPlCnwx5SwNcDsg7ZB/5GqcW+LQ==}
     engines: {node: '>=6.9.0'}
-
-  '@better-css-modules/vite@0.10.0':
-    resolution: {integrity: sha512-s40xykScBdbVnYSYJISyF3t8MRF9DgXzXDgBmhxdYUMcqOUV4wkOcIdqHHb9pcL+QXe3Jfh1silb6tOlLdDAhw==}
-    engines: {node: '>=24'}
-    peerDependencies:
-      vite: ^8.0.0
 
   '@blazediff/core@1.10.0':
     resolution: {integrity: sha512-AOQff0zgR7cGsZL+4E7hVkmujoPUpm0J9xzWGWZj5wCjd3gmxESXAPfKyuzs93VdpQNFhHlBhfOjrcZ+XTERtQ==}
@@ -1670,11 +1667,11 @@ packages:
       oxlint-tailwindcss:
         optional: true
 
-  '@k8ordo/color-scheme@6.2.2':
-    resolution: {integrity: sha512-ewKG86xfygFcodM1OLKpOCOvDskOigoRpRNwkbGGYy80ngQU4f0xSHDhCJsr6DqLgoY6xq0Z5581vrUGoGGzPA==}
+  '@k8ordo/color-scheme@7.0.0':
+    resolution: {integrity: sha512-LV/CPEE6RGIXDkuuGjKG9ExzNte0DEx8/pB/P6KGDrpy2Dmdmq/6gOBN7hE+Bt7lDYOuXiFoRmH7jcPpgbHN0A==}
     peerDependencies:
-      '@k8ordo/field': ^6.2.2
-      '@k8ordo/state': ^6.2.2
+      '@k8ordo/field': ^7.0.0
+      '@k8ordo/state': ^7.0.0
       '@types/react': '>=19.3.0'
       react: '>=19.3.0'
       typescript: '>=7.0.0'
@@ -1684,8 +1681,16 @@ packages:
       typescript:
         optional: true
 
-  '@k8ordo/effects@6.2.2':
-    resolution: {integrity: sha512-hHvlIz8Gz+ki8OJzkmxGXsCMX9UX8wQdJ5IuhAChz6WtPU1lgi3Z8iijlXsU0S7q20DhA4aqk7o5xsnw6tZQQw==}
+  '@k8ordo/css-modules@7.0.0':
+    resolution: {integrity: sha512-pxmm09l2x0sfW/pkxjf5XXmnUH89zC8xsSmlIDvfo7MuU/hWxUcRq8Y1CUWe6o8sbUoswrMMsO6Qh4VISlSm2Q==}
+    engines: {node: '>=26.13.1'}
+    hasBin: true
+    peerDependencies:
+      typescript: '>=7.1.2'
+      web-features: '>=3.50.0'
+
+  '@k8ordo/effects@7.0.0':
+    resolution: {integrity: sha512-ycYcUA7vRkQE3rbjXcz+PZhCG2ts2jxXrvMEeyNr5MxXPDFOafYdpSElnzTbdrlwD6gHpNd/qbGzckfTjoJkUQ==}
     peerDependencies:
       '@types/react': '>=19.3.0'
       react: '>=19.3.0'
@@ -1697,19 +1702,19 @@ packages:
       typescript:
         optional: true
 
-  '@k8ordo/field@6.2.2':
-    resolution: {integrity: sha512-iUod9TYvJapl8P1pbMfrrMkkC8y8WkF7NwOwvjaM2zSxgjiC0RBJT6t+jz3hKmrkS0WgVFgfWlFiWGmqWlaozg==}
+  '@k8ordo/field@7.0.0':
+    resolution: {integrity: sha512-neEuEgfqJaeLVi006TkXMDrpZzNXz/GBhbaCrfJ92+U/A9CCJh9P+YUxvxLn3MEN7lDk/aIcmpuSUuJCBDsTSA==}
     peerDependencies:
       typescript: '>=7.0.0'
     peerDependenciesMeta:
       typescript:
         optional: true
 
-  '@k8ordo/form@6.2.2':
-    resolution: {integrity: sha512-chVw+cklDkqYqj8zDNNRRy9c8tndp4N35LqwCrXCquRzDaQDmpvQdiRKgFm/OJq622D3Wlhgsvasycrg3AtyBg==}
+  '@k8ordo/form@7.0.0':
+    resolution: {integrity: sha512-I9henJ/2Ztd7UxzAhOZzp1XpeotBrxd6q4sgkJgwbq2LKrn0bo7imsubWDnaT0zQlNsmR4Xifsc/4KIQE81G0w==}
     peerDependencies:
-      '@k8ordo/field': ^6.2.2
-      '@k8ordo/i18n': ^6.2.2
+      '@k8ordo/field': ^7.0.0
+      '@k8ordo/i18n': ^7.0.0
       '@types/react': '>=19.3.0'
       react: '>=19.3.0'
       typescript: '>=7.0.0'
@@ -1721,17 +1726,17 @@ packages:
       typescript:
         optional: true
 
-  '@k8ordo/framework@6.2.2':
-    resolution: {integrity: sha512-XGblvW4HEIYwc3XblkwXwcaojm6SYJzGTxBdR14a5NN+0qM2O2nvSSIlmuTkMtII5y7yMgkPgAW0DN0t07LdiQ==}
+  '@k8ordo/framework@7.0.0':
+    resolution: {integrity: sha512-ZmqQ5Qvmixl6ijRq1TvSjwDXcuRcT/M23yWGHUugP4a2qzWs3o5eXr68hHLKmlJMjdANCmMwn1O1L5MCYro3Mg==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
-      '@k8ordo/color-scheme': ^6.2.2
-      '@k8ordo/field': ^6.2.2
-      '@k8ordo/i18n': ^6.2.2
-      '@k8ordo/router': ^6.2.2
-      '@k8ordo/state': ^6.2.2
-      '@k8ordo/ui': ^6.2.2
+      '@k8ordo/color-scheme': ^7.0.0
+      '@k8ordo/field': ^7.0.0
+      '@k8ordo/i18n': ^7.0.0
+      '@k8ordo/router': ^7.0.0
+      '@k8ordo/state': ^7.0.0
+      '@k8ordo/ui': ^7.0.0
       '@vercel/functions': '>=3.0.0 <5.0.0'
       oxc-transform-react: '>=0.152.0 <0.165.0'
       react: '>=19.3.0'
@@ -1757,10 +1762,10 @@ packages:
       subset-font:
         optional: true
 
-  '@k8ordo/i18n@6.2.2':
-    resolution: {integrity: sha512-mXFnp6EwrbJAvHb5yK1wP+Pngi2///1uMRbThezcIzo2N0E08k1LDMwB7nRuEdbeUBvMBiRb4GIQvsSlxi4CwA==}
+  '@k8ordo/i18n@7.0.0':
+    resolution: {integrity: sha512-Z1dcCWms7bwG4ymSlLefyZbSLEu6tcbJqTecrPr7K8rVHm4DxWpntupBQZVqKb19r/tWtO78qaCcO7CubWTHmA==}
     peerDependencies:
-      '@k8ordo/field': ^6.2.2
+      '@k8ordo/field': ^7.0.0
       '@types/react': '>=19.3.0'
       next: '>=16.3.0'
       react: '>=19.3.0'
@@ -1773,8 +1778,8 @@ packages:
       typescript:
         optional: true
 
-  '@k8ordo/router@6.2.2':
-    resolution: {integrity: sha512-2ECc0EtElhCWyN8W1SyxplgNEQisvWq+CVvwcEmXHpjXoU7BZdFxzihPDDSW7wg6/KBUuxZvc1rgSIzUb4JXLQ==}
+  '@k8ordo/router@7.0.0':
+    resolution: {integrity: sha512-oMGhWlo4kM4ZojUo1a2Sb67wksSx23s0O4bdJ+pZ+G5/avM0wvKS/KqVmNHWfouOQ2bYss9Ehie4ihLhyh0wKQ==}
     peerDependencies:
       '@types/react': '>=19.3.0'
       react: '>=19.3.0'
@@ -1786,11 +1791,11 @@ packages:
       typescript:
         optional: true
 
-  '@k8ordo/state@6.2.2':
-    resolution: {integrity: sha512-HU7pBP99D1UXY82I7qVZdlfka0+laZd7N60Lm4i4mveypMD02CvnvFsnCsIXT5IfX552snQiD+YSeu9QoCfaMw==}
+  '@k8ordo/state@7.0.0':
+    resolution: {integrity: sha512-R2ZS+8MlYloYqKnniM77EAckrrC2xaiPEPLDwdTmhP/ZFzndy0HdE+GVzP68MKHqC63ti0Jm07J7yaNIey4QeA==}
     peerDependencies:
-      '@k8ordo/field': ^6.2.2
-      '@k8ordo/router': ^6.2.2
+      '@k8ordo/field': ^7.0.0
+      '@k8ordo/router': ^7.0.0
       '@types/react': '>=19.3.0'
       react: '>=19.3.0'
       typescript: '>=7.0.0'
@@ -1802,11 +1807,11 @@ packages:
       typescript:
         optional: true
 
-  '@k8ordo/ui@6.2.2':
-    resolution: {integrity: sha512-JOABkpfnW9VNNI1XD1sUeivlFw44aQeMSvZzIHPwSGH5w4qDocbuLTRfiMhWtYZ3KAnELOxLHxGjfupLR9QbfA==}
+  '@k8ordo/ui@7.0.0':
+    resolution: {integrity: sha512-9Hyy5cO8nz2IZyq7rgFFvu7s2nxFYAsrEen720MicUJ/3z6Rwod1HhSt4Ex07+/6Vwrzrn/G0et+nvt2RtBYLg==}
     peerDependencies:
-      '@k8ordo/field': ^6.2.2
-      '@k8ordo/i18n': ^6.2.2
+      '@k8ordo/field': ^7.0.0
+      '@k8ordo/i18n': ^7.0.0
       '@types/react': '>=19.3.0'
       '@types/react-dom': '>=19.3.0'
       react: '>=19.3.0'
@@ -2301,6 +2306,11 @@ packages:
     cpu: [arm]
     os: [android]
 
+  '@oxc-resolver/binding-android-arm-eabi@11.25.1':
+    resolution: {integrity: sha512-H+E9sArmEVcRSO9PdoMDfOFD/n+nc/BCddCWPWzRutXY9JZoAjVuler7lhXZYCM8RUGJTB61U7iiZ+3gWLRHzg==}
+    cpu: [arm]
+    os: [android]
+
   '@oxc-resolver/binding-android-arm64@11.21.2':
     resolution: {integrity: sha512-HF5oiE2L05yInPYCFD/4uxSrEZW4SuIfn99Y6L1xnJnzl066JR+MJs2rIdstw8A2MPlAKH+13dpFPNycjqzvGg==}
     cpu: [arm64]
@@ -2308,6 +2318,11 @@ packages:
 
   '@oxc-resolver/binding-android-arm64@11.25.0':
     resolution: {integrity: sha512-D0X5o69tvOzmLDQ1kPUDveDNLhxg2NlEOdG3qCo1B8NMAR9ywSpsqKTdOj9MWX8lcNIhlPx6dC0UOJWloF7W6w==}
+    cpu: [arm64]
+    os: [android]
+
+  '@oxc-resolver/binding-android-arm64@11.25.1':
+    resolution: {integrity: sha512-S53ztLNrihL/7ANS3wAow8owZ1AOvy3MiNBYsbZwer4qUU9qI9ZUrNroS8GEakWYZi8mvCAD8wm2sfm3DeKGyA==}
     cpu: [arm64]
     os: [android]
 
@@ -2321,6 +2336,11 @@ packages:
     cpu: [arm64]
     os: [darwin]
 
+  '@oxc-resolver/binding-darwin-arm64@11.25.1':
+    resolution: {integrity: sha512-49+zrNj/B4WCcAQU0EbdKtZzKGiGcdb3WL7TGIYWGsdrCBw0MP7g2EDwBhlNcNH9LB2b5AHx8aw0/yvuWJemRg==}
+    cpu: [arm64]
+    os: [darwin]
+
   '@oxc-resolver/binding-darwin-x64@11.21.2':
     resolution: {integrity: sha512-J9xPx7YBkrRmJ+xl561ztnMWEc1aOyjEIxBiGX1dVb3u7bGSnfObfcZk+Pd+uM0HZAPNsQ1xvD8j52A/uOSqNQ==}
     cpu: [x64]
@@ -2328,6 +2348,11 @@ packages:
 
   '@oxc-resolver/binding-darwin-x64@11.25.0':
     resolution: {integrity: sha512-j/zVAieLhQxFE7PPQA6T8uYE/87b9TjJbVyrZgcDqGmml8MuUfhgY7XdEb66R7OJncef5fOhbnYWQfvkrtiRNQ==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@oxc-resolver/binding-darwin-x64@11.25.1':
+    resolution: {integrity: sha512-s5aoVjkr72n8DbPI5OMXnznXQH0yDb/DO2s0yTeWJOzLWqCvHWneHLh9JS04fRKFw22sItIhAdBI1FLV7SBmJg==}
     cpu: [x64]
     os: [darwin]
 
@@ -2341,6 +2366,11 @@ packages:
     cpu: [x64]
     os: [freebsd]
 
+  '@oxc-resolver/binding-freebsd-x64@11.25.1':
+    resolution: {integrity: sha512-1tqUMXjrGRIwk8yOtTptqXJ23niKgf6ENfOBumD9DnnsM2gEMNR3+a8ntiqHvrI4jwE0kktPEjOK5x3Vw7Q2jw==}
+    cpu: [x64]
+    os: [freebsd]
+
   '@oxc-resolver/binding-linux-arm-gnueabihf@11.21.2':
     resolution: {integrity: sha512-gK+vPUcPQITkGwBKpZGrcDHSlU6eDGl7AQacxS2CEKAZIBHWkOVFeJwLZ4tYnA1acJqRM5lt7yYwPCVqGHIJ7A==}
     cpu: [arm]
@@ -2348,6 +2378,11 @@ packages:
 
   '@oxc-resolver/binding-linux-arm-gnueabihf@11.25.0':
     resolution: {integrity: sha512-BpFFQbiR/E7m06WR9EYxnXuDUHp0CO14xvCyZwFJ0/TG31s6aQGjlM+bc8F0tJuok06Nj278pHlS905s8ux8vQ==}
+    cpu: [arm]
+    os: [linux]
+
+  '@oxc-resolver/binding-linux-arm-gnueabihf@11.25.1':
+    resolution: {integrity: sha512-BHoDGoj4GfYS3bN9t5GHXf8xHawCw2jIGuXbPpZsZzE92T+anFvNfajkNK4A4rIOl4E48yiZJMIvm+kogVRwxQ==}
     cpu: [arm]
     os: [linux]
 
@@ -2361,6 +2396,11 @@ packages:
     cpu: [arm]
     os: [linux]
 
+  '@oxc-resolver/binding-linux-arm-musleabihf@11.25.1':
+    resolution: {integrity: sha512-554SS0SUQBa5TvenQ/NiqRybmhVOmTMSmzFqFeBF/I/IgGeLbC+a2H0yEPshKnkWzqCl7slLp4G8aKxSRd0b/Q==}
+    cpu: [arm]
+    os: [linux]
+
   '@oxc-resolver/binding-linux-arm64-gnu@11.21.2':
     resolution: {integrity: sha512-CUEYvlX1Fk7E9kUMzuswru1J9HLxMwnpDeQGjQuI4ZH+iNCoa2X9T+pvyzrbsgl7WnIeTFTlNlHsRfVdf5g9/g==}
     cpu: [arm64]
@@ -2369,6 +2409,12 @@ packages:
 
   '@oxc-resolver/binding-linux-arm64-gnu@11.25.0':
     resolution: {integrity: sha512-jPL2643RaDlWt4qpcG136Hv98b7CEyJsgndqDuRtnAIEYd+de8vgNBaCkrJUQ97ogHk/ABfqmRkn02W6eOYiyQ==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@oxc-resolver/binding-linux-arm64-gnu@11.25.1':
+    resolution: {integrity: sha512-lqnlS/MPGu6HVJLM9czCYdaPYNokgXB4bfcr9YKJPCDIayG5JgdGjtctHWjVSBPIwnIp59HBRq7u8ybG5XdHWg==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
@@ -2385,6 +2431,12 @@ packages:
     os: [linux]
     libc: [musl]
 
+  '@oxc-resolver/binding-linux-arm64-musl@11.25.1':
+    resolution: {integrity: sha512-/ZZ1HAAJ0yvH26F774NiYsZkl1Y9O4nYZMEq9QQQq7DOiBAyLocQg6DrWTxn9FHkGSWsImg0yx/rutm0LTdl/A==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
   '@oxc-resolver/binding-linux-ppc64-gnu@11.21.2':
     resolution: {integrity: sha512-CU1sCqWnhGqYD5I1HedHk5pujrn7ssDkNB/AEQd/pd3D/EojVSgJUlpbafwIbyhia3PgIfkvdFpRPWSALzVumA==}
     cpu: [ppc64]
@@ -2393,6 +2445,12 @@ packages:
 
   '@oxc-resolver/binding-linux-ppc64-gnu@11.25.0':
     resolution: {integrity: sha512-RJ+Pgx6ZinIM0GR3WuYpp0W0uOcJceLEl98ByU+BFur4ADzThYhdE3LWFJB9U8GAFWVoIRF6DALScbu+DCEsXQ==}
+    cpu: [ppc64]
+    os: [linux]
+    libc: [glibc]
+
+  '@oxc-resolver/binding-linux-ppc64-gnu@11.25.1':
+    resolution: {integrity: sha512-soiiiZIwPw+ObKW/dctmCvNNHE+nKjX3Kz+pWwV+fVYlALzQQnmO9Eti6UWd8Pzmy4RLjl+Fz/bckfBuFPW4AQ==}
     cpu: [ppc64]
     os: [linux]
     libc: [glibc]
@@ -2409,6 +2467,12 @@ packages:
     os: [linux]
     libc: [glibc]
 
+  '@oxc-resolver/binding-linux-riscv64-gnu@11.25.1':
+    resolution: {integrity: sha512-UuikGwp3OYlfmbjSsIeoeb7cYiolvM+xMZJsRcyCtiHU4F7/PnCyyp47nzGkZYsTfW+7O4uQ2QRI+bb6uw7yRQ==}
+    cpu: [riscv64]
+    os: [linux]
+    libc: [glibc]
+
   '@oxc-resolver/binding-linux-riscv64-musl@11.21.2':
     resolution: {integrity: sha512-LF29obFqNgBUgDX7rmUK7M4D0JQG5LxhYzn3xXmECcHU9aQAdWG7NiY052qybtesEdwHQXKNTWYQ7mTsybNvWg==}
     cpu: [riscv64]
@@ -2417,6 +2481,12 @@ packages:
 
   '@oxc-resolver/binding-linux-riscv64-musl@11.25.0':
     resolution: {integrity: sha512-TZMxca5OWAwezhgQKWakEIhW9tkbuCP5bM5wr4ci/Gbosl5OHZPemKmsFi7yX4yW+JSHBmnqh+VfMLt1nS60rw==}
+    cpu: [riscv64]
+    os: [linux]
+    libc: [musl]
+
+  '@oxc-resolver/binding-linux-riscv64-musl@11.25.1':
+    resolution: {integrity: sha512-bcueKXlXrbT69ucnt71Pd80fi/UpPn58F2g+hy9H5TTxQs5waKLha3Ogku96YGS8fT3LNyrbfJJiF1dojZqYlg==}
     cpu: [riscv64]
     os: [linux]
     libc: [musl]
@@ -2433,6 +2503,12 @@ packages:
     os: [linux]
     libc: [glibc]
 
+  '@oxc-resolver/binding-linux-s390x-gnu@11.25.1':
+    resolution: {integrity: sha512-8/oEBNqWwxx0RnRRPiOp3Ch2A41ueJ0Qrd6cabhXjj923Whl9ad0bYO1m4IamTztRp1yh/JK0CGtdEYxwi73+Q==}
+    cpu: [s390x]
+    os: [linux]
+    libc: [glibc]
+
   '@oxc-resolver/binding-linux-x64-gnu@11.21.2':
     resolution: {integrity: sha512-UQqZDdG2r2HhAOsZEgufkIWHPQ886IUyuJQkoZByvzhW8j51R4UNzGBJFkTiTnLhQnggwJRdJgFWK4uY6ZVIMw==}
     cpu: [x64]
@@ -2441,6 +2517,12 @@ packages:
 
   '@oxc-resolver/binding-linux-x64-gnu@11.25.0':
     resolution: {integrity: sha512-2l8Wp53AJMwC4H3ogN/L7yLqqiBJHoax5aZ6t/E4LVShXamuo9l6z8lDTRiR3OBnfgVARP9+GWTgOFAF3TaFGg==}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@oxc-resolver/binding-linux-x64-gnu@11.25.1':
+    resolution: {integrity: sha512-oXaipLoseUYpr0LEiZT7Z877IpcAsz4xAuH4WtYVeF98PkOKWiENAWxbOZNUAylpdLE6fopy6XbsblczuAODkw==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
@@ -2457,6 +2539,12 @@ packages:
     os: [linux]
     libc: [musl]
 
+  '@oxc-resolver/binding-linux-x64-musl@11.25.1':
+    resolution: {integrity: sha512-IRDvSRuM0JeU6+Vs7Rh8+RkTZ4vZK/tG/JFg01LBc+kHpICXqQmwEqy7wXLpwisvmlp+R5HZ5yuxZpVvVSYPgA==}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
   '@oxc-resolver/binding-openharmony-arm64@11.21.2':
     resolution: {integrity: sha512-Eljeq3ndtyKhM+Es8LITi4Zl2htzuRZcrPMF3kMCsrILztvU6AjZ3FuEhHHKobPUB9rMpzLpJP5bDqXI7r+iog==}
     cpu: [arm64]
@@ -2464,6 +2552,11 @@ packages:
 
   '@oxc-resolver/binding-openharmony-arm64@11.25.0':
     resolution: {integrity: sha512-rgtWQHS+x0Y3Asgfz5PSVpHLiVkwFolP8/KuU2u7jSO48GllO+AtMsUxdF2SRUbYD5NdO2CwXRQafuI/88Z44Q==}
+    cpu: [arm64]
+    os: [openharmony]
+
+  '@oxc-resolver/binding-openharmony-arm64@11.25.1':
+    resolution: {integrity: sha512-luqHKEnr0nFXf87WUvO1HO4EDRJBY5mU5U4i30etwavP6+ARuoJW/ja5xRmL5CV0R2utj5NztEx6+mpYjUkxNA==}
     cpu: [arm64]
     os: [openharmony]
 
@@ -2477,6 +2570,11 @@ packages:
     engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
     cpu: [wasm32]
 
+  '@oxc-resolver/binding-wasm32-wasi@11.25.1':
+    resolution: {integrity: sha512-E7IZrZoSgXpuCoYEhlq50OROtY4XFKNxYJfVbOhAmn7yimacOP/najA5D26Ud4tjLDMdd1HdTSBuhOOOUm6JWw==}
+    engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
+    cpu: [wasm32]
+
   '@oxc-resolver/binding-win32-arm64-msvc@11.21.2':
     resolution: {integrity: sha512-iWx25CBEgH49iE9q5coEGI/jb1jl5kkCY9z6U5Og67xCkQ/WFMDc2J5U78+AE91SUxM2NqSLhJC8/PLfWnImww==}
     cpu: [arm64]
@@ -2487,6 +2585,11 @@ packages:
     cpu: [arm64]
     os: [win32]
 
+  '@oxc-resolver/binding-win32-arm64-msvc@11.25.1':
+    resolution: {integrity: sha512-SovwjC+ZYMS+YiUptpHzvB0wAdlC0GiKcQwi2GpAdsG1RP0V4htHEGtcoJyTn8iyDQZ59ggEZbAPTDTsx4Wsqw==}
+    cpu: [arm64]
+    os: [win32]
+
   '@oxc-resolver/binding-win32-x64-msvc@11.21.2':
     resolution: {integrity: sha512-VPoCAhKvCQTlG7vxqaBXcmuvbh77BfnGXj8g0pbvVXpm1F/R8rDVwqIWcEbMzrI1JvJlm8v7T9uMVQb6UctMRg==}
     cpu: [x64]
@@ -2494,6 +2597,11 @@ packages:
 
   '@oxc-resolver/binding-win32-x64-msvc@11.25.0':
     resolution: {integrity: sha512-vukJUQ2tuOM1ehXru42gOYFfDkX7/1SN7sPKs4CoBQILWH65mXIS3c3UQCmnWv/xdjQuIpyGFgREsPQIzQow2A==}
+    cpu: [x64]
+    os: [win32]
+
+  '@oxc-resolver/binding-win32-x64-msvc@11.25.1':
+    resolution: {integrity: sha512-hSWbIcoQ4hVLKDPFQFloOKuzu0redPZc+XhO/FFjfXcHdXToWpPA/0uRo0XV1Co6eoeStJqRkbhBAX+IAGuYtA==}
     cpu: [x64]
     os: [win32]
 
@@ -3813,17 +3921,6 @@ packages:
     engines: {node: '>=6.0.0'}
     hasBin: true
 
-  better-css-modules@0.10.0:
-    resolution: {integrity: sha512-fcB9pIdP5IN9A1mlLIbQ8QpV4YosIClyd811c4mllRM7jskFy/F+rlJ//EkQjiBnL+hcAxz7/uclen0k6009nA==}
-    engines: {node: '>=24'}
-    hasBin: true
-    peerDependencies:
-      typescript: ^7.1.2
-      web-features: ^3.0.0
-    peerDependenciesMeta:
-      web-features:
-        optional: true
-
   boolbase@2.0.0:
     resolution: {integrity: sha512-DkVaaQHymRhpYEYo9x1oo7Q7B0Y6KJUsjm3c9eTyFDby4MHLBTwZ6ZDWBel5zrYxj1WsZgC5oLpiz+93MluXeA==}
     engines: {node: '>=20.19.0'}
@@ -4705,6 +4802,9 @@ packages:
   oxc-resolver@11.25.0:
     resolution: {integrity: sha512-Vp+2ppX2xLMTzSytdNcFWH+D8hgmx/3VP0y0/c8bXan/N7qZQljNOR6ds8ylcfjO9BeiadEolrOZsOiFaDh3DQ==}
 
+  oxc-resolver@11.25.1:
+    resolution: {integrity: sha512-u+NiTEq4pLkgTFDJGRWguuP6MvgRoLhjWJFbNGpIpBuhvsBHgGP0YjREC4wT1bqYS74mh5KYWcRpkSSpvpbiZA==}
+
   oxc-transform-react@0.164.0:
     resolution: {integrity: sha512-SXMLyXRAuSRpMjBXuAmhgW362gdRLStUp2F2HH4qStCDtUmMABdgv1GdSRF4ci3B0Z/NETRCjrXYdL97YcNKdg==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -5320,6 +5420,9 @@ packages:
     resolution: {integrity: sha512-r0CEmvpH63r4T15ebFqeOjGqU4+EgTx4I510NtK35EMciSdcTxCw3Byy3JnBonz7iyIFZ0AbVo0bbFpEVuhCYA==}
     hasBin: true
 
+  web-features@3.51.0:
+    resolution: {integrity: sha512-cQ5ukSa2VlHO8aUog12K4oEJhAZwDLSI8yyD+7ig/f6wDDmf8MzbJbpjTga0O22LGuWJ1/EkMkH5Q+8bTdlfrg==}
+
   web-namespaces@2.0.1:
     resolution: {integrity: sha512-bKr1DkiNa2krS7qxNtdrtHAmzuYGFQLiQ13TsorsdT6ULTkPLKuu5+GsFpDlg6JFjUTwX2DyhMPG2be8uPrqsQ==}
 
@@ -5436,14 +5539,6 @@ snapshots:
   '@babel/helper-validator-identifier@7.29.20': {}
 
   '@babel/runtime@7.29.20': {}
-
-  '@better-css-modules/vite@0.10.0(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
-    dependencies:
-      better-css-modules: 0.10.0(typescript@7.1.2)
-      vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
-    transitivePeerDependencies:
-      - typescript
-      - web-features
 
   '@blazediff/core@1.10.0': {}
 
@@ -5955,16 +6050,25 @@ snapshots:
     dependencies:
       vite-plus: 1.12.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@7.1.2)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.13(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@7.1.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2))(playwright@1.66.1)(tsx@4.23.16)(typescript@7.1.2)(vitest@5.1.2)(yaml@2.9.1)
 
-  '@k8ordo/color-scheme@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/state@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/router@6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)':
+  '@k8ordo/color-scheme@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/state@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/router@7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)':
     dependencies:
-      '@k8ordo/field': 6.2.2(typescript@7.1.2)
-      '@k8ordo/state': 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/router@6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
+      '@k8ordo/field': 7.0.0(typescript@7.1.2)
+      '@k8ordo/state': 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/router@7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.4
       typescript: 7.1.2
 
-  '@k8ordo/effects@6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)':
+  '@k8ordo/css-modules@7.0.0(typescript@7.1.2)(web-features@3.51.0)':
+    dependencies:
+      '@csstools/css-syntax-patches-for-csstree': 1.1.17(css-tree@3.2.1)
+      css-tree: 3.2.1
+      oxc-resolver: 11.25.1
+      postcss: 8.5.35
+      typescript: 7.1.2
+      web-features: 3.51.0
+
+  '@k8ordo/effects@7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -5972,23 +6076,23 @@ snapshots:
       '@types/react': 19.3.4
       typescript: 7.1.2
 
-  '@k8ordo/field@6.2.2(typescript@7.1.2)':
+  '@k8ordo/field@7.0.0(typescript@7.1.2)':
     optionalDependencies:
       typescript: 7.1.2
 
-  '@k8ordo/form@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/i18n@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)':
+  '@k8ordo/form@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/i18n@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)':
     dependencies:
-      '@k8ordo/field': 6.2.2(typescript@7.1.2)
+      '@k8ordo/field': 7.0.0(typescript@7.1.2)
       react: 19.3.1
     optionalDependencies:
-      '@k8ordo/i18n': 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
+      '@k8ordo/i18n': 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
       '@types/react': 19.3.4
       typescript: 7.1.2
 
-  '@k8ordo/framework@6.2.2(08bfe4732a6b5ecd0e350cbef06812f6)':
+  '@k8ordo/framework@7.0.0(42ef308080461805d4bcfe32ab4c931c)':
     dependencies:
-      '@k8ordo/field': 6.2.2(typescript@7.1.2)
-      '@k8ordo/router': 6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
+      '@k8ordo/field': 7.0.0(typescript@7.1.2)
+      '@k8ordo/router': 7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
       '@vitejs/plugin-react': 6.4.0(oxc-transform-react@0.164.0)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
       '@vitejs/plugin-rsc': 0.5.41(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
       baseline-browser-mapping: 2.11.46
@@ -6003,10 +6107,10 @@ snapshots:
       vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
       vitefu: 1.1.4(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
     optionalDependencies:
-      '@k8ordo/color-scheme': 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/state@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/router@6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
-      '@k8ordo/i18n': 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
-      '@k8ordo/state': 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/router@6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
-      '@k8ordo/ui': 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/i18n@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)(typescript@7.1.2)
+      '@k8ordo/color-scheme': 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/state@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/router@7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
+      '@k8ordo/i18n': 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
+      '@k8ordo/state': 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/router@7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
+      '@k8ordo/ui': 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/i18n@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)(typescript@7.1.2)
       oxc-transform-react: 0.164.0
       sharp: 0.35.6(@types/node@26.6.12)
       subset-font: 2.10.0
@@ -6015,15 +6119,15 @@ snapshots:
       - babel-plugin-react-compiler
       - react-server-dom-webpack
 
-  '@k8ordo/i18n@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)':
+  '@k8ordo/i18n@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)':
     dependencies:
-      '@k8ordo/field': 6.2.2(typescript@7.1.2)
+      '@k8ordo/field': 7.0.0(typescript@7.1.2)
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.4
       typescript: 7.1.2
 
-  '@k8ordo/router@6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)':
+  '@k8ordo/router@7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -6031,25 +6135,25 @@ snapshots:
       '@types/react': 19.3.4
       typescript: 7.1.2
 
-  '@k8ordo/state@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/router@6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)':
+  '@k8ordo/state@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/router@7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)':
     dependencies:
-      '@k8ordo/field': 6.2.2(typescript@7.1.2)
+      '@k8ordo/field': 7.0.0(typescript@7.1.2)
       react: 19.3.1
     optionalDependencies:
-      '@k8ordo/router': 6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
+      '@k8ordo/router': 7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
       '@types/react': 19.3.4
       typescript: 7.1.2
 
-  '@k8ordo/ui@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/i18n@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)(typescript@7.1.2)':
+  '@k8ordo/ui@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/i18n@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)(typescript@7.1.2)':
     dependencies:
-      '@k8ordo/field': 6.2.2(typescript@7.1.2)
+      '@k8ordo/field': 7.0.0(typescript@7.1.2)
       baseline-browser-mapping: 2.11.46
       clsx: 2.1.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       server-only: 0.0.1
     optionalDependencies:
-      '@k8ordo/i18n': 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
+      '@k8ordo/i18n': 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
       '@types/react': 19.3.4
       '@types/react-dom': 19.3.0(@types/react@19.3.4)
       shiki: 4.8.2
@@ -6258,6 +6362,13 @@ snapshots:
       '@tybys/wasm-util': 0.10.5
     optional: true
 
+  '@napi-rs/wasm-runtime@1.3.0(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)':
+    dependencies:
+      '@emnapi/core': 2.0.0-beta.3
+      '@emnapi/runtime': 2.0.0-beta.3
+      '@tybys/wasm-util': 0.10.5
+    optional: true
+
   '@neon-rs/load@0.0.4': {}
 
   '@open-draft/until@3.0.1': {}
@@ -6396,10 +6507,16 @@ snapshots:
   '@oxc-resolver/binding-android-arm-eabi@11.25.0':
     optional: true
 
+  '@oxc-resolver/binding-android-arm-eabi@11.25.1':
+    optional: true
+
   '@oxc-resolver/binding-android-arm64@11.21.2':
     optional: true
 
   '@oxc-resolver/binding-android-arm64@11.25.0':
+    optional: true
+
+  '@oxc-resolver/binding-android-arm64@11.25.1':
     optional: true
 
   '@oxc-resolver/binding-darwin-arm64@11.21.2':
@@ -6408,10 +6525,16 @@ snapshots:
   '@oxc-resolver/binding-darwin-arm64@11.25.0':
     optional: true
 
+  '@oxc-resolver/binding-darwin-arm64@11.25.1':
+    optional: true
+
   '@oxc-resolver/binding-darwin-x64@11.21.2':
     optional: true
 
   '@oxc-resolver/binding-darwin-x64@11.25.0':
+    optional: true
+
+  '@oxc-resolver/binding-darwin-x64@11.25.1':
     optional: true
 
   '@oxc-resolver/binding-freebsd-x64@11.21.2':
@@ -6420,10 +6543,16 @@ snapshots:
   '@oxc-resolver/binding-freebsd-x64@11.25.0':
     optional: true
 
+  '@oxc-resolver/binding-freebsd-x64@11.25.1':
+    optional: true
+
   '@oxc-resolver/binding-linux-arm-gnueabihf@11.21.2':
     optional: true
 
   '@oxc-resolver/binding-linux-arm-gnueabihf@11.25.0':
+    optional: true
+
+  '@oxc-resolver/binding-linux-arm-gnueabihf@11.25.1':
     optional: true
 
   '@oxc-resolver/binding-linux-arm-musleabihf@11.21.2':
@@ -6432,10 +6561,16 @@ snapshots:
   '@oxc-resolver/binding-linux-arm-musleabihf@11.25.0':
     optional: true
 
+  '@oxc-resolver/binding-linux-arm-musleabihf@11.25.1':
+    optional: true
+
   '@oxc-resolver/binding-linux-arm64-gnu@11.21.2':
     optional: true
 
   '@oxc-resolver/binding-linux-arm64-gnu@11.25.0':
+    optional: true
+
+  '@oxc-resolver/binding-linux-arm64-gnu@11.25.1':
     optional: true
 
   '@oxc-resolver/binding-linux-arm64-musl@11.21.2':
@@ -6444,10 +6579,16 @@ snapshots:
   '@oxc-resolver/binding-linux-arm64-musl@11.25.0':
     optional: true
 
+  '@oxc-resolver/binding-linux-arm64-musl@11.25.1':
+    optional: true
+
   '@oxc-resolver/binding-linux-ppc64-gnu@11.21.2':
     optional: true
 
   '@oxc-resolver/binding-linux-ppc64-gnu@11.25.0':
+    optional: true
+
+  '@oxc-resolver/binding-linux-ppc64-gnu@11.25.1':
     optional: true
 
   '@oxc-resolver/binding-linux-riscv64-gnu@11.21.2':
@@ -6456,10 +6597,16 @@ snapshots:
   '@oxc-resolver/binding-linux-riscv64-gnu@11.25.0':
     optional: true
 
+  '@oxc-resolver/binding-linux-riscv64-gnu@11.25.1':
+    optional: true
+
   '@oxc-resolver/binding-linux-riscv64-musl@11.21.2':
     optional: true
 
   '@oxc-resolver/binding-linux-riscv64-musl@11.25.0':
+    optional: true
+
+  '@oxc-resolver/binding-linux-riscv64-musl@11.25.1':
     optional: true
 
   '@oxc-resolver/binding-linux-s390x-gnu@11.21.2':
@@ -6468,10 +6615,16 @@ snapshots:
   '@oxc-resolver/binding-linux-s390x-gnu@11.25.0':
     optional: true
 
+  '@oxc-resolver/binding-linux-s390x-gnu@11.25.1':
+    optional: true
+
   '@oxc-resolver/binding-linux-x64-gnu@11.21.2':
     optional: true
 
   '@oxc-resolver/binding-linux-x64-gnu@11.25.0':
+    optional: true
+
+  '@oxc-resolver/binding-linux-x64-gnu@11.25.1':
     optional: true
 
   '@oxc-resolver/binding-linux-x64-musl@11.21.2':
@@ -6480,10 +6633,16 @@ snapshots:
   '@oxc-resolver/binding-linux-x64-musl@11.25.0':
     optional: true
 
+  '@oxc-resolver/binding-linux-x64-musl@11.25.1':
+    optional: true
+
   '@oxc-resolver/binding-openharmony-arm64@11.21.2':
     optional: true
 
   '@oxc-resolver/binding-openharmony-arm64@11.25.0':
+    optional: true
+
+  '@oxc-resolver/binding-openharmony-arm64@11.25.1':
     optional: true
 
   '@oxc-resolver/binding-wasm32-wasi@11.21.2':
@@ -6500,16 +6659,29 @@ snapshots:
       '@napi-rs/wasm-runtime': 1.2.7(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)
     optional: true
 
+  '@oxc-resolver/binding-wasm32-wasi@11.25.1':
+    dependencies:
+      '@emnapi/core': 2.0.0-beta.3
+      '@emnapi/runtime': 2.0.0-beta.3
+      '@napi-rs/wasm-runtime': 1.3.0(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)
+    optional: true
+
   '@oxc-resolver/binding-win32-arm64-msvc@11.21.2':
     optional: true
 
   '@oxc-resolver/binding-win32-arm64-msvc@11.25.0':
     optional: true
 
+  '@oxc-resolver/binding-win32-arm64-msvc@11.25.1':
+    optional: true
+
   '@oxc-resolver/binding-win32-x64-msvc@11.21.2':
     optional: true
 
   '@oxc-resolver/binding-win32-x64-msvc@11.25.0':
+    optional: true
+
+  '@oxc-resolver/binding-win32-x64-msvc@11.25.1':
     optional: true
 
   '@oxc-transform-react/binding-android-arm-eabi@0.164.0':
@@ -7486,18 +7658,6 @@ snapshots:
   base64-js@0.0.8: {}
 
   baseline-browser-mapping@2.11.46: {}
-
-  better-css-modules@0.10.0(typescript@7.1.2):
-    dependencies:
-      '@csstools/css-syntax-patches-for-csstree': 1.1.17(css-tree@3.2.1)
-      cac: 7.1.1
-      css-tree: 3.2.1
-      jiti: 2.7.0
-      oxc-resolver: 11.25.0
-      picomatch: 4.0.7
-      postcss: 8.5.35
-      tinyglobby: 0.2.17
-      typescript: 7.1.2
 
   boolbase@2.0.0: {}
 
@@ -8677,6 +8837,28 @@ snapshots:
       '@oxc-resolver/binding-win32-arm64-msvc': 11.25.0
       '@oxc-resolver/binding-win32-x64-msvc': 11.25.0
 
+  oxc-resolver@11.25.1:
+    optionalDependencies:
+      '@oxc-resolver/binding-android-arm-eabi': 11.25.1
+      '@oxc-resolver/binding-android-arm64': 11.25.1
+      '@oxc-resolver/binding-darwin-arm64': 11.25.1
+      '@oxc-resolver/binding-darwin-x64': 11.25.1
+      '@oxc-resolver/binding-freebsd-x64': 11.25.1
+      '@oxc-resolver/binding-linux-arm-gnueabihf': 11.25.1
+      '@oxc-resolver/binding-linux-arm-musleabihf': 11.25.1
+      '@oxc-resolver/binding-linux-arm64-gnu': 11.25.1
+      '@oxc-resolver/binding-linux-arm64-musl': 11.25.1
+      '@oxc-resolver/binding-linux-ppc64-gnu': 11.25.1
+      '@oxc-resolver/binding-linux-riscv64-gnu': 11.25.1
+      '@oxc-resolver/binding-linux-riscv64-musl': 11.25.1
+      '@oxc-resolver/binding-linux-s390x-gnu': 11.25.1
+      '@oxc-resolver/binding-linux-x64-gnu': 11.25.1
+      '@oxc-resolver/binding-linux-x64-musl': 11.25.1
+      '@oxc-resolver/binding-openharmony-arm64': 11.25.1
+      '@oxc-resolver/binding-wasm32-wasi': 11.25.1
+      '@oxc-resolver/binding-win32-arm64-msvc': 11.25.1
+      '@oxc-resolver/binding-win32-x64-msvc': 11.25.1
+
   oxc-transform-react@0.164.0:
     optionalDependencies:
       '@oxc-transform-react/binding-android-arm-eabi': 0.164.0
@@ -9652,6 +9834,8 @@ snapshots:
   wawoff2@2.0.1:
     dependencies:
       argparse: 2.0.1
+
+  web-features@3.51.0: {}
 
   web-namespaces@2.0.1: {}
 

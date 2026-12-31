@@ -15,5 +15,5 @@
     ".storybook/*.tsx"
   ],
   "exclude": ["node_modules", "dist"],
-  "contentMappers": [{ "package": "better-css-modules" }]
+  "contentMappers": [{ "package": "@k8ordo/css-modules" }]
 }

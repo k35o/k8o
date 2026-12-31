@@ -1,4 +1,4 @@
-/* better-css-modules-disable tokens/spacing, tokens/line-height -- 文字の箱は PDF の文字の大きさ（em）に比例させ、行の高さも足さない */
+/* css-modules-disable tokens/spacing, tokens/line-height -- 文字の箱は PDF の文字の大きさ（em）に比例させ、行の高さも足さない */
 .root {
   position: absolute;
   inset: 0;
@@ -37,6 +37,7 @@
   line-height: 1;
   white-space: pre;
   color: transparent;
+  /* css-modules-disable-next-line baseline -- 強制カラーモードで、画像に重ねた透明な文字に色が付くのを止める。Safari にはこのモードが無い */
   forced-color-adjust: none;
   cursor: text;
   user-select: text;
@@ -45,6 +46,7 @@
     font-family: var(--font-family-mono);
   }
 
+  /* css-modules-disable-next-line baseline -- iPhone と iPad の Safari は、ブラウザの選択の色を文字に重ねる */
   &::selection {
     color: transparent;
     background-color: color-mix(

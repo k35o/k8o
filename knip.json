@@ -9,7 +9,6 @@
     },
     "apps/main": {
       "entry": [
-        "better-css-modules.config.ts",
         "src/color-scheme.ts",
         "src/document-error.tsx",
         "src/fonts.ts",

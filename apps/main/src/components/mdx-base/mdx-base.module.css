@@ -115,7 +115,7 @@
 
   @media (width >= 40rem) {
     font-size: var(--font-size-md);
-    /* better-css-modules-disable-next-line tokens/line-height -- Tailwind の leading-7（1.75rem）に当たる --line-height-* トークンが無い */
+    /* css-modules-disable-next-line tokens/line-height -- Tailwind の leading-7（1.75rem）に当たる --line-height-* トークンが無い */
     line-height: calc(var(--spacing) * 7);
   }
 
@@ -138,7 +138,7 @@
 
   @media (width >= 40rem) {
     font-size: var(--font-size-md);
-    /* better-css-modules-disable-next-line tokens/line-height -- Tailwind の leading-7（1.75rem）に当たる --line-height-* トークンが無い */
+    /* css-modules-disable-next-line tokens/line-height -- Tailwind の leading-7（1.75rem）に当たる --line-height-* トークンが無い */
     line-height: calc(var(--spacing) * 7);
   }
 

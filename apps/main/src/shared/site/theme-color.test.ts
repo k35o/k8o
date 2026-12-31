@@ -17,19 +17,13 @@ const tsxFiles = readdirSync(srcDir, {
 describe('THEME_COLOR', () => {
   describe('正常系', () => {
     it('明るいテーマと暗いテーマの bg-surface のトークンと同じ色である', () => {
-      const [root] = tokens.resolutionOrder[0].sources;
-      const dark = tokens.resolutionOrder.find(
-        (entry) => entry.name === ':root color-scheme: dark',
-      );
-
-      expect(root['color-bg-surface'].$value).toBe('{gray-50}');
-      expect(dark).toHaveProperty(
-        ['contexts', 'on', 0, 'color-bg-surface', '$value'],
-        '{gray-950}',
-      );
+      expect(tokens['color-bg-surface']).toStrictEqual({
+        value: 'var(--gray-50)',
+        dark: 'var(--gray-950)',
+      });
       expect(THEME_COLOR).toStrictEqual({
-        light: `oklch(${root['gray-50'].$value.components.join(' ')})`,
-        dark: `oklch(${root['gray-950'].$value.components.join(' ')})`,
+        light: tokens['gray-50'].value,
+        dark: tokens['gray-950'].value,
       });
     });
 
