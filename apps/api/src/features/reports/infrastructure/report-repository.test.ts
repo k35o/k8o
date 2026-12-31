@@ -4,11 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import app from '../../../index.ts';
 import { insertReports } from './report-repository.ts';
 
-vi.mock('@repo/database', async () => {
-  const { createTestDb } = await import('@repo/database/testing');
-  return { db: await createTestDb() };
-});
-
 const REPORT = {
   type: 'csp-violation',
   url: 'https://k8o.me/blog/media-pseudos',
@@ -34,9 +29,8 @@ const countStored = async (): Promise<number> =>
   (await db.query.reportingReports.findMany()).length;
 
 describe('1 日に保存するレポートの上限', () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date', 'Temporal'] });
-    await db.delete(db._schema.reportingReports);
   });
 
   afterEach(() => {

@@ -1,34 +1,20 @@
+import { db } from '@repo/database';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ORIGIN, post, sendJson } from '../../../shared/http/testing.ts';
-import { insertBlogFeedback } from '../infrastructure/feedback-repository.ts';
-import {
-  findPublishedBlogId,
-  incrementBlogView,
-  incrementBlogViewDaily,
-} from '../infrastructure/view-repository.ts';
-
-// app はほかの機能の repository も読み込み、DB のクライアントを作ってしまうので、空の db に差し替える
-vi.mock('@repo/database', () => ({ db: {} }));
-vi.mock('../infrastructure/view-repository.ts', () => ({
-  findPublishedBlogId: vi.fn(),
-  incrementBlogView: vi.fn(),
-  incrementBlogViewDaily: vi.fn(),
-}));
-vi.mock('../infrastructure/feedback-repository.ts', () => ({
-  insertBlogFeedback: vi.fn(),
-}));
+import { breakTable } from '../../../testing/break-table.ts';
 
 const VIEWS_PATH = '/public/blogs/media-pseudos/views';
 const FEEDBACK_PATH = '/public/blogs/media-pseudos/feedback';
+const LONGEST_SLUG = 'a'.repeat(200);
 
 describe('/public/blogs', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    vi.mocked(findPublishedBlogId).mockResolvedValue(7);
-    vi.mocked(incrementBlogView).mockResolvedValue();
-    vi.mocked(incrementBlogViewDaily).mockResolvedValue();
-    vi.mocked(insertBlogFeedback).mockResolvedValue();
+    await db.insert(db._schema.blogs).values([
+      { id: 7, slug: 'media-pseudos', published: true },
+      { id: 8, slug: LONGEST_SLUG, published: true },
+    ]);
   });
 
   afterEach(() => {
@@ -42,53 +28,38 @@ describe('/public/blogs', () => {
 
         expect(res.status).toBe(204);
         expect(res.headers.get('access-control-allow-origin')).toBe(ORIGIN);
-        expect(findPublishedBlogId).toHaveBeenCalledWith('media-pseudos');
-        expect(incrementBlogView).toHaveBeenCalledWith(7);
+        await expect(db.query.blogViews.findMany()).resolves.toStrictEqual([
+          { blogId: 7, views: 1 },
+        ]);
       });
     });
 
     describe('POST /public/blogs/:slug/feedback', () => {
-      it('評価とコメントを公開済みの記事に紐付けて保存する', async () => {
-        const res = await sendJson(FEEDBACK_PATH, {
-          feedbackId: 1,
-          comment: '分かりやすかった',
-        });
+      it.each([
+        [
+          '評価とコメントを保存する',
+          { feedbackId: 1, comment: '分かりやすかった' },
+          { feedbackId: 1, message: '分かりやすかった' },
+        ],
+        [
+          '評価の無いコメントだけのフィードバックも受け付ける',
+          { feedbackId: null, comment: '続きが読みたい' },
+          { feedbackId: null, message: '続きが読みたい' },
+        ],
+        [
+          '評価だけのときはコメントを null で保存する',
+          { feedbackId: 2, comment: '' },
+          { feedbackId: 2, message: null },
+        ],
+      ])('公開済みの記事に紐付けて、%s', async (_, body, stored) => {
+        const res = await sendJson(FEEDBACK_PATH, body);
 
         expect(res.status).toBe(204);
-        expect(findPublishedBlogId).toHaveBeenCalledWith('media-pseudos');
-        expect(insertBlogFeedback).toHaveBeenCalledWith({
-          blogId: 7,
-          feedbackId: 1,
-          message: '分かりやすかった',
-        });
-      });
-
-      it('評価の無いコメントだけのフィードバックも受け付ける', async () => {
-        const res = await sendJson(FEEDBACK_PATH, {
-          feedbackId: null,
-          comment: '続きが読みたい',
-        });
-
-        expect(res.status).toBe(204);
-        expect(insertBlogFeedback).toHaveBeenCalledWith({
-          blogId: 7,
-          feedbackId: null,
-          message: '続きが読みたい',
-        });
-      });
-
-      it('評価だけのときはコメントを null で保存する', async () => {
-        const res = await sendJson(FEEDBACK_PATH, {
-          feedbackId: 2,
-          comment: '',
-        });
-
-        expect(res.status).toBe(204);
-        expect(insertBlogFeedback).toHaveBeenCalledWith({
-          blogId: 7,
-          feedbackId: 2,
-          message: null,
-        });
+        const comments = await db.query.comments.findMany();
+        expect(comments).toMatchObject([stored]);
+        await expect(db.query.blogComment.findMany()).resolves.toStrictEqual([
+          { blogId: 7, commentId: comments[0]?.id },
+        ]);
       });
     });
   });
@@ -96,9 +67,9 @@ describe('/public/blogs', () => {
   describe('異常系', () => {
     describe('POST /public/blogs/:slug/views', () => {
       it('公開済みの記事が無ければ 404 を返す', async () => {
-        vi.mocked(findPublishedBlogId).mockResolvedValue(null);
-
-        const res = await post(VIEWS_PATH, { Origin: ORIGIN });
+        const res = await post('/public/blogs/missing/views', {
+          Origin: ORIGIN,
+        });
 
         expect(res.status).toBe(404);
         expect(res.headers.get('access-control-allow-origin')).toBe(ORIGIN);
@@ -115,7 +86,6 @@ describe('/public/blogs', () => {
 
         expect(res.status).toBe(400);
         expect(res.headers.get('access-control-allow-origin')).toBe(ORIGIN);
-        expect(findPublishedBlogId).not.toHaveBeenCalled();
         await expect(res.json()).resolves.toStrictEqual({
           ok: false,
           error: 'invalid_request',
@@ -123,19 +93,18 @@ describe('/public/blogs', () => {
       });
 
       it.each(['Uppercase', 'dot.slug', '%E3%81%82'])(
-        'slug に記事の slug で使わない字（%s）があれば、DB を読まずに 400 を返す',
+        'slug に記事の slug で使わない字（%s）があれば、記事を探さずに 400 を返す',
         async (slug) => {
           const res = await post(`/public/blogs/${slug}/views`, {
             Origin: ORIGIN,
           });
 
           expect(res.status).toBe(400);
-          expect(findPublishedBlogId).not.toHaveBeenCalled();
         },
       );
 
       it('DB が失敗したら、中身を出さずに 500 を返す', async () => {
-        vi.mocked(incrementBlogView).mockRejectedValue(new Error('db secret'));
+        await breakTable(db._schema.blogViews);
 
         const res = await post(VIEWS_PATH, { Origin: ORIGIN });
 
@@ -160,34 +129,32 @@ describe('/public/blogs', () => {
         const res = await sendJson(FEEDBACK_PATH, body);
 
         expect(res.status).toBe(400);
-        expect(insertBlogFeedback).not.toHaveBeenCalled();
+        await expect(db.query.comments.findMany()).resolves.toStrictEqual([]);
       });
 
       it('公開済みの記事が無ければ 404 にする', async () => {
-        vi.mocked(findPublishedBlogId).mockResolvedValue(null);
-
-        const res = await sendJson(FEEDBACK_PATH, {
+        const res = await sendJson('/public/blogs/missing/feedback', {
           feedbackId: 1,
           comment: '',
         });
 
         expect(res.status).toBe(404);
-        expect(insertBlogFeedback).not.toHaveBeenCalled();
+        await expect(db.query.comments.findMany()).resolves.toStrictEqual([]);
       });
     });
   });
 
   describe('エッジケース', () => {
     describe('POST /public/blogs/:slug/views', () => {
-      it('200字の slug は受け付けて DB を読む', async () => {
-        const slug = 'a'.repeat(200);
-
-        const res = await post(`/public/blogs/${slug}/views`, {
+      it('200字の slug は受け付けて数える', async () => {
+        const res = await post(`/public/blogs/${LONGEST_SLUG}/views`, {
           Origin: ORIGIN,
         });
 
         expect(res.status).toBe(204);
-        expect(findPublishedBlogId).toHaveBeenCalledWith(slug);
+        await expect(db.query.blogViews.findMany()).resolves.toStrictEqual([
+          { blogId: 8, views: 1 },
+        ]);
       });
     });
 

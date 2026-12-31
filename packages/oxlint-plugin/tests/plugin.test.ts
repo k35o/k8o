@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 
-import { describe, expect, test } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 const fixturesDir = resolve(import.meta.dirname, 'fixtures');
 
@@ -69,11 +69,12 @@ const DESCRIBE = 'k8o(describe-groups)';
 const WRITE = 'k8o(application-db-read-only)';
 const ROUTE = 'k8o(route-content-type)';
 const FOLDER = 'k8o(src-folder-order)';
+const MOCK = 'k8o(no-mock-own-code)';
 const CONDITIONAL_CLASS = 'k8o(no-conditional-module-class)';
 
 describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
   describe('正常系', () => {
-    test('診断は想定した違反だけに限られる', () => {
+    it('診断は想定した違反だけに限られる', () => {
       const found = diagnostics
         .map((diagnostic) => `${diagnostic.filename} ${diagnostic.code}`)
         .toSorted();
@@ -102,6 +103,10 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
           `apps/api/src/features/demo/application/groups.test.ts ${DESCRIBE}`,
           // application での DB の書き込み
           `apps/api/src/features/demo/application/write-demo.ts ${WRITE}`,
+          // DB・application・repository の差し替え。外への通信の demo-source.ts と、ほかのパッケージは載らない
+          `apps/api/src/features/demo/interface/mocks.test.ts ${MOCK}`,
+          `apps/api/src/features/demo/interface/mocks.test.ts ${MOCK}`,
+          `apps/api/src/features/demo/interface/mocks.test.ts ${MOCK}`,
           // Content-Type の無い Response。typed/route.ts は、無いのがエラーの応答だけで、書き出されないので載らない
           `apps/main/src/routes/untyped/route.ts ${ROUTE}`,
           // CSS Modules のクラスを条件で付け外しする className が、三項と cn の && の 2 つある
@@ -113,7 +118,7 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
   });
 
   describe('異常系', () => {
-    test('main の infrastructure からの k8o の DB の import を検出する', () => {
+    it('main の infrastructure からの k8o の DB の import を検出する', () => {
       const found = diagnosticsFor(
         'apps/main/src/features/demo/infrastructure/blogs.ts',
         BOUNDARY,
@@ -122,7 +127,7 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
       expect(found[0]?.message).toContain('@repo/api/build-data');
     });
 
-    test('features の外からの application の import を、型だけでも検出する', () => {
+    it('features の外からの application の import を、型だけでも検出する', () => {
       const found = diagnosticsFor('apps/api/src/feature-import.ts', LAYER);
       expect(found).toHaveLength(1);
       expect(found[0]?.message).toContain(
@@ -130,7 +135,7 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
       );
     });
 
-    test('interface から infrastructure への re-export を検出する', () => {
+    it('interface から infrastructure への re-export を検出する', () => {
       const found = diagnosticsFor(
         'apps/api/src/features/demo/interface/routes.ts',
         LAYER,
@@ -139,7 +144,7 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
       expect(found[0]?.message).toContain('interface から infrastructure');
     });
 
-    test('別の feature の infrastructure の動的 import を検出する', () => {
+    it('別の feature の infrastructure の動的 import を検出する', () => {
       const found = diagnosticsFor(
         'apps/api/src/features/other/application/other.ts',
         LAYER,
@@ -148,7 +153,7 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
       expect(found[0]?.message).toContain('別の feature の infrastructure');
     });
 
-    test('設定に並べた順で、下の feature から上の feature への re-export を検出する', () => {
+    it('設定に並べた順で、下の feature から上の feature への re-export を検出する', () => {
       const found = diagnosticsFor(
         'apps/main/src/features/demo/ui/demo.ts',
         ORDER,
@@ -159,7 +164,7 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
       );
     });
 
-    test('shared から features への re-export を検出する', () => {
+    it('shared から features への re-export を検出する', () => {
       const found = diagnosticsFor('apps/main/src/shared/demo.ts', FOLDER);
       expect(found).toHaveLength(1);
       expect(found[0]?.message).toContain(

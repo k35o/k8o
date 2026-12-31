@@ -12,26 +12,6 @@ vi.mock('@/features/blog/interface/queries', () => ({
 vi.mock('@/features/talks/interface/queries', () => ({
   getTalks: vi.fn(),
 }));
-vi.mock('@/features/home/application/site-entries', () => ({
-  siteEntries: [
-    {
-      title: 'Blog',
-      link: '/blog',
-      description: 'ブログの説明。',
-    },
-    {
-      title: 'Talks',
-      link: '/talks',
-      description: 'トークの説明。',
-    },
-    {
-      title: 'External Tool',
-      link: 'https://example.com/tool',
-      description: '外部ツールの説明。',
-    },
-  ],
-}));
-
 type Talk = Awaited<ReturnType<typeof getTalks>>[number];
 
 const blog = (overrides: Partial<BlogSummary> = {}): BlogSummary => ({
@@ -92,10 +72,10 @@ describe('generateLlmsContent', () => {
       const content = await generateLlmsContent();
 
       expect(content).toContain(
-        '### [Blog](https://k8o.me/blog)\nブログの説明。',
+        '### [Hex Sense](https://k8o.me/hex-sense)\n色からHexコードを当てたり、Hexコードから色を選ぶクイズです。',
       );
       expect(content).toContain(
-        '### [External Tool](https://example.com/tool)\n外部ツールの説明。',
+        '### [matière](https://matiere.k8o.me)\nへらで絵の具をのせて描く、油絵のようなお絵かきWebアプリです。',
       );
     });
 

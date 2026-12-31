@@ -1,25 +1,25 @@
-import { mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { chdir, cwd } from 'node:process';
 
 import { getTalks as readTalks } from '@repo/api/build-data';
 import type { Talk } from '@repo/api/build-data';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { pdfDeckPath } from './path';
 import { findPdfDeck, getTalks } from './talks';
 
 vi.mock('@repo/api/build-data', () => ({ getTalks: vi.fn() }));
-vi.mock('./path');
 
 const manifest = {
   pages: [{ width: 1920, height: 1080, blocks: [], notes: '', links: [] }],
 };
 
-const writeTemp = async (name: string, content: string): Promise<string> => {
-  const path = join(await mkdtemp(join(tmpdir(), 'talk-deck-')), name);
-  await writeFile(path, content);
-  return path;
+const writeDeck = async (slug: string, deck: unknown): Promise<void> => {
+  const path = pdfDeckPath(slug);
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, JSON.stringify(deck));
 };
 
 const talk = (overrides: Partial<Talk> = {}): Talk => ({
@@ -35,16 +35,21 @@ const talk = (overrides: Partial<Talk> = {}): Talk => ({
   ...overrides,
 });
 
-beforeEach(() => {
-  vi.mocked(pdfDeckPath).mockReturnValue('/no/such/deck.json');
+const appDir = cwd();
+
+// デッキは、動かしているフォルダの public から読む
+beforeEach(async () => {
+  chdir(await mkdtemp(join(tmpdir(), 'talk-deck-')));
+});
+
+afterEach(() => {
+  chdir(appDir);
 });
 
 describe('findPdfDeck', () => {
   describe('正常系', () => {
     it('取り込んだマニフェストを返す', async () => {
-      vi.mocked(pdfDeckPath).mockReturnValue(
-        await writeTemp('deck.json', JSON.stringify(manifest)),
-      );
+      await writeDeck('my-talk', manifest);
 
       await expect(findPdfDeck('my-talk')).resolves.toStrictEqual(manifest);
     });
@@ -56,9 +61,7 @@ describe('findPdfDeck', () => {
     });
 
     it('形の合わないマニフェストは投げる', async () => {
-      vi.mocked(pdfDeckPath).mockReturnValue(
-        await writeTemp('deck.json', JSON.stringify({ pages: [] })),
-      );
+      await writeDeck('broken', { pages: [] });
 
       await expect(findPdfDeck('broken')).rejects.toThrow('"pages"');
     });
@@ -77,9 +80,7 @@ describe('getTalks', () => {
 
     it('マニフェストがあるトークはデッキを持ち、スライドはデッキのページを指す', async () => {
       vi.mocked(readTalks).mockResolvedValue([talk({ slug: 'my-talk' })]);
-      vi.mocked(pdfDeckPath).mockReturnValue(
-        await writeTemp('deck.json', JSON.stringify(manifest)),
-      );
+      await writeDeck('my-talk', manifest);
 
       const [result] = await getTalks();
 

@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { judgeSrcFolderOrder } from './src-folder-order.ts';
 
@@ -6,7 +6,7 @@ const file = (rel: string): string => `/Users/dev/k8o/apps/main/src/${rel}`;
 
 describe('judgeSrcFolderOrder', () => {
   describe('正常系', () => {
-    test.each([
+    it.each([
       ['routes/layout.tsx', '@/layout/global-layout/global-layout'],
       ['routes/llms.txt/route.ts', '@/features/home/interface/llms-content'],
       [
@@ -19,7 +19,7 @@ describe('judgeSrcFolderOrder', () => {
       expect(judgeSrcFolderOrder(file(from), to)).toBeNull();
     });
 
-    test('同じフォルダの中は読める', () => {
+    it('同じフォルダの中は読める', () => {
       expect(
         judgeSrcFolderOrder(
           file('components/json-ld/json-ld.tsx'),
@@ -28,7 +28,7 @@ describe('judgeSrcFolderOrder', () => {
       ).toBeNull();
     });
 
-    test('順に無いフォルダとパッケージは対象外', () => {
+    it('順に無いフォルダとパッケージは対象外', () => {
       const from = file('shared/site/json-ld.ts');
       expect(judgeSrcFolderOrder(from, 'react')).toBeNull();
       expect(judgeSrcFolderOrder(from, '@/fonts')).toBeNull();
@@ -40,7 +40,7 @@ describe('judgeSrcFolderOrder', () => {
       ).toBeNull();
     });
 
-    test('テストと Story は、下から上も読める', () => {
+    it('テストと Story は、下から上も読める', () => {
       expect(
         judgeSrcFolderOrder(
           file('features/talks/ui/slide-deck.stories.tsx'),
@@ -51,7 +51,7 @@ describe('judgeSrcFolderOrder', () => {
   });
 
   describe('異常系', () => {
-    test.each([
+    it.each([
       [
         'features/blog/ui/table-of-contents.tsx',
         '@/layout/global-layout/site-dock/site-dock',

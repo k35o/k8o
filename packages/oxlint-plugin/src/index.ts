@@ -7,6 +7,7 @@ import { featureLayerBoundary } from './feature-layer-boundary.ts';
 import { featureOrder } from './feature-order.ts';
 import { imgDimensions } from './img-dimensions.ts';
 import { noConditionalModuleClass } from './no-conditional-module-class.ts';
+import { noMockOwnCode } from './no-mock-own-code.ts';
 import { routeContentType } from './route-content-type.ts';
 import { srcFolderOrder } from './src-folder-order.ts';
 
@@ -20,6 +21,7 @@ const plugin: Plugin = {
     'feature-order': featureOrder,
     'img-dimensions': imgDimensions,
     'no-conditional-module-class': noConditionalModuleClass,
+    'no-mock-own-code': noMockOwnCode,
     'route-content-type': routeContentType,
     'src-folder-order': srcFolderOrder,
   },

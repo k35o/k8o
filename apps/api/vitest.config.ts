@@ -7,5 +7,6 @@ export default defineConfig({
     },
     name: { label: 'features test', color: 'cyan' },
     include: ['src/**/*.test.ts'],
+    setupFiles: ['src/testing/setup.ts'],
   },
 });

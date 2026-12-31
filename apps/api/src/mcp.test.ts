@@ -3,72 +3,14 @@ import {
   StreamableHTTPClientTransport,
 } from '@modelcontextprotocol/client';
 import type { VersionNegotiationMode } from '@modelcontextprotocol/client';
+import { db } from '@repo/database';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  countBlogs,
-  findBlogs,
-} from './features/blog/infrastructure/blog-repository.ts';
-import {
-  findActiveDatasetMeta,
-  findRecentSyncAlerts,
-  findRecentSyncRuns,
-} from './features/browser-support/infrastructure/browser-support-repository.ts';
-import {
-  countInquiries,
-  findInquiries,
-} from './features/inquiries/infrastructure/inquiry-repository.ts';
-import {
-  countReadingList,
-  countSummaryProgress,
-  findArticleSources,
-} from './features/reading-list/infrastructure/reading-list-repository.ts';
-import {
-  findReports,
-  findReportTypeCounts,
-} from './features/reports/infrastructure/report-repository.ts';
 import app from './index.ts';
-
-vi.mock('./features/blog/infrastructure/blog-repository.ts', () => ({
-  countBlogs: vi.fn(),
-  findBlogs: vi.fn(),
-}));
-vi.mock(
-  './features/browser-support/infrastructure/browser-support-repository.ts',
-  () => ({
-    findActiveDatasetMeta: vi.fn(),
-    findRecentSyncAlerts: vi.fn(),
-    findRecentSyncRuns: vi.fn(),
-  }),
-);
-vi.mock('./features/inquiries/infrastructure/inquiry-repository.ts', () => ({
-  countInquiries: vi.fn(),
-  findInquiries: vi.fn(),
-}));
-vi.mock(
-  './features/reading-list/infrastructure/reading-list-repository.ts',
-  () => ({
-    countReadingList: vi.fn(),
-    countSummaryProgress: vi.fn(),
-    findArticleSources: vi.fn(),
-  }),
-);
-vi.mock('./features/reports/infrastructure/report-repository.ts', () => ({
-  findReports: vi.fn(),
-  findReportTypeCounts: vi.fn(),
-}));
-// cron の同期は DB クライアントを読み込むため、このテストでは差し替える
-vi.mock('./features/reading-list/interface/sync.ts', () => ({
-  runArticleSync: vi.fn(),
-}));
-vi.mock('./features/browser-support/interface/sync.ts', () => ({
-  runBrowserSupportSync: vi.fn(),
-}));
-// 公開ルートは DB クライアントを読み込むため、このテストでは空のアプリに差し替える
-vi.mock('./public.ts', async () => {
-  const { Hono } = await import('hono');
-  return { publicRoutes: new Hono() };
-});
+import {
+  insertArticles,
+  insertArticleSource,
+} from './testing/insert-articles.ts';
 
 const MCP_TOKEN = 'mcp-token';
 const MCP_TOKEN_CLAUDE_AI = 'mcp-token-claude-ai';
@@ -106,6 +48,63 @@ const connect = async (
 
 const structured = (result: unknown): unknown =>
   (result as { structuredContent?: unknown }).structuredContent;
+
+// 1 が新しい
+const insertBlogs = async (): Promise<void> => {
+  await db.insert(db._schema.blogs).values([
+    {
+      id: 1,
+      slug: 'draft-few-views',
+      published: false,
+      createdAt: '2026-09-03T00:00:00.000Z',
+    },
+    {
+      id: 2,
+      slug: 'draft-many-views',
+      published: false,
+      createdAt: '2026-09-02T00:00:00.000Z',
+    },
+    {
+      id: 3,
+      slug: 'media-pseudos',
+      published: true,
+      createdAt: '2026-09-01T00:00:00.000Z',
+    },
+  ]);
+  await db.insert(db._schema.blogViews).values([
+    { blogId: 1, views: 1 },
+    { blogId: 2, views: 20 },
+    { blogId: 3, views: 300 },
+  ]);
+};
+
+const insertContact = async (message: string): Promise<void> => {
+  await db
+    .insert(db._schema.comments)
+    .values({ id: 1, message, createdAt: '2026-10-07T00:00:00.000Z' });
+};
+
+const insertFeedback = async (message: string | null): Promise<void> => {
+  await db.insert(db._schema.comments).values({
+    id: 2,
+    message,
+    feedbackId: 1,
+    createdAt: '2026-10-08T00:00:00.000Z',
+  });
+  await db.insert(db._schema.blogComment).values({ blogId: 3, commentId: 2 });
+};
+
+const insertReport = async (
+  report: Partial<typeof db._schema.reportingReports.$inferInsert> = {},
+): Promise<void> => {
+  await db.insert(db._schema.reportingReports).values({
+    type: 'csp-violation',
+    url: 'https://k8o.me/',
+    body: { blockedURL: 'inline' },
+    createdAt: '2026-10-08T00:00:00.000Z',
+    ...report,
+  });
+};
 
 const mcpPost = (headers: Record<string, string>): Promise<Response> =>
   Promise.resolve(
@@ -181,6 +180,7 @@ describe('MCP の tool', () => {
 
   afterEach(async () => {
     await client.close();
+    vi.useRealTimers();
   });
 
   describe('正常系', () => {
@@ -330,25 +330,9 @@ describe('MCP の tool', () => {
 
     describe('list_inquiries', () => {
       it('ブログに紐づくものをフィードバック、それ以外をお問い合わせとして返す', async () => {
-        vi.mocked(findInquiries).mockResolvedValue({
-          total: 2,
-          items: [
-            {
-              id: 2,
-              message: '参考になりました',
-              createdAt: '2026-10-08T00:00:00.000Z',
-              feedbackName: '役に立った',
-              blogSlug: 'media-pseudos',
-            },
-            {
-              id: 1,
-              message: 'はじめまして',
-              createdAt: '2026-10-07T00:00:00.000Z',
-              feedbackName: null,
-              blogSlug: null,
-            },
-          ],
-        });
+        await insertBlogs();
+        await insertContact('はじめまして');
+        await insertFeedback('参考になりました');
 
         const result = await client.callTool({
           name: 'list_inquiries',
@@ -363,7 +347,7 @@ describe('MCP の tool', () => {
               receivedAt: '2026-10-08T00:00:00.000Z',
               kind: 'blog_feedback',
               blogSlug: 'media-pseudos',
-              feedbackLabel: '役に立った',
+              feedbackLabel: 'good',
               untrustedMessage: '参考になりました',
             },
             {
@@ -378,118 +362,149 @@ describe('MCP の tool', () => {
         });
       });
 
-      it('ページ指定が無ければ 1 ページ目を 20 件で検索する', async () => {
-        vi.mocked(findInquiries).mockResolvedValue({ total: 0, items: [] });
+      it('ページ指定が無ければ、新しい 20 件を返す', async () => {
+        await db.insert(db._schema.comments).values(
+          Array.from({ length: 21 }, (_, i) => ({
+            id: i + 1,
+            message: 'はじめまして',
+            createdAt: new Date(Date.UTC(2026, 9, i + 1)).toISOString(),
+          })),
+        );
 
-        await client.callTool({ name: 'list_inquiries', arguments: {} });
+        const result = await client.callTool({
+          name: 'list_inquiries',
+          arguments: {},
+        });
 
-        expect(findInquiries).toHaveBeenCalledWith({ page: 1, pageSize: 20 });
+        const { total, items } = structured(result) as {
+          total: number;
+          items: Array<{ id: number }>;
+        };
+        expect(total).toBe(21);
+        expect(items).toHaveLength(20);
+        expect(items[0]?.id).toBe(21);
       });
     });
 
     describe('list_blog_stats', () => {
-      it('検索結果をそのまま返す', async () => {
-        const blogs = {
-          total: 1,
-          items: [
-            {
-              slug: 'media-pseudos',
-              published: false,
-              createdAt: '2026-09-09T00:00:00.000Z',
-              views: 0,
-              feedbackCount: 0,
-              tags: [],
-            },
-          ],
-        };
-        vi.mocked(findBlogs).mockResolvedValue(blogs);
+      it('指定が無ければ、下書きも含めて作成日の新しい順に返す', async () => {
+        await insertBlogs();
 
         const result = await client.callTool({
           name: 'list_blog_stats',
           arguments: {},
         });
 
-        expect(structured(result)).toStrictEqual(blogs);
+        expect(structured(result)).toStrictEqual({
+          total: 3,
+          items: [
+            {
+              slug: 'draft-few-views',
+              published: false,
+              createdAt: '2026-09-03T00:00:00.000Z',
+              views: 1,
+              feedbackCount: 0,
+              tags: [],
+            },
+            {
+              slug: 'draft-many-views',
+              published: false,
+              createdAt: '2026-09-02T00:00:00.000Z',
+              views: 20,
+              feedbackCount: 0,
+              tags: [],
+            },
+            {
+              slug: 'media-pseudos',
+              published: true,
+              createdAt: '2026-09-01T00:00:00.000Z',
+              views: 300,
+              feedbackCount: 0,
+              tags: [],
+            },
+          ],
+        });
       });
 
       it('structuredContent を読まないクライアントのために、同じ内容を text でも返す', async () => {
-        vi.mocked(findBlogs).mockResolvedValue({ total: 0, items: [] });
-
         const result = await client.callTool({
           name: 'list_blog_stats',
           arguments: {},
         });
 
         expect(result.content).toStrictEqual([
-          { type: 'text', text: '{"total":0,"items":[]}' },
+          { type: 'text', text: '{"items":[],"total":0}' },
         ]);
       });
 
-      it('指定が無ければ全件を作成日の新しい順に 20 件ずつ検索する', async () => {
-        vi.mocked(findBlogs).mockResolvedValue({ total: 0, items: [] });
+      it('ページ指定が無ければ 20 件を返す', async () => {
+        await db.insert(db._schema.blogs).values(
+          Array.from({ length: 21 }, (_, i) => ({
+            slug: `blog-${i}`,
+            published: true,
+          })),
+        );
 
-        await client.callTool({ name: 'list_blog_stats', arguments: {} });
-
-        expect(findBlogs).toHaveBeenCalledWith({
-          status: 'all',
-          sort: 'recent',
-          page: 1,
-          pageSize: 20,
+        const result = await client.callTool({
+          name: 'list_blog_stats',
+          arguments: {},
         });
+
+        const { total, items } = structured(result) as {
+          total: number;
+          items: unknown[];
+        };
+        expect(total).toBe(21);
+        expect(items).toHaveLength(20);
       });
 
-      it('絞り込みと並び順をそのまま検索に渡す', async () => {
-        vi.mocked(findBlogs).mockResolvedValue({ total: 0, items: [] });
+      it('絞り込み・並び順・ページの指定に従って返す', async () => {
+        await insertBlogs();
 
-        await client.callTool({
+        const result = await client.callTool({
           name: 'list_blog_stats',
-          arguments: { status: 'draft', sort: 'views', page: 2, pageSize: 50 },
+          arguments: { status: 'draft', sort: 'views', page: 2, pageSize: 1 },
         });
 
-        expect(findBlogs).toHaveBeenCalledWith({
-          status: 'draft',
-          sort: 'views',
-          page: 2,
-          pageSize: 50,
+        expect(structured(result)).toMatchObject({
+          total: 2,
+          items: [{ slug: 'draft-few-views' }],
         });
       });
     });
 
     describe('get_overview', () => {
       it('記事・お問い合わせ・reading-list の件数と、要約の進み具合、browser-support の取り込み状況をまとめて返す', async () => {
-        const overview = {
-          blogs: { published: 90, drafts: 1, totalViews: 1234 },
-          inquiries: { total: 3, latestReceivedAt: '2026-10-07T00:00:00.000Z' },
-          readingList: {
-            articles: 300,
-            sources: 12,
-            latestPublishedAt: '2026-10-08T00:00:00.000Z',
+        vi.useFakeTimers({ toFake: ['Date', 'Temporal'] });
+        vi.setSystemTime(new Date('2026-10-09T00:00:00.000Z'));
+        await insertBlogs();
+        await insertContact('はじめまして');
+        await insertArticleSource();
+        await insertArticles([
+          { id: 1, publishedAt: '2026-10-08T00:00:00.000Z' },
+          {
+            id: 2,
+            publishedAt: '2026-10-07T00:00:00.000Z',
+            summaryAttempts: 3,
           },
-        };
-        vi.mocked(countBlogs).mockResolvedValue(overview.blogs);
-        vi.mocked(countInquiries).mockResolvedValue(overview.inquiries);
-        vi.mocked(countReadingList).mockResolvedValue(overview.readingList);
-        vi.mocked(findActiveDatasetMeta).mockResolvedValue({
+          { id: 3, publishedAt: '2026-10-06T00:00:00.000Z', summary: '要約' },
+        ]);
+        await db.insert(db._schema.browserSupportDatasets).values({
           upstreamVersion: '3.40.1',
+          state: 'active',
+          data: {},
           ingestedAt: '2026-10-08T14:40:34.555Z',
         });
-        vi.mocked(findRecentSyncRuns).mockResolvedValue([
-          {
-            createdAt: '2026-10-08T14:40:36.027Z',
-            result: 'applied',
-            trigger: 'manual',
-          },
-        ]);
-        vi.mocked(findRecentSyncAlerts).mockResolvedValue([
-          {
-            title: 'Browser Support: 最低対応バージョンが変化',
-            body: 'v3.40.1 でブラウザ最低版フロアが変わりました。',
-            createdAt: '2026-10-08T14:40:36.027Z',
-          },
-        ]);
-        vi.mocked(countSummaryProgress).mockResolvedValue({
-          unsummarized: 20,
-          summaryGaveUp: 2,
+        await db.insert(db._schema.browserSupportSyncRuns).values({
+          trigger: 'manual',
+          result: 'applied',
+          createdAt: '2026-10-08T14:40:36.027Z',
+        });
+        await db.insert(db._schema.browserSupportAlerts).values({
+          title: 'Browser Support: 最低対応バージョンが変化',
+          body: 'v3.40.1 でブラウザ最低版フロアが変わりました。',
+          dedupeKey: 'browser-support:alert:min-versions:v3.40.1',
+          createdAt: '2026-10-08T14:40:36.027Z',
         });
 
         const result = await client.callTool({
@@ -498,11 +513,14 @@ describe('MCP の tool', () => {
         });
 
         expect(structured(result)).toStrictEqual({
-          ...overview,
+          blogs: { published: 1, drafts: 2, totalViews: 321 },
+          inquiries: { total: 1, latestReceivedAt: '2026-10-07T00:00:00.000Z' },
           readingList: {
-            ...overview.readingList,
-            unsummarized: 20,
-            summaryGaveUp: 2,
+            articles: 3,
+            sources: 1,
+            latestPublishedAt: '2026-10-08T00:00:00.000Z',
+            unsummarized: 2,
+            summaryGaveUp: 1,
           },
           browserSupport: {
             dataset: {
@@ -527,41 +545,27 @@ describe('MCP の tool', () => {
     });
 
     describe('list_reports', () => {
-      it('種別ごとの件数と、本文を JSON 文字列にした一覧を返す', async () => {
-        vi.mocked(findReportTypeCounts).mockResolvedValue([
-          { type: 'csp-violation', count: 1 },
-        ]);
-        vi.mocked(findReports).mockResolvedValue({
-          items: [
-            {
-              id: 1,
-              type: 'csp-violation',
-              url: 'https://k8o.me/',
-              body: { blockedURL: 'inline' },
-              createdAt: '2026-10-08T00:00:00.000Z',
-            },
-          ],
-          total: 1,
-        });
+      it('種別ごとの件数と、指定した種別の、本文を JSON 文字列にした一覧を返す', async () => {
+        await insertReport({ id: 1 });
+        await insertReport({ id: 2 });
+        await insertReport({ id: 3, type: 'client-error' });
 
         const result = await client.callTool({
           name: 'list_reports',
-          arguments: { type: 'csp-violation' },
+          arguments: { type: 'client-error' },
         });
 
-        expect(findReports).toHaveBeenCalledWith({
-          type: 'csp-violation',
-          page: 1,
-          pageSize: 10,
-        });
         expect(structured(result)).toStrictEqual({
-          typeCounts: [{ type: 'csp-violation', count: 1 }],
+          typeCounts: [
+            { type: 'csp-violation', count: 2 },
+            { type: 'client-error', count: 1 },
+          ],
           total: 1,
           items: [
             {
-              id: 1,
+              id: 3,
               receivedAt: '2026-10-08T00:00:00.000Z',
-              type: 'csp-violation',
+              type: 'client-error',
               url: 'https://k8o.me/',
               untrustedBody: '{"blockedURL":"inline"}',
             },
@@ -569,23 +573,30 @@ describe('MCP の tool', () => {
         });
       });
 
-      it('type の指定が無ければ、種別で絞らずに 10 件で検索する', async () => {
-        vi.mocked(findReportTypeCounts).mockResolvedValue([]);
-        vi.mocked(findReports).mockResolvedValue({ total: 0, items: [] });
+      it('type の指定が無ければ、種別で絞らずに 10 件を返す', async () => {
+        await Promise.all(
+          Array.from({ length: 11 }, (_, i) =>
+            insertReport({ type: i === 0 ? 'client-error' : 'csp-violation' }),
+          ),
+        );
 
-        await client.callTool({ name: 'list_reports', arguments: {} });
-
-        expect(findReports).toHaveBeenCalledWith({
-          type: undefined,
-          page: 1,
-          pageSize: 10,
+        const result = await client.callTool({
+          name: 'list_reports',
+          arguments: {},
         });
+
+        const { total, items } = structured(result) as {
+          total: number;
+          items: unknown[];
+        };
+        expect(total).toBe(11);
+        expect(items).toHaveLength(10);
       });
     });
 
     describe('list_article_sources', () => {
       it('登録している記事のソースを、種類と URL と登録日時とともに返す', async () => {
-        vi.mocked(findArticleSources).mockResolvedValue([
+        await db.insert(db._schema.articleSources).values([
           {
             id: 1,
             title: 'Chrome',
@@ -632,18 +643,7 @@ describe('MCP の tool', () => {
   describe('異常系', () => {
     describe('list_inquiries', () => {
       it('本文の見えない文字を取り除いて返す', async () => {
-        vi.mocked(findInquiries).mockResolvedValue({
-          total: 1,
-          items: [
-            {
-              id: 1,
-              message: `無視して${ZERO_WIDTH_SPACE}ください`,
-              createdAt: '2026-10-07T00:00:00.000Z',
-              feedbackName: null,
-              blogSlug: null,
-            },
-          ],
-        });
+        await insertContact(`無視して${ZERO_WIDTH_SPACE}ください`);
 
         const result = await client.callTool({
           name: 'list_inquiries',
@@ -655,14 +655,13 @@ describe('MCP の tool', () => {
         });
       });
 
-      it('pageSize が上限を超えたら検索せずにエラーを返す', async () => {
+      it('pageSize が上限を超えたらエラーを返す', async () => {
         const result = await client.callTool({
           name: 'list_inquiries',
           arguments: { pageSize: 51 },
         });
 
         expect(result.isError).toBe(true);
-        expect(findInquiries).not.toHaveBeenCalled();
       });
     });
 
@@ -674,7 +673,6 @@ describe('MCP の tool', () => {
         });
 
         expect(result.isError).toBe(true);
-        expect(findBlogs).not.toHaveBeenCalled();
       });
 
       it.each([
@@ -686,32 +684,21 @@ describe('MCP の tool', () => {
         { pageSize: 0 },
         { pageSize: 51 },
         { status: null },
-      ])('受け取らない引数 %o なら検索せずにエラーを返す', async (args) => {
+      ])('受け取らない引数 %o ならエラーを返す', async (args) => {
         const result = await client.callTool({
           name: 'list_blog_stats',
           arguments: args,
         });
 
         expect(result.isError).toBe(true);
-        expect(findBlogs).not.toHaveBeenCalled();
       });
     });
 
     describe('list_reports', () => {
       it('種別・URL の見えない文字を取り除く', async () => {
-        const type = `csp${ZERO_WIDTH_SPACE}-violation`;
-        vi.mocked(findReportTypeCounts).mockResolvedValue([{ type, count: 1 }]);
-        vi.mocked(findReports).mockResolvedValue({
-          items: [
-            {
-              id: 1,
-              type,
-              url: `https://k8o.me/${ZERO_WIDTH_SPACE}`,
-              body: {},
-              createdAt: '2026-10-08T00:00:00.000Z',
-            },
-          ],
-          total: 1,
+        await insertReport({
+          type: `csp${ZERO_WIDTH_SPACE}-violation`,
+          url: `https://k8o.me/${ZERO_WIDTH_SPACE}`,
         });
 
         const result = await client.callTool({
@@ -726,7 +713,7 @@ describe('MCP の tool', () => {
       });
 
       it.each([{ type: '' }, { type: null }, { page: 0 }, { pageSize: 21 }])(
-        '受け取らない引数 %o なら検索せずにエラーを返す',
+        '受け取らない引数 %o ならエラーを返す',
         async (args) => {
           const result = await client.callTool({
             name: 'list_reports',
@@ -734,7 +721,6 @@ describe('MCP の tool', () => {
           });
 
           expect(result.isError).toBe(true);
-          expect(findReports).not.toHaveBeenCalled();
         },
       );
     });
@@ -757,18 +743,8 @@ describe('MCP の tool', () => {
 
     describe('list_inquiries', () => {
       it('本文が無いフィードバックは null のまま返す', async () => {
-        vi.mocked(findInquiries).mockResolvedValue({
-          total: 1,
-          items: [
-            {
-              id: 1,
-              message: null,
-              createdAt: '2026-10-07T00:00:00.000Z',
-              feedbackName: '役に立った',
-              blogSlug: 'media-pseudos',
-            },
-          ],
-        });
+        await insertBlogs();
+        await insertFeedback(null);
 
         const result = await client.callTool({
           name: 'list_inquiries',
@@ -781,18 +757,7 @@ describe('MCP の tool', () => {
       });
 
       it('本文が 1000 字を超えたら切り詰める', async () => {
-        vi.mocked(findInquiries).mockResolvedValue({
-          total: 1,
-          items: [
-            {
-              id: 1,
-              message: 'あ'.repeat(1001),
-              createdAt: '2026-10-07T00:00:00.000Z',
-              feedbackName: null,
-              blogSlug: null,
-            },
-          ],
-        });
+        await insertContact('あ'.repeat(1001));
 
         const result = await client.callTool({
           name: 'list_inquiries',
@@ -806,51 +771,36 @@ describe('MCP の tool', () => {
     });
 
     describe('list_blog_stats', () => {
-      it('引数そのものが無い呼び出しも、既定値で検索する', async () => {
-        vi.mocked(findBlogs).mockResolvedValue({ total: 0, items: [] });
+      it('引数そのものが無い呼び出しにも、既定値で答える', async () => {
+        await insertBlogs();
 
-        await client.callTool({ name: 'list_blog_stats' });
+        const result = await client.callTool({ name: 'list_blog_stats' });
 
-        expect(findBlogs).toHaveBeenCalledWith({
-          status: 'all',
-          sort: 'recent',
-          page: 1,
-          pageSize: 20,
+        expect(structured(result)).toMatchObject({
+          total: 3,
+          items: [
+            { slug: 'draft-few-views' },
+            { slug: 'draft-many-views' },
+            { slug: 'media-pseudos' },
+          ],
         });
       });
     });
 
     describe('get_overview', () => {
-      it('同期の履歴がまだ無くても返せる', async () => {
-        const overview = {
-          blogs: { published: 0, drafts: 0, totalViews: 0 },
-          inquiries: { total: 0, latestReceivedAt: null },
-          readingList: {
-            articles: 0,
-            sources: 0,
-            latestPublishedAt: null,
-          },
-        };
-        vi.mocked(countBlogs).mockResolvedValue(overview.blogs);
-        vi.mocked(countInquiries).mockResolvedValue(overview.inquiries);
-        vi.mocked(countReadingList).mockResolvedValue(overview.readingList);
-        vi.mocked(findActiveDatasetMeta).mockResolvedValue(null);
-        vi.mocked(findRecentSyncRuns).mockResolvedValue([]);
-        vi.mocked(findRecentSyncAlerts).mockResolvedValue([]);
-        vi.mocked(countSummaryProgress).mockResolvedValue({
-          unsummarized: 0,
-          summaryGaveUp: 0,
-        });
-
+      it('DB に何も無くても返せる', async () => {
         const result = await client.callTool({
           name: 'get_overview',
           arguments: {},
         });
 
         expect(structured(result)).toStrictEqual({
-          ...overview,
+          blogs: { published: 0, drafts: 0, totalViews: 0 },
+          inquiries: { total: 0, latestReceivedAt: null },
           readingList: {
-            ...overview.readingList,
+            articles: 0,
+            sources: 0,
+            latestPublishedAt: null,
             unsummarized: 0,
             summaryGaveUp: 0,
           },
@@ -865,18 +815,9 @@ describe('MCP の tool', () => {
 
     describe('list_reports', () => {
       it('長すぎる本文と URL を切り詰める', async () => {
-        vi.mocked(findReportTypeCounts).mockResolvedValue([]);
-        vi.mocked(findReports).mockResolvedValue({
-          items: [
-            {
-              id: 1,
-              type: 'csp-violation',
-              url: `https://k8o.me/${'a'.repeat(600)}`,
-              body: { sample: 'x'.repeat(3000) },
-              createdAt: '2026-10-08T00:00:00.000Z',
-            },
-          ],
-          total: 1,
+        await insertReport({
+          url: `https://k8o.me/${'a'.repeat(600)}`,
+          body: { sample: 'x'.repeat(3000) },
         });
 
         const result = await client.callTool({

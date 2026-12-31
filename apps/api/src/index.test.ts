@@ -11,15 +11,6 @@ vi.mock('./features/reading-list/interface/sync.ts', () => ({
 vi.mock('./features/browser-support/interface/sync.ts', () => ({
   runBrowserSupportSync: vi.fn(),
 }));
-// MCP の tool は DB クライアントを読み込むため、cron のテストでは差し替える
-vi.mock('./mcp.ts', () => ({
-  mcpHandler: { fetch: vi.fn() },
-}));
-// 公開ルートは DB クライアントを読み込むため、このテストでは空のアプリに差し替える
-vi.mock('./public.ts', async () => {
-  const { Hono } = await import('hono');
-  return { publicRoutes: new Hono() };
-});
 
 const CRON_SECRET = 'cron-secret';
 

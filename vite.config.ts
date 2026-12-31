@@ -45,6 +45,7 @@ export default defineConfig({
       'k8o/src-folder-order': 'error',
       'k8o/route-content-type': 'error',
       'k8o/describe-groups': 'error',
+      'k8o/no-mock-own-code': 'error',
       'k8o/no-conditional-module-class': 'error',
       'react/iframe-missing-sandbox': 'error',
       'typescript/explicit-module-boundary-types': 'error',
@@ -166,6 +167,21 @@ export default defineConfig({
           ...test.rules,
           // 期待を分ける if だけでなく、filter や map の中の && や ?? も警告にする
           'vitest/no-conditional-in-test': 'off',
+        },
+      },
+      {
+        // api のテストは、メモリーの DB に行を入れて確かめる
+        files: ['apps/api/src/**/*.test.ts', 'apps/api/src/testing/**'],
+        rules: {
+          'k8o/database-import-boundary': 'off',
+          'k8o/application-db-read-only': 'off',
+        },
+      },
+      {
+        // すべてのテストの DB を、メモリーの DB にする
+        files: ['apps/api/src/testing/setup.ts'],
+        rules: {
+          'k8o/no-mock-own-code': 'off',
         },
       },
     ],

@@ -1,20 +1,9 @@
+import { db } from '@repo/database';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import app from '../../../index.ts';
 import { ORIGIN, sendJson } from '../../../shared/http/testing.ts';
-import {
-  countReportsSince,
-  insertReports,
-} from '../infrastructure/report-repository.ts';
-
-// app はほかの機能の repository も読み込み、DB のクライアントを作ってしまうので、空の db に差し替える
-vi.mock('@repo/database', () => ({ db: {} }));
-vi.mock('../infrastructure/report-repository.ts', () => ({
-  countReportsSince: vi.fn(),
-  insertReports: vi.fn(),
-  findReports: vi.fn(),
-  findReportTypeCounts: vi.fn(),
-}));
+import { breakTable } from '../../../testing/break-table.ts';
 
 const PATH = '/public/reports';
 
@@ -43,11 +32,18 @@ const CSP_REPORT = {
   },
 };
 
+const storedReports = async (): Promise<
+  Array<{ type: string; url: string; body: unknown }>
+> =>
+  (await db.query.reportingReports.findMany()).map(({ type, url, body }) => ({
+    type,
+    url,
+    body,
+  }));
+
 describe('POST /public/reports', () => {
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    vi.mocked(countReportsSince).mockResolvedValue(0);
-    vi.mocked(insertReports).mockResolvedValue();
   });
 
   afterEach(() => {
@@ -76,7 +72,7 @@ describe('POST /public/reports', () => {
       const res = await sendReports([CSP_REPORT], { Origin: ORIGIN });
 
       expect(res.status).toBe(204);
-      expect(insertReports).toHaveBeenCalledWith([
+      await expect(storedReports()).resolves.toStrictEqual([
         {
           type: 'csp-violation',
           url: 'https://k8o.me/blog/media-pseudos',
@@ -89,7 +85,7 @@ describe('POST /public/reports', () => {
       const res = await sendReports([CSP_REPORT]);
 
       expect(res.status).toBe(204);
-      expect(insertReports).toHaveBeenCalledOnce();
+      await expect(storedReports()).resolves.toHaveLength(1);
     });
 
     it('main のクライアントのエラーを application/json で受ける', async () => {
@@ -104,7 +100,7 @@ describe('POST /public/reports', () => {
       ]);
 
       expect(res.status).toBe(204);
-      expect(insertReports).toHaveBeenCalledWith([
+      await expect(storedReports()).resolves.toStrictEqual([
         {
           type: 'client-error',
           url: 'https://k8o.me/',
@@ -141,14 +137,14 @@ describe('POST /public/reports', () => {
       const res = await sendReports([{ ...CSP_REPORT, ...broken }]);
 
       expect(res.status).toBe(400);
-      expect(insertReports).not.toHaveBeenCalled();
+      await expect(storedReports()).resolves.toStrictEqual([]);
     });
 
     it('1 件でも形が違えば、ほかのレポートも保存しない', async () => {
       const res = await sendReports([CSP_REPORT, null]);
 
       expect(res.status).toBe(400);
-      expect(insertReports).not.toHaveBeenCalled();
+      await expect(storedReports()).resolves.toStrictEqual([]);
     });
 
     // Safari は CSP 違反を application/csp-report で送る。JSON 系の Content-Type でないので本文を読まない
@@ -167,7 +163,7 @@ describe('POST /public/reports', () => {
       });
 
       expect(res.status).toBe(400);
-      expect(insertReports).not.toHaveBeenCalled();
+      await expect(storedReports()).resolves.toStrictEqual([]);
     });
 
     it('64KB を超える本文は 413 にして保存しない', async () => {
@@ -176,7 +172,7 @@ describe('POST /public/reports', () => {
       ]);
 
       expect(res.status).toBe(413);
-      expect(insertReports).not.toHaveBeenCalled();
+      await expect(storedReports()).resolves.toStrictEqual([]);
     });
 
     it.each([
@@ -195,7 +191,7 @@ describe('POST /public/reports', () => {
         ]);
 
         expect(res.status).toBe(204);
-        expect(insertReports).toHaveBeenCalledWith([
+        await expect(storedReports()).resolves.toStrictEqual([
           {
             type: CSP_REPORT.type,
             url: CSP_REPORT.url,
@@ -214,7 +210,7 @@ describe('POST /public/reports', () => {
       const res = await sendReports(reports);
 
       expect(res.status).toBe(204);
-      expect(insertReports).toHaveBeenCalledWith(
+      await expect(storedReports()).resolves.toStrictEqual(
         reports.slice(0, 50).map(({ type, url, body }) => ({
           type,
           url,
@@ -227,16 +223,7 @@ describe('POST /public/reports', () => {
       const res = await sendReports([{ ...CSP_REPORT, type: 'a'.repeat(65) }]);
 
       expect(res.status).toBe(204);
-      expect(insertReports).not.toHaveBeenCalled();
-    });
-
-    it('1 日の上限まで保存していたら、送り直されないように 204 を返して捨てる', async () => {
-      vi.mocked(countReportsSince).mockResolvedValue(1000);
-
-      const res = await sendReports([CSP_REPORT]);
-
-      expect(res.status).toBe(204);
-      expect(insertReports).not.toHaveBeenCalled();
+      await expect(storedReports()).resolves.toStrictEqual([]);
     });
 
     it.each([
@@ -246,12 +233,12 @@ describe('POST /public/reports', () => {
       const res = await sendReports(body);
 
       expect(res.status).toBe(400);
-      expect(insertReports).not.toHaveBeenCalled();
+      await expect(storedReports()).resolves.toStrictEqual([]);
     });
 
     // 410 はブラウザに送り先を消させるので返さない。保存の失敗は送り直してもらう
     it('保存に失敗したら 500 を返す', async () => {
-      vi.mocked(insertReports).mockRejectedValue(new Error('db down'));
+      await breakTable(db._schema.reportingReports);
 
       const res = await sendReports([CSP_REPORT]);
 
@@ -278,7 +265,7 @@ describe('POST /public/reports', () => {
       const res = await sendReports([report, { ...report, body: {} }]);
 
       expect(res.status).toBe(204);
-      expect(insertReports).toHaveBeenCalledWith([
+      await expect(storedReports()).resolves.toStrictEqual([
         { type: '', url: '', body: { sample: null } },
         { type: '', url: '', body: {} },
       ]);
@@ -295,7 +282,7 @@ describe('POST /public/reports', () => {
       const res = await sendReports([report]);
 
       expect(res.status).toBe(204);
-      expect(insertReports).toHaveBeenCalledWith([
+      await expect(storedReports()).resolves.toStrictEqual([
         { type: report.type, url: report.url, body: report.body },
       ]);
     });

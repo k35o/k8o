@@ -8,11 +8,6 @@ import {
   saveDigest,
 } from './digest-repository.ts';
 
-vi.mock('@repo/database', async () => {
-  const { createTestDb } = await import('@repo/database/testing');
-  return { db: await createTestDb() };
-});
-
 const digestOf = (date: string): Parameters<typeof saveDigest>[0] => ({
   date,
   overview: `${date} の全体像`,
@@ -24,10 +19,9 @@ const digestOf = (date: string): Parameters<typeof saveDigest>[0] => ({
 });
 
 describe('digest-repository', () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-10-09T00:00:00.000Z'));
-    await db.delete(db._schema.readingDigests);
   });
 
   afterEach(() => {

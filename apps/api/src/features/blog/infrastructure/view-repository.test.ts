@@ -1,5 +1,5 @@
 import { db } from '@repo/database';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
   findPublishedBlogId,
@@ -7,27 +7,17 @@ import {
   incrementBlogViewDaily,
 } from './view-repository.ts';
 
-vi.mock('@repo/database', async () => {
-  const { createTestDb } = await import('@repo/database/testing');
-  return { db: await createTestDb() };
-});
-
 const PUBLISHED_ID = 9001;
 const OTHER_ID = 9002;
 const DRAFT_ID = 9003;
 
 describe('view-repository', () => {
-  beforeAll(async () => {
+  beforeEach(async () => {
     await db.insert(db._schema.blogs).values([
       { id: PUBLISHED_ID, slug: 'test-published', published: true },
       { id: OTHER_ID, slug: 'test-other', published: true },
       { id: DRAFT_ID, slug: 'test-draft', published: false },
     ]);
-  });
-
-  beforeEach(async () => {
-    await db.delete(db._schema.blogViews);
-    await db.delete(db._schema.blogViewDailies);
   });
 
   describe('正常系', () => {

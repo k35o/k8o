@@ -1,5 +1,5 @@
 import { db } from '@repo/database';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   countInquiries,
@@ -7,19 +7,9 @@ import {
   insertInquiry,
 } from './inquiry-repository.ts';
 
-vi.mock('@repo/database', async () => {
-  const { createTestDb } = await import('@repo/database/testing');
-  return { db: await createTestDb() };
-});
-
 const BLOG_ID = 9001;
 
 describe('inquiry-repository', () => {
-  beforeEach(async () => {
-    await db.delete(db._schema.blogComment);
-    await db.delete(db._schema.comments);
-  });
-
   afterEach(() => {
     vi.useRealTimers();
   });

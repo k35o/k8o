@@ -16,11 +16,6 @@ import {
   updateArticleTitles,
 } from './reading-list-repository.ts';
 
-vi.mock('@repo/database', async () => {
-  const { createTestDb } = await import('@repo/database/testing');
-  return { db: await createTestDb() };
-});
-
 type ArticleRow = typeof db._schema.articles.$inferSelect;
 
 const SINCE = '2026-09-04T00:00:00.000Z';
@@ -41,8 +36,6 @@ const findArticle = async (id: number): Promise<ArticleRow | undefined> =>
 
 describe('reading-list-repository', () => {
   beforeEach(async () => {
-    await db.delete(db._schema.articles);
-    await db.delete(db._schema.articleSources);
     await db.insert(db._schema.articleSources).values([
       {
         id: 2,
