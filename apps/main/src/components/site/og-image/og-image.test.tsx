@@ -38,4 +38,43 @@ describe('OgImage', () => {
       ]);
     });
   });
+
+  describe('エッジケース', () => {
+    it.each([
+      [
+        'Panda CSSにみる、ライブラリを直接importしないCSS in JSだからできること',
+        'JSConf JP 2026で発表したスライドです。',
+      ],
+      [
+        'デザインシステムを一人で作り続けるために、やめたことと、いまも続けていること',
+        'とても長い名前のフロントエンドカンファレンス2026で発表したスライドです。',
+      ],
+    ])(
+      '長い題と説明でも、署名の上と下に余白を残す: %s',
+      async (title, description) => {
+        const response = await OgImage({
+          title,
+          description,
+          icon: Icon,
+          label: 'Talks',
+        });
+        const isBlank = async (
+          top: number,
+          height: number,
+        ): Promise<boolean> => {
+          // アイコンの影が落ちない右側を見る
+          const data = await sharp(await response.clone().arrayBuffer())
+            .extract({ left: 458, top, width: 384, height })
+            .removeAlpha()
+            .raw()
+            .toBuffer();
+          return data.every((value) => value === 255);
+        };
+
+        // 署名のアイコンは y が 486〜542 にある
+        await expect(isBlank(470, 14)).resolves.toBe(true);
+        await expect(isBlank(544, 40)).resolves.toBe(true);
+      },
+    );
+  });
 });

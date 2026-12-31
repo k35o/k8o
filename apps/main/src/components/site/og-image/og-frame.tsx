@@ -14,11 +14,37 @@ export const mPlus2Font = (): SatoriOptions['fonts'][number] => ({
   weight: 400,
 });
 
-export const TITLE_LINE_HEIGHT = 1.35;
-const ASCII_WIDTH = 0.55;
+const TITLE_LINE_HEIGHT = 1.35;
 
-// 題の字の大きさ。幅に 4 行までで、高さに収まる大きさを sizes の大きいほうから選び、どれも収まらなければ min。
-// 折り返せない英単語が 1 行に収まらない大きさなら、収まるまで下げる
+// 字の幅の、字の大きさに対する比。コードの半角は JetBrains Mono、それ以外は M PLUS 2 で描く
+export const emWidth = (text: string): number =>
+  Array.from(text).reduce(
+    (sum, char) => sum + ((char.codePointAt(0) ?? 0) < 256 ? 0.6 : 1),
+    0,
+  );
+
+const phraseWidths = (text: string): number[] =>
+  loadDefaultJapaneseParser()
+    .parse(text)
+    .map((phrase) => emWidth(phrase));
+
+// 文節を詰めて並べたときの行数。1 行に入らない文節は、前後と分かれた行に置かれ、その中で折り返す
+const countLines = (widths: readonly number[], maxWidth: number): number => {
+  let lines = 1;
+  let filled = 0;
+  for (const width of widths) {
+    if (filled > 0 && filled + width > maxWidth) {
+      lines += 1;
+      filled = 0;
+    }
+    lines += Math.max(0, Math.ceil(width / maxWidth) - 1);
+    filled += width;
+  }
+  return lines;
+};
+
+// 題の字の大きさ。文節ごとに折り返すので字数からは行数が出ない。文節を詰めて数え、高さに収まる大きさを
+// sizes の大きいほうから選ぶ。どれも収まらなければ min にし、折り返せない英単語が 1 行に収まるまで下げる
 export const ogTitleFontSize = (
   title: string,
   {
@@ -28,25 +54,27 @@ export const ogTitleFontSize = (
     min,
   }: { width: number; maxHeight: number; sizes: number[]; min: number },
 ): number => {
-  let units = 0;
-  for (const char of title) {
-    units += (char.codePointAt(0) ?? 0) < 128 ? ASCII_WIDTH : 1;
+  const widths = phraseWidths(title);
+  const fitted = sizes.find((size) => {
+    const maxWidth = width / size;
+    return (
+      widths.every((phrase) => phrase <= maxWidth) &&
+      countLines(widths, maxWidth) * size * TITLE_LINE_HEIGHT <= maxHeight
+    );
+  });
+  if (fitted !== undefined) {
+    return fitted;
   }
-  const fitted =
-    sizes.find((size) => {
-      const lines = Math.ceil((units * 1.3 * size) / width);
-      return lines <= 4 && lines * size * TITLE_LINE_HEIGHT <= maxHeight;
-    }) ?? min;
   // satori はハイフンでは折り返すので、ハイフンで区切った英数字の並びを 1 語と見る
   const longestWord = Math.max(
     0,
-    ...(title.match(/[\x21-\x2C\x2E-\x7E]+/gu) ?? []).map(
-      (word) => word.length,
+    ...(title.match(/[\x21-\x2C\x2E-\x7E]+/gu) ?? []).map((word) =>
+      emWidth(word),
     ),
   );
   return longestWord === 0
-    ? fitted
-    : Math.min(fitted, Math.floor(width / (longestWord * ASCII_WIDTH)));
+    ? min
+    : Math.min(min, Math.floor(width / longestWord));
 };
 
 // Slack やはてブは真ん中の 630×630 に切って出す。カードはその中に余白を残して収め、脇のカードはその外に置く
@@ -71,6 +99,35 @@ const GLOWS = [
 ];
 
 const EYEBROW_ICON_SIZE = 28;
+// 区分の名前（26px）の 1 行の高さ
+const EYEBROW_HEIGHT = 38;
+const CONTENT_GAP = 24;
+const SIGNATURE_HEIGHT = 56;
+const DESCRIPTION_GAP = 20;
+const DESCRIPTION_FONT_SIZE = 28;
+const DESCRIPTION_LINE_HEIGHT = 1.6;
+
+// 区分の名前と説明を置いた残りで、署名とのあいだを空けて題に使える高さ
+export const ogTitleMaxHeight = (description: string | undefined): number => {
+  const rest =
+    CARD_HEIGHT -
+    CARD_PADDING * 2 -
+    EYEBROW_HEIGHT -
+    CONTENT_GAP * 2 -
+    SIGNATURE_HEIGHT;
+  if (description === undefined) {
+    return rest;
+  }
+  const lines = countLines(
+    phraseWidths(description),
+    OG_CONTENT_WIDTH / DESCRIPTION_FONT_SIZE,
+  );
+  return (
+    rest -
+    DESCRIPTION_GAP -
+    lines * DESCRIPTION_FONT_SIZE * DESCRIPTION_LINE_HEIGHT
+  );
+};
 
 const OgWords: FC<{ text: string }> = ({ text }) =>
   loadDefaultJapaneseParser()
@@ -139,14 +196,14 @@ function OgSignature(): ReactNode {
     >
       <img
         alt="アイコン"
-        height={56}
+        height={SIGNATURE_HEIGHT}
         src={getIconDataUrl()}
         style={{
           borderRadius: 9999,
           objectFit: 'cover',
           boxShadow: '0 10px 25px -5px #27272a',
         }}
-        width={56}
+        width={SIGNATURE_HEIGHT}
       />
       <span
         style={{
@@ -254,7 +311,9 @@ export function OgFrame({
   return (
     <div style={canvasStyle}>
       <div style={cardStyle}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+        <div
+          style={{ display: 'flex', flexDirection: 'column', gap: CONTENT_GAP }}
+        >
           {eyebrow}
           {children}
         </div>
@@ -304,7 +363,9 @@ export function OgTitle({
   fontSize: number;
 }): ReactNode {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <div
+      style={{ display: 'flex', flexDirection: 'column', gap: DESCRIPTION_GAP }}
+    >
       <div
         style={{
           display: 'flex',
@@ -323,8 +384,8 @@ export function OgTitle({
             display: 'flex',
             flexWrap: 'wrap',
             color: '#475569',
-            fontSize: 28,
-            lineHeight: 1.6,
+            fontSize: DESCRIPTION_FONT_SIZE,
+            lineHeight: DESCRIPTION_LINE_HEIGHT,
           }}
         >
           <OgWords text={description} />
