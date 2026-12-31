@@ -7,6 +7,7 @@ import { renderOgPng } from '@/shared/og/render-og-png';
 
 import {
   mPlus2Font,
+  ogBackdrop,
   OG_CONTENT_WIDTH,
   OgFrame,
   OgTitle,
@@ -160,5 +161,6 @@ export async function OgCoverImage({
         weight: 400,
       },
     ],
+    await ogBackdrop(),
   );
 }

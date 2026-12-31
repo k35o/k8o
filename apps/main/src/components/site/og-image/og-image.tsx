@@ -4,6 +4,7 @@ import { renderOgPng } from '@/shared/og/render-og-png';
 
 import {
   mPlus2Font,
+  ogBackdrop,
   OG_CONTENT_WIDTH,
   OgEyebrow,
   OgFrame,
@@ -38,5 +39,6 @@ export async function OgImage({
       />
     </OgFrame>,
     [mPlus2Font()],
+    await ogBackdrop(),
   );
 }
