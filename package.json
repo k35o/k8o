@@ -5,18 +5,18 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "portless proxy start --https && turbo run dev",
-    "build": "turbo run build",
-    "check": "turbo run typegen && TSRS_LINT_RUN_EXTERNAL_CODE=1 vp check && turbo run check:css && knip",
-    "check:write": "turbo run typegen && TSRS_LINT_RUN_EXTERNAL_CODE=1 vp check --fix",
+    "dev": "portless proxy start --https && pnpm --parallel --filter main --filter @repo/api --filter @repo/database run dev",
+    "build": "vp run -r --parallel build",
+    "check": "vp run typegen && TSRS_LINT_RUN_EXTERNAL_CODE=1 vp check && vp run check:css && knip",
+    "check:write": "vp run typegen && TSRS_LINT_RUN_EXTERNAL_CODE=1 vp check --fix",
     "ls-lint": "ls-lint",
-    "typegen": "turbo run typegen",
-    "type-check": "turbo run type-check",
-    "test": "turbo run test",
-    "test:watch": "turbo run test:watch",
-    "storybook": "turbo run storybook",
+    "typegen": "vp run -r typegen",
+    "type-check": "vp run -r --parallel --concurrency-limit 10 type-check",
+    "test": "vp run -r --parallel --concurrency-limit 10 test",
+    "test:watch": "vp run -r --parallel test:watch",
+    "storybook": "vp run -r storybook",
     "knip": "knip",
-    "check:css": "turbo run check:css"
+    "check:css": "vp run -r check:css"
   },
   "devDependencies": {
     "@k8o/oxc-config": "catalog:",
