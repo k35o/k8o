@@ -19,7 +19,9 @@ export default async function RootLayout({
   const gaId = process.env['GOOGLE_ANALYTICS_ID'];
 
   return (
-    <html lang="ja">
+    // React は、ViewTransition の外だけが変わったときに画面全体の切り替えを取り消す。名前を自分で
+    // 付けておくと取り消さず、ページの中身を重ねて切り替えられる
+    <html lang="ja" style={{ viewTransitionName: 'root' }}>
       <head>
         <meta charSet="utf-8" />
         <meta content="width=device-width, initial-scale=1" name="viewport" />

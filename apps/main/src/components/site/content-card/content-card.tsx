@@ -1,6 +1,6 @@
 import { Badge, Heading, Card } from '@k8ordo/ui';
 import { CalendarIcon, ClockIcon, TagIcon } from '@k8ordo/ui/icons';
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 
 import styles from './content-card.module.css';
 
@@ -8,7 +8,7 @@ type ContentCardProps = {
   href: string;
   headingType: 'h3' | 'h4';
   tags: string[];
-  title: string;
+  title: ReactNode;
   description: string | null;
   publishedOn: string;
   updatedOn: string;

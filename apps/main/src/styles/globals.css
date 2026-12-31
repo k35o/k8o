@@ -81,6 +81,19 @@ html {
   scroll-padding-bottom: var(--spacing-dock-clearance);
 }
 
+/* ページの切り替え */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--duration-moderate);
+}
+
+/* 一覧と記事では題名の大きさが違う。引き伸ばさず、それぞれの大きさのまま入れ替える */
+::view-transition-old(.blog-title),
+::view-transition-new(.blog-title) {
+  width: auto;
+  height: auto;
+}
+
 @media (prefers-reduced-motion) {
   ::view-transition-group(*),
   ::view-transition-old(*),

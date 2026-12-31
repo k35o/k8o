@@ -156,18 +156,6 @@
   margin-block: calc(var(--spacing) * 6);
 }
 
-.feedback {
-  width: 100%;
-  padding-inline: calc(var(--spacing) * 3);
-  padding-block: calc(var(--spacing) * 6);
-  border-radius: var(--radius-xl);
-  background-color: color-mix(in oklab, var(--color-bg-base) 90%, transparent);
-
-  @media (width >= 40rem) {
-    padding-inline: calc(var(--spacing) * 10);
-  }
-}
-
 .sideRail {
   display: none;
 
