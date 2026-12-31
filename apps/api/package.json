@@ -37,7 +37,7 @@
     "linkedom": "0.18.15"
   },
   "devDependencies": {
-    "@hono/node-server": "2.1.13",
+    "@hono/node-server": "2.2.0",
     "@modelcontextprotocol/client": "2.6.0",
     "@repo/typescript-config": "workspace:*",
     "@types/node": "26.6.12",
