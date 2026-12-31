@@ -15,10 +15,10 @@ import {
   findBlogDemoDocument,
   findBlogDemoScript,
   findBlogMarkdown,
+  findBlogOg,
   getBlogContent,
   getBlogContents,
   getBlogDemoNames,
-  getBlogOgCover,
   getBlogsByTags,
   getFeatureBlogMap,
 } from './queries';
@@ -107,7 +107,7 @@ const mockMetadata = (
             createdAt: createdAts[slug] ?? '2026-01-01T00:00:00.000Z',
             updatedAt: '2026-01-02T00:00:00.000Z',
             featureIds: featureIds[slug],
-            cover: covers[slug] ?? null,
+            cover: covers[slug] ?? { kind: 'image' },
           },
     ),
   );
@@ -172,7 +172,7 @@ describe('getBlogContents', () => {
           description: null,
           createdAt: '2026-01-01T00:00:00.000Z',
           updatedAt: '2026-01-02T00:00:00.000Z',
-          cover: null,
+          cover: { kind: 'image' },
         },
       ]);
     });
@@ -270,14 +270,13 @@ describe('findBlogContent', () => {
   });
 });
 
-describe('getBlogOgCover', () => {
+describe('findBlogOg', () => {
   const code = { kind: 'code', lang: 'js', code: 'a;' } as const;
 
   beforeEach(() => {
     vi.mocked(getPublishedBlogs).mockResolvedValue([
       published(1, 'with-code'),
       published(2, 'with-image'),
-      published(3, 'without-cover'),
     ]);
     mockMetadata(
       [],
@@ -289,19 +288,24 @@ describe('getBlogOgCover', () => {
   });
 
   describe('正常系', () => {
-    it('コードの cover は、そのまま返す', async () => {
-      await expect(getBlogOgCover('with-code')).resolves.toStrictEqual(code);
-    });
-
-    it('画像の cover は、画像を data URL にして返す', async () => {
-      await expect(getBlogOgCover('with-image')).resolves.toStrictEqual({
-        kind: 'image',
-        src: 'data:image/png;base64,',
+    it('コードの cover は、題と一緒にそのまま返す', async () => {
+      await expect(findBlogOg('with-code')).resolves.toStrictEqual({
+        title: '題 with-code',
+        cover: code,
       });
     });
 
-    it('cover の無い記事は null を返す', async () => {
-      await expect(getBlogOgCover('without-cover')).resolves.toBeNull();
+    it('画像の cover は、題と一緒に、画像を data URL にして返す', async () => {
+      await expect(findBlogOg('with-image')).resolves.toStrictEqual({
+        title: '題 with-image',
+        cover: { kind: 'image', src: 'data:image/png;base64,' },
+      });
+    });
+  });
+
+  describe('異常系', () => {
+    it('一覧に無い記事は null を返す', async () => {
+      await expect(findBlogOg('draft-blog')).resolves.toBeNull();
     });
   });
 });

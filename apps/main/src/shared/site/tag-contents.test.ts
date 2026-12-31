@@ -28,7 +28,7 @@ const blog = (id: number, title: string): BlogSummary => ({
   description: null,
   createdAt: '2026-01-05',
   updatedAt: '2026-01-06',
-  cover: null,
+  cover: { kind: 'image' },
 });
 
 const talk = (id: number, title: string): Talk => ({

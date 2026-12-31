@@ -17,15 +17,6 @@
   }
 }
 
-.face {
-  display: grid;
-  align-content: center;
-  aspect-ratio: 5 / 2;
-  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
-  border-radius: var(--radius-lg);
-  background-color: var(--color-bg-surface);
-}
-
 .link {
   /* カードのどこを押しても移れるように、リンクをカードいっぱいに広げる */
   &::after {
@@ -44,16 +35,6 @@
       color: var(--color-primary-fg);
     }
   }
-}
-
-.description {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5;
-  color: var(--color-fg-mute);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-relaxed);
 }
 
 .meta {

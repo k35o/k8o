@@ -32,7 +32,7 @@ export const toBlogCard = ({
     tags,
     title,
     description,
-    cover: cover === null ? null : <BlogCover cover={cover} slug={slug} />,
+    cover: <BlogCover cover={cover} slug={slug} />,
     year: published.year,
     publishedOn: formatDate(published, 'yyyy年M月d日'),
   };

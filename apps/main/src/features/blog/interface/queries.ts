@@ -87,19 +87,27 @@ export const getBlogContent = async (slug: string): Promise<BlogDetail> => {
   return blog;
 };
 
-export type BlogOgCover =
-  | Extract<Blog['cover'], { kind: 'code' }>
-  | { kind: 'image'; src: string };
+export type BlogOg = {
+  title: string;
+  cover:
+    | Extract<Blog['cover'], { kind: 'code' }>
+    | { kind: 'image'; src: string };
+};
 
-// OG に描く cover。画像は data URL で返す
-export const getBlogOgCover = async (
-  slug: string,
-): Promise<BlogOgCover | null> => {
-  const cover =
-    (await getBlogs()).find((blog) => blog.slug === slug)?.cover ?? null;
-  return cover?.kind === 'image'
-    ? { kind: 'image', src: await readBlogCoverImage(slug) }
-    : cover;
+// OG に描く題と cover。画像は data URL で返す
+export const findBlogOg = async (slug: string): Promise<BlogOg | null> => {
+  const blog = (await getBlogs()).find((content) => content.slug === slug);
+  if (blog === undefined) {
+    return null;
+  }
+  const { title, cover } = blog;
+  return {
+    title,
+    cover:
+      cover.kind === 'image'
+        ? { kind: 'image', src: await readBlogCoverImage(slug) }
+        : cover,
+  };
 };
 
 export const findBlogMarkdown = async (slug: string): Promise<string | null> =>

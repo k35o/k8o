@@ -17,7 +17,7 @@ const loadImage = loadersBySlug(
 
 export const BlogCover: FC<{
   slug: string;
-  cover: NonNullable<BlogSummary['cover']>;
+  cover: BlogSummary['cover'];
 }> = async ({ slug, cover }) => {
   if (cover.kind === 'code') {
     const lines = await highlightCode(cover.code, cover.lang);

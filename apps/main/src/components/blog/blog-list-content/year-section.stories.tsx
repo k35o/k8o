@@ -1,5 +1,6 @@
 import { expect, within } from 'storybook/test';
 
+import { codeCover } from '../../../../.storybook/blog-cover-story';
 import preview from '../../../../.storybook/preview';
 import { YearSection } from './year-section';
 
@@ -15,7 +16,7 @@ const meta = preview.meta({
         tags: ['React'],
         title: '最初の記事',
         description: '最初の記事の説明',
-        cover: null,
+        cover: codeCover('const [count, setCount] = useState(0);'),
         year: 2024,
         publishedOn: '2024年3月1日',
       },
@@ -25,7 +26,7 @@ const meta = preview.meta({
         tags: ['CSS'],
         title: '2番目の記事',
         description: null,
-        cover: null,
+        cover: codeCover('.grid {', '  display: grid;', '}'),
         year: 2024,
         publishedOn: '2024年1月15日',
       },

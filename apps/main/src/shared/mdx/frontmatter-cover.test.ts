@@ -18,7 +18,7 @@ describe('getFrontmatter の cover', () => {
     await rm(dir, { recursive: true, force: true });
   });
 
-  const readCover = async (lines: readonly string[]): Promise<Cover | null> => {
+  const readCover = async (lines: readonly string[]): Promise<Cover> => {
     const path = join(dir, 'article.mdx');
     await writeFile(
       path,
@@ -59,13 +59,15 @@ describe('getFrontmatter の cover', () => {
         readCover(['cover:', '  image: cover.png']),
       ).resolves.toStrictEqual({ kind: 'image' });
     });
-
-    it('cover の無い記事は null を返す', async () => {
-      await expect(readCover([])).resolves.toBeNull();
-    });
   });
 
   describe('異常系', () => {
+    it('cover の無い記事は、書き方を添えたエラーを投げる', async () => {
+      await expect(readCover([])).rejects.toThrow(
+        'cover には、code と lang の組か image のどちらか1つを書く',
+      );
+    });
+
     it.each([
       { what: 'どちらも無い', lines: ['cover: {}'] },
       {

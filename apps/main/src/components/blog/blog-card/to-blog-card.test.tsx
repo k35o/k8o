@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import type { BlogSummary } from '@/features/blog/interface/queries';
+
+import { BlogCover } from '../blog-cover/blog-cover';
 import { toBlogCard } from './to-blog-card';
 
-const blog = {
+const blog: BlogSummary = {
   id: 1,
   slug: 'slug',
   tags: ['CSS'],
@@ -10,7 +13,7 @@ const blog = {
   description: null,
   createdAt: '2024-03-01T00:00:00.000Z',
   updatedAt: '2024-11-20T00:00:00.000Z',
-  cover: null,
+  cover: { kind: 'image' },
 };
 
 describe('toBlogCard', () => {
@@ -22,7 +25,7 @@ describe('toBlogCard', () => {
         tags: ['CSS'],
         title: 'タイトル',
         description: null,
-        cover: null,
+        cover: <BlogCover cover={{ kind: 'image' }} slug="slug" />,
         year: 2024,
         publishedOn: '2024年3月1日',
       });

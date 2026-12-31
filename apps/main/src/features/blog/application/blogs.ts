@@ -18,7 +18,7 @@ export type Blog = {
   createdAt: string;
   updatedAt: string;
   featureIds: string[];
-  cover: Cover | null;
+  cover: Cover;
 };
 
 const getSiteBlogs = async (): Promise<SiteBlog[]> =>

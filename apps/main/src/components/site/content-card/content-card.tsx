@@ -12,8 +12,8 @@ type ContentCardProps = {
   tags: string[];
   title: string;
   description: string | null;
-  // カードの上に出す、横 5 : 縦 2 の絵やコード。無ければ同じ大きさの面に説明を出す
-  cover?: ReactNode;
+  // カードの上に出す、横 5 : 縦 2 の絵やコード
+  cover: ReactNode;
   publishedOn: string;
 };
 
@@ -23,25 +23,13 @@ export const ContentCard: FC<ContentCardProps> = ({
   tags,
   title,
   description,
-  cover = null,
+  cover,
   publishedOn,
 }) => (
   <Card interactive>
     <div className={styles.root}>
-      {cover === null ? (
-        description !== null && (
-          <div className={styles.face}>
-            <p className={styles.description}>{description}</p>
-          </div>
-        )
-      ) : (
-        <>
-          {cover}
-          {description !== null && (
-            <VisuallyHidden>{description}</VisuallyHidden>
-          )}
-        </>
-      )}
+      {cover}
+      {description !== null && <VisuallyHidden>{description}</VisuallyHidden>}
       <Heading lineClamp={3} level={headingType}>
         <a className={styles.link} href={href}>
           {title}

@@ -29,7 +29,7 @@ export type Cover =
   | { kind: 'image' };
 
 export type Frontmatter = Omit<RawFrontmatter, 'cover'> & {
-  cover: Cover | null;
+  cover: Cover;
 };
 
 const FRONTMATTER = /^---\r?\n(?<yaml>[\s\S]*?)\r?\n---(?:\r?\n|$)/u;
@@ -69,9 +69,9 @@ export const findFrontmatter = async (
 };
 
 // code と image のどちらか1つに決まらない cover は undefined
-const toCover = (cover: RawFrontmatter['cover']): Cover | null | undefined => {
+const toCover = (cover: RawFrontmatter['cover']): Cover | undefined => {
   if (cover === undefined) {
-    return null;
+    return undefined;
   }
   const { lang, code, image } = cover;
   if (image !== undefined) {

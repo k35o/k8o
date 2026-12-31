@@ -2,6 +2,7 @@ import { field } from '@k8ordo/field';
 import type { PageProps } from '@k8ordo/framework';
 import type { ReactNode } from 'react';
 
+import { toBlogCard } from '@/components/blog/blog-card/to-blog-card';
 import { JsonLd } from '@/components/site/json-ld/json-ld';
 import { PageMeta } from '@/components/site/page-meta/page-meta';
 import { TagContent } from '@/components/tags/tag-content/tag-content';
@@ -27,7 +28,7 @@ export default async function TagPage({
       />
       <JsonLd data={tagBreadcrumbJsonLd(tag)} />
       <TagContent
-        blogs={tag.blogs}
+        blogs={tag.blogs.map((blog) => toBlogCard(blog))}
         id={tag.id}
         key={tag.id}
         name={tag.name}

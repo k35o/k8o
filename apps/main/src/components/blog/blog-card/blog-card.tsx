@@ -8,7 +8,7 @@ type BlogCardProps = {
   tags: string[];
   title: string;
   description: string | null;
-  cover?: ReactNode;
+  cover: ReactNode;
   publishedOn: string;
 };
 

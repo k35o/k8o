@@ -42,7 +42,7 @@ const blog = (overrides: Partial<BlogSummary> = {}): BlogSummary => ({
   description: '記事の説明。',
   createdAt: '2026-01-05T12:00:00.000Z',
   updatedAt: '2026-01-06T00:00:00.000Z',
-  cover: null,
+  cover: { kind: 'image' },
   ...overrides,
 });
 
