@@ -1,4 +1,4 @@
-import linkCardMetadata from '@content/link-card-metadata.json';
+import linkCardMetadata from '@repo/blog/link-card-metadata.json';
 import type { OgMetadata } from '@repo/og/og-metadata';
 import type { FC } from 'react';
 

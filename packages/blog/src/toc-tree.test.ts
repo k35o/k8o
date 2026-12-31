@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseArticle } from './article';
-import { getTocTree } from './toc-tree';
+import { parseArticle } from './article.ts';
+import { getTocTree } from './toc-tree.ts';
 
 describe('getTocTree', () => {
   it('h2からh4までの見出しを階層構造で返す', () => {

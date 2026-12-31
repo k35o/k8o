@@ -1,23 +1,19 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
-import { cwd } from 'node:process';
 
 import { parseAnnotations } from '@repo/code-highlight/parser';
 import type { Nodes } from 'mdast';
 import { describe, expect, it } from 'vitest';
 
-import { esmImportSources, mdxParser } from '@/shared/mdx/mdx-tree';
-
-import { readDemos } from './demos';
-import { collectLinkCardHrefs } from './link-card-urls';
-import { blogPath } from './path';
+import { readDemos } from './demos.ts';
+import linkCardMetadata from './link-card-metadata.json' with { type: 'json' };
+import { collectLinkCardHrefs } from './link-card-urls.ts';
+import { mdxParser } from './mdx-tree.ts';
+import { ARTICLES_DIR, blogPath } from './path.ts';
 
 // macOS の .DS_Store のような隠しファイルだけを外す。直下に置いた foo.mdx のような誤りは、
 // slug として blogPath に渡して落とす
-const slugs = readdirSync(join(cwd(), 'src/content/blog')).filter(
-  (name) => !name.startsWith('.'),
-);
+const slugs = readdirSync(ARTICLES_DIR).filter((name) => !name.startsWith('.'));
 
 const parse = (slug: string) =>
   mdxParser.parse(readFileSync(blogPath(slug), 'utf8'));
@@ -80,13 +76,7 @@ const imageSlugs = slugs.filter(
   (slug) => collectImageSources(parse(slug)).length > 0,
 );
 
-const linkCardMetadataHrefs = new Set(
-  Object.keys(
-    JSON.parse(
-      readFileSync(join(cwd(), 'src/content/link-card-metadata.json'), 'utf8'),
-    ),
-  ),
-);
+const linkCardMetadataHrefs = new Set(Object.keys(linkCardMetadata));
 
 const tokenNames = new Set(
   Array.from(
@@ -115,7 +105,7 @@ const undeclaredTokens = (slug: string): string[] =>
       .map((name) => `demo="${demo.name}": ${String(name)}`);
   });
 
-describe('src/content/blog の記事', () => {
+describe('記事', () => {
   describe('正常系', () => {
     it('記事がある', () => {
       expect(slugs.length).toBeGreaterThan(0);
@@ -123,14 +113,6 @@ describe('src/content/blog の記事', () => {
 
     it.each(slugs)('%s に article.mdx がある', (slug) => {
       expect(existsSync(blogPath(slug))).toBe(true);
-    });
-
-    it.each(slugs)('%s の MDX は @/ を import しない', (slug) => {
-      expect(
-        esmImportSources(parse(slug)).filter((source) =>
-          source.startsWith('@/'),
-        ),
-      ).toStrictEqual([]);
     });
 
     // MDX の props は型検査が効かず、?img を忘れると幅と高さの無い img を描く
@@ -148,7 +130,7 @@ describe('src/content/blog の記事', () => {
     );
 
     it.each(slugs)(
-      '%s の LinkCard の href は、すべて src/content/link-card-metadata.json にある（無ければ generate:link-card-metadata を流す）',
+      '%s の LinkCard の href は、すべて link-card-metadata.json にある（無ければ pnpm run -F @repo/blog generate:link-card-metadata を流す）',
       (slug) => {
         expect(
           collectLinkCardHrefs(readFileSync(blogPath(slug), 'utf8')).filter(
@@ -158,7 +140,7 @@ describe('src/content/blog の記事', () => {
       },
     );
 
-    it('src/content/link-card-metadata.json にあるのは、記事の LinkCard の href だけである', () => {
+    it('link-card-metadata.json にあるのは、記事の LinkCard の href だけである', () => {
       const hrefs = slugs.flatMap((slug) =>
         collectLinkCardHrefs(readFileSync(blogPath(slug), 'utf8')),
       );

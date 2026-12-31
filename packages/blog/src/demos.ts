@@ -2,8 +2,6 @@ import { parseDemoAllow, parseDemoName } from '@repo/code-highlight/demo';
 import { parseAnnotations } from '@repo/code-highlight/parser';
 import type { Root, RootContent } from 'mdast';
 
-import { readArticle } from './article.ts';
-
 const DEMO_LANGS = ['html', 'css', 'js', 'tsx'] as const;
 
 type DemoLang = (typeof DEMO_LANGS)[number];
@@ -69,6 +67,3 @@ export const readDemos = (tree: Root): BlogDemo[] => {
   }
   return collected;
 };
-
-export const getBlogDemos = async (slug: string): Promise<BlogDemo[]> =>
-  readDemos((await readArticle(slug)).tree);

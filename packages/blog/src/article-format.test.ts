@@ -1,23 +1,15 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { cwd } from 'node:process';
 
 import type { Nodes, Root } from 'mdast';
 import { describe, expect, it } from 'vitest';
 
-import { getFrontmatter } from '@/shared/mdx/frontmatter';
-import {
-  isMdxJsxElement,
-  mdxParser,
-  stringAttribute,
-} from '@/shared/mdx/mdx-tree';
+import { readDemos } from './demos.ts';
+import { getFrontmatter } from './frontmatter.ts';
+import { isMdxJsxElement, mdxParser, stringAttribute } from './mdx-tree.ts';
+import { ARTICLES_DIR, blogPath, listArticleSlugs } from './path.ts';
 
-import { readDemos } from './demos';
-import { blogPath } from './path';
-
-const slugs = readdirSync(join(cwd(), 'src/content/blog')).filter(
-  (name) => !name.startsWith('.'),
-);
+const slugs = listArticleSlugs();
 
 const featureArticleSlugs = (
   await Promise.all(
@@ -70,29 +62,7 @@ const layerOrder = (css: string): string[] => [
   ),
 ];
 
-const SITE_FILE_URL_PATTERN =
-  /(?:src|href)=["']?(\/[^"'\s>]+)|url\(\s*["']?(\/[^"')\s]+)|["'`](\/[\w./-]+\.[a-z\d]+)["'`]/gu;
-
-const publicDir = join(cwd(), 'public');
-
-const misplacedDemoFiles = (slug: string): string[] =>
-  readDemos(parse(slug))
-    .flatMap((demo) =>
-      Array.from(
-        [demo.html, demo.css, demo.js, demo.tsx]
-          .join('\n')
-          .matchAll(SITE_FILE_URL_PATTERN),
-        ([, attribute, cssUrl, literal]) =>
-          (attribute ?? cssUrl ?? literal ?? '').replace(/[?#].*$/u, ''),
-      ),
-    )
-    .filter((url) => !url.startsWith('//'))
-    .filter(
-      (url) =>
-        !existsSync(join(publicDir, url)) || !url.startsWith(`/demos/${slug}/`),
-    );
-
-describe('src/content/blog の記事の書式', () => {
+describe('記事の書式', () => {
   describe('正常系', () => {
     it.each(slugs)('%s の本文は太字を使わない', (slug) => {
       expect(
@@ -152,7 +122,7 @@ describe('src/content/blog の記事の書式', () => {
     });
 
     it.each(slugs)('%s の _images/ には AVIF だけを置く', (slug) => {
-      const imagesDir = join(cwd(), 'src/content/blog', slug, '_images');
+      const imagesDir = join(ARTICLES_DIR, slug, '_images');
       expect(
         existsSync(imagesDir)
           ? readdirSync(imagesDir).filter(
@@ -294,13 +264,6 @@ describe('src/content/blog の記事の書式', () => {
             )
             .map((demo) => demo.name),
         ).toStrictEqual([]);
-      },
-    );
-
-    it.each(slugs)(
-      '%s の動く例が読むサイトのファイルは、public/demos の、記事の slug のディレクトリに置く（ほかは例の CSP が止める）',
-      (slug) => {
-        expect(misplacedDemoFiles(slug)).toStrictEqual([]);
       },
     );
 

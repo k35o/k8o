@@ -1,16 +1,15 @@
 import { href, notFound } from '@k8ordo/framework';
+import type { BlogDemo } from '@repo/blog/demos';
+import { estimateReadingTimeMinutes } from '@repo/blog/reading-time';
 
+import { getBlogDemos, getMarkdown } from '@/features/blog/application/article';
 import {
   getBlogs as _getBlogs,
   selectRelatedBlogs,
 } from '@/features/blog/application/blogs';
 import { buildDemoDocument } from '@/features/blog/application/demo-document';
-import { getBlogDemos } from '@/features/blog/application/demos';
-import type { BlogDemo } from '@/features/blog/application/demos';
 import { buildFeatureBlogMap } from '@/features/blog/application/feature-blog-map';
 import type { BlogLink } from '@/features/blog/application/feature-blog-map';
-import { getMarkdown } from '@/features/blog/application/markdown';
-import { estimateReadingTimeMinutes } from '@/features/blog/application/reading-time';
 import { memoizeInBuild } from '@/shared/cache/memoize-in-build';
 
 type Blog = Awaited<ReturnType<typeof _getBlogs>>[number];
@@ -161,7 +160,6 @@ export const getFeatureBlogMap = async (): Promise<Record<string, BlogLink>> =>
 export const getBlogFeatureIds = async (): Promise<string[]> =>
   (await getBlogs()).flatMap((blog) => blog.featureIds);
 
-export { getBlogToc } from '@/features/blog/application/blog';
-export { getBlogOgCode } from '@/features/blog/application/og-code';
+export { getBlogOgCode, getBlogToc } from '@/features/blog/application/article';
 export type { BlogLink } from '@/features/blog/application/feature-blog-map';
-export type { HeadingTree } from '@/features/blog/application/toc-tree';
+export type { HeadingTree } from '@repo/blog/toc-tree';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { collectLinkCardHrefs } from './link-card-urls';
+import { collectLinkCardHrefs } from './link-card-urls.ts';
 
 describe('collectLinkCardHrefs', () => {
   describe('正常系', () => {

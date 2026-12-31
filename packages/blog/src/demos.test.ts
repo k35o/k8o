@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseArticle } from './article';
-import { readDemos } from './demos';
+import { parseArticle } from './article.ts';
+import { readDemos } from './demos.ts';
 
 const fence = (lang: string, meta: string, code: string): string =>
   `\`\`\`${lang} ${meta}\n${code}\n\`\`\``;

@@ -1,11 +1,6 @@
 import type { Nodes } from 'mdast';
 
-// main の scripts の generate-link-card-metadata が Node で読むので、alias を使わずに相対で読む
-import {
-  isMdxJsxElement,
-  mdxParser,
-  stringAttribute,
-} from '../../../shared/mdx/mdx-tree.ts';
+import { isMdxJsxElement, mdxParser, stringAttribute } from './mdx-tree.ts';
 
 const collect = (node: Nodes): string[] => {
   const href =

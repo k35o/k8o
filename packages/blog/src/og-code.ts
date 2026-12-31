@@ -1,8 +1,6 @@
 import { parseAnnotations } from '@repo/code-highlight/parser';
 import type { Root } from 'mdast';
 
-import { readArticle } from './article';
-
 export type BlogOgCode = {
   lang: string;
   code: string;
@@ -33,6 +31,3 @@ export const findOgCode = (tree: Root): BlogOgCode | null => {
 
   return null;
 };
-
-export const getBlogOgCode = async (slug: string): Promise<BlogOgCode | null> =>
-  findOgCode((await readArticle(slug)).tree);

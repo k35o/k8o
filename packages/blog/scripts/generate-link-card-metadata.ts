@@ -1,38 +1,31 @@
 // 記事の LinkCard が描く OGP を取って JSON に書く。ビルドがリンク先へ出ないよう、取った値はコミットする。
 //
-// 実行: pnpm run -F main generate:link-card-metadata [--refresh]
+// 実行: pnpm run -F @repo/blog generate:link-card-metadata [--refresh]
 // JSON に無い URL と、値が {} の URL を取る（一時的な失敗は流し直すだけで取り直せる）。
 // --refresh は JSON にある URL もすべて取り直す。
 
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { fetchOgMetadata } from '@repo/og/fetch-og-metadata';
 import type { OgMetadata } from '@repo/og/og-metadata';
 
-import linkCardMetadata from '../src/content/link-card-metadata.json' with { type: 'json' };
-import { collectLinkCardHrefs } from '../src/features/blog/application/link-card-urls.ts';
+import linkCardMetadata from '../src/link-card-metadata.json' with { type: 'json' };
+import { collectLinkCardHrefs } from '../src/link-card-urls.ts';
+import { blogPath, listArticleSlugs } from '../src/path.ts';
 
 const { values } = parseArgs({
   options: { refresh: { type: 'boolean', default: false } },
 });
 
-const outPath = join(
-  import.meta.dirname,
-  '../src/content/link-card-metadata.json',
-);
-const blogDir = join(import.meta.dirname, '../src/content/blog');
+const outPath = join(import.meta.dirname, '../src/link-card-metadata.json');
 
 const hrefs = [
   ...new Set(
-    readdirSync(blogDir)
-      .filter((name) => !name.startsWith('.'))
-      .flatMap((slug) =>
-        collectLinkCardHrefs(
-          readFileSync(join(blogDir, slug, 'article.mdx'), 'utf8'),
-        ),
-      ),
+    listArticleSlugs().flatMap((slug) =>
+      collectLinkCardHrefs(readFileSync(blogPath(slug), 'utf8')),
+    ),
   ),
 ].toSorted();
 

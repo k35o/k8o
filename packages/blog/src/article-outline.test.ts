@@ -1,17 +1,12 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { cwd } from 'node:process';
+import { readFileSync } from 'node:fs';
 
 import type { Nodes } from 'mdast';
 import { describe, expect, it } from 'vitest';
 
-import { mdxParser } from '@/shared/mdx/mdx-tree';
+import { mdxParser } from './mdx-tree.ts';
+import { blogPath, listArticleSlugs } from './path.ts';
 
 type OutlineItem = { level: number; text: string };
-
-const blogDir = join(cwd(), 'src/content/blog');
-
-const slugs = readdirSync(blogDir).filter((name) => !name.startsWith('.'));
 
 const plainText = (node: Nodes): string =>
   'value' in node
@@ -34,9 +29,7 @@ const outlineItems = (node: Nodes): OutlineItem[] => {
 
 const articleOutline = (slug: string): OutlineItem[] => [
   { level: 2, text: '記事の題' },
-  ...outlineItems(
-    mdxParser.parse(readFileSync(join(blogDir, slug, 'article.mdx'), 'utf8')),
-  ),
+  ...outlineItems(mdxParser.parse(readFileSync(blogPath(slug), 'utf8'))),
 ];
 
 const skippedHeadings = (outline: OutlineItem[]): string[] =>
@@ -51,7 +44,7 @@ const skippedHeadings = (outline: OutlineItem[]): string[] =>
 
 describe('記事の見出しの並び', () => {
   describe('正常系', () => {
-    it.each(slugs)('%s の見出しは段を飛ばさない', (slug) => {
+    it.each(listArticleSlugs())('%s の見出しは段を飛ばさない', (slug) => {
       expect(skippedHeadings(articleOutline(slug))).toStrictEqual([]);
     });
   });
