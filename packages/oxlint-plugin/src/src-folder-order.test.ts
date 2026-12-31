@@ -34,7 +34,7 @@ describe('judgeSrcFolderOrder', () => {
       expect(judgeSrcFolderOrder(from, '@/fonts')).toBeNull();
       expect(
         judgeSrcFolderOrder(
-          file('build/blog-review-api.ts'),
+          file('build-config/blog-review-api.ts'),
           '../features/blog-review/interface/review.ts',
         ),
       ).toBeNull();

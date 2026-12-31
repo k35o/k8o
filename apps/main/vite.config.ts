@@ -13,25 +13,34 @@ import remarkPreset from '@repo/mdx-preset/remark';
 import { defineConfig } from 'vite';
 import type { Plugin, UserConfigFnPromise } from 'vite';
 
-import { SITE_URL } from './src/shared/site/site-url.ts';
-import { blogDemoScripts, demoBundler } from './src/site/blog-demo-scripts.ts';
-import type { TsxDemo } from './src/site/blog-demo-scripts.ts';
-import { blogReviewApi } from './src/site/blog-review-api.ts';
+import {
+  blogDemoScripts,
+  demoBundler,
+} from './src/build-config/blog-demo-scripts.ts';
+import type { TsxDemo } from './src/build-config/blog-demo-scripts.ts';
+import { blogReviewApi } from './src/build-config/blog-review-api.ts';
 import {
   browserTargets,
   emitBrowserTargetsVersion,
-} from './src/site/browser-targets.ts';
-import { demoAssetsCors } from './src/site/demo-assets.ts';
-import { demoRunnerDev } from './src/site/demo-runner-dev.ts';
+} from './src/build-config/browser-targets.ts';
+import { demoAssetsCors } from './src/build-config/demo-assets.ts';
+import { demoRunnerDev } from './src/build-config/demo-runner-dev.ts';
 import {
   blobStore,
   fillMissingPdfDecks,
   publicSiteStore,
   syncPdfDecks,
-} from './src/site/pdf-deck-sync.ts';
-import { pagePolicy, securityHeaders } from './src/site/security-headers.ts';
-import type { DeployTarget } from './src/site/security-headers.ts';
-import { BEFORE_FILES, BEFORE_NOT_FOUND } from './src/site/vercel-routes.ts';
+} from './src/build-config/pdf-deck-sync.ts';
+import {
+  pagePolicy,
+  securityHeaders,
+} from './src/build-config/security-headers.ts';
+import type { DeployTarget } from './src/build-config/security-headers.ts';
+import {
+  BEFORE_FILES,
+  BEFORE_NOT_FOUND,
+} from './src/build-config/vercel-routes.ts';
+import { SITE_URL } from './src/shared/site/site-url.ts';
 
 // vercel build は VERCEL_ENV を自分では付けないので、vercel-prebuilt.yml の deploy-production と
 // deploy-preview が付ける DEPLOY_TARGET で preview のビルドを見分ける
