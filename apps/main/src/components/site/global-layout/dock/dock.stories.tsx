@@ -36,6 +36,7 @@ export const OpensLab = meta.story({
       '/hex-sense',
       'https://matiere.k8o.me',
       '/browser-support',
+      '/black-hole',
     ]);
   },
 });

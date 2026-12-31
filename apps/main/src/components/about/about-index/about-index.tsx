@@ -50,6 +50,8 @@ export const AboutIndex: FC = () => (
             </Anchor>
             、Webの機能のブラウザ対応を追う
             <Anchor href={href('/browser-support')}>Browser Support</Anchor>
+            、このサイトの文字を曲げて飲み込む
+            <Anchor href={href('/black-hole')}>Black Hole</Anchor>
             があります。
           </li>
         </ul>

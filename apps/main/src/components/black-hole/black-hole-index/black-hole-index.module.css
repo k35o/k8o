@@ -1,0 +1,29 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 6);
+  width: 100%;
+  max-width: 64rem;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 3);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+  padding-inline-start: calc(var(--spacing) * 5);
+  list-style: disc;
+}
+
+.heading {
+  margin-top: calc(var(--spacing) * 10);
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
