@@ -62,10 +62,17 @@ pnpm -F @repo/database db:status   # 稼働状況の確認
 
 **apps/main の配置方針**:
 
-- main の `routes/` - k8ordo の route ファイル（`page.tsx`・`layout.tsx`・`route.ts` など）。部品は `components/<area>/`、記事は `packages/blog/src/articles/`
-- `features/` - 機能単位の非UIロジック。`interface` / `application` / `infrastructure` に分ける
+`src/` のフォルダは、上から下へだけ読みます。逆向きの import は `k8o/src-folder-order` が止めます。
+
+- `routes/` - k8ordo の route ファイル（`page.tsx`・`layout.tsx`・`route.ts` など）。記事は `packages/blog/src/articles/`
+- `layout/` - ヘッダー・ドック・フッターなど、すべてのページを包む外枠
+- `features/` - 機能ごとの部品と処理。`ui` / `interface` / `application` / `infrastructure` に分ける。別の機能を読む向きは `k8o/feature-order` の順に従う
+- `components/` - 機能を知らない共通の部品
 - `shared/` - アプリ内で横断利用する非UI共通処理
-- main だけが使う処理でも、アプリに依らず1つの仕組みとして説明できるもの（コードを書き換える入力欄など）は `packages/` に置く。`cn` のような数行の純粋な関数は `shared/` に置く
+
+このほか、`build-config/` に Vite のプラグインと配信の設定、書き出したサイトの試験を置きます。
+
+main だけが使う処理でも、アプリに依らず1つの仕組みとして説明できるもの（コードを書き換える入力欄など）は `packages/` に置きます。`cn` のような数行の純粋な関数は `shared/` に置きます。
 
 DB のパッケージ（`@repo/database`）を import できるのは `apps/api` だけで、その中でも `features/*/infrastructure` と、小さな読み取りに限り `features/*/application` だけです。main はどこからも import せず、ビルドのときに `@repo/api/build-data` を呼びます。この境界は oxc のカスタムルール `k8o/database-import-boundary` で強制しています。
 
