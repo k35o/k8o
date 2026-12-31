@@ -2,7 +2,7 @@ import { expect, within } from 'storybook/test';
 
 import type { ActivityItem } from '@/features/activity/interface/queries';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../../../../.storybook/preview';
 import { ActivityFeed } from './activity-feed';
 
 const items: ActivityItem[] = [

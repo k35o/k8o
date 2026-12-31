@@ -1,6 +1,6 @@
 import { expect } from 'storybook/test';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../../../../.storybook/preview';
 import { EmailLink } from './email-link';
 
 const meta = preview.meta({

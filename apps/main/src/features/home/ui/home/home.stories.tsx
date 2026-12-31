@@ -3,7 +3,7 @@ import { expect, waitFor } from 'storybook/test';
 
 import type { ActivityItem } from '@/features/activity/interface/queries';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../../../../.storybook/preview';
 import type { BaselineChange } from '../home-baseline/baseline-changes-source';
 import type { ReadingDay } from '../home-readings/latest-reading-source';
 import { Home } from './home';

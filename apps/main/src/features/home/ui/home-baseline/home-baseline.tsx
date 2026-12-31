@@ -7,6 +7,7 @@ import { BookTextIcon, ShieldCheckIcon } from '@k8ordo/ui/icons';
 import { dateInJapan, formatDate } from '@repo/date';
 import type { FC } from 'react';
 
+import { VisuallyHidden } from '@/components/site/visually-hidden/visually-hidden';
 import { STATUS_META } from '@/features/browser-support/ui/browser-support-status/status-meta';
 
 import {
@@ -14,7 +15,6 @@ import {
   HomePanelSkeleton,
   SkeletonLine,
 } from '../home-panel/home-panel';
-import { VisuallyHidden } from '../visually-hidden/visually-hidden';
 import { baselineChanges } from './baseline-changes-source';
 import type { BaselineChange } from './baseline-changes-source';
 

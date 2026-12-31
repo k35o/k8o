@@ -1,13 +1,13 @@
 import { Anchor, Heading } from '@k8ordo/ui';
 import type { FC } from 'react';
 
+import { BrowserOnly } from '@/components/site/browser-only/browser-only';
+import { ErrorBoundary } from '@/components/site/error-boundary/error-boundary';
 import type { ActivityItem } from '@/features/activity/interface/queries';
+import { ActivityFeed } from '@/features/activity/ui/activity-feed/activity-feed';
 import type { BlogLink } from '@/features/blog/interface/queries';
 
-import { ActivityFeed } from '../activity-feed/activity-feed';
-import { BrowserOnly } from '../browser-only/browser-only';
 import { EmailLink } from '../email-link/email-link';
-import { ErrorBoundary } from '../error-boundary/error-boundary';
 import {
   HomeBaseline,
   HomeBaselineSkeleton,
