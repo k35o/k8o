@@ -14,7 +14,7 @@ import { setupWorker } from 'msw/browser';
 import addonDeterminism from 'storybook-addon-determinism';
 import addonMockDate from 'storybook-addon-mock-date';
 
-import { Background } from '../src/components/site/global-layout/background/background';
+import { Background } from '../src/layout/global-layout/background/background';
 import { handlers } from '../src/mocks/handlers';
 import { resetLiveSnapshots } from '../src/shared/api/live-snapshot';
 import '../src/i18n';

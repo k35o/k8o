@@ -1,6 +1,6 @@
 import { expect, spyOn, waitFor } from 'storybook/test';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../../.storybook/preview';
 import { OfflineNotice } from './offline-notice';
 
 const MESSAGE =

@@ -1,4 +1,4 @@
-import preview from '../../../../../.storybook/preview';
+import preview from '../../../../.storybook/preview';
 import { HeaderActions } from './header-actions';
 
 const meta = preview.meta({

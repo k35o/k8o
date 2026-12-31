@@ -9,7 +9,7 @@ import {
   lackTemporal,
 } from '@/features/browser-support/ui/browser-support-notice/lack-baseline-story';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../../.storybook/preview';
 import { RootErrorBoundary } from './root-error-boundary';
 
 let failing = true;

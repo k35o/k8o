@@ -2,8 +2,9 @@ import { href } from '@k8ordo/framework';
 import { dateInJapan } from '@repo/date';
 import type { ReactNode } from 'react';
 
-import { BrowserOnly } from '../../browser-only/browser-only';
-import { ErrorBoundary } from '../../error-boundary/error-boundary';
+import { BrowserOnly } from '@/components/site/browser-only/browser-only';
+import { ErrorBoundary } from '@/components/site/error-boundary/error-boundary';
+
 import { CurrentYear } from './current-year';
 
 import styles from './footer.module.css';

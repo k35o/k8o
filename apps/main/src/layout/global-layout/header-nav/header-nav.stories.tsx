@@ -1,6 +1,6 @@
 import { expect, within } from 'storybook/test';
 
-import preview from '../../../../../.storybook/preview';
+import preview from '../../../../.storybook/preview';
 import { HeaderNav } from './header-nav';
 
 const meta = preview.meta({

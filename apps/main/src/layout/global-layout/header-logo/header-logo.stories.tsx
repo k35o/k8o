@@ -1,6 +1,6 @@
 import { expect, waitFor } from 'storybook/test';
 
-import preview from '../../../../../.storybook/preview';
+import preview from '../../../../.storybook/preview';
 import { HeaderLogo } from './header-logo';
 
 const meta = preview.meta({

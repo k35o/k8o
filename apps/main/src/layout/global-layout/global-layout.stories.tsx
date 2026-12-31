@@ -7,7 +7,7 @@ import {
   lackTemporal,
 } from '@/features/browser-support/ui/browser-support-notice/lack-baseline-story';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../../.storybook/preview';
 import { GlobalLayout } from './global-layout';
 
 const meta = preview.meta({

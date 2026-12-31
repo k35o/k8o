@@ -1,6 +1,6 @@
 import { expect, waitFor, within } from 'storybook/test';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../../.storybook/preview';
 import { ToggleTheme } from './toggle-theme';
 
 const isSpreading = (): boolean =>

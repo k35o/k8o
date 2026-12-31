@@ -1,4 +1,4 @@
-import preview from '../../../../../.storybook/preview';
+import preview from '../../../../.storybook/preview';
 import { Background } from './background';
 
 const meta = preview.meta({

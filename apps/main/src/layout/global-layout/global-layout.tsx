@@ -1,11 +1,11 @@
 import type { FC, ReactNode } from 'react';
 
+import { ErrorBoundary } from '@/components/site/error-boundary/error-boundary';
 import { BlackHoleStage } from '@/features/black-hole/ui/black-hole-stage/black-hole-stage';
 import { BlackHoleProvider } from '@/features/black-hole/ui/black-hole-state/black-hole-state';
 import type { BaselineChecks } from '@/features/browser-support/interface/queries';
 import { BrowserSupportNotice } from '@/features/browser-support/ui/browser-support-notice/browser-support-notice';
 
-import { ErrorBoundary } from '../error-boundary/error-boundary';
 import { PageTransition } from '../page-transition/page-transition';
 import { Background } from './background/background';
 import { Footer } from './footer/footer';

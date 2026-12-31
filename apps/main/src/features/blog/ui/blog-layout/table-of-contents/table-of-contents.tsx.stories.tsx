@@ -1,7 +1,7 @@
 import { expect, waitFor } from 'storybook/test';
 
-import { SiteDock } from '@/components/site/global-layout/site-dock/site-dock';
 import type { HeadingTree } from '@/features/blog/interface/queries';
+import { SiteDock } from '@/layout/global-layout/site-dock/site-dock';
 
 import preview from '../../../../../../.storybook/preview';
 import { TableOfContents } from './table-of-contents';
