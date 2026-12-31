@@ -1,11 +1,11 @@
 import { HttpResponse, http } from 'msw/http';
 import { expect, userEvent } from 'storybook/test';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../../../../.storybook/preview';
 import {
   expectParamInUrl,
   mountStoryUrl,
-} from '../../../../.storybook/url-state-story';
+} from '../../../../../.storybook/url-state-story';
 import type {
   ReadingArticle,
   ReadingDay,
