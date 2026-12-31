@@ -68,6 +68,7 @@ const IMG = 'k8o(img-dimensions)';
 const DESCRIBE = 'k8o(describe-groups)';
 const WRITE = 'k8o(application-db-read-only)';
 const ROUTE = 'k8o(route-content-type)';
+const FOLDER = 'k8o(src-folder-order)';
 const CONDITIONAL_CLASS = 'k8o(no-conditional-module-class)';
 
 describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
@@ -93,6 +94,8 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
           `apps/api/src/features/other/application/other.ts ${LAYER}`,
           // 下の feature から上の feature への re-export
           `apps/main/src/features/demo/ui/demo.ts ${ORDER}`,
+          // shared から features への re-export
+          `apps/main/src/shared/demo.ts ${FOLDER}`,
           // width か height の無い img。spread.tsx は、spread に width と height があるかを決められないので載らない
           `apps/main/src/components/demo/missing-size.tsx ${IMG}`,
           // いちばん外の describe の直下にある、群でない describe
@@ -153,6 +156,14 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
       expect(found).toHaveLength(1);
       expect(found[0]?.message).toContain(
         'features/demo から features/upper は読まない',
+      );
+    });
+
+    test('shared から features への re-export を検出する', () => {
+      const found = diagnosticsFor('apps/main/src/shared/demo.ts', FOLDER);
+      expect(found).toHaveLength(1);
+      expect(found[0]?.message).toContain(
+        'src/shared から src/features は読まない',
       );
     });
   });

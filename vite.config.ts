@@ -41,6 +41,8 @@ export default defineConfig({
       // features の層（ui・interface・application・infrastructure）をまたぐ import の向きを強制する
       'k8o/feature-layer-boundary': 'error',
       'k8o/application-db-read-only': 'error',
+      // src のフォルダを routes → layout → features → components → shared の向きにだけ読ませる
+      'k8o/src-folder-order': 'error',
       'k8o/route-content-type': 'error',
       'k8o/describe-groups': 'error',
       'k8o/no-conditional-module-class': 'error',
