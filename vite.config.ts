@@ -89,6 +89,16 @@ export default defineConfig({
         },
       },
       {
+        files: ['apps/main/src/features/**'],
+        rules: {
+          // 上の機能は下の機能を読めて、逆は読めない
+          'k8o/feature-order': [
+            'error',
+            ['activity', 'blog', 'talks', 'browser-support', 'blog-review'],
+          ],
+        },
+      },
+      {
         files: ['apps/main/src/**/*.tsx', 'packages/*/src/**/*.tsx'],
         rules: {
           'k8o/img-dimensions': 'error',
@@ -115,7 +125,7 @@ export default defineConfig({
         files: [
           'apps/main/src/routes/layout.tsx',
           'apps/main/src/components/site/json-ld/json-ld-script.tsx',
-          'apps/main/src/components/blog/code-demo/demo-base-style.stories.tsx',
+          'apps/main/src/features/blog/ui/code-demo/demo-base-style.stories.tsx',
           'packages/demo-sandbox/src/iframes.tsx',
         ],
         rules: {
