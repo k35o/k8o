@@ -1,3 +1,4 @@
+import { ARTICLES_DIR, isArticleFile } from '@repo/blog/path';
 import { build } from 'vite';
 import type { Plugin, Rolldown } from 'vite';
 
@@ -104,7 +105,6 @@ export const demoBundler = (options: BundleOptions): DemoBundler => {
 
 const VIRTUAL_ID = 'virtual:blog-demo-scripts';
 const RESOLVED_VIRTUAL_ID = `\0${VIRTUAL_ID}`;
-const ARTICLE_FILE = /\/content\/blog\/[^/]+\/article\.mdx$/u;
 
 // 記事の tsx の例を束ねた JS を、route.ts が読む virtual:blog-demo-scripts にする
 export const blogDemoScripts = (
@@ -112,6 +112,10 @@ export const blogDemoScripts = (
   bundle: DemoBundler,
 ): Plugin => ({
   name: 'k8o:blog-demo-scripts',
+  configureServer(server) {
+    // Vite は、アプリのフォルダの外のファイルを一度読むまで見張らない。開いていない記事と新しい記事の変更にも気づかせる
+    server.watcher.add(ARTICLES_DIR);
+  },
   resolveId(source) {
     return source === VIRTUAL_ID ? RESOLVED_VIRTUAL_ID : undefined;
   },
@@ -133,7 +137,7 @@ export const blogDemoScripts = (
     ].join('\n');
   },
   hotUpdate({ file, modules }) {
-    if (!ARTICLE_FILE.test(file)) {
+    if (!isArticleFile(file)) {
       return undefined;
     }
     const scripts =

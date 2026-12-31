@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { getFrontmatter, findFrontmatter } from './frontmatter';
+import { getFrontmatter, findFrontmatter } from './frontmatter.ts';
 
 describe('getFrontmatter', () => {
   const tempPaths: string[] = [];

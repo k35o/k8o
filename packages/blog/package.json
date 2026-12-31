@@ -1,0 +1,80 @@
+{
+  "name": "@repo/blog",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ブログの記事（MDX・画像・記事だけの部品）と、記事のファイルを読む関数",
+  "type": "module",
+  "exports": {
+    "./article": {
+      "types": "./src/article.ts",
+      "default": "./src/article.ts"
+    },
+    "./article-loaders": {
+      "types": "./src/article-loaders.ts",
+      "default": "./src/article-loaders.ts"
+    },
+    "./better-css-modules.config.ts": "./better-css-modules.config.ts",
+    "./demos": {
+      "types": "./src/demos.ts",
+      "default": "./src/demos.ts"
+    },
+    "./frontmatter": {
+      "types": "./src/frontmatter.ts",
+      "default": "./src/frontmatter.ts"
+    },
+    "./link-card-metadata.json": "./src/link-card-metadata.json",
+    "./markdown": {
+      "types": "./src/markdown.ts",
+      "default": "./src/markdown.ts"
+    },
+    "./mdx-tree": {
+      "types": "./src/mdx-tree.ts",
+      "default": "./src/mdx-tree.ts"
+    },
+    "./og-code": {
+      "types": "./src/og-code.ts",
+      "default": "./src/og-code.ts"
+    },
+    "./package.json": "./package.json",
+    "./path": {
+      "types": "./src/path.ts",
+      "default": "./src/path.ts"
+    },
+    "./reading-time": {
+      "types": "./src/reading-time.ts",
+      "default": "./src/reading-time.ts"
+    },
+    "./toc-tree": {
+      "types": "./src/toc-tree.ts",
+      "default": "./src/toc-tree.ts"
+    }
+  },
+  "scripts": {
+    "generate:link-card-metadata": "node scripts/generate-link-card-metadata.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "type-check": "tsc --noEmit --runExternalCode",
+    "check:css": "better-css-modules check"
+  },
+  "dependencies": {
+    "@k8ordo/field": "catalog:",
+    "@k8ordo/ui": "catalog:",
+    "@repo/code-highlight": "workspace:*",
+    "@repo/date": "workspace:*",
+    "@repo/mdx-preset": "workspace:*",
+    "@repo/og": "workspace:*",
+    "react": "catalog:",
+    "remark": "15.0.1",
+    "remark-mdx": "3.1.1",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "@types/mdast": "4.0.4",
+    "@types/mdx": "2.0.14",
+    "@types/react": "catalog:",
+    "better-css-modules": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

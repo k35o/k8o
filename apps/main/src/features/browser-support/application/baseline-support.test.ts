@@ -1,11 +1,6 @@
-import { readdirSync } from 'node:fs';
-import { join } from 'node:path';
-import { cwd } from 'node:process';
-
+import { getFrontmatter } from '@repo/blog/frontmatter';
+import { blogPath, listArticleSlugs } from '@repo/blog/path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-
-import { blogPath } from '@/features/blog/application/path';
-import { getFrontmatter } from '@/shared/mdx/frontmatter';
 
 import {
   BASELINE_PROBES,
@@ -15,9 +10,9 @@ import {
 
 const blogFeatureIds = new Set(
   await Promise.all(
-    readdirSync(join(cwd(), 'src/content/blog'))
-      .filter((name) => !name.startsWith('.'))
-      .map(async (slug) => (await getFrontmatter(blogPath(slug))).featureIds),
+    listArticleSlugs().map(
+      async (slug) => (await getFrontmatter(blogPath(slug))).featureIds,
+    ),
   ).then((lists) => lists.flatMap((ids) => ids ?? [])),
 );
 

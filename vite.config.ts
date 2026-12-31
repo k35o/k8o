@@ -123,25 +123,6 @@ export default defineConfig({
         },
       },
       {
-        files: ['apps/main/src/content/**'],
-        rules: {
-          // override は規則の設定を丸ごと置き換えるので、apps/** の drizzle の制限も並べる
-          'no-restricted-imports': [
-            'error',
-            {
-              patterns: [
-                drizzleImportPattern,
-                {
-                  group: ['@/**'],
-                  message:
-                    '記事はアプリの中に依らずに描けるように保つ。@/ を import しない。',
-                },
-              ],
-            },
-          ],
-        },
-      },
-      {
         // 共有パッケージと道具と main の scripts と api は Node が TS のまま読むので、相対 import に拡張子を書く
         files: [
           'packages/**',

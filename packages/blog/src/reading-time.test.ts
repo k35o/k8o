@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { estimateReadingTimeMinutes } from './reading-time';
+import { estimateReadingTimeMinutes } from './reading-time.ts';
 
 describe('estimateReadingTimeMinutes', () => {
   describe('正常系', () => {

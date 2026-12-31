@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseArticle } from './article';
-import { findOgCode } from './og-code';
+import { parseArticle } from './article.ts';
+import { findOgCode } from './og-code.ts';
 
 describe('findOgCode', () => {
   describe('正常系', () => {

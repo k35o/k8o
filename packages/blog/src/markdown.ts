@@ -2,12 +2,11 @@ import { stripAnnotationComments } from '@repo/code-highlight/parser';
 import type { StripAnnotationOptions } from '@repo/code-highlight/parser';
 import type { RootContent } from 'mdast';
 
-import { stringAttribute } from '@/shared/mdx/mdx-tree';
-import type { MdxJsxElement } from '@/shared/mdx/mdx-tree';
-import { SITE_URL } from '@/shared/site/site-url';
+import type { Article } from './article.ts';
+import { stringAttribute } from './mdx-tree.ts';
+import type { MdxJsxElement } from './mdx-tree.ts';
 
-import { readArticle } from './article';
-import type { Article } from './article';
+export type MarkdownOptions = StripAnnotationOptions & { siteUrl: string };
 
 type Edit = { start: number; end: number; text: string };
 
@@ -22,7 +21,7 @@ const nodeRange = (node: RootContent): [number, number] | undefined => {
 // 本文のフォーマットを原文のまま保つ。
 export const mdxToMarkdown = (
   { source, tree }: Article,
-  options: StripAnnotationOptions = {},
+  { siteUrl, ...options }: MarkdownOptions,
 ): string => {
   const edits: Edit[] = [];
 
@@ -38,7 +37,7 @@ export const mdxToMarkdown = (
         replace(range, '');
         return;
       }
-      const url = href.startsWith('/') ? `${SITE_URL}${href}` : href;
+      const url = href.startsWith('/') ? `${siteUrl}${href}` : href;
       replace(range, `<${url}>`);
       return;
     }
@@ -115,8 +114,3 @@ export const mdxToMarkdown = (
     .replace(/\n+$/u, '');
   return `${cleaned}\n`;
 };
-
-export const getMarkdown = async (
-  slug: string,
-  options: StripAnnotationOptions = {},
-): Promise<string> => mdxToMarkdown(await readArticle(slug), options);

@@ -60,6 +60,7 @@
   font-weight: var(--font-weight-bold);
 
   &[data-font='web'] {
+    /* better-css-modules-disable-next-line tokens/unknown -- サイトの書体は、記事を描く main の globals.css が決める */
     font-family: var(--font-family-m-plus-2);
   }
 

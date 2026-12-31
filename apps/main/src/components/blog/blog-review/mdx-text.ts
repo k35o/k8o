@@ -1,6 +1,5 @@
+import { mdxParser } from '@repo/blog/mdx-tree';
 import type { Nodes } from 'mdast';
-
-import { mdxParser } from '@/shared/mdx/mdx-tree';
 
 // 数式と式は、描いた文字が書いた文字と違うので入れない
 const renderedTextOf = (node: Nodes): string => {

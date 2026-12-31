@@ -1,16 +1,14 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
-import { cwd } from 'node:process';
 
+import { readArticle } from '@repo/blog/article';
+import { readDemos } from '@repo/blog/demos';
+import { listArticleSlugs } from '@repo/blog/path';
 import { prepareRun } from '@repo/demo-sandbox/run';
 import { readDemoSource } from '@repo/demo-sandbox/source';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { parseArticle } from './article';
 import { buildDemoDocument } from './demo-document';
-import { readDemos } from './demos';
-import { blogPath } from './path';
 
 const stylesOf = (document: string): string[] =>
   Array.from(
@@ -33,13 +31,15 @@ const demo = {
   scriptPath: '/blog/a/demos/dots/script.js',
 };
 
-const articleDemos = readdirSync(join(cwd(), 'src/content/blog'))
-  .filter((name) => !name.startsWith('.'))
-  .flatMap((slug) =>
-    readDemos(parseArticle(readFileSync(blogPath(slug), 'utf8')).tree).map(
-      ({ name, html, css, js }) => ({ slug, name, html, css, js }),
+const articleDemos = (
+  await Promise.all(
+    listArticleSlugs().map(async (slug) =>
+      readDemos((await readArticle(slug)).tree).map(
+        ({ name, html, css, js }) => ({ slug, name, html, css, js }),
+      ),
     ),
-  );
+  )
+).flat();
 
 afterEach(() => {
   vi.unstubAllGlobals();

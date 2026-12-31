@@ -3,9 +3,8 @@ import { getDraftBlogs, getPublishedBlogs } from '@repo/api/build-data';
 import type { SiteBlog } from '@repo/api/build-data';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { getBlogDemos, getMarkdown } from '@/features/blog/application/article';
 import { findBlogMetadata } from '@/features/blog/application/blog';
-import { getBlogDemos } from '@/features/blog/application/demos';
-import { getMarkdown } from '@/features/blog/application/markdown';
 import { getTalks } from '@/features/talks/interface/queries';
 
 import {
@@ -29,16 +28,12 @@ vi.mock('@/features/talks/interface/queries', () => ({
 }));
 vi.mock('@/features/blog/application/blog', () => ({
   findBlogMetadata: vi.fn(),
-  getBlogToc: vi.fn(),
 }));
-vi.mock('@/features/blog/application/og-code', () => ({
-  getBlogOgCode: vi.fn(),
-}));
-vi.mock('@/features/blog/application/markdown', () => ({
-  getMarkdown: vi.fn(),
-}));
-vi.mock('@/features/blog/application/demos', () => ({
+vi.mock('@/features/blog/application/article', () => ({
   getBlogDemos: vi.fn(),
+  getBlogOgCode: vi.fn(),
+  getBlogToc: vi.fn(),
+  getMarkdown: vi.fn(),
 }));
 vi.mock('@/features/blog/application/demo-document', () => ({
   buildDemoDocument: ({
