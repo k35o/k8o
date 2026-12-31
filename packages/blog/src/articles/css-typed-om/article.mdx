@@ -6,6 +6,13 @@ updatedAt: 2026-11-27
 featureIds:
   - css-typed-om
   - numeric-factory-functions
+cover:
+  lang: js
+  code: |
+    CSS.deg(45).to('rad').value; // 約0.785
+    CSS.s(1.5).to('ms').value; // 1500
+
+    CSS.rem(1).to('px'); // TypeError
 ---
 
 # CSS Typed OMとCSS.px()でCSSの値を数値のまま扱う
@@ -95,7 +102,6 @@ box.style.width = CSS.px(120); // width: 120px
 `to()`に単位の名前を渡すと、その単位に変換した`CSSUnitValue`が返ります。JavaScriptの`Math.cos()`や`Math.sin()`は角度をラジアンで受け取るので、`deg`で書いた角度は`to('rad')`で変換してから渡します。
 
 ```js
-// [!og]
 CSS.deg(45).to('rad').value; // 約0.785（π / 4）
 CSS.s(1.5).to('ms').value; // 1500
 

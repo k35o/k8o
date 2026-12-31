@@ -5,6 +5,14 @@ createdAt: 2026-04-05
 updatedAt: 2026-11-09
 featureIds:
   - readable-byte-streams
+cover:
+  lang: js
+  code: |
+    const reader = stream.getReader({
+      mode: 'byob',
+    });
+
+    await reader.read(new Uint8Array(1024));
 ---
 
 # Readable Byte Streamsでバイナリを読み込む
@@ -201,7 +209,6 @@ while (true) {
 BYOBリーダーの`read(view)`を呼ぶと、渡した`view`は使用不可（detached）になります。これは、データの書き込み中にアプリケーション側が同じメモリ領域を変更してしまうことを防ぐためです。書き込みが完了すると、戻り値の`value`から同じメモリ領域にアクセスできるようになります。
 
 ```js
-// [!og]
 const view = new Uint8Array(new ArrayBuffer(1024));
 const { value } = await reader.read(view);
 

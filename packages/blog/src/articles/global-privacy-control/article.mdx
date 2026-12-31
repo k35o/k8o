@@ -5,6 +5,12 @@ createdAt: 2026-12-24
 updatedAt: 2026-12-24
 featureIds:
   - gpc
+cover:
+  lang: js
+  code: |
+    if (!navigator.globalPrivacyControl) {
+      document.head.append(adScript);
+    }
 ---
 
 # Global Privacy Controlを読み取って広告を止める
@@ -34,7 +40,6 @@ GPCの[仕様](https://w3c.github.io/gpc/)で対象になるのは、データ�
 対象になる広告のスクリプトは、ページに足す前に`navigator.globalPrivacyControl`を確かめます。
 
 ```js
-// [!og]
 if (!navigator.globalPrivacyControl) {
   const script = document.createElement('script');
   script.src = 'https://ads.example.com/tag.js';

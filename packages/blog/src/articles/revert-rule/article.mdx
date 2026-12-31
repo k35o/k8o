@@ -5,6 +5,15 @@ createdAt: 2026-10-20
 updatedAt: 2026-11-09
 featureIds:
   - revert-rule
+cover:
+  lang: css
+  code: |
+    .button.tinted {
+      background-color: var(
+        --tint,
+        revert-rule
+      );
+    }
 ---
 
 # revert-ruleでCSSの上書きを取り消して前の値に戻す
@@ -89,7 +98,6 @@ span {
 はじめにの例は、`var()`のフォールバックに`revert-rule`を書けば解決します。フォールバックにはCSS全体キーワードを書けます。
 
 ```css
-/* [!og] */
 .button {
   background-color: royalblue;
 }

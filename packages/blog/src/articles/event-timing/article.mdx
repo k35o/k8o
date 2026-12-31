@@ -5,6 +5,14 @@ createdAt: 2025-12-30
 updatedAt: 2026-11-09
 featureIds:
   - event-timing
+cover:
+  lang: js
+  code: |
+    observer.observe({
+      type: 'event',
+      buffered: true,
+      durationThreshold: 16,
+    });
 ---
 
 # Event Timing APIでINPとクリックの応答時間を測る
@@ -27,7 +35,6 @@ Event Timing API（Performance Event Timing API）は、クリックやキー入
 ```
 
 ```js demo="timing" selected
-// [!og]
 // 50msかかるclickのハンドラ
 document.querySelector('button').addEventListener('click', () => {
   const start = performance.now();

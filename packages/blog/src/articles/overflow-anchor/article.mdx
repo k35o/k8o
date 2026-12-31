@@ -5,6 +5,13 @@ createdAt: 2026-09-23
 updatedAt: 2026-11-09
 featureIds:
   - overflow-anchor
+cover:
+  lang: css
+  code: |
+    .chat-log {
+      overflow-y: auto;
+      overflow-anchor: none;
+    }
 ---
 
 # overflow-anchorでスクロール位置の自動補正を外す
@@ -108,7 +115,6 @@ function prependMessages(elements) {
 スクロール位置を自分で決めるコンテナには、`overflow-anchor: none`を付けて補正を止めます。足し戻しだけが効くので、`scrollTop`は400になり、メッセージは動きません。
 
 ```css
-/* [!og] */
 .chat-log {
   overflow-y: auto;
   /* スクロール位置は自前で制御するので補正を外す */

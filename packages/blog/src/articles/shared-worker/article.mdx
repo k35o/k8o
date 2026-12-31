@@ -6,6 +6,15 @@ updatedAt: 2026-11-09
 featureIds:
   - shared-workers
   - js-modules-shared-workers
+cover:
+  lang: js
+  code: |
+    const worker =
+      new SharedWorker('./worker.js');
+
+    worker.port.onmessage = ({ data }) => {
+      console.log('count:', data);
+    };
 ---
 
 # SharedWorkerで複数のタブの状態を共有する
@@ -25,7 +34,6 @@ SharedWorkerはページ側とWorker側のコードがペアで動きます。
 ページ側では`new SharedWorker(url)`でWorkerに接続し、返ってきた`worker.port`の`MessagePort`を経由してWorkerと通信します。`MessagePort`は既定ではメッセージを受け取らず、受信を始めるきっかけが要ります。`onmessage`プロパティに代入すると、ポートは自動で開始されます。
 
 ```js
-// [!og]
 // page.js
 const worker = new SharedWorker('./worker.js');
 

@@ -5,6 +5,14 @@ createdAt: 2025-12-20
 updatedAt: 2026-11-09
 featureIds:
   - scope
+cover:
+  lang: css
+  code: |
+    @scope (.card) {
+      h2 {
+        color: var(--color-primary);
+      }
+    }
 ---
 
 # @scopeでCSSのスタイルを特定の要素の中だけに効かせる
@@ -26,7 +34,6 @@ featureIds:
 スタイルシートに書くときは、`@scope`の後の括弧にスコープルートのセレクタを書きます。
 
 ```css
-/* [!og] */
 @scope (.card) {
   /* .card内のh2要素にのみ適用 */
   h2 {

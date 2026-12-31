@@ -5,6 +5,13 @@ createdAt: 2025-12-30
 updatedAt: 2026-11-09
 featureIds:
   - largest-contentful-paint
+cover:
+  lang: js
+  code: |
+    const lcp = list.getEntries().at(-1);
+
+    lcp.startTime; // LCPの時刻
+    lcp.element; // 一番大きな要素
 ---
 
 # LargestContentfulPaintでLCPを測り要素を調べる

@@ -29,6 +29,8 @@ title: テスト記事
 description: 説明文
 createdAt: 2026-03-01T00:00:00.000Z
 updatedAt: 2026-03-02T00:00:00.000Z
+cover:
+  image: cover.png
 ---
 
 本文
@@ -75,6 +77,8 @@ title: テスト記事
 description: null
 createdAt: '2026-03-01T00:00:00'
 updatedAt: '2026-03-02'
+cover:
+  image: cover.png
 ---
 
 本文
@@ -114,6 +118,8 @@ title: テスト記事
 description: 説明文
 createdAt: 2026-03-01T00:00:00.000Z
 updatedAt: 2026-03-02T00:00:00.000Z
+cover:
+  image: cover.png
 ---
 
 本文

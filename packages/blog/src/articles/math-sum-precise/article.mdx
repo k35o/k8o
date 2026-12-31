@@ -5,6 +5,14 @@ createdAt: 2026-04-25
 updatedAt: 2026-11-09
 featureIds:
   - math-sum-precise
+cover:
+  lang: js
+  code: |
+    const values = Array(10).fill(0.1);
+
+    values.reduce((a, b) => a + b);
+    // 0.9999999999999999
+    Math.sumPrecise(values); // 1
 ---
 
 # Math.sumPreciseで配列の合計の丸め誤差を抑える
@@ -63,7 +71,6 @@ interface Math {
 引数は配列に限らず、`Set`やジェネレータなど`[Symbol.iterator]`を持つオブジェクトであれば渡せます。
 
 ```js
-// [!og]
 function* range(start, end) {
   for (let i = start; i < end; i++) {
     yield i;

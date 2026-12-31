@@ -5,6 +5,12 @@ createdAt: 2026-01-12
 updatedAt: 2026-11-09
 featureIds:
   - font-family-math
+cover:
+  lang: css
+  code: |
+    .math-expression {
+      font-family: math;
+    }
 ---
 
 # font-family: mathで数式用のフォントを指定する
@@ -71,7 +77,6 @@ dd {
 一般フォントファミリーなので、フォントを読み込む指定は要りません。x²のようにUnicodeの記号で書いた式を入れる要素に、次のように指定します。
 
 ```css
-/* [!og] */
 .math-expression {
   font-family: math;
 }

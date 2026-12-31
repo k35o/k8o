@@ -1,5 +1,6 @@
 import { getDraftBlogs, getPublishedBlogs } from '@repo/api/build-data';
 import type { SiteBlog } from '@repo/api/build-data';
+import type { Cover } from '@repo/blog/frontmatter';
 
 import { getTalks } from '@/features/talks/interface/queries';
 
@@ -17,6 +18,7 @@ export type Blog = {
   createdAt: string;
   updatedAt: string;
   featureIds: string[];
+  cover: Cover;
 };
 
 const getSiteBlogs = async (): Promise<SiteBlog[]> =>
@@ -47,6 +49,7 @@ export const getBlogs = async (): Promise<Blog[]> => {
         createdAt: metadata.createdAt,
         updatedAt: metadata.updatedAt,
         featureIds: metadata.featureIds ?? [],
+        cover: metadata.cover,
       };
     }),
   );

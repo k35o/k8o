@@ -5,6 +5,14 @@ createdAt: 2026-12-16
 updatedAt: 2026-12-16
 featureIds:
   - closewatcher
+cover:
+  lang: js
+  code: |
+    const watcher = new CloseWatcher();
+
+    watcher.onclose = () => {
+      drawer.hidden = true;
+    };
 ---
 
 # CloseWatcherでドロワーをEscキーと戻るボタンで閉じる
@@ -65,7 +73,6 @@ body {
 ```
 
 ```js demo="drawer" selected
-// [!og]
 const drawer = document.getElementById('drawer');
 let watcher;
 

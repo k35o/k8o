@@ -5,6 +5,12 @@ createdAt: 2026-05-23
 updatedAt: 2026-11-09
 featureIds:
   - toggleevent-source
+cover:
+  lang: js
+  code: |
+    menu.addEventListener('toggle', (e) => {
+      log.textContent = e.source?.id;
+    });
 ---
 
 # ToggleEvent.sourceでpopoverを開いた要素を特定

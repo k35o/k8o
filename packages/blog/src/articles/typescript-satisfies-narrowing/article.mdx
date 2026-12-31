@@ -3,6 +3,14 @@ title: 'TypeScriptのsatisfiesで型が絞り込まれる理由'
 description: 'TypeScriptのsatisfiesは式の型を変えずに型を検査する演算子ですが、制約にリテラル型のユニオンがあると、その部分がリテラル型に絞り込まれます。起きる例と理由、絞り込まれた型に別の値を代入したときのエラーを紹介します。'
 createdAt: 2023-07-10
 updatedAt: 2026-11-09
+cover:
+  lang: ts
+  code: |
+    const user = {
+      type: 'teacher',
+    } satisfies User;
+
+    user.type; // string ではなく 'teacher'
 ---
 
 # TypeScriptのsatisfiesで型が絞り込まれる理由
@@ -16,7 +24,6 @@ updatedAt: 2026-11-09
 次の3つの`palette`は、どれも`blue`を`bleu`と書き間違えています（[TypeScript Playground](https://www.typescriptlang.org/play/?#code/FAFwngDgpgBAwgewDYIE4GcYF4YCJVQAmuMAPngOYFQB2J5uARkgK5S4DcwwAxgjehAwIAQyRQQIKAEZsMAN7AYymAUIAuPAGIAZjoAMh-bgA0SlVSi1NuLYb2HT55czY27RvU4C+MEZj4BEC5efkFhMQkpACZNACUoPlRCAB5EFAwTGEFUAEsaCgA+OUUVVSJ3ByMnMstrbXsDYzMy1yh3I30vM19-GEDBEIGhUXFJKABmEudyjW0qxxaLahoOrqaalTa1xp8-ALChdBEQXPQdXKhMBKTU9LR0LJz8oo4gA)）。
 
 ```ts
-// [!og]
 type Colors = "red" | "green" | "blue";
 
 const palette1 = {

@@ -5,6 +5,13 @@ createdAt: 2026-03-08
 updatedAt: 2026-11-09
 featureIds:
   - trusted-types
+cover:
+  lang: js
+  code: |
+    trustedTypes.createPolicy('default', {
+      createHTML: (input) =>
+        DOMPurify.sanitize(input),
+    });
 ---
 
 # Trusted TypesとCSPでDOM XSSを防ぐ
@@ -100,7 +107,6 @@ el.innerHTML = escapePolicy.createHTML(userInput);
 `default`という名前のポリシーは、ほかと役割が違います。シンクに生の文字列が渡されると、ブラウザがこのポリシーのコールバックを呼び、その戻り値を代入します。サードパーティのスクリプトはこちらのポリシーを使えないので、`innerHTML`に生の文字列を代入します。その代入も、デフォルトポリシーを通ります。
 
 ```js
-// [!og]
 trustedTypes.createPolicy('default', {
   createHTML: (input) => DOMPurify.sanitize(input),
 });

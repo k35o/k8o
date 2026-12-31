@@ -5,6 +5,14 @@ createdAt: 2026-11-08
 updatedAt: 2026-11-09
 featureIds:
   - ext-texture-norm16
+cover:
+  lang: js
+  code: |
+    const ext = gl.getExtension(
+      'EXT_texture_norm16',
+    );
+
+    ext.R16_EXT; // 16bitの値を小数で読む
 ---
 
 # EXT_texture_norm16で16bit画像をWebGLで描く
@@ -196,7 +204,6 @@ WebGL 2には、8bitの正規化形式`R8`はありましたが、その16bit版
 `EXT_texture_norm16`はWebGL 2だけの拡張で、WebGL 1では使えません。形式の定数も`gl`には無く、`getExtension()`が返す拡張のオブジェクトから`ext.R16_EXT`のように取ります。
 
 ```js
-// [!og]
 const gl = canvas.getContext('webgl2');
 // 拡張を有効にする（対応していなければ null）
 const ext = gl.getExtension('EXT_texture_norm16');

@@ -20,6 +20,9 @@ export const blogPath = (slug: string): string => {
   return join(ARTICLES_DIR, slug, 'article.mdx');
 };
 
+export const blogCoverImagePath = (slug: string): string =>
+  join(dirname(blogPath(slug)), '_images/cover.png');
+
 export const listArticleSlugs = (): string[] =>
   readdirSync(ARTICLES_DIR).filter((name) =>
     existsSync(join(ARTICLES_DIR, name, 'article.mdx')),

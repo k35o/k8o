@@ -5,6 +5,14 @@ createdAt: 2025-06-07
 updatedAt: 2026-11-09
 featureIds:
   - print-color-adjust
+cover:
+  lang: css
+  code: |
+    .logo {
+      color: white;
+      background: var(--color-primary);
+      print-color-adjust: exact;
+    }
 ---
 
 import { PrintColorAdjustExample } from './_components/print-color-adjust-example';
@@ -87,7 +95,6 @@ Chromeで背景のグラフィックを切ってPDFに印刷すると、`economy
 ロゴやボタンを、サイトや会社を表す色で印刷したいときです。インラインのSVGの塗りは`economy`のままでも印刷されるので、背景色で塗った要素に指定します。
 
 ```css
-/* [!og] */
 .logo,
 .brand-element {
   background-color: var(--color-primary); /* ブランドの色 */

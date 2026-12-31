@@ -5,6 +5,14 @@ createdAt: 2026-09-28
 updatedAt: 2026-11-09
 featureIds:
   - arianotify
+cover:
+  lang: js
+  code: |
+    const isBold = toggleBold(editor);
+
+    editor.ariaNotify(
+      isBold ? '太字 オン' : '太字 オフ',
+    );
 ---
 
 # ariaNotify()でスクリーンリーダーに文字列を読み上げさせる
@@ -22,7 +30,6 @@ featureIds:
 `ariaNotify()`は`document`と各要素にあり、第1引数に読み上げさせる文字列を渡します。
 
 ```js
-// [!og]
 const editor = document.querySelector('#editor');
 
 editor.addEventListener('keydown', (event) => {

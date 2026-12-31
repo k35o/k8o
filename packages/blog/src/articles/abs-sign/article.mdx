@@ -5,6 +5,14 @@ createdAt: 2025-06-26
 updatedAt: 2026-11-09
 featureIds:
   - abs-sign
+cover:
+  lang: css
+  code: |
+    .element {
+      width: abs(-100px); /* 100px */
+      height: abs(50px); /* 50px */
+      margin: abs(calc(-20px + 10px));
+    }
 ---
 
 import { ChangeExamples } from './_components/change-examples';
@@ -25,7 +33,6 @@ import { DotsFromCenter } from './_components/dots-from-center';
 `abs()`は、負の値を正の値にし、正の値はそのまま返します。
 
 ```css
-/* [!og] */
 .element {
   width: abs(-100px); /* 100px */
   height: abs(50px); /* 50px */

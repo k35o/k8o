@@ -5,6 +5,15 @@ createdAt: 2026-12-19
 updatedAt: 2026-12-19
 featureIds:
   - explicit-resource-management
+cover:
+  lang: js
+  code: |
+    {
+      using image = objectURL(file);
+      img.src = image.url;
+      await img.decode();
+    }
+    // ブロックを抜けると自動で解放される
 ---
 
 # using宣言でtry...finallyを書かずに後始末する
@@ -36,7 +45,6 @@ async function getImageSize(file) {
 同じ関数を`using`で書くと、`try...finally`が無くなります。
 
 ```js
-// [!og]
 function objectURL(blob) {
   const url = URL.createObjectURL(blob);
   return {

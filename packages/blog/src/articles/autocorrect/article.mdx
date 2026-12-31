@@ -5,6 +5,14 @@ createdAt: 2026-09-25
 updatedAt: 2026-11-09
 featureIds:
   - autocorrect
+cover:
+  lang: html
+  code: |
+    <input
+      name="handle"
+      type="text"
+      autocorrect="off"
+    />
 ---
 
 # autocorrect属性で入力欄の自動修正をオフにする
@@ -30,7 +38,6 @@ featureIds:
 値は`on`か`off`で、自動修正を止める値は`off`だけです。空文字列も、`on`と`off`以外の値も、属性を書かない場合も、すべて`on`として扱われます。
 
 ```html
-<!-- [!og] -->
 <label for="handle">ユーザー名</label>
 <input id="handle" name="handle" type="text" autocorrect="off" />
 

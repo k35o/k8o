@@ -115,7 +115,6 @@ export const annotateTransformer = (): ShikiTransformer => ({
           this.addClassToHast(node, 'code-annotate-has-callout');
           calloutsForLine.push(annotation.text);
           break;
-        case 'og':
         case 'fold':
           break;
       }
@@ -136,12 +135,10 @@ export const annotateTransformer = (): ShikiTransformer => ({
     }
     const demo = parseDemoName(this.options.meta?.__raw);
     const allow = parseDemoAllow(this.options.meta?.__raw);
-    // og と fold は行に印を付けないため、gutter の要否には数えない
+    // fold は行に印を付けないため、gutter の要否には数えない
     const state = (this.meta as AnnotateMeta).codeAnnotate;
     const hasVisibleAnnotation = (state?.annotations ?? []).some((line) =>
-      line.some(
-        (annotation) => annotation.type !== 'og' && annotation.type !== 'fold',
-      ),
+      line.some((annotation) => annotation.type !== 'fold'),
     );
     const label = filename ?? (hasLang ? lang : undefined);
     return {

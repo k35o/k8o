@@ -5,6 +5,15 @@ createdAt: 2025-09-21
 updatedAt: 2026-11-09
 featureIds:
   - urlpattern
+cover:
+  lang: js
+  code: |
+    const pattern = new URLPattern({
+      pathname: '/blog/:id',
+    });
+
+    pattern.exec('https://k8o.me/blog/1')
+      .pathname.groups.id; // '1'
 ---
 
 # URLPatternでURLのパスからパラメータを取り出す
@@ -62,7 +71,6 @@ const pattern1 = new URLPattern("https://k8o.me/blog/:id");
 オブジェクトでは、`hostname`や`pathname`のようなURLの部品ごとのプロパティと、`baseURL`にパターンを書きます。
 
 ```ts
-// [!og]
 const pattern2 = new URLPattern({
   protocol: "https",
   hostname: "k8o.me",
