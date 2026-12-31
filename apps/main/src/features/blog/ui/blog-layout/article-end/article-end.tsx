@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import type { FC } from 'react';
 
-import { ErrorBoundary } from '@/components/site/error-boundary/error-boundary';
+import { ErrorBoundary } from '@/components/error-boundary/error-boundary';
 
 import { Feedback } from '../feedback/feedback';
 import { ReadingJellyfish } from './reading-jellyfish';

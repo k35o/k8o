@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { PageMeta } from '@/components/site/page-meta/page-meta';
+import { PageMeta } from '@/components/page-meta/page-meta';
 import { ReadingListIndex } from '@/features/reading-list/ui/reading-list-index/reading-list-index';
 
 export default function ReadingListPage(): ReactNode {

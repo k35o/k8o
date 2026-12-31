@@ -7,7 +7,7 @@ import type { FC, ReactNode } from 'react';
 import {
   ErrorBoundary,
   SectionBoundary,
-} from '@/components/site/error-boundary/error-boundary';
+} from '@/components/error-boundary/error-boundary';
 import type {
   BlogDetail,
   getBlogToc,

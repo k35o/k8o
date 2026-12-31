@@ -1,13 +1,16 @@
 import type { FC, ReactNode } from 'react';
 
-import { JsonLd } from '@/components/site/json-ld/json-ld';
+import { JsonLd } from '@/components/json-ld/json-ld';
+import {
+  blogBreadcrumbJsonLd,
+  blogPostingJsonLd,
+} from '@/features/blog/interface/json-ld';
 import {
   getBlogContent,
   getBlogReadingTime,
   getBlogsByTags,
   getBlogToc,
 } from '@/features/blog/interface/queries';
-import { blogBreadcrumbJsonLd, blogPostingJsonLd } from '@/shared/site/json-ld';
 
 import { BlogLayoutContent } from './blog-layout-content';
 

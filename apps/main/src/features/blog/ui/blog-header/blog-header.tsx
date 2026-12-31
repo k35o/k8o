@@ -2,7 +2,7 @@ import { href } from '@k8ordo/framework';
 import { Heading } from '@k8ordo/ui';
 import type { FC, ReactNode } from 'react';
 
-import { ErrorBoundary } from '@/components/site/error-boundary/error-boundary';
+import { ErrorBoundary } from '@/components/error-boundary/error-boundary';
 
 import { RssFeedLink } from '../rss-feed-link/rss-feed-link';
 

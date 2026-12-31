@@ -8,6 +8,7 @@ import { featureOrder } from './feature-order.ts';
 import { imgDimensions } from './img-dimensions.ts';
 import { noConditionalModuleClass } from './no-conditional-module-class.ts';
 import { routeContentType } from './route-content-type.ts';
+import { srcFolderOrder } from './src-folder-order.ts';
 
 const plugin: Plugin = {
   meta: { name: 'k8o' },
@@ -20,6 +21,7 @@ const plugin: Plugin = {
     'img-dimensions': imgDimensions,
     'no-conditional-module-class': noConditionalModuleClass,
     'route-content-type': routeContentType,
+    'src-folder-order': srcFolderOrder,
   },
 };
 

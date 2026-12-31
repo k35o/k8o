@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 
-import { SectionBoundary } from '@/components/site/error-boundary/error-boundary';
+import { SectionBoundary } from '@/components/error-boundary/error-boundary';
 import type { BlogSummary } from '@/features/blog/interface/queries';
 
 import { toBlogCard } from '../blog-card/to-blog-card';

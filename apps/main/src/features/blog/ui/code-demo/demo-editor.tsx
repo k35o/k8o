@@ -14,7 +14,7 @@ import type { DemoSource } from '@repo/demo-sandbox/source';
 import { useEffect, useEffectEvent, useState } from 'react';
 import type { FC } from 'react';
 
-import { CodeGroup } from '@/components/site/code-block/code-group';
+import { CodeGroup } from '@/components/code-block/code-group';
 import { cn } from '@/shared/class-name/cn';
 
 import { ResultToolbar } from './demo-result';

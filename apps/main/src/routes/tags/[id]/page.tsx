@@ -2,12 +2,12 @@ import { field } from '@k8ordo/field';
 import type { PageProps } from '@k8ordo/framework';
 import type { ReactNode } from 'react';
 
-import { JsonLd } from '@/components/site/json-ld/json-ld';
-import { PageMeta } from '@/components/site/page-meta/page-meta';
+import { JsonLd } from '@/components/json-ld/json-ld';
+import { PageMeta } from '@/components/page-meta/page-meta';
 import { toBlogCard } from '@/features/blog/ui/blog-card/to-blog-card';
+import { tagBreadcrumbJsonLd } from '@/features/tags/interface/json-ld';
 import { getTagContent } from '@/features/tags/interface/queries';
 import { TagContent } from '@/features/tags/ui/tag-content/tag-content';
-import { tagBreadcrumbJsonLd } from '@/shared/site/json-ld';
 
 export const params = field.object({ id: field.integer({ min: 1 }) });
 

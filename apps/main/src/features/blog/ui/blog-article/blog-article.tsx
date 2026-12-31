@@ -2,7 +2,7 @@ import { notFound } from '@k8ordo/framework';
 import { articleLoaders } from '@repo/blog/article-loaders';
 import type { FC } from 'react';
 
-import { MdxContent } from '@/components/site/mdx-base/mdx-base';
+import { MdxContent } from '@/components/mdx-base/mdx-base';
 import { blogMdxComponents } from '@/features/blog/ui/blog-mdx-components/blog-mdx-components';
 
 export const BlogArticle: FC<{ slug: string }> = async ({ slug }) => {

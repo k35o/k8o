@@ -7,7 +7,7 @@ import type { DemoSource } from '@repo/demo-sandbox/source';
 import { useRef, useState } from 'react';
 import type { FC, ReactNode } from 'react';
 
-import { CodeGroupTransitionContext } from '@/components/site/code-block/code-group';
+import { CodeGroupTransitionContext } from '@/components/code-block/code-group';
 import { cn } from '@/shared/class-name/cn';
 
 import type { DemoEditorProps, PaintedCode } from './demo-editor';

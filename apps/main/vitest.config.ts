@@ -60,11 +60,11 @@ export default defineConfig({
     projects: [
       {
         test: {
-          name: { label: 'site test', color: 'cyan' },
+          name: { label: 'build-config test', color: 'cyan' },
           // OG の route がたどる @k8ordo/ui の dist は CSS を import するので、Node に読ませず Vite で変換する
           server: { deps: { inline: ['@k8ordo/ui'] } },
-          include: ['src/site/**/*.test.ts'],
-          exclude: ['src/site/**/*.browser.test.ts'],
+          include: ['src/build-config/**/*.test.ts'],
+          exclude: ['src/build-config/**/*.browser.test.ts'],
         },
       },
       {
@@ -90,13 +90,13 @@ export default defineConfig({
           // 部品の試験がたどる @k8ordo/ui の dist は CSS を import し、@k8ordo/framework の href() は import.meta.env
           // を読むので、Node に読ませず Vite で変換する
           server: { deps: { inline: [/@k8ordo\//u] } },
-          include: ['src/components/**/*.test.{ts,tsx}'],
+          include: ['src/{components,layout}/**/*.test.{ts,tsx}'],
         },
       },
       {
         test: {
           name: { label: 'browser test', color: 'yellow' },
-          include: ['src/site/**/*.browser.test.ts'],
+          include: ['src/build-config/**/*.browser.test.ts'],
         },
       },
       storybookProject({ name: 'storybook', plugins: [vrt()] }),

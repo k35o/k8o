@@ -13,7 +13,7 @@ import type { BaseIconProps } from '@k8ordo/ui/icons';
 import { dateInJapan, formatDate } from '@repo/date';
 import type { FC } from 'react';
 
-import { GitHubIcon } from '@/components/site/brand-icons/github-icon';
+import { GitHubIcon } from '@/components/brand-icons/github-icon';
 import type { LatestRelease } from '@/features/activity/interface/queries';
 import type {
   Artifact,

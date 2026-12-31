@@ -1,0 +1,22 @@
+'use client';
+
+import { IconButton } from '@k8ordo/ui';
+import type { FC } from 'react';
+
+import { GitHubIcon } from '@/components/brand-icons/github-icon';
+import { TwitterIcon } from '@/components/brand-icons/twitter-icon';
+
+export const SocialIcons: FC = () => (
+  <>
+    <IconButton href="https://x.com/k8ome" label="Xのアカウント" openInNewTab>
+      <TwitterIcon />
+    </IconButton>
+    <IconButton
+      href="https://github.com/k35o"
+      label="GitHubのアカウント"
+      openInNewTab
+    >
+      <GitHubIcon />
+    </IconButton>
+  </>
+);

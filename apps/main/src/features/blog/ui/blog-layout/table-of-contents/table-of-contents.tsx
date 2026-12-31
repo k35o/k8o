@@ -4,8 +4,8 @@ import { useState } from 'react';
 import type { FC } from 'react';
 import { createPortal } from 'react-dom';
 
-import { DockMenu } from '@/components/site/global-layout/dock/dock-menu';
-import { useDockSlot } from '@/components/site/global-layout/dock/dock-slot';
+import { DockMenu } from '@/components/dock/dock-menu';
+import { useDockSlot } from '@/components/dock/dock-slot';
 import type { HeadingTree } from '@/features/blog/interface/queries';
 
 import { END_OF_CONTENT_ID } from '../constants';

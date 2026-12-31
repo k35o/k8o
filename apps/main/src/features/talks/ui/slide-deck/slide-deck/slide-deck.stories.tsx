@@ -3,7 +3,7 @@ import { lazy, useState } from 'react';
 import type { FC, ReactNode } from 'react';
 import { expect, spyOn, userEvent, waitFor, within } from 'storybook/test';
 
-import { GlobalLayout } from '@/components/site/global-layout/global-layout';
+import { GlobalLayout } from '@/layout/global-layout/global-layout';
 
 import preview from '../../../../../../.storybook/preview';
 import { mountStoryUrl } from '../../../../../../.storybook/url-state-story';

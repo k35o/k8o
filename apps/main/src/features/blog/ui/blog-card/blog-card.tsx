@@ -1,7 +1,7 @@
 import { href } from '@k8ordo/framework';
 import type { FC, ReactNode } from 'react';
 
-import { ContentCard } from '@/components/site/content-card/content-card';
+import { ContentCard } from '@/features/blog/ui/content-card/content-card';
 
 import { BlogTitleTransition } from '../blog-title-transition/blog-title-transition';
 

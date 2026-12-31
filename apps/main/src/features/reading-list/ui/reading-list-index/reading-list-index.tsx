@@ -1,11 +1,11 @@
 import { Heading, Stack } from '@k8ordo/ui';
 import type { FC } from 'react';
 
-import { BrowserOnly } from '@/components/site/browser-only/browser-only';
+import { BrowserOnly } from '@/components/browser-only/browser-only';
 import {
   ErrorBoundary,
   SectionBoundary,
-} from '@/components/site/error-boundary/error-boundary';
+} from '@/components/error-boundary/error-boundary';
 
 import { ReadingListLoader } from '../reading-list-loader/reading-list-loader';
 import { ReadingListPreload } from '../reading-list-preload/reading-list-preload';

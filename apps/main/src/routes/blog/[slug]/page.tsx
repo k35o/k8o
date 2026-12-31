@@ -1,7 +1,7 @@
 import type { PageProps } from '@k8ordo/framework';
 import type { ReactNode } from 'react';
 
-import { PageMeta } from '@/components/site/page-meta/page-meta';
+import { PageMeta } from '@/components/page-meta/page-meta';
 import { getBlogContent } from '@/features/blog/interface/queries';
 import { BlogArticle } from '@/features/blog/ui/blog-article/blog-article';
 import { BlogLayout } from '@/features/blog/ui/blog-layout/blog-layout';

@@ -2,7 +2,7 @@ import { Alert } from '@k8ordo/ui';
 import type { MDXComponents } from 'mdx/types';
 import type { ReactNode } from 'react';
 
-import { ErrorBoundary } from '@/components/site/error-boundary/error-boundary';
+import { ErrorBoundary } from '@/components/error-boundary/error-boundary';
 import { CodeDemo } from '@/features/blog/ui/code-demo/code-demo';
 import { FloatImage, Image } from '@/features/blog/ui/image/image';
 import { LinkCard } from '@/features/blog/ui/link-card/link-card';

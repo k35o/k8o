@@ -1,5 +1,5 @@
-import { BlackHoleIcon } from '@/components/black-hole/black-hole-icon/black-hole-icon';
-import { OgImage } from '@/components/site/og-image/og-image';
+import { OgImage } from '@/components/og-image/og-image';
+import { BlackHoleIcon } from '@/features/black-hole/ui/black-hole-icon/black-hole-icon';
 
 export async function GET(): Promise<Response> {
   return OgImage({

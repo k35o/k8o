@@ -6,7 +6,7 @@ import { BookTextIcon } from '@k8ordo/ui/icons';
 import { useDeferredValue, useMemo } from 'react';
 import type { FC } from 'react';
 
-import { SearchableList } from '@/components/site/searchable-list/searchable-list';
+import { SearchableList } from '@/components/searchable-list/searchable-list';
 
 import type { BlogCardItem } from '../blog-card/to-blog-card';
 import { blogListState } from './blog-list-state';

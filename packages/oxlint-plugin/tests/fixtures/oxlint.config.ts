@@ -11,6 +11,7 @@ export default {
     'k8o/img-dimensions': 'error',
     'k8o/no-conditional-module-class': 'error',
     'k8o/route-content-type': 'error',
+    'k8o/src-folder-order': 'error',
   },
   overrides: [
     {

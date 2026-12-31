@@ -4,7 +4,7 @@ import type { FC } from 'react';
 import {
   ErrorBoundary,
   SectionBoundary,
-} from '@/components/site/error-boundary/error-boundary';
+} from '@/components/error-boundary/error-boundary';
 import type { BrowserSupportSnapshot } from '@/features/browser-support/interface/queries';
 
 import type { FeatureArticle } from '../browser-support-feature-list';

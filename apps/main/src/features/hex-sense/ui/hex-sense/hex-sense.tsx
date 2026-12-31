@@ -4,7 +4,7 @@ import { Button, Toolbar } from '@k8ordo/ui';
 import { useState } from 'react';
 import type { FC } from 'react';
 
-import { BrowserOnly } from '@/components/site/browser-only/browser-only';
+import { BrowserOnly } from '@/components/browser-only/browser-only';
 
 import { QuizRound } from './quiz-round';
 import type { QuizMode, QuizScore } from './quiz-round';

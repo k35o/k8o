@@ -5,7 +5,7 @@ import { ArrowRightIcon, CircleCheckIcon, CircleXIcon } from '@k8ordo/ui/icons';
 import { useRef, useState } from 'react';
 import type { CSSProperties, FC } from 'react';
 
-import { VisuallyHidden } from '@/components/site/visually-hidden/visually-hidden';
+import { VisuallyHidden } from '@/components/visually-hidden/visually-hidden';
 import { shuffle } from '@/shared/array/shuffle';
 
 import {

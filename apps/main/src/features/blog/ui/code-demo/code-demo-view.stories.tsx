@@ -5,10 +5,10 @@ import type { ReactNode } from 'react';
 import { expect, fireEvent, fn, spyOn, waitFor, within } from 'storybook/test';
 import type { queries, UserEventObject } from 'storybook/test';
 
-import { CodeBlock } from '@/components/site/code-block/code-block';
-import { CodeGroup } from '@/components/site/code-block/code-group';
-import { ToggleTheme } from '@/components/site/toggle-theme/toggle-theme';
+import { CodeBlock } from '@/components/code-block/code-block';
+import { CodeGroup } from '@/components/code-block/code-group';
 import { buildDemoDocument } from '@/features/blog/application/demo-document';
+import { ToggleTheme } from '@/layout/toggle-theme/toggle-theme';
 import { cn } from '@/shared/class-name/cn';
 
 import preview from '../../../../../.storybook/preview';

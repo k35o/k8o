@@ -5,7 +5,7 @@ import { BookmarkIcon } from '@k8ordo/ui/icons';
 import { useDeferredValue, useMemo } from 'react';
 import type { FC } from 'react';
 
-import { SearchableList } from '@/components/site/searchable-list/searchable-list';
+import { SearchableList } from '@/components/searchable-list/searchable-list';
 
 import { ReadingDigestList } from '../reading-digest-list/reading-digest-list';
 import type { ReadingDay } from '../reading-list-source/reading-list-source';

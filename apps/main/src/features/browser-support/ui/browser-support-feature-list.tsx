@@ -15,7 +15,7 @@ import { formatDate } from '@repo/date';
 import { memo, useMemo } from 'react';
 import type { FC } from 'react';
 
-import { BrowserLogo } from '@/components/site/brand-icons/browser-logo/browser-logo';
+import { BrowserLogo } from '@/components/brand-icons/browser-logo/browser-logo';
 import type { BrowserSupportFeedFeature } from '@/features/browser-support/interface/queries';
 import { cn } from '@/shared/class-name/cn';
 

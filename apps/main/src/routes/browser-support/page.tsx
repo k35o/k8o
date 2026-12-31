@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { PageMeta } from '@/components/site/page-meta/page-meta';
+import { PageMeta } from '@/components/page-meta/page-meta';
 import { getFeatureBlogMap } from '@/features/blog/interface/queries';
 import { getBrowserSupportSnapshot } from '@/features/browser-support/interface/queries';
 import { BrowserSupportIndex } from '@/features/browser-support/ui/browser-support-index/browser-support-index';

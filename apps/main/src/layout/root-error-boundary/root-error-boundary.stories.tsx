@@ -1,0 +1,173 @@
+import { HostProvider } from '@k8ordo/router/host';
+import { useState } from 'react';
+import type { FC, ReactNode } from 'react';
+import { expect } from 'storybook/test';
+
+import {
+  LACKING_BASELINE_CHECKS,
+  lackBaseline,
+  lackTemporal,
+} from '@/features/browser-support/ui/browser-support-notice/lack-baseline-story';
+
+import preview from '../../../.storybook/preview';
+import { RootErrorBoundary } from './root-error-boundary';
+
+let failing = true;
+
+const Shell: FC = () => {
+  if (failing) {
+    throw new Error('ヘッダーの描画に失敗しました');
+  }
+  return <p>ヘッダー</p>;
+};
+
+// k8ordo の host が新しいページの木を当てるたびに替える値を、ボタンで替える
+const Navigation: FC<{ children: ReactNode }> = ({ children }) => {
+  const [generation, setGeneration] = useState(0);
+
+  return (
+    <HostProvider
+      navigation={{ generation, shown: { id: generation, page: null } }}
+      pathname="/"
+      treePathname="/"
+    >
+      <button
+        onClick={() => {
+          setGeneration((current) => current + 1);
+        }}
+        type="button"
+      >
+        別のページへ移る
+      </button>
+      {children}
+    </HostProvider>
+  );
+};
+
+const meta = preview.meta({
+  title: 'app/globals/root-error-boundary',
+  component: RootErrorBoundary,
+  // children は render で描くので、args の型を満たすためだけに置く
+  args: {
+    children: null,
+    features: [],
+  },
+  render: ({ features }) => (
+    <RootErrorBoundary features={features}>
+      <Shell />
+    </RootErrorBoundary>
+  ),
+  beforeEach: () => {
+    failing = true;
+  },
+});
+
+export const ShellFails = meta.story({
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole('heading', {
+        level: 1,
+        name: '問題が発生しました',
+      }),
+    ).toBeInTheDocument();
+    await expect(
+      canvas.getByText('Error: ヘッダーの描画に失敗しました'),
+    ).toBeInTheDocument();
+    await expect(canvas.queryByText('ヘッダー')).not.toBeInTheDocument();
+    await expect(document.title).toBe('問題が発生しました | k8o');
+  },
+});
+
+export const UnsupportedBrowser = meta.story({
+  args: { features: LACKING_BASELINE_CHECKS.features },
+  beforeEach: lackBaseline,
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole('heading', {
+        level: 1,
+        name: 'お使いのブラウザでは表示できません',
+      }),
+    ).toBeInTheDocument();
+    await expect(document.title).toBe(
+      'お使いのブラウザでは表示できません | k8o',
+    );
+    await expect(
+      canvas.queryByRole('button', { name: '再試行' }),
+    ).not.toBeInTheDocument();
+    await expect(canvas.getByText('getAllRecords()')).toBeInTheDocument();
+    await expect(
+      canvas.getByText('Error: ヘッダーの描画に失敗しました'),
+    ).toBeInTheDocument();
+  },
+});
+
+export const UnsupportedBrowserOnMobile = meta.story({
+  args: {
+    features: [
+      {
+        featureId: 'temporal',
+        name: 'Temporal',
+        support: [
+          { browser: 'chrome', version: '144' },
+          { browser: 'chrome_android', version: '144' },
+          { browser: 'edge', version: '144' },
+          { browser: 'firefox', version: '139' },
+          { browser: 'firefox_android', version: '139' },
+          { browser: 'safari', version: '27.3' },
+          { browser: 'safari_ios', version: '27.3' },
+        ],
+      },
+      ...LACKING_BASELINE_CHECKS.features,
+    ],
+  },
+  globals: { viewport: { value: 'mobile1' }, theme: 'dark' },
+  beforeEach: () => {
+    const restoreTemporal = lackTemporal();
+    const restoreBaseline = lackBaseline();
+    return () => {
+      restoreBaseline();
+      restoreTemporal();
+    };
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Temporal')).toBeInTheDocument();
+    await expect(canvas.getByText('getAllRecords()')).toBeInTheDocument();
+  },
+});
+
+export const RetryAfterRecovery = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByRole('heading', {
+      level: 1,
+      name: '問題が発生しました',
+    });
+
+    failing = false;
+    await userEvent.click(canvas.getByRole('button', { name: '再試行' }));
+
+    await expect(await canvas.findByText('ヘッダー')).toBeInTheDocument();
+  },
+});
+
+export const RecoverOnNavigation = meta.story({
+  render: ({ features }) => (
+    <Navigation>
+      <RootErrorBoundary features={features}>
+        <Shell />
+      </RootErrorBoundary>
+    </Navigation>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByRole('heading', {
+      level: 1,
+      name: '問題が発生しました',
+    });
+
+    failing = false;
+    await userEvent.click(
+      canvas.getByRole('button', { name: '別のページへ移る' }),
+    );
+
+    await expect(await canvas.findByText('ヘッダー')).toBeInTheDocument();
+  },
+});

@@ -1,6 +1,6 @@
 import type { CoreBrowser } from '@repo/baseline/core-browsers';
 
-import type { BrowserName } from '@/components/site/brand-icons/browser-logo/browser-logo';
+import type { BrowserName } from '@/components/brand-icons/browser-logo/browser-logo';
 import type { BrowserAvailability } from '@/features/browser-support/interface/queries';
 
 export type BrowserFamily = {

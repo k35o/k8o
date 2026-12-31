@@ -4,11 +4,11 @@ import { Anchor, Stack } from '@k8ordo/ui';
 import { dateInJapan, formatDate } from '@repo/date';
 import type { FC } from 'react';
 
-import { BrowserOnly } from '@/components/site/browser-only/browser-only';
+import { BrowserOnly } from '@/components/browser-only/browser-only';
 import {
   ErrorBoundary,
   SectionBoundary,
-} from '@/components/site/error-boundary/error-boundary';
+} from '@/components/error-boundary/error-boundary';
 import type { BrowserSupportSnapshot } from '@/features/browser-support/interface/queries';
 import { useLiveSnapshot } from '@/shared/api/live-snapshot';
 import { publicApi, readOrNull } from '@/shared/api/public-api';

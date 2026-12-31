@@ -3,7 +3,7 @@
 import { useToast } from '@k8ordo/ui';
 import type { FC } from 'react';
 
-import { FeedbackCard } from '@/components/site/feedback-card/feedback-card';
+import { FeedbackCard } from '@/features/blog/ui/feedback-card/feedback-card';
 import { publicApi } from '@/shared/api/public-api';
 
 const HELPFUL = 1;

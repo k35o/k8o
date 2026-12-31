@@ -41,6 +41,8 @@ export default defineConfig({
       // features の層（ui・interface・application・infrastructure）をまたぐ import の向きを強制する
       'k8o/feature-layer-boundary': 'error',
       'k8o/application-db-read-only': 'error',
+      // src のフォルダを routes → layout → features → components → shared の向きにだけ読ませる
+      'k8o/src-folder-order': 'error',
       'k8o/route-content-type': 'error',
       'k8o/describe-groups': 'error',
       'k8o/no-conditional-module-class': 'error',
@@ -92,6 +94,7 @@ export default defineConfig({
           'k8o/feature-order': [
             'error',
             [
+              'home',
               'artifacts',
               'activity',
               'tags',
@@ -114,7 +117,7 @@ export default defineConfig({
                 {
                   element: 'script',
                   message:
-                    '遷移でブラウザが作る script は React が innerHTML で組み、Trusted Types の sink を通る。JSON-LD は components/site/json-ld の JsonLd で描く。',
+                    '遷移でブラウザが作る script は React が innerHTML で組み、Trusted Types の sink を通る。JSON-LD は components/json-ld の JsonLd で描く。',
                 },
                 {
                   element: 'iframe',
@@ -129,7 +132,7 @@ export default defineConfig({
       {
         files: [
           'apps/main/src/routes/layout.tsx',
-          'apps/main/src/components/site/json-ld/json-ld-script.tsx',
+          'apps/main/src/components/json-ld/json-ld-script.tsx',
           'apps/main/src/features/blog/ui/code-demo/demo-base-style.stories.tsx',
           'packages/demo-sandbox/src/iframes.tsx',
         ],
