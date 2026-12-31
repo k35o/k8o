@@ -62,7 +62,7 @@
     "@vitejs/plugin-react": "6.4.0",
     "@vitest/browser-playwright": "catalog:",
     "better-css-modules": "catalog:",
-    "diff": "9.0.0",
+    "diff": "10.0.1",
     "msw": "3.0.13",
     "msw-storybook-addon": "3.0.3",
     "oxc-transform-react": "catalog:",
