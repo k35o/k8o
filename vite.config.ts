@@ -45,6 +45,7 @@ export default defineConfig({
       'k8o/src-folder-order': 'error',
       'k8o/route-content-type': 'error',
       'k8o/describe-groups': 'error',
+      'k8o/no-mock-own-code': 'error',
       'k8o/no-conditional-module-class': 'error',
       'react/iframe-missing-sandbox': 'error',
       'typescript/explicit-module-boundary-types': 'error',
@@ -174,6 +175,13 @@ export default defineConfig({
         rules: {
           'k8o/database-import-boundary': 'off',
           'k8o/application-db-read-only': 'off',
+        },
+      },
+      {
+        // すべてのテストの DB を、メモリーの DB にする
+        files: ['apps/api/src/testing/setup.ts'],
+        rules: {
+          'k8o/no-mock-own-code': 'off',
         },
       },
     ],

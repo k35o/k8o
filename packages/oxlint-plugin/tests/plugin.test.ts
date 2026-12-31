@@ -69,6 +69,7 @@ const DESCRIBE = 'k8o(describe-groups)';
 const WRITE = 'k8o(application-db-read-only)';
 const ROUTE = 'k8o(route-content-type)';
 const FOLDER = 'k8o(src-folder-order)';
+const MOCK = 'k8o(no-mock-own-code)';
 const CONDITIONAL_CLASS = 'k8o(no-conditional-module-class)';
 
 describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
@@ -102,6 +103,10 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
           `apps/api/src/features/demo/application/groups.test.ts ${DESCRIBE}`,
           // application での DB の書き込み
           `apps/api/src/features/demo/application/write-demo.ts ${WRITE}`,
+          // DB・application・repository の差し替え。外への通信の demo-source.ts と、ほかのパッケージは載らない
+          `apps/api/src/features/demo/interface/mocks.test.ts ${MOCK}`,
+          `apps/api/src/features/demo/interface/mocks.test.ts ${MOCK}`,
+          `apps/api/src/features/demo/interface/mocks.test.ts ${MOCK}`,
           // Content-Type の無い Response。typed/route.ts は、無いのがエラーの応答だけで、書き出されないので載らない
           `apps/main/src/routes/untyped/route.ts ${ROUTE}`,
           // CSS Modules のクラスを条件で付け外しする className が、三項と cn の && の 2 つある
