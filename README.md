@@ -53,7 +53,7 @@ pnpm -F @repo/database db:status   # 稼働状況の確認
 - `packages/black-hole` - ページを重力レンズで曲げ、近づいた文字を飲み込むブラックホール
 - `packages/code-highlight` - コードブロックにハイライトと注釈を付ける rehype プラグイン（Shiki のラッパー）
 - `packages/code-editor` - 色を付けたコードを重ねて見せる、コードの入力欄
-- `packages/demo-sandbox` - 記事の動く例を iframe で動かす仕組み。`apps/main` と `apps/demo-runner` で共有する
+- `packages/demo-sandbox` - 記事の動く例を iframe で動かす仕組み。`apps/main` と `apps/demo-runner` で共有する。`src/host/` は記事のページで、`src/runner/` は実行ページで、`src/in-demo/` は例の中で動く
 - `packages/talk-deck` - PDF から作るトークのデッキの形。作る側（`tools/media`）と読む側（`apps/main`）で共有する
 - `packages/oxlint-plugin` - このリポジトリ固有の oxlint のカスタムルール
 - `packages/typescript-config` - 共通の tsconfig

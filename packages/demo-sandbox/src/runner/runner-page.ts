@@ -1,5 +1,5 @@
-import { runnerPolicy } from './csp.ts';
-import { MAX_TEXT_LENGTH, MESSAGE } from './messages.ts';
+import { runnerPolicy } from '../csp.ts';
+import { MAX_TEXT_LENGTH, MESSAGE } from '../messages.ts';
 
 // 書き換えた js を動かすページと、その応答の頭。埋め込むサイトとは別のサイトに置く。埋め込むのは site（埋め込むサイトの
 // origin）だけに、例の画像・音源・フォントを読むのは、その中の DEMO_ASSETS だけに限る。頭の sandbox が効いていないとき、

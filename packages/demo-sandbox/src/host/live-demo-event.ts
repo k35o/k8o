@@ -1,5 +1,5 @@
+import { MESSAGE } from '../messages.ts';
 import type { FrameEvent } from './connect.ts';
-import { MESSAGE } from './messages.ts';
 
 // Chromium は消した iframe のプロセスを約10秒残し、そのあいだに作り直すと固まった側に戻る
 const RETRY_AFTER_MS = 11_000;

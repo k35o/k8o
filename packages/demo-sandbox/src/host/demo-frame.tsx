@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import type { FC } from 'react';
 
+import { MESSAGE } from '../messages.ts';
 import type { ColorScheme } from './connect.ts';
 import { SrcdocFrame } from './iframes.tsx';
-import { MESSAGE } from './messages.ts';
 
 type Props = {
   // buildDemoDocument が書いた文書。読み終えるまでは undefined で、空の枠を描く

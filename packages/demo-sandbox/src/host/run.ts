@@ -1,10 +1,10 @@
-import { READY_SCRIPT, RUNNER_DEMO_SCRIPT } from './bridge.ts';
 import {
   joinDocument,
   ORIGIN_PLACEHOLDER,
   splitDocument,
-} from './document-parts.ts';
-import type { DemoSource, DocumentParts } from './document-parts.ts';
+} from '../document-parts.ts';
+import type { DemoSource, DocumentParts } from '../document-parts.ts';
+import { READY_SCRIPT, RUNNER_DEMO_SCRIPT } from '../in-demo/runner-bridge.ts';
 
 // 見張りを入れられなかった js。どこでも動かさない
 export type UnreadableJs = { message: string; line: number | undefined };

@@ -2,10 +2,10 @@ import { createHash } from 'node:crypto';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { EDIT_BRIDGE_SCRIPT } from './bridge.ts';
 import { joinDocument, splitDocument } from './document-parts.ts';
 import { buildDemoDocument, DOCUMENT_SCRIPTS } from './document.ts';
-import { readDemoSource } from './source.ts';
+import { readDemoSource } from './host/source.ts';
+import { EDIT_BRIDGE_SCRIPT } from './in-demo/bridge.ts';
 
 const BASE = ':root { color-scheme: light dark; }';
 
