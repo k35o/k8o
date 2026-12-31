@@ -1,9 +1,7 @@
 'use client';
 
-import { useId, useRef } from 'react';
-import type { FC } from 'react';
-
-import { useSway } from '@/components/site/water/use-sway';
+import { useId } from 'react';
+import type { FC, Ref } from 'react';
 
 import styles from './reading-jellyfish.module.css';
 
@@ -69,25 +67,23 @@ const BUBBLES = [
 ] as const;
 
 /**
- * 記事の終わりで、本を抱えて待っているクラゲ。読み進めると下から顔を出し、足は背景と同じ水で揺れる。
+ * 記事の終わりで、本を抱えて待っているクラゲ。読み進めると下から顔を出す。
  * `isHappy` にすると、こちらを見て笑い、ふわっと浮いて泡を出す
  */
-export const ReadingJellyfish: FC<{ isHappy?: boolean }> = ({
-  isHappy = false,
-}) => {
-  const svgRef = useRef<SVGSVGElement>(null);
+export const ReadingJellyfish: FC<{
+  isHappy?: boolean;
+  ref?: Ref<SVGSVGElement>;
+}> = ({ isHappy = false, ref }) => {
   const id = useId();
   const glossId = `${id}-gloss`;
   const sheenId = `${id}-sheen`;
-
-  useSway(svgRef);
 
   return (
     <div aria-hidden="true" className={styles.root} data-happy={isHappy}>
       <svg
         className={styles.scene}
         fill="none"
-        ref={svgRef}
+        ref={ref}
         viewBox="-190 -150 380 384"
       >
         <defs>

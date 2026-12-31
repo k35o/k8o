@@ -9,7 +9,7 @@ const FEEDBACK_URL = 'https://api.k8o.me/public/blogs/:slug/feedback';
 const meta = preview.meta({
   component: ArticleEnd,
   args: { slug: 'media-pseudos' },
-  // 送ると背景の足まで揺れ、撮影の時機で写り方が変わる
+  // 送るとクラゲが動き、撮影の時機で写り方が変わる
   parameters: { vrt: { skip: true } },
   beforeEach: ({ msw }) => {
     msw.use(

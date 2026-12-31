@@ -1,22 +1,26 @@
 import type { PathPoint } from '@/shared/svg/smooth-path';
 
-import type { Water } from './water';
+/** 足を揺らす波 */
+type Wave = {
+  /** 揺れの強さ。0 で凪、1 で大きく揺れる */
+  stir: number;
+  /** 揺れの位置（ラジアン） */
+  phase: number;
+};
 
 /**
  * 水に揺れる 1 本の足。等しい長さの節の、向きだけを曲げる。
- * 根元の節は流れにすぐ従い、先の節は手前に引かれて遅れてついてくる
+ * 根元の節は波にすぐ従い、先の節は手前に引かれて遅れてついてくる
  */
 export type Strand = {
   /** 曲げてから、まだ動いているかを返す */
-  bend: (water: Water, ms: number) => boolean;
+  bend: (wave: Wave, ms: number) => boolean;
   points: () => PathPoint[];
 };
 
 type StrandOptions = {
   /** 何本目か。足どうしの揺れをずらす */
   order: number;
-  /** 逆さに置いた足。流れに押される向きが逆になる */
-  flipped?: boolean;
   /** 揺れの大きさ。1 がふつう */
   give?: number;
 };
@@ -28,7 +32,7 @@ const STILL_SPEED = 0.04;
 
 export const createStrand = (
   rest: readonly PathPoint[],
-  { order, flipped = false, give = 1 }: StrandOptions,
+  { order, give = 1 }: StrandOptions,
 ): Strand => {
   const [root] = rest;
   if (root === undefined || rest.length < 3) {
@@ -41,24 +45,21 @@ export const createStrand = (
       length: Math.hypot(x - fromX, y - fromY),
     };
   });
-  const side = flipped ? -1 : 1;
   let bends = segments.map(() => 0);
   let speeds = segments.map(() => 0);
 
   return {
-    bend: ({ flow, stir, phase }, ms) => {
+    bend: ({ stir, phase }, ms) => {
       const seconds = ms / 1000;
       const nextBends: number[] = [];
       const nextSpeeds: number[] = [];
       for (const [index, bend] of bends.entries()) {
         const ratio = index / (bends.length - 1);
-        const wave = Math.sin(
-          phase - ratio * 3.4 + order * 1.1 + (flipped ? 2 : 0),
-        );
         const target =
           give *
-          (-flow * side * (0.1 + 0.42 * ratio) +
-            stir * wave * (0.1 + 0.5 * ratio));
+          stir *
+          Math.sin(phase - ratio * 3.4 + order * 1.1) *
+          (0.1 + 0.5 * ratio);
         const stiffness =
           ROOT_STIFFNESS + (TIP_STIFFNESS - ROOT_STIFFNESS) * ratio;
         const previous = nextBends.at(-1) ?? 0;

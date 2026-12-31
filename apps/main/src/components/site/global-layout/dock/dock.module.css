@@ -114,6 +114,11 @@
     }
   }
 
+  /* ヘッダーと同じく、ページを移った先でははじめから出しておく */
+  :root:active-view-transition & {
+    transition-property: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     transition-property: none;
   }

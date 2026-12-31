@@ -3,13 +3,14 @@ import { describe, expect, it } from 'vitest';
 import type { PathPoint } from '@/shared/svg/smooth-path';
 
 import { createStrand } from './strand';
-import { STILL_WATER } from './water';
 
 const HANGING: PathPoint[] = Array.from({ length: 20 }, (_, index) => [
   0,
   index * 10,
 ]);
 const FRAME = 16;
+const CALM = { stir: 0, phase: 0 };
+const WAVE = { stir: 1, phase: Math.PI / 2 };
 
 const tipOf = (points: readonly PathPoint[]): PathPoint =>
   points.at(-1) ?? [Number.NaN, Number.NaN];
@@ -35,10 +36,10 @@ describe('createStrand', () => {
     expect(y).toBeCloseTo(190);
   });
 
-  it('流れると先ほど大きく曲がり、根元と長さは変わらない', () => {
+  it('揺れると先ほど大きく曲がり、根元と長さは変わらない', () => {
     const strand = createStrand(HANGING, { order: 0 });
     for (let index = 0; index < 30; index += 1) {
-      strand.bend({ ...STILL_WATER, flow: 1 }, FRAME);
+      strand.bend(WAVE, FRAME);
     }
     const points = strand.points();
 
@@ -49,22 +50,13 @@ describe('createStrand', () => {
     expect(lengthOf(points)).toBeCloseTo(190);
   });
 
-  it('逆さの足は、反対へ曲がる', () => {
-    const strand = createStrand(HANGING, { order: 0 });
-    const flipped = createStrand(HANGING, { order: 0, flipped: true });
-    strand.bend({ ...STILL_WATER, flow: 1 }, FRAME);
-    flipped.bend({ ...STILL_WATER, flow: 1 }, FRAME);
-
-    expect(tipOf(strand.points())[0]).toBeCloseTo(-tipOf(flipped.points())[0]);
-  });
-
-  it('水が静まると、元の形の近くで止まる', () => {
+  it('波が止むと、元の形の近くで止まる', () => {
     const strand = createStrand(HANGING, { order: 0 });
     for (let index = 0; index < 60; index += 1) {
-      strand.bend({ flow: 1, stir: 1, phase: index / 20 }, FRAME);
+      strand.bend({ stir: 1, phase: index / 20 }, FRAME);
     }
     let frames = 0;
-    while (strand.bend(STILL_WATER, FRAME) && frames < 600) frames += 1;
+    while (strand.bend(CALM, FRAME) && frames < 600) frames += 1;
 
     expect(frames * FRAME).toBeLessThan(3000);
     expect(Math.abs(tipOf(strand.points())[0])).toBeLessThan(10);
