@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-k8o の個人サイトの Turborepo モノレポ。app・package に固有の決まりは、あればその中の CLAUDE.md にある。層や import の境界、ファイル名、CSS の値などの機械的な決まりは lint・型・テストが止めるので、`pnpm run check`・`pnpm run type-check`・`pnpm run test` を通す。
+k8o の個人サイトのモノレポ（pnpm の workspace）。app・package に固有の決まりは、あればその中の CLAUDE.md にある。層や import の境界、ファイル名、CSS の値などの機械的な決まりは lint・型・テストが止めるので、`pnpm run check`・`pnpm run type-check`・`pnpm run test` を通す。
 
 ## コード
 

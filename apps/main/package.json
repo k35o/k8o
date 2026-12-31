@@ -9,7 +9,7 @@
     "build": "vite build",
     "blog-review": "node scripts/blog-review.ts",
     "typegen": "k8ordo generate",
-    "type-check": "tsc --noEmit --runExternalCode",
+    "type-check": "k8ordo generate && tsc --noEmit --runExternalCode",
     "test": "vitest run",
     "test:vrt": "VRT=1 vitest run --project=storybook",
     "test:watch": "vitest",

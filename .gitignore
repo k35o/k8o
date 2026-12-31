@@ -22,9 +22,6 @@ dist
 # vercel
 .vercel
 
-# turbo
-.turbo
-
 # typescript
 *.tsbuildinfo
 

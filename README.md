@@ -41,7 +41,7 @@ pnpm -F @repo/database db:status   # 稼働状況の確認
 
 ## アーキテクチャ
 
-**Turborepo Monorepo**:
+**pnpm の workspace のモノレポ**:
 
 - `apps/main` - k8o.me（自作の React フレームワーク k8ordo の static で書き出す）
 - `apps/api` - Hono の API（api.k8o.me。Vercel Cron の同期など）
