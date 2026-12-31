@@ -1,4 +1,4 @@
-import preview from '../../../../.storybook/preview';
+import preview from '../../../../../.storybook/preview';
 import { TagsIndex } from './tags-index';
 
 const meta = preview.meta({

@@ -1,9 +1,4 @@
-export type TagSummary = {
-  id: number;
-  name: string;
-  blogCount: number;
-  talkCount: number;
-};
+import type { TagSummary } from '@/features/tags/interface/queries';
 
 export type IndexedTag = {
   id: number;

@@ -1,5 +1,5 @@
-import { codeCover } from '../../../../.storybook/blog-cover-story';
-import preview from '../../../../.storybook/preview';
+import { codeCover } from '../../../../../.storybook/blog-cover-story';
+import preview from '../../../../../.storybook/preview';
 import { TagContent } from './tag-content';
 
 const meta = preview.meta({

@@ -4,10 +4,10 @@ import type { ReactNode } from 'react';
 
 import { JsonLd } from '@/components/site/json-ld/json-ld';
 import { PageMeta } from '@/components/site/page-meta/page-meta';
-import { TagContent } from '@/components/tags/tag-content/tag-content';
 import { toBlogCard } from '@/features/blog/ui/blog-card/to-blog-card';
+import { getTagContent } from '@/features/tags/interface/queries';
+import { TagContent } from '@/features/tags/ui/tag-content/tag-content';
 import { tagBreadcrumbJsonLd } from '@/shared/site/json-ld';
-import { getTagContent } from '@/shared/site/tag-contents';
 
 export const params = field.object({ id: field.integer({ min: 1 }) });
 

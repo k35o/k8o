@@ -1,8 +1,9 @@
 import type { FC } from 'react';
 
+import type { TagSummary } from '@/features/tags/interface/queries';
+
 import { TagChips } from '../tag-chips/tag-chips';
 import { orderTags } from './order-tags';
-import type { TagSummary } from './order-tags';
 
 const MAJOR_COUNT = 3;
 

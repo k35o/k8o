@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import type { TagSummary } from '@/features/tags/interface/queries';
+
 import { orderTags } from './order-tags';
-import type { TagSummary } from './order-tags';
 
 const createTag = (
   id: number,
