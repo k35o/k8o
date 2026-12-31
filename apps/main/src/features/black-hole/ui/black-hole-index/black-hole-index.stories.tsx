@@ -1,6 +1,6 @@
 import type { MDXContent } from 'mdx/types';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../../../../.storybook/preview';
 import { BlackHoleProvider } from '../black-hole-state/black-hole-state';
 import { BlackHoleIndex } from './black-hole-index';
 

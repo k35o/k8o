@@ -1,7 +1,7 @@
 import type { FC } from 'react';
 import { expect, spyOn, waitFor } from 'storybook/test';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../../../../.storybook/preview';
 import { BlackHoleProvider } from '../black-hole-state/black-hole-state';
 import { ReleaseButton } from '../release-button/release-button';
 import { BlackHoleStage } from './black-hole-stage';

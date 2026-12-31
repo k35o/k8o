@@ -9,7 +9,7 @@ import {
   ShieldCheckIcon,
 } from '@k8ordo/ui/icons';
 
-import { BlackHoleIcon } from '@/components/black-hole/black-hole-icon/black-hole-icon';
+import { BlackHoleIcon } from '@/features/black-hole/ui/black-hole-icon/black-hole-icon';
 
 export const LINKS = [
   { label: 'Blog', path: href('/blog'), icon: <BookTextIcon size="md" /> },
