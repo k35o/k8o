@@ -1,40 +1,46 @@
-import { getBlogContents } from '@/features/blog/interface/queries';
-import type { BlogSummary } from '@/features/blog/interface/queries';
-import { getTag, getTags } from '@/features/tags/interface/queries';
-import { getTalks } from '@/features/talks/interface/queries';
+import type { Tag } from '@repo/api/build-data';
 
-type Tag = Awaited<ReturnType<typeof getTags>>[number];
-type Talk = Awaited<ReturnType<typeof getTalks>>[number];
+export type TagSummary = {
+  id: number;
+  name: string;
+  blogCount: number;
+  talkCount: number;
+};
+
+type Content = { id: number };
+
+export type TagContents<Blog extends Content, Talk extends Content> = {
+  id: number;
+  name: string;
+  blogs: Blog[];
+  talks: Talk[];
+  relatedTags: Array<{ id: number; name: string }>;
+};
 
 const RELATED_TAG_LIMIT = 10;
 
-// タグの記事は DB の公開済みではなく、MDX のある公開済みの記事の一覧から引く。題は MDX にあり、
-// MDX の無い記事はサイトに出ないので、DB だけで数えると中身の無いタグを sitemap と一覧に載せてしまう
-const findBlogIds = async (): Promise<ReadonlySet<number>> =>
-  new Set((await getBlogContents()).map((blog) => blog.id));
+const idsOf = (contents: readonly Content[]): ReadonlySet<number> =>
+  new Set(contents.map(({ id }) => id));
 
 const countShared = (
   ids: readonly number[],
   among: ReadonlySet<number>,
 ): number => ids.filter((id) => among.has(id)).length;
 
-export async function getTagSummaries(): Promise<
-  Array<{
-    id: number;
-    name: string;
-    blogCount: number;
-    talkCount: number;
-  }>
-> {
-  const [tags, blogIds] = await Promise.all([getTags(), findBlogIds()]);
-
+// タグの記事は DB の公開済みではなく、MDX のある公開済みの記事の一覧から引く。題は MDX にあり、
+// MDX の無い記事はサイトに出ないので、DB だけで数えると中身の無いタグを sitemap と一覧に載せてしまう
+export const summarizeTags = (
+  tags: readonly Tag[],
+  blogs: readonly Content[],
+): TagSummary[] => {
+  const blogIds = idsOf(blogs);
   return tags.map((tag) => ({
     id: tag.id,
     name: tag.name,
     blogCount: countShared(tag.blogIds, blogIds),
     talkCount: tag.talkIds.length,
   }));
-}
+};
 
 const findRelatedTags = (
   tag: Tag,
@@ -65,20 +71,17 @@ const findRelatedTags = (
     .map((other) => ({ id: other.id, name: other.name }));
 };
 
-export async function getTagContent(id: number): Promise<{
-  id: number;
-  name: string;
-  blogs: BlogSummary[];
-  talks: Talk[];
-  relatedTags: Array<{ id: number; name: string }>;
-}> {
-  const [tag, tags, blogs, talks] = await Promise.all([
-    getTag(id),
-    getTags(),
-    getBlogContents(),
-    getTalks(),
-  ]);
-  const blogIds = new Set(blogs.map((blog) => blog.id));
+export const collectTagContents = <Blog extends Content, Talk extends Content>({
+  tag,
+  tags,
+  blogs,
+  talks,
+}: {
+  tag: Tag;
+  tags: readonly Tag[];
+  blogs: readonly Blog[];
+  talks: readonly Talk[];
+}): TagContents<Blog, Talk> => {
   const tagBlogIds = new Set(tag.blogIds);
   const tagTalkIds = new Set(tag.talkIds);
 
@@ -87,6 +90,6 @@ export async function getTagContent(id: number): Promise<{
     name: tag.name,
     blogs: blogs.filter((blog) => tagBlogIds.has(blog.id)),
     talks: talks.filter((talk) => tagTalkIds.has(talk.id)),
-    relatedTags: findRelatedTags(tag, tags, blogIds),
+    relatedTags: findRelatedTags(tag, tags, idsOf(blogs)),
   };
-}
+};
