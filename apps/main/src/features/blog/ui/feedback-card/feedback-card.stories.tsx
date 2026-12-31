@@ -1,6 +1,6 @@
 import { expect, fn, waitFor } from 'storybook/test';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../../../../.storybook/preview';
 import { FeedbackCard } from './feedback-card';
 
 import styles from './feedback-card.stories.module.css';

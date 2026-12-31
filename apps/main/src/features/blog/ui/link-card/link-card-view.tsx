@@ -4,7 +4,7 @@ import type { OgMetadata } from '@repo/og/og-metadata';
 import type { FC } from 'react';
 
 import { ErrorBoundary } from '@/components/site/error-boundary/error-boundary';
-import { MetaImage } from '@/components/site/meta-image/meta-image';
+import { MetaImage } from '@/features/blog/ui/meta-image/meta-image';
 import { cn } from '@/shared/class-name/cn';
 
 import { LinkCardFallback } from './fallback';
