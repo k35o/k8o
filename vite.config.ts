@@ -115,7 +115,7 @@ export default defineConfig({
         files: [
           'apps/main/src/routes/layout.tsx',
           'apps/main/src/components/site/json-ld/json-ld-script.tsx',
-          'apps/main/src/components/blog/code-demo/demo-base-style.stories.tsx',
+          'apps/main/src/features/blog/ui/code-demo/demo-base-style.stories.tsx',
           'packages/demo-sandbox/src/iframes.tsx',
         ],
         rules: {

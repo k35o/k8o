@@ -2,12 +2,12 @@ import '@/styles/globals.css';
 import type { LayoutProps } from '@k8ordo/framework';
 import type { ReactNode } from 'react';
 
-import { WritingModeProvider } from '@/components/blog/blog-layout/writing-mode/writing-mode-context';
 import { ErrorBoundary } from '@/components/site/error-boundary/error-boundary';
 import { GlobalLayout } from '@/components/site/global-layout/global-layout';
 import { OfflineNotice } from '@/components/site/offline-notice/offline-notice';
 import { RootErrorBoundary } from '@/components/site/root-error-boundary/root-error-boundary';
 import { getBlogFeatureIds } from '@/features/blog/interface/queries';
+import { WritingModeProvider } from '@/features/blog/ui/blog-layout/writing-mode/writing-mode-context';
 import { getBaselineChecks } from '@/features/browser-support/interface/queries';
 
 import styles from '../components/site/root-layout.module.css';

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { BlogCoverView } from '../src/components/blog/blog-cover/blog-cover-view';
+import { BlogCoverView } from '../src/features/blog/ui/blog-cover/blog-cover-view';
 
 // 記事のカードの Story に出す、色を付けないコードの cover
 export const codeCover = (...lines: readonly string[]): ReactNode => (

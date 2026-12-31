@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { articleMarkdownHref } from '@/components/blog/blog-layout/article-markdown-href';
+import { articleMarkdownHref } from '@/features/blog/ui/blog-layout/article-markdown-href';
 
 import { securityHeaders } from './security-headers';
 import { BEFORE_FILES, BEFORE_NOT_FOUND } from './vercel-routes';

@@ -2,10 +2,10 @@ import { field } from '@k8ordo/field';
 import type { PageProps } from '@k8ordo/framework';
 import type { ReactNode } from 'react';
 
-import { toBlogCard } from '@/components/blog/blog-card/to-blog-card';
 import { JsonLd } from '@/components/site/json-ld/json-ld';
 import { PageMeta } from '@/components/site/page-meta/page-meta';
 import { TagContent } from '@/components/tags/tag-content/tag-content';
+import { toBlogCard } from '@/features/blog/ui/blog-card/to-blog-card';
 import { tagBreadcrumbJsonLd } from '@/shared/site/json-ld';
 import { getTagContent } from '@/shared/site/tag-contents';
 
