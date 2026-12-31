@@ -63,6 +63,7 @@ const diagnosticsFor = (filename: string, code: string): Diagnostic[] =>
 
 const BOUNDARY = 'k8o(database-import-boundary)';
 const LAYER = 'k8o(feature-layer-boundary)';
+const ORDER = 'k8o(feature-order)';
 const IMG = 'k8o(img-dimensions)';
 const DESCRIBE = 'k8o(describe-groups)';
 const WRITE = 'k8o(application-db-read-only)';
@@ -90,6 +91,8 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
           `apps/api/src/features/demo/interface/routes.ts ${LAYER}`,
           // 別の feature の infrastructure の動的 import
           `apps/api/src/features/other/application/other.ts ${LAYER}`,
+          // 下の feature から上の feature への re-export
+          `apps/main/src/features/demo/ui/demo.ts ${ORDER}`,
           // width か height の無い img。spread.tsx は、spread に width と height があるかを決められないので載らない
           `apps/main/src/components/demo/missing-size.tsx ${IMG}`,
           // いちばん外の describe の直下にある、群でない describe
@@ -140,6 +143,17 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
       );
       expect(found).toHaveLength(1);
       expect(found[0]?.message).toContain('別の feature の infrastructure');
+    });
+
+    test('設定に並べた順で、下の feature から上の feature への re-export を検出する', () => {
+      const found = diagnosticsFor(
+        'apps/main/src/features/demo/ui/demo.ts',
+        ORDER,
+      );
+      expect(found).toHaveLength(1);
+      expect(found[0]?.message).toContain(
+        'features/demo から features/upper は読まない',
+      );
     });
   });
 });

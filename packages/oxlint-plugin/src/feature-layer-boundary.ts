@@ -1,12 +1,13 @@
-import { posix } from 'node:path';
-
 import type { ESTree, Rule } from 'vite-plus/lint/plugins';
 
-import { parseAppSrcPath } from './app-src-path.ts';
+import {
+  parseAppSrcPath,
+  resolveInSrc,
+  TEST_OR_STORY_PATTERN,
+} from './app-src-path.ts';
 
 const FEATURE_LAYER_PATTERN =
   /^features\/([^/]+)\/(ui|interface|application|infrastructure)(?:\/|$)/u;
-const TEST_OR_STORY_PATTERN = /\.(?:test|stories)\.[cm]?[jt]sx?$/u;
 
 type FeatureLayer = {
   feature: string;
@@ -23,18 +24,6 @@ const parseFeatureLayer = (rel: string): FeatureLayer | null => {
     return null;
   }
   return { feature, layer };
-};
-
-// specifier が指す先を、apps/<app>/src からの相対パスにする。src の中を指さなければ null
-const resolveInSrc = (rel: string, specifier: string): string | null => {
-  if (specifier.startsWith('@/')) {
-    return specifier.slice(2);
-  }
-  if (!specifier.startsWith('.')) {
-    return null;
-  }
-  const resolved = posix.join(posix.dirname(rel), specifier);
-  return resolved.startsWith('..') ? null : resolved;
 };
 
 export type FeatureImportViolation =

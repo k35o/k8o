@@ -12,4 +12,10 @@ export default {
     'k8o/no-conditional-module-class': 'error',
     'k8o/route-content-type': 'error',
   },
+  overrides: [
+    {
+      files: ['apps/main/src/features/**'],
+      rules: { 'k8o/feature-order': ['error', ['upper', 'demo']] },
+    },
+  ],
 };
