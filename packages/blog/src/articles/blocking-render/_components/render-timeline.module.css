@@ -52,7 +52,7 @@
 .marker {
   grid-column: 2;
   justify-self: start;
-  /* better-css-modules-disable-next-line tokens/spacing -- 余白ではなく、時間の軸の上の位置 */
+  /* css-modules-disable-next-line tokens/spacing -- 余白ではなく、時間の軸の上の位置 */
   margin-inline-start: calc(var(--at) / var(--end) * 100%);
   translate: -50% 0;
   color: var(--color-primary-fg);
@@ -73,7 +73,7 @@
 .bar {
   position: absolute;
   inset-block: 0;
-  /* better-css-modules-disable-next-line tokens/spacing -- 余白ではなく、時間の軸の上の位置 */
+  /* css-modules-disable-next-line tokens/spacing -- 余白ではなく、時間の軸の上の位置 */
   inset-inline-start: calc(var(--from) / var(--end) * 100%);
   display: grid;
   place-items: center;
@@ -116,7 +116,7 @@
 .outsideLabel {
   position: absolute;
   inset-block: 0;
-  /* better-css-modules-disable-next-line tokens/spacing -- 余白ではなく、時間の軸の上の位置 */
+  /* css-modules-disable-next-line tokens/spacing -- 余白ではなく、時間の軸の上の位置 */
   inset-inline-start: calc(
     var(--at) / var(--end) * 100% + var(--spacing) * 1.5
   );
@@ -132,7 +132,7 @@
   grid-column: 2;
   grid-row: 2 / span 3;
   inset-block: 0;
-  /* better-css-modules-disable-next-line tokens/spacing -- 余白ではなく、時間の軸の上の位置 */
+  /* css-modules-disable-next-line tokens/spacing -- 余白ではなく、時間の軸の上の位置 */
   inset-inline-start: calc(var(--at) / var(--end) * 100%);
   border-inline-start: 1px dashed var(--color-primary-border);
   pointer-events: none;
@@ -147,7 +147,7 @@
 
 .tick {
   position: absolute;
-  /* better-css-modules-disable-next-line tokens/spacing -- 余白ではなく、時間の軸の上の位置 */
+  /* css-modules-disable-next-line tokens/spacing -- 余白ではなく、時間の軸の上の位置 */
   inset-inline-start: calc(var(--at) / var(--end) * 100%);
   translate: -50% 0;
 }

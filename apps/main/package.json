@@ -15,7 +15,7 @@
     "test:watch": "vitest",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "check:css": "better-css-modules check"
+    "check:css": "css-modules check"
   },
   "dependencies": {
     "@k8ordo/color-scheme": "catalog:",
@@ -45,7 +45,7 @@
     "sharp": "0.35.6"
   },
   "devDependencies": {
-    "@better-css-modules/vite": "catalog:",
+    "@k8ordo/css-modules": "catalog:",
     "@k8ordo/framework": "catalog:",
     "@k8ordo/router": "catalog:",
     "@mdx-js/rollup": "3.1.1",
@@ -61,7 +61,6 @@
     "@vercel/blob": "3.0.1",
     "@vitejs/plugin-react": "6.4.0",
     "@vitest/browser-playwright": "catalog:",
-    "better-css-modules": "catalog:",
     "diff": "10.0.1",
     "msw": "3.0.13",
     "msw-storybook-addon": "3.0.3",
@@ -73,6 +72,7 @@
     "storybook-addon-vrt": "catalog:",
     "subset-font": "2.10.0",
     "vite": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "web-features": "catalog:"
   }
 }

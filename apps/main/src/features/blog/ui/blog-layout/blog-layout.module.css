@@ -36,7 +36,7 @@
      周囲の文字（見出しの中なら見出し）の一段下に揃える。
      @scope にしないのは、Storybook（Vite）の PostCSS が @scope (&) を読めず、@scope の中の &
      は特異性 0 で Code の .root に負け、:scope は pure/scope で弾かれるため */
-  /* better-css-modules-disable-next-line pure/subject -- Code の要素は自分が書かない */
+  /* css-modules-disable-next-line pure/subject -- Code の要素は自分が書かない */
   & :not(pre) > code {
     margin-inline: calc(var(--spacing) * 0.5);
     padding-inline: calc(var(--spacing) * 1.2);
@@ -135,7 +135,7 @@
   border-radius: var(--radius-full);
 
   @media (hover: hover) {
-    /* better-css-modules-disable-next-line pure/subject -- Badge の要素は自分が書かない */
+    /* css-modules-disable-next-line pure/subject -- Badge の要素は自分が書かない */
     &:hover > * {
       background-color: var(--color-bg-emphasize);
     }

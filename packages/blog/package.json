@@ -13,7 +13,6 @@
       "types": "./src/article-loaders.ts",
       "default": "./src/article-loaders.ts"
     },
-    "./better-css-modules.config.ts": "./better-css-modules.config.ts",
     "./demos": {
       "types": "./src/demos.ts",
       "default": "./src/demos.ts"
@@ -50,7 +49,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "type-check": "tsc --noEmit --runExternalCode",
-    "check:css": "better-css-modules check"
+    "check:css": "css-modules check"
   },
   "dependencies": {
     "@k8ordo/field": "catalog:",
@@ -65,13 +64,14 @@
     "yaml": "2.9.1"
   },
   "devDependencies": {
+    "@k8ordo/css-modules": "catalog:",
     "@repo/typescript-config": "workspace:*",
     "@types/mdast": "4.0.4",
     "@types/mdx": "2.0.14",
     "@types/react": "catalog:",
-    "better-css-modules": "catalog:",
     "sharp": "0.35.6",
     "vite": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "web-features": "catalog:"
   }
 }

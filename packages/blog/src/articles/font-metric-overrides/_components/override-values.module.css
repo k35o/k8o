@@ -60,17 +60,17 @@
   font-weight: var(--font-weight-bold);
 
   &[data-font='web'] {
-    /* better-css-modules-disable-next-line tokens/unknown -- サイトの書体は、記事を描く main の globals.css が決める */
+    /* css-modules-disable-next-line tokens/unknown -- サイトの書体は、記事を描く main の globals.css が決める */
     font-family: var(--font-family-m-plus-2);
   }
 
   &[data-font='arial'] {
-    /* better-css-modules-disable-next-line tokens/font-family -- 代わりのフォントそのもので描いて、幅と高さを見せる */
+    /* css-modules-disable-next-line tokens/font-family -- 代わりのフォントそのもので描いて、幅と高さを見せる */
     font-family: Arial, Roboto, sans-serif;
   }
 
   &[data-font='hiragino'] {
-    /* better-css-modules-disable-next-line tokens/font-family -- 代わりのフォントそのもので描いて、高さを見せる */
+    /* css-modules-disable-next-line tokens/font-family -- 代わりのフォントそのもので描いて、高さを見せる */
     font-family: 'Hiragino Sans', 'Yu Gothic', sans-serif;
   }
 }

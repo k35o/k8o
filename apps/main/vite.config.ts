@@ -1,6 +1,5 @@
 import { fileURLToPath } from 'node:url';
 
-import betterCssModules from '@better-css-modules/vite';
 import { vercel } from '@k8ordo/framework/vercel';
 import { framework, scriptHash } from '@k8ordo/framework/vite';
 import mdx from '@mdx-js/rollup';
@@ -187,13 +186,6 @@ const config: UserConfigFnPromise = async ({ command, isPreview }) => {
           beforeFiles: BEFORE_FILES,
           beforeNotFound: BEFORE_NOT_FOUND,
         }),
-      }),
-      betterCssModules(),
-      // 1つの設定は、設定ファイルのあるフォルダの下の CSS だけを layer に入れる。記事の部品の CSS は packages/blog の設定で入れる
-      betterCssModules({
-        config: fileURLToPath(
-          import.meta.resolve('@repo/blog/better-css-modules.config.ts'),
-        ),
       }),
       blogDemoScripts(readTsxDemos, bundleTsxDemo),
       blogReviewApi,
