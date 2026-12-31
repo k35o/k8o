@@ -4,6 +4,8 @@ import type { SatoriOptions } from 'satori';
 
 import { getJellyfishLegsDataUrl } from '@/shared/og/get-jellyfish-legs-data-url';
 import { getIconDataUrl, getMPlus2Font } from '@/shared/og/og-assets';
+import { renderOgBackdrop } from '@/shared/og/render-og-png';
+import type { OgBackdrop } from '@/shared/og/render-og-png';
 
 export const mPlus2Font = (): SatoriOptions['fonts'][number] => ({
   name: 'M PLUS 2',
@@ -167,27 +169,36 @@ function OgSignature(): ReactNode {
   );
 }
 
-// 背景と脇のカードを敷き、真ん中のカードの上に区分のアイコンと名前、下に k8o の名前を置く
-export function OgFrame({
-  icon: Icon,
-  label,
-  children,
-}: {
-  icon: FC;
-  label?: string | undefined;
-  children: ReactNode;
-}): ReactNode {
+// 背景の層と中身の層で、カードを同じ場所に置く
+const canvasStyle = {
+  alignItems: 'center',
+  display: 'flex',
+  justifyContent: 'center',
+  width: '100%',
+  height: '100%',
+  position: 'relative',
+  fontFamily: '"M PLUS 2"',
+} as const;
+
+const cardStyle = {
+  // 位置を指定した背景と脇のカードより手前に描く
+  position: 'relative',
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'space-between',
+  boxSizing: 'border-box',
+  width: CARD_WIDTH,
+  height: CARD_HEIGHT,
+  padding: CARD_PADDING,
+} as const;
+
+// 背景と脇のカードを敷き、真ん中に、中身を載せるカードを置く
+function Backdrop(): ReactNode {
   return (
     <div
       style={{
-        alignItems: 'center',
-        display: 'flex',
+        ...canvasStyle,
         backgroundImage: 'linear-gradient(135deg, #cffafe 0%, #dbeafe 100%)',
-        justifyContent: 'center',
-        width: '100%',
-        height: '100%',
-        position: 'relative',
-        fontFamily: '"M PLUS 2"',
       }}
     >
       {GLOWS.map(({ x, y, radius, rgb }) => (
@@ -214,20 +225,36 @@ export function OgFrame({
       {sideCards()}
       <div
         style={{
-          // 位置を指定した背景と脇のカードより手前に描く
-          position: 'relative',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          boxSizing: 'border-box',
-          width: CARD_WIDTH,
-          height: CARD_HEIGHT,
-          padding: CARD_PADDING,
+          ...cardStyle,
           background: '#ffffff',
           borderRadius: 32,
           boxShadow: '0 25px 50px -12px #27272a',
         }}
-      >
+      />
+    </div>
+  );
+}
+
+let backdrop: Promise<OgBackdrop> | undefined;
+
+// どの画像でも同じ背景。影とグラデーションを描くのに、中身を描く何倍も時間がかかるので、1 度だけ描いて使い回す
+export const ogBackdrop = (): Promise<OgBackdrop> =>
+  (backdrop ??= renderOgBackdrop(<Backdrop />));
+
+// 背景（ogBackdrop）の真ん中のカードに重ねる中身。上に区分のアイコンと名前、下に k8o の名前を置く。
+// k8o の名前は、長い題に押されて下がるので、背景には描けない
+export function OgFrame({
+  icon: Icon,
+  label,
+  children,
+}: {
+  icon: FC;
+  label?: string | undefined;
+  children: ReactNode;
+}): ReactNode {
+  return (
+    <div style={canvasStyle}>
+      <div style={cardStyle}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           <div
             style={{
