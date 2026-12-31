@@ -21,6 +21,35 @@ describe('judgeFeatureImport', () => {
       ).toBeNull();
     });
 
+    test('features の外からは ui を import できる', () => {
+      expect(
+        judgeFeatureImport(
+          file('apps/main/src/routes/browser-support/page.tsx'),
+          '@/features/browser-support/ui/browser-support-index/browser-support-index',
+        ),
+      ).toBeNull();
+    });
+
+    test('ui は、どの feature の ui と interface も import できる', () => {
+      const from = file(
+        'apps/main/src/features/blog/ui/blog-article/blog-article.tsx',
+      );
+      expect(judgeFeatureImport(from, '../blog-card/blog-card')).toBeNull();
+      expect(judgeFeatureImport(from, '../../interface/queries')).toBeNull();
+      expect(
+        judgeFeatureImport(
+          from,
+          '@/features/browser-support/ui/browser-support-status/browser-support-status',
+        ),
+      ).toBeNull();
+      expect(
+        judgeFeatureImport(
+          from,
+          '@/features/browser-support/interface/queries',
+        ),
+      ).toBeNull();
+    });
+
     test('同じ feature の interface は application を import できる', () => {
       expect(
         judgeFeatureImport(
@@ -107,7 +136,7 @@ describe('judgeFeatureImport', () => {
           file('apps/main/src/routes/talks/page.tsx'),
           '@/features/talks/application/talks',
         ),
-      ).toBe('outsideInterfaceOnly');
+      ).toBe('outsideInnerLayer');
     });
 
     test('features の外から infrastructure を import すると違反', () => {
@@ -116,7 +145,7 @@ describe('judgeFeatureImport', () => {
           file('apps/api/src/public.ts'),
           './features/blog/infrastructure/blog-repository',
         ),
-      ).toBe('outsideInterfaceOnly');
+      ).toBe('outsideInnerLayer');
     });
 
     test('shared も features の外として扱う', () => {
@@ -125,7 +154,29 @@ describe('judgeFeatureImport', () => {
           file('apps/main/src/shared/site/tag-contents.ts'),
           '@/features/blog/application/blogs',
         ),
-      ).toBe('outsideInterfaceOnly');
+      ).toBe('outsideInnerLayer');
+    });
+
+    test('ui から application と infrastructure を import すると違反', () => {
+      const from = file('apps/main/src/features/blog/ui/blog-card.tsx');
+      expect(judgeFeatureImport(from, '../application/blogs')).toBe(
+        'uiToInnerLayer',
+      );
+      expect(
+        judgeFeatureImport(from, '@/features/tags/infrastructure/tags'),
+      ).toBe('uiToInnerLayer');
+    });
+
+    test('ui より内側の層から ui を import すると違反', () => {
+      for (const layer of ['interface', 'application', 'infrastructure']) {
+        const from = file(`apps/main/src/features/blog/${layer}/blogs.ts`);
+        expect(judgeFeatureImport(from, '../ui/blog-card')).toBe(
+          'innerLayerToUi',
+        );
+        expect(judgeFeatureImport(from, '@/features/tags/ui/tag-chips')).toBe(
+          'innerLayerToUi',
+        );
+      }
     });
 
     test('同じ feature の interface から infrastructure を import すると違反', () => {
@@ -198,7 +249,7 @@ describe('judgeFeatureImport', () => {
           file('apps/main/src/features/talks/index.ts'),
           './application/talks',
         ),
-      ).toBe('outsideInterfaceOnly');
+      ).toBe('outsideInnerLayer');
     });
 
     test('層のディレクトリそのものを指す specifier も判定する', () => {
@@ -207,7 +258,7 @@ describe('judgeFeatureImport', () => {
           file('apps/main/src/routes/page.tsx'),
           '@/features/talks/application',
         ),
-      ).toBe('outsideInterfaceOnly');
+      ).toBe('outsideInnerLayer');
     });
 
     test('src の外へ出る相対 specifier は対象外', () => {

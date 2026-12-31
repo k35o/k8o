@@ -119,7 +119,9 @@ describe('k8o oxlint plugin (oxlint 実行での統合テスト)', () => {
     test('features の外からの application の import を、型だけでも検出する', () => {
       const found = diagnosticsFor('apps/api/src/feature-import.ts', LAYER);
       expect(found).toHaveLength(1);
-      expect(found[0]?.message).toContain('features/*/interface だけ');
+      expect(found[0]?.message).toContain(
+        'features/*/ui と features/*/interface だけ',
+      );
     });
 
     test('interface から infrastructure への re-export を検出する', () => {
