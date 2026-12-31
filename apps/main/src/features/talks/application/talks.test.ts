@@ -6,7 +6,7 @@ import { getTalks as readTalks } from '@repo/api/build-data';
 import type { Talk } from '@repo/api/build-data';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { deckMdxPath, pdfDeckPath } from './path';
+import { pdfDeckPath } from './path';
 import { findPdfDeck, getTalks } from './talks';
 
 vi.mock('@repo/api/build-data', () => ({ getTalks: vi.fn() }));
@@ -36,7 +36,6 @@ const talk = (overrides: Partial<Talk> = {}): Talk => ({
 });
 
 beforeEach(() => {
-  vi.mocked(deckMdxPath).mockReturnValue('/no/such/content.mdx');
   vi.mocked(pdfDeckPath).mockReturnValue('/no/such/deck.json');
 });
 
@@ -73,10 +72,10 @@ describe('getTalks', () => {
 
       const [result] = await getTalks();
 
-      expect(result).toMatchObject({ deck: null, slidesHref: null });
+      expect(result).toMatchObject({ deckSlug: null, slidesHref: null });
     });
 
-    it('PDF のマニフェストがあるトークは PDF のデッキを持ち、スライドはデッキのページを指す', async () => {
+    it('マニフェストがあるトークはデッキを持ち、スライドはデッキのページを指す', async () => {
       vi.mocked(readTalks).mockResolvedValue([talk({ slug: 'my-talk' })]);
       vi.mocked(pdfDeckPath).mockReturnValue(
         await writeTemp('deck.json', JSON.stringify(manifest)),
@@ -85,7 +84,7 @@ describe('getTalks', () => {
       const [result] = await getTalks();
 
       expect(result).toMatchObject({
-        deck: { slug: 'my-talk', kind: 'pdf' },
+        deckSlug: 'my-talk',
         cover: {
           src: '/talks/my-talk/pages/001.1920w.avif',
           srcSet:
@@ -94,23 +93,6 @@ describe('getTalks', () => {
           height: 1080,
         },
         slidesHref: '/talks/my-talk',
-      });
-    });
-
-    it('MDX があるトークは、PDF のマニフェストがあっても MDX のデッキを持つ', async () => {
-      vi.mocked(readTalks).mockResolvedValue([talk({ slug: 'my-talk' })]);
-      vi.mocked(deckMdxPath).mockReturnValue(
-        await writeTemp('content.mdx', ''),
-      );
-      vi.mocked(pdfDeckPath).mockReturnValue(
-        await writeTemp('deck.json', JSON.stringify(manifest)),
-      );
-
-      const [result] = await getTalks();
-
-      expect(result).toMatchObject({
-        deck: { slug: 'my-talk', kind: 'mdx' },
-        cover: null,
       });
     });
   });
@@ -123,11 +105,11 @@ describe('getTalks', () => {
       const [result] = await getTalks();
 
       expect(result).toMatchObject({
-        deck: null,
+        deckSlug: null,
         slidesHref: null,
       });
       expect(warn).toHaveBeenCalledWith(
-        'トーク "my-talk" のデッキの MDX も PDF のマニフェストも無いため、デッキを出しません',
+        'トーク "my-talk" のデッキのマニフェストが無いため、デッキを出しません',
       );
       warn.mockRestore();
     });

@@ -15,6 +15,7 @@ export const JsonLdScript: FC<{ json: string }> = ({ json }) => {
     () => false,
     () => true,
   );
+  // oxlint-disable-next-line react/hook-use-state -- 初めの描画で決めた値を持ち続けるので setter は不要
   const [fromHtml] = useState(isHydrating);
 
   return fromHtml ? <script type="application/ld+json">{json}</script> : null;

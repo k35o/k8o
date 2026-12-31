@@ -1,24 +1,24 @@
-import { notFound } from '@k8ordo/framework';
+import { href, notFound } from '@k8ordo/framework';
+import type { BlogDemo } from '@repo/blog/demos';
+import { estimateReadingTimeMinutes } from '@repo/blog/reading-time';
 
+import { getBlogDemos, getMarkdown } from '@/features/blog/application/article';
 import {
   getBlogs as _getBlogs,
   selectRelatedBlogs,
 } from '@/features/blog/application/blogs';
+import { readBlogCoverImage } from '@/features/blog/application/cover-image';
 import { buildDemoDocument } from '@/features/blog/application/demo-document';
-import { getBlogDemos } from '@/features/blog/application/demos';
-import type { BlogDemo } from '@/features/blog/application/demos';
 import { buildFeatureBlogMap } from '@/features/blog/application/feature-blog-map';
 import type { BlogLink } from '@/features/blog/application/feature-blog-map';
-import { getMarkdown } from '@/features/blog/application/markdown';
-import { estimateReadingTimeMinutes } from '@/features/blog/application/reading-time';
 import { memoizeInBuild } from '@/shared/cache/memoize-in-build';
 
 type Blog = Awaited<ReturnType<typeof _getBlogs>>[number];
 
 export type BlogSummary = Pick<
   Blog,
-  'id' | 'slug' | 'title' | 'description' | 'createdAt' | 'updatedAt'
-> & { tags: string[]; readingTime: number };
+  'id' | 'slug' | 'title' | 'description' | 'createdAt' | 'updatedAt' | 'cover'
+> & { tags: string[] };
 
 export type BlogDetail = Pick<
   Blog,
@@ -47,18 +47,16 @@ export const getBlogReadingTime = memoizeInBuild(
 
 export const getBlogContents = memoizeInBuild(
   async (): Promise<BlogSummary[]> =>
-    Promise.all(
-      (await getBlogs()).map(async (blog) => ({
-        id: blog.id,
-        slug: blog.slug,
-        tags: blog.tags.map((tag) => tag.name),
-        title: blog.title,
-        description: blog.description,
-        createdAt: blog.createdAt,
-        updatedAt: blog.updatedAt,
-        readingTime: await getBlogReadingTime(blog.slug),
-      })),
-    ),
+    (await getBlogs()).map((blog) => ({
+      id: blog.id,
+      slug: blog.slug,
+      tags: blog.tags.map((tag) => tag.name),
+      title: blog.title,
+      description: blog.description,
+      createdAt: blog.createdAt,
+      updatedAt: blog.updatedAt,
+      cover: blog.cover,
+    })),
 );
 
 export const findBlogContent = async (
@@ -88,6 +86,29 @@ export const getBlogContent = async (slug: string): Promise<BlogDetail> => {
   return blog;
 };
 
+export type BlogOg = {
+  title: string;
+  cover:
+    | Extract<Blog['cover'], { kind: 'code' }>
+    | { kind: 'image'; src: string };
+};
+
+// OG に描く題と cover。画像は data URL で返す
+export const findBlogOg = async (slug: string): Promise<BlogOg | null> => {
+  const blog = (await getBlogs()).find((content) => content.slug === slug);
+  if (blog === undefined) {
+    return null;
+  }
+  const { title, cover } = blog;
+  return {
+    title,
+    cover:
+      cover.kind === 'image'
+        ? { kind: 'image', src: await readBlogCoverImage(slug) }
+        : cover,
+  };
+};
+
 export const findBlogMarkdown = async (slug: string): Promise<string | null> =>
   (await findBlogContent(slug)) === null ? null : getMarkdown(slug);
 
@@ -106,26 +127,44 @@ const demoScriptOf = async (slug: string, demo: BlogDemo): Promise<string> => {
   return getBundledDemoScript(slug, demo.name);
 };
 
-// 記事の動く例の文書。下書きの記事と、記事に無い名前の例は null
+// 下書きの記事と、記事に無い名前の例は null
+const findBlogDemo = async (
+  slug: string,
+  name: string,
+): Promise<BlogDemo | null> => {
+  if ((await findBlogContent(slug)) === null) {
+    return null;
+  }
+  return (await getBlogDemos(slug)).find((demo) => demo.name === name) ?? null;
+};
+
+// 記事の動く例の文書。例の js は、文書が findBlogDemoScript の URL から読む
 export const findBlogDemoDocument = async (
   slug: string,
   name: string,
 ): Promise<string | null> => {
-  if ((await findBlogContent(slug)) === null) {
+  const demo = await findBlogDemo(slug, name);
+  if (demo === null) {
     return null;
   }
-  const demo = (await getBlogDemos(slug)).find(
-    (candidate) => candidate.name === name,
-  );
-  if (demo === undefined) {
-    return null;
-  }
+  const hasScript = demo.js !== '' || demo.tsx !== '';
   return buildDemoDocument({
     name: demo.name,
     html: demo.html,
     css: demo.css,
-    js: await demoScriptOf(slug, demo),
+    scriptPath: hasScript
+      ? href('/blog/:slug/demos/:demo/script.js', { slug, demo: name })
+      : undefined,
   });
+};
+
+// 記事の動く例の js。js の無い例は空
+export const findBlogDemoScript = async (
+  slug: string,
+  name: string,
+): Promise<string | null> => {
+  const demo = await findBlogDemo(slug, name);
+  return demo === null ? null : demoScriptOf(slug, demo);
 };
 
 export const getBlogsByTags = async (slug: string): Promise<RelatedBlog[]> =>
@@ -143,7 +182,6 @@ export const getFeatureBlogMap = async (): Promise<Record<string, BlogLink>> =>
 export const getBlogFeatureIds = async (): Promise<string[]> =>
   (await getBlogs()).flatMap((blog) => blog.featureIds);
 
-export { getBlogToc } from '@/features/blog/application/blog';
-export { getBlogOgCode } from '@/features/blog/application/og-code';
+export { getBlogToc } from '@/features/blog/application/article';
 export type { BlogLink } from '@/features/blog/application/feature-blog-map';
-export type { HeadingTree } from '@/features/blog/application/toc-tree';
+export type { HeadingTree } from '@repo/blog/toc-tree';

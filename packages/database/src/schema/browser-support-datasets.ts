@@ -28,7 +28,8 @@ export const browserSupportDatasets = sqliteTable(
       .$defaultFn(() => new Date().toISOString()),
   },
   (table) => [
-    // 同一バージョンの二重取り込みを防ぐ。並行実行はこの制約違反で片方が no-op になる。
+    // 1 つの版は 1 行だけにする。同じ版をもう一度取り込むと、先に行を消してから入れるので、
+    // この制約では止まらず、後の取り込みで置き換わる
     uniqueIndex('browser_support_datasets_upstream_version_idx').on(
       table.upstreamVersion,
     ),

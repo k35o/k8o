@@ -7,7 +7,6 @@ export default function ContactPage(): ReactNode {
   return (
     <>
       <PageMeta
-        canonical
         description="k8oへの連絡手段の一覧です。"
         path="/contact"
         title="Contact"

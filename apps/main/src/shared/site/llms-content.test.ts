@@ -42,7 +42,7 @@ const blog = (overrides: Partial<BlogSummary> = {}): BlogSummary => ({
   description: '記事の説明。',
   createdAt: '2026-01-05T12:00:00.000Z',
   updatedAt: '2026-01-06T00:00:00.000Z',
-  readingTime: 3,
+  cover: { kind: 'image' },
   ...overrides,
 });
 
@@ -55,7 +55,7 @@ const talk = (overrides: Partial<Talk> = {}): Talk => ({
   eventLocation: null,
   blog: { id: 1, slug: 'sample-post' },
   tags: [{ id: 1, name: 'CSS' }],
-  deck: null,
+  deckSlug: null,
   cover: null,
   slidesHref: 'https://example.com/slide',
   ...overrides,

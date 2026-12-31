@@ -7,7 +7,6 @@ export default function AboutPage(): ReactNode {
   return (
     <>
       <PageMeta
-        canonical
         description="k8oのプロフィールと、このサイトで公開しているコンテンツの紹介です。"
         path="/about"
         title="About"

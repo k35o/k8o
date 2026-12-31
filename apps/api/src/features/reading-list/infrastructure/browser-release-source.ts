@@ -1,11 +1,8 @@
 import { field } from '@k8ordo/field';
 import { parse } from '@k8ordo/field/standard';
-import { safeFetch } from '@repo/safe-fetch';
 
-import { readFeedText } from './feed-source.ts';
+import { fetchFeedText } from './feed-source.ts';
 import type { FeedItem } from './feed-source.ts';
-
-const TIMEOUT_MS = 10_000;
 
 // @mdn/browser-compat-data の browsers/<ブラウザ>.json。版ごとに公開日とリリースノートの URL を持つ
 const browsersField = field.object({
@@ -31,16 +28,10 @@ const SHIPPED_STATUSES = new Set(['current', 'retired']);
 export async function fetchBrowserReleaseItems(
   url: string,
 ): Promise<FeedItem[]> {
-  // SSRF 対策: 公開 https URL のみ許可し、リダイレクト先も都度検証する
-  const response = await safeFetch(url, {
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  if (!response.ok) {
-    throw new Error(
-      `版の一覧の取得失敗: ${response.status} ${response.statusText}`,
-    );
-  }
-  const parsed = parse(browsersField, JSON.parse(await readFeedText(response)));
+  const parsed = parse(
+    browsersField,
+    JSON.parse(await fetchFeedText(url, '版の一覧の取得失敗')),
+  );
   if (!parsed.success) {
     throw new Error('版の一覧の応答の形が変わった', { cause: parsed.issues });
   }

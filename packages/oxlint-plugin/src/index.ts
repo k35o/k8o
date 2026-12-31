@@ -4,6 +4,7 @@ import { applicationDbReadOnly } from './application-db-read-only.ts';
 import { databaseImportBoundary } from './database-import-boundary.ts';
 import { describeGroups } from './describe-groups.ts';
 import { featureLayerBoundary } from './feature-layer-boundary.ts';
+import { featureOrder } from './feature-order.ts';
 import { imgDimensions } from './img-dimensions.ts';
 import { noConditionalModuleClass } from './no-conditional-module-class.ts';
 import { routeContentType } from './route-content-type.ts';
@@ -15,6 +16,7 @@ const plugin: Plugin = {
     'database-import-boundary': databaseImportBoundary,
     'describe-groups': describeGroups,
     'feature-layer-boundary': featureLayerBoundary,
+    'feature-order': featureOrder,
     'img-dimensions': imgDimensions,
     'no-conditional-module-class': noConditionalModuleClass,
     'route-content-type': routeContentType,

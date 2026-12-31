@@ -1,15 +1,14 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
-import { cwd } from 'node:process';
 
+import { readArticle } from '@repo/blog/article';
+import { readDemos } from '@repo/blog/demos';
+import { listArticleSlugs } from '@repo/blog/path';
 import { prepareRun } from '@repo/demo-sandbox/run';
 import { readDemoSource } from '@repo/demo-sandbox/source';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { buildDemoDocument } from './demo-document';
-import { readDemos } from './demos';
-import { blogPath } from './path';
 
 const stylesOf = (document: string): string[] =>
   Array.from(
@@ -29,16 +28,18 @@ const demo = {
   name: 'dots',
   html: '<ul class="dots"></ul>',
   css: '.dots { display: flex; }',
-  js: 'console.log(1);',
+  scriptPath: '/blog/a/demos/dots/script.js',
 };
 
-const articleDemos = readdirSync(join(cwd(), 'src/content/blog'))
-  .filter((name) => !name.startsWith('.'))
-  .flatMap((slug) =>
-    readDemos(readFileSync(blogPath(slug), 'utf8')).map(
-      ({ name, html, css, js }) => ({ slug, name, html, css, js }),
+const articleDemos = (
+  await Promise.all(
+    listArticleSlugs().map(async (slug) =>
+      readDemos((await readArticle(slug)).tree).map(
+        ({ name, html, css, js }) => ({ slug, name, html, css, js }),
+      ),
     ),
-  );
+  )
+).flat();
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -76,14 +77,21 @@ describe('buildDemoDocument', () => {
     });
 
     it(
-      String.raw`記事のどの例も、文書から読み戻したコードが MDX と同じになる（</script は <\/script、</style は <\/style、<!-- は <!-\x2D と書く）`,
+      String.raw`記事のどの例も、文書から読み戻した html と css が MDX と同じになる（</style は <\/style と書く）`,
       () => {
+        vi.stubGlobal('location', { origin: 'https://k8o.me' });
+
         expect(articleDemos.length).toBeGreaterThan(100);
-        for (const articleDemo of articleDemos) {
-          expect({
-            ...articleDemo,
-            ...readDemoSource(buildDemoDocument(articleDemo)),
-          }).toStrictEqual(articleDemo);
+        for (const { slug, name, html, css } of articleDemos) {
+          const scriptPath = `/blog/${slug}/demos/${name}/script.js`;
+
+          expect(
+            readDemoSource(buildDemoDocument({ name, html, css, scriptPath })),
+          ).toStrictEqual({
+            html,
+            css,
+            scriptUrl: `https://k8o.me${scriptPath}`,
+          });
         }
       },
     );
@@ -93,11 +101,18 @@ describe('buildDemoDocument', () => {
 
       const results = await Promise.all(
         articleDemos.map(async ({ slug, name, html, css, js }) => {
-          const source = { html, css, js };
-          const run = prepareRun(buildDemoDocument({ name, ...source }), {
-            ...source,
-            js: `${js}\n`,
-          });
+          const run = prepareRun(
+            {
+              document: buildDemoDocument({
+                name,
+                html,
+                css,
+                scriptPath: undefined,
+              }),
+              js,
+            },
+            { html, css, js: `${js}\n` },
+          );
           return { slug, name, document: await run.document };
         }),
       );

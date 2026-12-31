@@ -1,8 +1,3 @@
-export const CODE_SURFACE = {
-  bg: '#21252b',
-  fg: '#a9b2c3',
-} as const;
-
 // テーマの字の色には、コードを載せる面で 4.5:1 に届かないものがあるので、shiki の colorReplacements で差し替える。
 // キーは shiki が引く小文字の色
 export const COLOR_REPLACEMENTS = {

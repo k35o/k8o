@@ -1,17 +1,17 @@
-import { href } from '@k8ordo/framework';
 import type { FC, ReactNode } from 'react';
 
 import { BlackHoleStage } from '@/components/black-hole/black-hole-stage/black-hole-stage';
 import { BlackHoleProvider } from '@/components/black-hole/black-hole-state/black-hole-state';
-import { Logo } from '@/components/site/brand-icons/logo';
 import type { BaselineChecks } from '@/features/browser-support/interface/queries';
+import { BrowserSupportNotice } from '@/features/browser-support/ui/browser-support-notice/browser-support-notice';
 
-import { BrowserSupportNotice } from '../browser-support-notice/browser-support-notice';
 import { ErrorBoundary } from '../error-boundary/error-boundary';
+import { PageTransition } from '../page-transition/page-transition';
 import { Background } from './background/background';
 import { Dock } from './dock/dock';
 import { Footer } from './footer/footer';
 import { HeaderActions } from './header-actions/header-actions';
+import { HeaderLogo } from './header-logo/header-logo';
 import { HeaderNav } from './header-nav/header-nav';
 import { Header } from './header/header';
 
@@ -42,6 +42,7 @@ export const GlobalLayout: FC<{
       </span>
     </a>
     <Background />
+    <PageTransition />
     <ErrorBoundary>
       <BrowserSupportNotice
         probeIds={baselineChecks.features.map(({ featureId }) => featureId)}
@@ -50,12 +51,7 @@ export const GlobalLayout: FC<{
     </ErrorBoundary>
     <ErrorBoundary>
       <Header>
-        <a href={href('/')}>
-          <h1>
-            <span className={styles.srOnly}>k8o</span>
-            <Logo className={styles.logo} />
-          </h1>
-        </a>
+        <HeaderLogo />
         <ErrorBoundary>
           <HeaderNav />
         </ErrorBoundary>

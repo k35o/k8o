@@ -3,7 +3,7 @@ import type { Rule } from 'vite-plus/lint/plugins';
 import { parseAppSrcPath } from './app-src-path.ts';
 
 const APPLICATION_PATTERN = /^features\/[^/]+\/application\//u;
-const DATABASE_SPECIFIER_PATTERN = /^@repo\/(?:ai-)?database(?:\/|$)/u;
+const DATABASE_SPECIFIER_PATTERN = /^@repo\/database(?:\/|$)/u;
 const WRITE_METHODS = new Set([
   'insert',
   'update',

@@ -1,5 +1,4 @@
 import {
-  index,
   integer,
   sqliteTable,
   text,
@@ -22,6 +21,5 @@ export const browserSupportAlerts = sqliteTable(
   },
   (table) => [
     uniqueIndex('browser_support_alerts_dedupe_key_idx').on(table.dedupeKey),
-    index('browser_support_alerts_created_at_idx').on(table.createdAt),
   ],
 );

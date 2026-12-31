@@ -1,8 +1,8 @@
-import Mechanics from '@content/black-hole/mechanics.mdx';
 import type { ReactNode } from 'react';
 
 import { BlackHoleIndex } from '@/components/black-hole/black-hole-index/black-hole-index';
 import { PageMeta } from '@/components/site/page-meta/page-meta';
+import Mechanics from '@/content/black-hole/mechanics.mdx';
 
 export default function BlackHolePage(): ReactNode {
   return (

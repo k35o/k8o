@@ -1,6 +1,5 @@
 import { mapWithConcurrency } from '../../../shared/async/map-with-concurrency.ts';
 import { toTimestamp } from '../../../shared/time/to-timestamp.ts';
-import { summarizeArticle } from '../infrastructure/article-summarizer.ts';
 import {
   findSummaryTargets,
   releaseSummaryAttempt,
@@ -9,7 +8,11 @@ import {
 } from '../infrastructure/reading-list-repository.ts';
 import type { SummaryTarget } from '../infrastructure/reading-list-repository.ts';
 import { readingWindowStart } from './reading-window.ts';
-import { MAX_SUMMARY_ATTEMPTS } from './summary-policy.ts';
+import { summarizeArticle } from './summarize-article.ts';
+import {
+  MAX_SUMMARY_ATTEMPTS,
+  MIN_SUMMARY_INPUT_CHARS,
+} from './summary-policy.ts';
 
 const SUMMARY_LIMIT = 60;
 const SUMMARY_CONCURRENCY = 4;
@@ -33,11 +36,12 @@ const releaseQuietly = async (article: SummaryTarget): Promise<void> => {
 export async function summarizeArticles(
   deadline: number,
 ): Promise<SummarizeResult> {
-  const targets = await findSummaryTargets(
-    toTimestamp(readingWindowStart(Temporal.Now.instant())),
-    MAX_SUMMARY_ATTEMPTS,
-    SUMMARY_LIMIT,
-  );
+  const targets = await findSummaryTargets({
+    since: toTimestamp(readingWindowStart(Temporal.Now.instant())),
+    minBodyChars: MIN_SUMMARY_INPUT_CHARS,
+    maxAttempts: MAX_SUMMARY_ATTEMPTS,
+    limit: SUMMARY_LIMIT,
+  });
 
   let aborted = false;
   const outcomes = await mapWithConcurrency(

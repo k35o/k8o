@@ -52,7 +52,7 @@ export const LiveDemo: FC<Props> = ({
 
   const handle = (message: FrameEvent): void => {
     if (message.type === MESSAGE.ready) setShown(run);
-    const event = toLiveDemoEvent(message, run);
+    const event = toLiveDemoEvent(message);
     if (event !== undefined) onEvent(event, shown);
   };
 

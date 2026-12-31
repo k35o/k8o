@@ -2,12 +2,12 @@ import '@/styles/globals.css';
 import type { LayoutProps } from '@k8ordo/framework';
 import type { ReactNode } from 'react';
 
-import { WritingModeProvider } from '@/components/blog/blog-layout/writing-mode/writing-mode-context';
 import { ErrorBoundary } from '@/components/site/error-boundary/error-boundary';
 import { GlobalLayout } from '@/components/site/global-layout/global-layout';
 import { OfflineNotice } from '@/components/site/offline-notice/offline-notice';
 import { RootErrorBoundary } from '@/components/site/root-error-boundary/root-error-boundary';
 import { getBlogFeatureIds } from '@/features/blog/interface/queries';
+import { WritingModeProvider } from '@/features/blog/ui/blog-layout/writing-mode/writing-mode-context';
 import { getBaselineChecks } from '@/features/browser-support/interface/queries';
 
 import styles from '../components/site/root-layout.module.css';
@@ -19,7 +19,9 @@ export default async function RootLayout({
   const gaId = process.env['GOOGLE_ANALYTICS_ID'];
 
   return (
-    <html lang="ja">
+    // React は、ViewTransition の外だけが変わったときに画面全体の切り替えを取り消す。名前を自分で
+    // 付けておくと取り消さず、ページの中身を重ねて切り替えられる
+    <html lang="ja" style={{ viewTransitionName: 'root' }}>
       <head>
         <meta charSet="utf-8" />
         <meta content="width=device-width, initial-scale=1" name="viewport" />

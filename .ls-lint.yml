@@ -1,38 +1,20 @@
 ls:
   '{apps,packages,tools}/*/src': &names
-    .dir: kebab-case | regex:^_*[a-z0-9-\[\]\(\)@.]*$ | regex:^\[[a-zA-Z]+\]$
-    .*: kebab-case | regex:^README$
+    .dir: regex:^_*[a-z0-9-\[\]\(\)@.]*$ | regex:^\[[a-zA-Z]+\]$
+    .*: kebab-case
   # 下の key は親の規則を引き継がないので、名前の規則を並べ直す
   # {src,src/**} の glob の key にすると、親の key とどちらが当たるかが実行ごとに変わる
-  packages/baseline/src:
+  packages/baseline/src: &in-source
     <<: *names
     .test.ts: exists:0
-  packages/baseline/src/**:
-    <<: *names
-    .test.ts: exists:0
-  packages/date/src:
-    <<: *names
-    .test.ts: exists:0
-  packages/date/src/**:
-    <<: *names
-    .test.ts: exists:0
-  packages/feed/src:
-    <<: *names
-    .test.ts: exists:0
-  packages/feed/src/**:
-    <<: *names
-    .test.ts: exists:0
-  packages/og/src:
-    <<: *names
-    .test.ts: exists:0
-  packages/og/src/**:
-    <<: *names
-    .test.ts: exists:0
-  packages/safe-fetch/src:
-    <<: *names
-    .test.ts: exists:0
-  packages/safe-fetch/src/**:
-    <<: *names
-    .test.ts: exists:0
+  packages/baseline/src/**: *in-source
+  packages/date/src: *in-source
+  packages/date/src/**: *in-source
+  packages/feed/src: *in-source
+  packages/feed/src/**: *in-source
+  packages/og/src: *in-source
+  packages/og/src/**: *in-source
+  packages/safe-fetch/src: *in-source
+  packages/safe-fetch/src/**: *in-source
 ignore:
   - node_modules

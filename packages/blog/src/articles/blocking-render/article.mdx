@@ -1,0 +1,159 @@
+---
+title: 'blocking="render"で表示直後のちらつきを防ぐ'
+description: 'blocking="render"は、scriptやスタイルシートの準備が終わるまで最初の描画を待たせるHTMLの属性です。A/Bテストやテーマの切り替えで、書き換える前の画面が一瞬見えるのを防げます。'
+createdAt: 2026-12-12
+updatedAt: 2026-12-13
+featureIds:
+  - blocking-render
+  - link-rel-expect
+cover:
+  lang: html
+  code: |
+    <script
+      defer
+      blocking="render"
+      src="experiment.js"
+    ></script>
+---
+
+import { RenderTimeline } from './_components/render-timeline';
+
+# blocking="render"で表示直後のちらつきを防ぐ
+
+<BrowserSupportStatus featureId="blocking-render" />
+
+## はじめに
+
+`blocking="render"`は、付けた要素の準備が終わるまで、ページの最初の描画をブラウザに待たせるHTMLの属性です。付けられる要素は`<script>`、`<link rel="stylesheet">`、`<style>`、`<link rel="expect">`の4つです。Firefox 162が対応してBaseline 2026に入り、同じ日に`<link rel="expect">`もBaselineになりました。
+
+`<html>`にテーマのクラスを付けるscriptのように、`<body>`の要素を使わず描画の前に動かしたいものは、`<head>`に属性を付けずに書きます。属性の無いscriptはそこでパースと描画を止め、読み込んで実行してから続きをパースします。ここで`document.querySelector()`でボタンを探しても、`<body>`の要素はまだ無いので見つかりません。
+
+`<body>`の要素を書き換えるscriptには`defer`を使います。`defer`のscriptはパースも描画も止めず、パースが終わってから動きます。そのため読み込みが遅いと、書き換える前の画面が先に表示されます。A/Bテストでボタンの文言を差し替えるときのように、この画面を見せたくないscriptには`blocking="render"`を付けます。パースを止めずに、scriptが動くまで最初の描画だけを待たせる書き方は、これまでありませんでした。
+
+```html title="index.html"
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <title>申し込み</title>
+    <!-- [!hl] -->
+    <script defer blocking="render" src="experiment.js"></script>
+  </head>
+  <body>
+    <h1>プランに申し込む</h1>
+    <button>申し込む</button>
+  </body>
+</html>
+```
+
+```js title="experiment.js"
+document.querySelector('button').textContent = '今すぐ申し込む';
+```
+
+`experiment.js`の応答を1秒遅らせてページを開くと、その1秒は何も表示されず、最初から`今すぐ申し込む`のボタンが出ます。`blocking="render"`を外すと、`申し込む`のボタンがすぐに出て、1秒後に文言が変わります。`defer`も外すと、1秒後に`申し込む`のボタンが出て、文言は変わりません。
+
+<RenderTimeline scripts={['plain', 'slowDeferOrAsync', 'blocking']} />
+
+## 書く場所とscriptの種類
+
+`<body>`の中のscriptに`blocking="render"`を付けても、描画を待ちませんでした。`<body>`のパースが始まってから、JavaScriptで`<head>`に追加したscriptも同じです。描画を待たせるには、`<body>`のパースが始まる前に要素を`<head>`へ入れておきます。
+
+`src`を持つscriptでは、`async`、`defer`、`type="module"`のどれに付けても描画を待ちます。`src`の無い`<script type="module">`に付けた場合も、中で`import`したファイルの読み込みが終わるまで待ちます。
+
+`async`のscriptに`blocking="render"`を付けても、読み込みが速いとパースの途中で動き、`<body>`の要素がまだ無いことがあります。`blocking="render"`は最初の描画の時刻を変えますが、scriptが動く時刻は変えないので、`async`のscriptは読み込みが終わり次第動きます。
+
+`<body>`の要素を書き換えるscriptには、`defer`か`type="module"`を使います。`type="module"`のscriptは、`defer`を付けなくてもパースが終わってから動きます。`<html>`にクラスを付けるscriptのように`<body>`を使わないものは、`async`でもかまいません。
+
+## JavaScriptで追加するスタイルシートを待つ
+
+`<head>`に書いた`<link rel="stylesheet">`と`<style>`は、もともと描画を待たせます。`blocking="render"`を付けても、動きは変わりませんでした。JavaScriptで`<link>`を追加するときは、付けるかどうかで違いが出ます。次の例では、保存してあるテーマに合わせて読み込むCSSを選びます。
+
+```html title="index.html"
+<head>
+  <script>
+    const theme = localStorage.getItem('theme') ?? 'light';
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = `${theme}.css`;
+    // [!hl]
+    link.blocking = 'render';
+    document.head.append(link);
+  </script>
+</head>
+```
+
+`localStorage`の`theme`を`dark`にして、`dark.css`の応答を2秒遅らせました。`link.blocking = 'render'`の行を消すと、ChromeとFirefoxではCSSの当たっていない画面が先に表示されます。行を残すと、どちらも2秒待ってからCSSの当たった画面を出しました。Safariは、この行が無くても読み込みを待ちました。
+
+## 描画が再開するとき
+
+描画を待つのは、次のどれかが起きるまでです。
+
+- scriptが動き始める
+- 読み込みに失敗する（サーバーに接続できないときはすぐ、404のときはその応答が届いた時点）
+- ブラウザが待つのをやめる
+- 要素が文書から外される
+
+`type="module"`のトップレベルに`await`があると、`await`より後の処理は描画が再開したあとに動きます。描画は、scriptが動き終わったときではなく、動き始めたときに再開するからです。
+
+```js title="experiment.js"
+// [!hl]
+const response = await fetch('/experiment.json');
+const { label } = await response.json();
+document.querySelector('button').textContent = label;
+```
+
+この`experiment.js`を`<script type="module" blocking="render" src="experiment.js">`で読むと、`fetch()`を待つあいだに書き換える前のボタンが表示され、そのあとで文言が変わりました。描画の前に終えたい書き換えは、最初の`await`より前に書きます。
+
+待つ長さは、ブラウザごとに違いました。scriptの応答を50秒遅らせると、Chromeは応答が届くまでの50秒間、何も表示しませんでした。FirefoxとSafariは5秒ほどで待つのをやめ、書き換える前の画面を表示しました。
+
+Chromeでも待つ時間に上限を付けるには、時間が来たら要素を文書から外します。
+
+```html title="index.html"
+<head>
+  <script defer blocking="render" src="experiment.js" id="experiment"></script>
+  <script>
+    setTimeout(() => {
+      // [!hl]
+      document.getElementById('experiment').remove();
+    }, 1000);
+  </script>
+</head>
+```
+
+`experiment.js`の応答を5秒遅らせると、1秒で`申し込む`のボタンが出て、5秒後に`今すぐ申し込む`へ変わりました。要素を外してもscriptは動きます。ブラウザは`<script>`要素を見つけた時点で読み込みを始め、実行を待つscriptの一覧に入れているからです。
+
+## 指定した要素が届くまで待つ
+
+<BrowserSupportStatus featureId="link-rel-expect" />
+
+冒頭で挙げた4つの要素のうち、`<link rel="expect">`がまだ残っています。`blocking="render"`と一緒に書くと、`href`で指定した`id`を持つ要素がパースされるまで最初の描画を待たせます。`blocking="render"`が無いと何も起きません。
+
+```html title="index.html"
+<head>
+  <!-- [!hl] -->
+  <link rel="expect" href="#plans" blocking="render" />
+</head>
+<body>
+  <h1>プランに申し込む</h1>
+  <p>月額500円で始められます。</p>
+  <ul id="plans">
+    <li>ライト</li>
+    <li>スタンダード</li>
+  </ul>
+</body>
+```
+
+見出しと本文はすぐに、`#plans`のリストは2秒遅れてサーバーから送るようにしました。`<link rel="expect">`を書かないと、`#plans`が届く前に見出しと本文が表示されます。書くと、2秒のあいだ何も表示されず、`#plans`が届いてから見出しと本文とリストが一緒に表示されました。
+
+条件を変えて試すと、次のようになりました。
+
+- `<body>`の中に書いた`<link rel="expect">`は待たない
+- `href`の`id`を持つ要素が最後まで現れないときは、文書のパースが終わるまで待つ
+
+待つ長さはscriptのときと同じでした。要素を6秒遅らせると、Chromeは6秒待ちました。FirefoxとSafariは5秒ほどで待つのをやめ、要素の無いまま描画しました。
+
+`<link rel="expect">`は、[ページをまたぐView Transition](/blog/cross-document-view-transitions)でも使います。遷移先で`view-transition-name`を付けた要素がまだ届いていないと、その要素はアニメーションに加わりませんが、`<link rel="expect">`で待たせれば加わります。
+
+## おわりに
+
+`blocking="render"`を付けたscriptは、パースを止めずに、動くまで最初の描画を待たせます。Chromeは応答を待ち続けるので、遅れるおそれのあるscriptには時間で要素を外す処理を添えます。`defer`のscriptの書き換えでちらついていたページは、この属性でちらつきを消せます。

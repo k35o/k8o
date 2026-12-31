@@ -1,10 +1,10 @@
 'use client';
 
-import { ExternalLinkIcon } from '@k8ordo/ui/icons';
 import { dateInJapan, formatDate } from '@repo/date';
 import { memo, useState } from 'react';
 import type { FC } from 'react';
 
+import { NewTabMark } from '@/components/site/new-tab-mark/new-tab-mark';
 import { replayImageError } from '@/shared/browser/replay-image-error';
 import { isHttpUrl } from '@/shared/url/is-http-url';
 
@@ -55,10 +55,7 @@ export const ReadingRow: FC<{
             target="_blank"
           >
             {article.title}
-            <span className={styles.external}>
-              <ExternalLinkIcon size="sm" />
-              <span className={styles.srOnly}>（新しいタブで開く）</span>
-            </span>
+            <NewTabMark />
           </a>
         ) : (
           <p className={styles.title}>{article.title}</p>

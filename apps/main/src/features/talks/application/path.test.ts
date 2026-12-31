@@ -3,17 +3,7 @@ import { cwd } from 'node:process';
 
 import { describe, expect, it } from 'vitest';
 
-import { deckMdxPath, pdfDeckPath } from './path';
-
-describe('deckMdxPath', () => {
-  describe('正常系', () => {
-    it('slug から MDX のデッキのパスを生成する', () => {
-      expect(deckMdxPath('test-slug')).toBe(
-        join(cwd(), 'src/content/talks/test-slug/content.mdx'),
-      );
-    });
-  });
-});
+import { pdfDeckPath } from './path';
 
 describe('pdfDeckPath', () => {
   describe('正常系', () => {

@@ -1,7 +1,6 @@
 import type { VercelRoute } from '@k8ordo/framework/vercel';
-import { DEMO_ASSETS } from '@repo/demo-sandbox/assets';
 
-import { DEMO_ASSETS_HEADERS } from './demo-assets.ts';
+import { DEMO_ASSETS_HEADERS, DEMO_FILES } from './demo-assets.ts';
 import { ARTICLE, SLUG } from './patterns.ts';
 
 const ACCEPTS_MARKDOWN = [
@@ -22,7 +21,11 @@ export const BEFORE_FILES: readonly VercelRoute[] = [
     continue: true,
     caseSensitive: true,
   },
-  { src: `^${DEMO_ASSETS}.+$`, headers: DEMO_ASSETS_HEADERS, continue: true },
+  ...DEMO_FILES.map((src) => ({
+    src,
+    headers: DEMO_ASSETS_HEADERS,
+    continue: true as const,
+  })),
   {
     src: '^/reading-list/feed$',
     headers: {

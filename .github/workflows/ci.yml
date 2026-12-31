@@ -22,15 +22,7 @@ jobs:
       - name: Setup
         uses: $/.github/actions/setup
 
-      - name: Cache turbo
-        uses: actions/cache@v6.1.0
-        with:
-          path: .turbo
-          key: ${{ runner.os }}-turbo-${{ github.job }}-${{ github.ref_name }}-${{ github.sha }}
-          restore-keys: |
-            ${{ runner.os }}-turbo-${{ github.job }}-${{ github.ref_name }}-
-            ${{ runner.os }}-turbo-${{ github.job }}-
-
+      # turbo のキャッシュは置かない。型検査をそのまま流すより、戻して保存するほうが長くかかる
       - name: Run ls-lint
         run: pnpm run ls-lint
 
@@ -82,15 +74,12 @@ jobs:
 
       - name: Check migration journal timestamps are increasing
         run: |
-          failed=0
-          for journal in packages/database/migrations/meta/_journal.json; do
-            errors=$(jq -r --arg f "$journal" '.entries | sort_by(.idx) | . as $e | range(1; length) | $e[.] as $cur | select($cur.when <= $e[. - 1].when) | "::error file=\($f)::idx \($cur.idx)（\($cur.tag)）の when が直前のエントリより大きくなく、migrate がこのマイグレーションを飛ばす。番号を手で付け替えず generate で作り直す"' "$journal")
-            if [ -n "$errors" ]; then
-              echo "$errors"
-              failed=1
-            fi
-          done
-          exit "$failed"
+          journal=packages/database/migrations/meta/_journal.json
+          errors=$(jq -r --arg f "$journal" '.entries | sort_by(.idx) | . as $e | range(1; length) | $e[.] as $cur | select($cur.when <= $e[. - 1].when) | "::error file=\($f)::idx \($cur.idx)（\($cur.tag)）の when が直前のエントリより大きくなく、migrate がこのマイグレーションを飛ばす。番号を手で付け替えず generate で作り直す"' "$journal")
+          if [ -n "$errors" ]; then
+            echo "$errors"
+            exit 1
+          fi
 
   # storybook の project は Story を Chromium で描くので CPU を食い、ほかの試験と
   # 同じマシンに並べると、ほかの試験が時間切れになる。マシンを分ける

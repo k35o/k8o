@@ -1,0 +1,192 @@
+---
+title: 'JSPIでWebAssemblyから非同期関数の結果を待つ'
+description: 'JSPIは、WebAssemblyから呼んだJS関数がPromiseを返すと、解決まで実行を止めて待つ仕組みです。C++やRustの同期的なコードから、fetch()などの非同期APIを呼べます。Baseline 2026で使えます。'
+createdAt: 2026-09-27
+updatedAt: 2026-11-09
+featureIds:
+  - wasm-jspi
+cover:
+  lang: js
+  code: |
+    const fetchSize =
+      new WebAssembly.Suspending(getSize);
+
+    const run =
+      WebAssembly.promising(exports.run);
+    await run();
+---
+
+# JSPIでWebAssemblyから非同期関数の結果を待つ
+
+<BrowserSupportStatus featureId="wasm-jspi" />
+
+## はじめに
+
+JSPI（JavaScript Promise Integration）は、WebAssemblyから呼んだJavaScriptの関数がPromiseを返したとき、WebAssemblyの実行をその場で止め、Promiseが解決したら続きから再開させる仕組みです。C++やRustから移植した同期的なコードのまま、`fetch()`のような非同期APIを呼べるようになります。Safari 27が対応して、Baseline 2026に入りました。
+
+WebAssemblyのコードは単体では画面にもネットワークにも触れず、計算とメモリの読み書き以外はJavaScriptからインポートした関数に頼ります。`console.log()`のように値をすぐ返す関数を呼ぶだけなら、JSPIは要りません。困るのは`fetch()`のようにPromiseを返す関数です。C++のコードは`read()`の結果を次の行でそのまま使う同期的な書き方をしていますが、WebAssemblyには待つという概念がないので、Promiseを受け取っても中身を取り出せません。戻り値を数値として受け取る関数なら、Promiseは数値に変換されて`0`になるだけです。
+
+```js
+// 次のWATをwat2wasmで変換したバイト列
+// (module
+//   (import "env" "get_value" (func $get_value (result i32)))
+//   (func (export "run") (result i32)
+//     call $get_value
+//     i32.const 1
+//     i32.add))
+const bytes = new Uint8Array([
+  0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 127, 2, 17, 1, 3, 101, 110, 118, 9,
+  103, 101, 116, 95, 118, 97, 108, 117, 101, 0, 0, 3, 2, 1, 0, 7, 7, 1, 3, 114, 117,
+  110, 0, 1, 10, 9, 1, 7, 0, 16, 0, 65, 1, 106, 11,
+]);
+
+// 1秒待ってから41を返す非同期関数
+const getValue = async () => {
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  return 41;
+};
+
+// JSPIなし: 返ったPromiseが0に変換され、0 + 1 で1になる
+const plain = await WebAssembly.instantiate(bytes, { env: { get_value: getValue } });
+console.log(plain.instance.exports.run()); // 1
+
+// JSPIあり: Promiseの解決を待ち、41 + 1 で42になる
+const { instance } = await WebAssembly.instantiate(bytes, {
+  env: { get_value: new WebAssembly.Suspending(getValue) },
+});
+const run = WebAssembly.promising(instance.exports.run);
+console.log(await run()); // 1秒後に42
+```
+
+ブラウザで動かすと、まず`1`が出て、1秒後に`42`が出ます。JSPIなしでは非同期関数の返したPromiseが`0`になり、JSPIありでは41を待ってから足しています。
+
+JSPIは、この食い違いをブラウザのエンジン側で埋める仕組みです。
+
+## WebAssemblyとJavaScriptのつなぎ方
+
+WebAssemblyのバイナリ（`.wasm`ファイル）は、JavaScriptから`WebAssembly.instantiateStreaming()`で読み込みます。読み込むときにJavaScriptの関数を渡しておくと、WebAssemblyの中からその関数を呼べます。これをインポートと呼びます。反対に、WebAssemblyの関数をJavaScriptから呼べるように公開することをエクスポートと呼びます。
+
+```js
+const { instance } = await WebAssembly.instantiateStreaming(
+  fetch('/app.wasm'),
+  {
+    // WebAssemblyの中から呼べる関数を渡す（インポート）
+    env: {
+      log: (value) => console.log(value),
+    },
+  },
+);
+
+// WebAssemblyが公開した関数をJavaScriptから呼ぶ（エクスポート）
+instance.exports.run();
+```
+
+WebAssembly側からの見え方は、次のとおりです。`.wasm`はバイナリなので、説明にはWATというテキスト形式を使います。実務ではC++やRustのコンパイラが出力するので手で書くことはほぼありませんが、何が起きているかを見るにはWATが一番短く書けます。
+
+```wasm
+(module
+  ;; JavaScriptから渡された log を、引数1つで戻り値なしの関数として受け取る
+  (import "env" "log" (func $log (param i32)))
+
+  ;; run という名前でJavaScriptに公開する
+  (func (export "run")
+    i32.const 42   ;; 42 を用意して
+    call $log      ;; log(42) を呼ぶ
+  )
+)
+```
+
+`i32.const 42`で数値を用意し、`call $log`でその数値を引数に関数を呼びます。WebAssemblyは値を積み上げてから命令に渡す方式なので、引数は命令より前に並べます。WATの読み方は[Branch Hintingの記事](/blog/wasm-branch-hinting)で詳しく説明しています。
+
+問題になるのは、この`log`が`console.log()`ではなく`fetch()`だった場合です。`call $fetch`で戻り値のPromiseを受け取ろうにも、WebAssemblyの数値型にはPromiseを入れられません。仮に参照として受け取れても、解決を待つ命令がないので先に進めません。
+
+## Asyncifyによる回避策
+
+この問題を回避するために、Emscripten（C++をWebAssemblyに変換するツールチェイン）にはAsyncifyという機能が用意されていました。Asyncifyはコンパイル時にWebAssemblyのコード全体を書き換えて、次の仕掛けを埋め込みます。非同期の呼び出しに差しかかったら途中経過をメモリに書き出していったん関数から抜け、Promiseが解決したらメモリから読み戻して続きを実行するというものです。
+
+これで動きはしますが、書き換えたぶんコードは大きくなり、途中経過を書き出して読み戻すぶん実行も遅くなります。Emscriptenのドキュメントは、大きさと速度の両方で5割ほどの負担を目安に挙げています。しかも書き換えの対象は非同期の呼び出しに至る可能性のある関数すべてなので、影響はその呼び出し経路全体に広がります。
+
+## JSPIの仕組み
+
+JSPIでは、この途中経過の保存と復元をブラウザのエンジンが引き受けます。コードはそのままで、JavaScript側で2つのラッパーを使います。
+
+- `WebAssembly.Suspending`：Promiseを返すJavaScript関数をインポートするときに包む。WebAssemblyがこの関数を呼ぶと、Promiseが解決するまで実行が中断される
+- `WebAssembly.promising()`：中断が起きうるWebAssembly関数をJavaScriptから呼ぶときに包む。包んだ関数はPromiseを返すようになり、`await`で結果を受け取れる
+
+先ほどの例の`log`を、URLから取得した内容のバイト数を返す関数`fetch_size`に置き換えてインポートします。
+
+```js
+let memory;
+
+async function fetchSize(ptr, len) {
+  // WebAssemblyのメモリからURLの文字列を取り出す
+  const bytes = new Uint8Array(memory.buffer, ptr, len);
+  const url = new TextDecoder().decode(bytes);
+  const response = await fetch(url);
+  const body = await response.arrayBuffer();
+  return body.byteLength;
+}
+
+const { instance } = await WebAssembly.instantiateStreaming(
+  fetch('/app.wasm'),
+  {
+    env: {
+      // [!callout: Promiseを返す関数を、中断できる印を付けてインポートする]
+      fetch_size: new WebAssembly.Suspending(fetchSize),
+    },
+  },
+);
+
+memory = instance.exports.memory;
+
+// [!callout: 中断が起きうるエクスポートは promising() で包み、Promiseとして受け取る]
+const run = WebAssembly.promising(instance.exports.run);
+const total = await run();
+```
+
+TypeScriptのlibには`WebAssembly.Suspending`と`WebAssembly.promising()`の型が無く、そのまま書くとTS2339になります。
+
+WebAssembly側は、`fetch_size`が非同期であることをまったく知りません。`console.log()`を呼んでいた`log`と同じ書き方で呼び、戻り値をそのまま使っています。
+
+```wasm
+(module
+  (import "env" "fetch_size" (func $fetch_size (param i32 i32) (result i32)))
+  (memory (export "memory") 1)
+  ;; メモリの0バイト目と16バイト目に、取得するURLを置いておく
+  (data (i32.const 0) "/one.txt")
+  (data (i32.const 16) "/second.txt")
+
+  (func (export "run") (result i32)
+    ;; メモリの0バイト目から8バイト分に書かれたURLの大きさを取る。ここで実行が中断される
+    i32.const 0
+    i32.const 8
+    call $fetch_size
+    ;; メモリの16バイト目から11バイト分に書かれたURLの大きさを取る。ここでも中断される
+    i32.const 16
+    i32.const 11
+    call $fetch_size
+    ;; 2つの結果が揃ってから足す
+    i32.add
+  )
+)
+```
+
+`run()`を呼んでから結果が返るまでを順に追います。
+
+1. JavaScriptが`run()`を呼ぶ。`promising()`で包んであるので、エンジンはこの呼び出し専用のスタック（実行の途中経過を置く場所）を用意して`run`を動かす
+2. `run`が`call $fetch_size`に到達すると`fetchSize()`が呼ばれ、Promiseが返る
+3. エンジンは`run`の途中経過をそのスタックに残したまま、JavaScriptに制御を戻す。`run()`の呼び出し元は`await`で待つ状態になり、イベントループは通常どおり回る
+4. Promiseが解決すると、エンジンは残しておいたスタックを復元し、解決した数値を`call $fetch_size`の戻り値にして続きを実行する
+5. 2つ目の`call $fetch_size`でも同じことが起き、最後に`i32.add`まで進むと`run()`のPromiseが合計値で解決する
+
+Asyncifyがコードの書き換えで実現していた途中経過の保存と復元を、JSPIではエンジンがスタックごと行います。そのため、WebAssemblyのコードには非同期のための命令が1つも入っていません。
+
+`/one.txt`と`/second.txt`を置いたページでこの2つを動かすと、どのブラウザでも、2つのファイルの大きさの合計が返ります。中断しているあいだもイベントループは止まらず、`Suspending`で包んだ関数を待っているあいだも、`setInterval()`のタイマーは動き続けます。
+
+`promising()`で包むのを忘れてエクスポートをそのまま呼ぶと、`Suspending`で包んだインポートに着いたところで`WebAssembly.SuspendError`が投げられます。
+
+C++をEmscriptenでビルドしているなら、リンク時に`-sASYNCIFY`の代わりに`-sJSPI`を付けるとJSPIを使った出力になります。C++のコードはそのままで、中断するインポートとエクスポートを`-sJSPI_IMPORTS`と`-sJSPI_EXPORTS`で明示します。ただしJSPIはエンジンの機能なので、対応していないブラウザでは動きません。対応しているかどうかは`'Suspending' in WebAssembly`で判定できます。
+
+## おわりに
+
+JSPIでは、`WebAssembly.Suspending`で包んだインポートが呼ばれるとエンジンが実行を中断し、Promiseが解決したら再開します。中断が起きうるエクスポートを`WebAssembly.promising()`で包めば、C++やRustの同期的なコードを書き換えずに、ブラウザの非同期APIへつなげられます。

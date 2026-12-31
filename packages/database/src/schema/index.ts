@@ -1,6 +1,6 @@
-import { articleSources, articleSourcesRelations } from './article-sources.ts';
+import { articleSources } from './article-sources.ts';
 import { articles, articlesRelations } from './articles.ts';
-import { blogComment, blogCommentRelations } from './blog-comment.ts';
+import { blogComment } from './blog-comment.ts';
 import { blogTag, blogTagRelations } from './blog-tag.ts';
 import { blogViewDailies } from './blog-view-dailies.ts';
 import { blogViews } from './blog-views.ts';
@@ -9,8 +9,8 @@ import { browserSupportAlerts } from './browser-support-alerts.ts';
 import { browserSupportDatasets } from './browser-support-datasets.ts';
 import { browserSupportFeatureChanges } from './browser-support-feature-changes.ts';
 import { browserSupportSyncRuns } from './browser-support-sync-runs.ts';
-import { comments, commentsRelations } from './comments.ts';
-import { feedbacks, feedbacksRelations } from './feedback.ts';
+import { comments } from './comments.ts';
+import { feedbacks } from './feedback.ts';
 import { pushLogs } from './push-logs.ts';
 import { readingDigests } from './reading-digests.ts';
 import { reportingReports } from './reporting-reports.ts';
@@ -41,14 +41,10 @@ export const schema = {
 };
 
 export const relations = {
-  feedbacksRelations,
   tagsRelations,
-  commentsRelations,
   blogsRelations,
   blogTagRelations,
-  blogCommentRelations,
   talksRelations,
   talkTagRelations,
-  articleSourcesRelations,
   articlesRelations,
 };

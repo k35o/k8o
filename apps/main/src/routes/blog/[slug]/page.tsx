@@ -1,10 +1,10 @@
 import type { PageProps } from '@k8ordo/framework';
 import type { ReactNode } from 'react';
 
-import { BlogArticle } from '@/components/blog/blog-article/blog-article';
-import { BlogLayout } from '@/components/blog/blog-layout/blog-layout';
 import { PageMeta } from '@/components/site/page-meta/page-meta';
 import { getBlogContent } from '@/features/blog/interface/queries';
+import { BlogArticle } from '@/features/blog/ui/blog-article/blog-article';
+import { BlogLayout } from '@/features/blog/ui/blog-layout/blog-layout';
 
 export default async function BlogPage({
   params,
@@ -19,7 +19,6 @@ export default async function BlogPage({
           publishedTime: blog.createdAt,
           modifiedTime: blog.updatedAt,
         }}
-        canonical
         category={blog.tags.map((tag) => tag.name).join(', ')}
         description={blog.description}
         path={`/blog/${slug}`}

@@ -155,7 +155,7 @@ const repoRoot = join(cwd(), '../..');
 // パッケージの中で作った policy の値も、アプリのどの sink にも通る。アプリと、packages/ の全部を見る
 const sourceFiles = globSync('{apps/main,packages/*}/src/**/*.{ts,tsx}', {
   cwd: repoRoot,
-  exclude: ['apps/main/src/content/**', '**/*.{test,d}.{ts,tsx}'],
+  exclude: ['**/*.{test,d}.{ts,tsx}'],
 }).map((file) => join(repoRoot, file));
 
 const createdPolicyNames = sourceFiles.flatMap((file) =>

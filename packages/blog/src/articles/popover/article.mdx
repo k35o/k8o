@@ -1,0 +1,283 @@
+---
+title: 'Popover APIでツールチップやドロップダウンをJSなしで作る'
+description: 'Popover APIは、popover属性とpopovertarget属性だけで、ツールチップやドロップダウンメニューの開閉をJavaScriptなしで書けるAPIです。外側のクリックやESCで閉じる動きと、CSSでの装飾を説明します。'
+createdAt: 2025-03-17
+updatedAt: 2026-12-18
+featureIds:
+  - popover
+  - popover-hint
+cover:
+  lang: html
+  code: |
+    <button popovertarget="menu">
+      メニューを開く
+    </button>
+
+    <div id="menu" popover>メニュー</div>
+---
+
+# Popover APIでツールチップやドロップダウンをJSなしで作る
+
+<BrowserSupportStatus featureId="popover"></BrowserSupportStatus>
+
+## はじめに
+
+Popover APIは、`popover`属性を付けた要素を、`popovertarget`属性を付けたボタンで開閉するHTMLの仕組みです。開いた要素はほかの要素より手前に出て、外側のクリックやESCキーで閉じます。2025年にBaselineに入りました。
+
+ページの流れの中で中身を開閉するときは、`details`要素を使います。ツールチップやドロップダウンメニューのように、ほかの要素の上に重ねて出し、外側のクリックで閉じるUIは、これまでJavaScriptやライブラリで作っていました。Popover APIを使うと、重ねて出すことと閉じることを、HTMLの属性だけで書けます。
+
+`popover`属性の値を`hint`にしたポップオーバーは、開いているメニューを閉じずに開くので、ツールチップに使います。`popover="hint"`はSafari 27.3が対応し、Baseline 2026に入りました。
+
+```html demo="hello"
+<button popovertarget="hello">開く</button>
+<div id="hello" popover>外側をクリックするかESCキーで閉じます</div>
+```
+
+```css demo="hello"
+/* 開いたポップオーバーが収まる高さを取る */
+body {
+  min-height: 8rem;
+}
+```
+
+ボタンを押すと、結果の欄の中央にボーダーの付いた箱が出ます。外側をクリックするか、ESCキーを押すか、もう一度ボタンを押すと閉じます。
+
+画面の中央にボーダー付きで出るのは、ブラウザがポップオーバーに当てる既定のスタイル（`margin: auto`とボーダー）によるものです。すべての要素の`margin`や`border`を0にするリセットのCSSを当てたページでは、左上にボーダーの無い箱で出ます。
+
+## Popover APIの全体像
+
+Popover APIで作ったポップオーバーは、次の性質を持ちます。
+
+- 外側をクリックすると閉じる
+- ESCキーを押すと閉じる
+- 中の要素に`autofocus`を付けておくと、開いたときにそこへフォーカスが移る
+- Top layer（重ね合わせコンテキストの最上位のレイヤー）に置かれる
+
+`autofocus`が無いときは、開いてもフォーカスはポップオーバーを開いたボタンに残ります。
+
+Popover APIで使うのは、HTMLの`popover`と`popovertarget`、`popovertargetaction`の3つの属性と、CSSの`::backdrop`と`:popover-open`です。
+
+### HTML属性
+
+`popover`属性は、ポップオーバーとして出す要素に付けます。
+
+```html
+<p id="popover1" popover>ポップオーバーで表示されるコンテンツ</p>
+```
+
+値を書かないときは`auto`になります。値を`manual`にすると、ESCキーや外側のクリックでは閉じなくなるので、主にJavaScriptで開閉するときに使います。
+
+値を`hint`にすると、開いている`auto`のポップオーバーを閉じずに開くので、メニューを開いたままツールチップを出すときに使います。動く例はあとの節にあります。
+
+ポップオーバーを開閉するボタンには`popovertarget`属性を付け、値にポップオーバーの要素の`id`を書きます。
+
+```html
+<button popovertarget="popover1">
+  ポップオーバーの表示を管理する要素
+</button>
+```
+
+`popovertargetaction`属性は、ボタンを押したときにポップオーバーをどうするかを決めます。
+
+```html
+<button popovertarget="popover1" popovertargetaction="show">
+  クリックでポップオーバーを表示
+</button>
+```
+
+既定は開閉を切り替える`toggle`で、ほかに開くだけの`show`と、閉じるだけの`hide`があります。
+
+### CSS機能
+
+ポップオーバーの後ろには、画面全体を覆う`::backdrop`擬似要素が置かれます。これにスタイルを当てると、ポップオーバーの後ろを暗くできます。
+
+```css
+::backdrop {
+  background-color: #00000080;
+}
+```
+
+`::backdrop`はPopover APIだけのものではなく、`dialog`要素のようにTop layerに置かれる要素の背景にも使います。
+
+`:popover-open`擬似クラスは、開いているポップオーバーに当たります。
+
+```css
+.popover:popover-open {
+  min-width: 50vw;
+}
+```
+
+### サンプル
+
+次の例では、3つのボタンにそれぞれ別の`popovertargetaction`を付け、`:popover-open`と`@starting-style`で、開くときに少しずつ現れるようにしています。
+
+```html demo="actions"
+<div class="wrapper">
+  <button popovertarget="popover1" popovertargetaction="toggle">
+    popovertargetaction: toggle
+  </button>
+  <button popovertarget="popover1" popovertargetaction="show">
+    popovertargetaction: show
+  </button>
+  <button popovertarget="popover1" popovertargetaction="hide">
+    popovertargetaction: hide
+  </button>
+</div>
+<p id="popover1" popover>
+  このポップオーバーはPopover APIによって表示されました。
+  ESCキーやこのコンテンツの外側のクリック、toggleまたはhideボタンで閉じられます。
+</p>
+```
+
+```css demo="actions"
+/* 開いたポップオーバーが収まる高さを取る */
+body {
+  min-height: 16rem;
+}
+
+.wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+
+#popover1 {
+  border-radius: 0.5rem;
+  margin: auto;
+  padding: 1rem;
+  max-width: calc(1 / 3 * 100%);
+  opacity: 0;
+  transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#popover1:popover-open {
+  opacity: 1;
+}
+
+@starting-style {
+  #popover1:popover-open {
+    opacity: 0;
+  }
+}
+
+::backdrop {
+  background-color: #00000080;
+}
+```
+
+## メニューを開いたままツールチップを出す
+
+<BrowserSupportStatus featureId="popover-hint" />
+
+ツールチップを`popover="auto"`で作ると、開いているメニューの外のボタンにカーソルを載せたときに、ツールチップが開いてメニューが閉じます。`popover="hint"`のポップオーバーは、開いている`auto`のポップオーバーを閉じずに開きます。
+
+```html demo="hint" selected
+<button popovertarget="menu">表示</button>
+<div id="menu" popover>
+  <button>一覧</button>
+  <button>カード</button>
+</div>
+
+<button id="save" aria-describedby="tip">保存</button>
+<!-- [!hl] -->
+<div id="tip" popover="hint" role="tooltip">変更をサーバーに保存します</div>
+```
+
+```css demo="hint"
+#menu {
+  position-area: bottom span-right;
+  margin-top: 0.25rem;
+}
+
+#tip {
+  position-area: top;
+  margin-block: 0.5rem;
+}
+/* [!fold] */
+
+#menu {
+  min-inline-size: 10rem;
+  padding: 0.25rem;
+  border: none;
+  border-radius: 0.875rem;
+  background-color: light-dark(white, oklch(30% 0.002 235));
+  box-shadow: 0 10px 30px light-dark(rgb(25 35 45 / 0.12), rgb(0 0 0 / 0.5));
+}
+
+#menu button {
+  display: block;
+  inline-size: 100%;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  border-radius: 0.625rem;
+  background-color: transparent;
+  color: inherit;
+  font-weight: 400;
+  text-align: start;
+}
+
+#menu button:hover {
+  background-color: light-dark(oklch(95.5% 0.0015 235), oklch(36% 0.003 235));
+}
+
+#tip {
+  padding: 0.25rem 0.5rem;
+  border: none;
+  border-radius: 0.5rem;
+  background-color: light-dark(oklch(25% 0.0015 235), oklch(95.5% 0.0015 235));
+  color: light-dark(oklch(97.5% 0.001 235), oklch(25% 0.0015 235));
+  font-size: 0.875rem;
+}
+
+/* 開いたメニューとツールチップが収まる高さを取る */
+body {
+  display: flex;
+  justify-content: center;
+  align-items: start;
+  gap: 1rem;
+  padding-top: 3rem;
+  min-height: 12rem;
+}
+/* [!fold-end] */
+```
+
+```js demo="hint"
+const button = document.querySelector('#save');
+const tip = document.querySelector('#tip');
+
+const show = () => tip.showPopover({ source: button });
+const hide = () => tip.hidePopover();
+
+button.addEventListener('mouseenter', show);
+button.addEventListener('focus', show);
+button.addEventListener('mouseleave', hide);
+button.addEventListener('blur', hide);
+```
+
+表示のボタンでメニューを開いてから保存のボタンにカーソルを載せると、メニューは開いたまま、保存のボタンの上にツールチップが出ます。カーソルが外れるとツールチップだけが消えます。HTMLの`popover="hint"`を`popover="auto"`に替えると、ツールチップが出たときにメニューが閉じます。
+
+カーソルを載せたときやフォーカスしたときにツールチップを開閉するには、JavaScriptで`showPopover()`と`hidePopover()`を呼びます。`showPopover()`の`source`に保存のボタンを渡すと、そのボタンが[Anchor Positioning](/blog/anchor-positioning)の暗黙のアンカーになり、ツールチップは`position-area: top`でボタンの上に出ます。
+
+### `hint`が閉じるとき
+
+メニューとツールチップの両方が開いているときにESCキーを押すと、1回目でツールチップだけが閉じ、2回目でメニューが閉じます。外側をクリックすると、両方が閉じます。
+
+ほかのポップオーバーを開いたときは、相手の`popover`属性の値で結果が変わります。
+
+- `hint`を開いたあとに、関係の無い別の`auto`を開くと、`hint`は閉じる
+- `hint`を開いた状態で別の`hint`を開くと、先に開いていた`hint`は閉じる
+- `manual`を開いても、`hint`は閉じない
+
+### `auto`や`manual`のツールチップとの違い
+
+`auto`のツールチップでも、`showPopover()`の`source`をメニューの中のボタンにすると、メニューの入れ子として扱われ、メニューは閉じません。メニューの外のボタンに付けるツールチップには`hint`を使います。
+
+`hint`も`source`の場所で閉じ方が変わります。メニューの中のボタンを`source`にして開いた`hint`は、メニューを閉じると一緒に閉じます。`source`がメニューの外のボタンのときは、メニューを閉じても`hint`は残ります。
+
+`manual`のツールチップも、メニューを閉じずに開きます。ただし`manual`は、閉じる操作をしたときにしか閉じないので、ESCキーを押しても外側をクリックしても開いたままです。
+
+## おわりに
+
+Popover APIでは、ポップオーバーにする要素に`popover`属性を、開閉するボタンに`popovertarget`属性を付けるだけで、外側のクリックやESCキーで閉じるツールチップやドロップダウンメニューをJavaScriptなしで作れます。
+
+`popover="hint"`を使うと、開いているメニューを閉じずにツールチップを出せます。ボタンのそばに出すところは、[Anchor Positioning](/blog/anchor-positioning)を組み合わせるとCSSだけで書けます。

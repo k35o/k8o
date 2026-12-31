@@ -8,7 +8,6 @@ import type {
   ReadingArticle,
   ReadingDay,
 } from '../reading-list-source/reading-list-source';
-import { resetReadingSummaries } from '../reading-summary/reading-summary-source';
 import { ReadingDigestList } from './reading-digest-list';
 
 const gptLive: ReadingArticle = {
@@ -93,7 +92,7 @@ const meta = preview.meta({
   title: 'app/reading-list/reading-digest-list',
   component: ReadingDigestList,
   args: { days },
-  beforeEach: [mountStoryUrl, resetReadingSummaries],
+  beforeEach: mountStoryUrl,
 });
 
 const dayOf = (canvasElement: HTMLElement, name: RegExp): HTMLElement => {

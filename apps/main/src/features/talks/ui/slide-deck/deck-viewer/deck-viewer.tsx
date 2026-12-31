@@ -1,0 +1,130 @@
+'use client';
+
+import { useWindowEvent } from '@k8ordo/effects';
+import { href } from '@k8ordo/framework';
+import { IconButton } from '@k8ordo/ui';
+import { XIcon } from '@k8ordo/ui/icons';
+import { useState } from 'react';
+import type { FC } from 'react';
+
+import { useDeckController } from '../hooks/use-deck-controller';
+import { useIsFullscreen } from '../hooks/use-is-fullscreen';
+import { useHoldViewerLock } from '../hooks/use-presenter-lifecycle';
+import { NavButton } from '../nav-button/nav-button';
+import { ProgressBar } from '../progress-bar/progress-bar';
+import { coverSite } from '../slide-deck/cover-site';
+import { slideDeckState, slideHashOf } from '../slide-deck/deck-state';
+import type { Slide } from '../slide-deck/slide';
+import { SlideStatus } from '../slide-status/slide-status';
+import { Stage } from '../stage/stage';
+import { DeckTitle } from './deck-title';
+
+import styles from './deck-viewer.module.css';
+
+export const DeckViewer: FC<{
+  slug: string;
+  title: string;
+  slides: Slide[];
+}> = ({ slug, title, slides }) => {
+  const total = slides.length;
+  const { index, next, prev, goTo } = useDeckController({
+    total,
+    channelName: `slides:${slug}`,
+  });
+  const isFullscreen = useIsFullscreen();
+  const [isPresenting, setIsPresenting] = useState(false);
+  const isMaximized = isFullscreen || isPresenting;
+  // oxlint-disable-next-line react/hook-use-state -- 初期化時に一度だけ算出する安定値で setter は不要
+  const [sessionId] = useState<string>(() => {
+    if (typeof crypto.randomUUID !== 'function') return '';
+    const storageKey = `slide-session:${slug}`;
+    const generated = crypto.randomUUID();
+    try {
+      const stored = window.sessionStorage.getItem(storageKey);
+      if (stored !== null) return stored;
+      window.sessionStorage.setItem(storageKey, generated);
+    } catch {
+      // storage を塞いだ訪問者や容量切れでは読み書きが投げる。そのときは覚えずにこの id を使う
+    }
+    return generated;
+  });
+  useHoldViewerLock({ slug, sessionId });
+  const current = slides[index] ?? slides[0];
+  const presenterHref = slideDeckState.href(href('/talks/:slug', { slug }), {
+    mode: 'presenter',
+    session: sessionId,
+    hash: slideHashOf(index),
+  });
+
+  useWindowEvent(isPresenting ? 'keydown' : null, (event) => {
+    if (event.key === 'Escape') {
+      setIsPresenting(false);
+    }
+  });
+
+  return (
+    <section
+      aria-label={title}
+      aria-roledescription="slide deck"
+      className={styles.root}
+      ref={coverSite}
+    >
+      <SlideStatus index={index} total={total} />
+      {!isMaximized && (
+        <header className={styles.header}>
+          <DeckTitle title={title} />
+          <div className={styles.actions}>
+            <p className={styles.counter}>
+              {index + 1} <span className={styles.total}>/ {total}</span>
+            </p>
+            <button
+              className={styles.action}
+              onClick={() => {
+                const opened = window.open(presenterHref, '_blank');
+                if (opened === null) return;
+                setIsPresenting(true);
+              }}
+              type="button"
+            >
+              発表者モード
+            </button>
+          </div>
+        </header>
+      )}
+      {!isMaximized && (
+        <ProgressBar current={index} onSeek={goTo} total={total} />
+      )}
+      <div className={styles.stage} data-maximized={isMaximized}>
+        <Stage flush={isMaximized} key={index}>
+          {current?.content}
+        </Stage>
+      </div>
+      {isPresenting && (
+        <div className={styles.exit}>
+          <div className={styles.exitButton}>
+            <IconButton
+              color="base"
+              label="発表者モードを終了"
+              onClick={() => {
+                setIsPresenting(false);
+              }}
+              variant="solid"
+            >
+              <XIcon />
+            </IconButton>
+          </div>
+        </div>
+      )}
+      {!isMaximized && (
+        <footer className={styles.footer}>
+          <NavButton direction="prev" disabled={index === 0} onAction={prev} />
+          <NavButton
+            direction="next"
+            disabled={index === total - 1}
+            onAction={next}
+          />
+        </footer>
+      )}
+    </section>
+  );
+};

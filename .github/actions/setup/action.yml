@@ -5,7 +5,7 @@ runs:
   using: 'composite'
   steps:
     - name: Setup mise
-      uses: jdx/mise-action@v5.6.2 # zizmor: ignore[unpinned-uses] $/ で呼ぶワークフローの actions.lock がコミットを固定する
+      uses: jdx/mise-action@v5.7.0 # zizmor: ignore[unpinned-uses] $/ で呼ぶワークフローの actions.lock がコミットを固定する
       with:
         cache: true
         # mise の本体も、公開されて7日たった版だけを使う

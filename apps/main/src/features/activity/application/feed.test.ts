@@ -69,6 +69,7 @@ describe('buildActivityFeed', () => {
           id: 'blog:scope',
           date: '2026-11-15T00:00:00.000Z',
           title: '@scope',
+          slug: 'scope',
           href: '/blog/scope',
         },
       ]);

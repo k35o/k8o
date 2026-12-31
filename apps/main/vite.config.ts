@@ -1,22 +1,21 @@
-import { existsSync, readdirSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import betterCssModules from '@better-css-modules/vite';
 import { vercel } from '@k8ordo/framework/vercel';
 import { framework, scriptHash } from '@k8ordo/framework/vite';
 import mdx from '@mdx-js/rollup';
-import { demoScripts } from '@repo/demo-sandbox/document';
+import { readArticle } from '@repo/blog/article';
+import { readDemos } from '@repo/blog/demos';
+import { listArticleSlugs } from '@repo/blog/path';
+import { DOCUMENT_SCRIPTS } from '@repo/demo-sandbox/document';
 import rehypePreset from '@repo/mdx-preset/rehype';
 import remarkPreset from '@repo/mdx-preset/remark';
 import { defineConfig } from 'vite';
-import type { ConfigEnv, Plugin, UserConfigFnPromise } from 'vite';
+import type { Plugin, UserConfigFnPromise } from 'vite';
 
-import { readDemos } from './src/features/blog/application/demos.ts';
 import { SITE_URL } from './src/shared/site/site-url.ts';
 import { blogDemoScripts, demoBundler } from './src/site/blog-demo-scripts.ts';
-import type { DemoBundler, TsxDemo } from './src/site/blog-demo-scripts.ts';
+import type { TsxDemo } from './src/site/blog-demo-scripts.ts';
 import { blogReviewApi } from './src/site/blog-review-api.ts';
 import {
   browserTargets,
@@ -24,7 +23,6 @@ import {
 } from './src/site/browser-targets.ts';
 import { demoAssetsCors } from './src/site/demo-assets.ts';
 import { demoRunnerDev } from './src/site/demo-runner-dev.ts';
-import { restartOnNewDemoScripts } from './src/site/demo-script-restart.ts';
 import {
   blobStore,
   fillMissingPdfDecks,
@@ -35,68 +33,21 @@ import { pagePolicy, securityHeaders } from './src/site/security-headers.ts';
 import type { DeployTarget } from './src/site/security-headers.ts';
 import { BEFORE_FILES, BEFORE_NOT_FOUND } from './src/site/vercel-routes.ts';
 
-// vercel build は VERCEL_ENV を自分では付けないので、vercel-prebuilt.yml の deploy の job が
-// 付ける DEPLOY_TARGET で preview のビルドを見分ける
+// vercel build は VERCEL_ENV を自分では付けないので、vercel-prebuilt.yml の deploy-production と
+// deploy-preview が付ける DEPLOY_TARGET で preview のビルドを見分ける
 const deployTarget: DeployTarget =
   process.env['DEPLOY_TARGET'] === 'preview' ? 'preview' : 'production';
 
-const CONTENT_DIR = join(import.meta.dirname, 'src/content');
-
-type ArticleDemo = {
-  slug: string;
-  demo: ReturnType<typeof readDemos>[number];
-};
-
 // dev で記事を直したら束ね直すので、そのつど記事のファイルを読む
-const readArticleDemos = async (): Promise<ArticleDemo[]> => {
-  const blogDir = join(CONTENT_DIR, 'blog');
+const readTsxDemos = async (): Promise<TsxDemo[]> => {
   const perArticle = await Promise.all(
-    readdirSync(blogDir)
-      .filter((slug) => existsSync(join(blogDir, slug, 'article.mdx')))
-      .map(async (slug) =>
-        readDemos(
-          await readFile(join(blogDir, slug, 'article.mdx'), 'utf8'),
-        ).map((demo) => ({ slug, demo })),
-      ),
-  );
-  return perArticle.flat();
-};
-
-const readTsxDemos = async (): Promise<TsxDemo[]> =>
-  (await readArticleDemos())
-    .filter(({ demo }) => demo.tsx !== '')
-    .map(({ slug, demo }) => ({ slug, name: demo.name, tsx: demo.tsx }));
-
-// 記事の動く例の js と橋渡しの script を、どのページの CSP でも許すハッシュ（pagePolicy）。
-// tsx は route.ts が読む JS と同じ束ねた結果を使う
-const readDemoScriptHashes = async (
-  bundleTsxDemo: DemoBundler,
-): Promise<string[]> => {
-  const scripts = await Promise.all(
-    (await readArticleDemos()).map(async ({ slug, demo }) =>
-      demoScripts(
-        demo.tsx === ''
-          ? demo.js
-          : await bundleTsxDemo({ slug, name: demo.name, tsx: demo.tsx }),
-      ),
+    listArticleSlugs().map(async (slug) =>
+      readDemos((await readArticle(slug)).tree)
+        .filter(({ tsx }) => tsx !== '')
+        .map(({ name, tsx }) => ({ slug, name, tsx })),
     ),
   );
-  return Promise.all([...new Set(scripts.flat())].map(scriptHash));
-};
-
-// dev は書きかけの記事で例を読めなくても立ち上げ、どの例の script も許さずに始める。記事を直して保存すると
-// restartOnNewDemoScripts が立て直し、ここで取り直す
-const readAllowedDemoScriptHashes = async (
-  command: ConfigEnv['command'],
-  bundleTsxDemo: DemoBundler,
-): Promise<string[]> => {
-  try {
-    return await readDemoScriptHashes(bundleTsxDemo);
-  } catch (error) {
-    if (command === 'build') throw error;
-    console.warn('記事の動く例の script のハッシュを取れなかった', error);
-    return [];
-  }
+  return perArticle.flat();
 };
 
 // 本番と preview のビルドは、DB の active のデータセットの最低版をターゲットにする。dev は framework() の既定に任せる
@@ -114,6 +65,14 @@ const readBuildTargets = async () => {
   };
 };
 
+// slug を持つトークのデッキ
+const readPdfDeckSlugs = async (): Promise<string[]> => {
+  const { getTalks } = await import('@repo/api/build-data');
+  return (await getTalks()).flatMap(({ slug }) =>
+    slug === null ? [] : [slug],
+  );
+};
+
 let pdfDecks: Promise<void> | undefined;
 
 // PDF から作ったデッキの中身は公開のリポジトリに置かず、slug を持つトークのものだけをストアから
@@ -123,16 +82,6 @@ let pdfDecks: Promise<void> | undefined;
 // 手元は、手元に無いデッキだけを、k8o.me に公開されているファイルから写す。/talks/:slug は値が 1 つも無いと
 // ビルドが止まるので、ストアを読めないビルドにも公開済みのデッキを持たせる。upload:talk-deck が手元に書いた
 // デッキは置き換えない
-// slug を持ち、MDX の無いトーク
-const readPdfDeckSlugs = async (): Promise<string[]> => {
-  const { getTalks } = await import('@repo/api/build-data');
-  return (await getTalks()).flatMap(({ slug }) =>
-    slug === null || existsSync(join(CONTENT_DIR, 'talks', slug, 'content.mdx'))
-      ? []
-      : [slug],
-  );
-};
-
 const syncPdfDecksOfTalks = (): Promise<void> => {
   pdfDecks ??= (async () => {
     // workflow は、secret の無い環境にも空の文字列でこの変数を渡す
@@ -185,10 +134,6 @@ const config: UserConfigFnPromise = async ({ command, isPreview }) => {
     root: import.meta.dirname,
     target: buildTargets?.targets.build,
   });
-  const demoScriptHashes = await readAllowedDemoScriptHashes(
-    command,
-    bundleTsxDemo,
-  );
   return {
     resolve: { tsconfigPaths: true },
     // @repo/baseline などの共有パッケージは in-source のテストを持つ。置き換えないとテストの本体が client のバンドルに残る
@@ -225,17 +170,23 @@ const config: UserConfigFnPromise = async ({ command, isPreview }) => {
             ? 'development'
             : deployTarget,
         ),
-        csp: pagePolicy(deployTarget, demoScriptHashes),
+        csp: pagePolicy(
+          deployTarget,
+          await Promise.all(DOCUMENT_SCRIPTS.map(scriptHash)),
+        ),
         deploy: vercel({
           beforeFiles: BEFORE_FILES,
           beforeNotFound: BEFORE_NOT_FOUND,
         }),
       }),
       betterCssModules(),
+      // 1つの設定は、設定ファイルのあるフォルダの下の CSS だけを layer に入れる。記事の部品の CSS は packages/blog の設定で入れる
+      betterCssModules({
+        config: fileURLToPath(
+          import.meta.resolve('@repo/blog/better-css-modules.config.ts'),
+        ),
+      }),
       blogDemoScripts(readTsxDemos, bundleTsxDemo),
-      restartOnNewDemoScripts(demoScriptHashes, () =>
-        readDemoScriptHashes(bundleTsxDemo),
-      ),
       blogReviewApi,
       demoAssetsCors,
       demoRunnerDev,

@@ -6,10 +6,13 @@ import sharp from 'sharp';
 const WIDTH = 1200;
 const HEIGHT = 630;
 
-export const renderOgPng = async (
+// 描き終えた背景。画素を並べただけのもの（1 画素 3 バイトの RGB）
+export type OgBackdrop = Buffer;
+
+const renderSvg = async (
   element: ReactNode,
   fonts: SatoriOptions['fonts'],
-): Promise<Response> => {
+): Promise<Buffer> => {
   const svg = await satori(element, {
     width: WIDTH,
     height: HEIGHT,
@@ -20,8 +23,29 @@ export const renderOgPng = async (
         new Error(`OG のフォントに字形が無い（${code}）: ${segment}`),
       ),
   });
-  // 色を減らさないと、1 枚が 300KB ほどになる
-  const png = await sharp(Buffer.from(svg)).png({ palette: true }).toBuffer();
+  return Buffer.from(svg);
+};
+
+export const renderOgBackdrop = async (
+  element: ReactNode,
+): Promise<OgBackdrop> =>
+  sharp(await renderSvg(element, []))
+    .removeAlpha()
+    .raw()
+    .toBuffer();
+
+export const renderOgPng = async (
+  element: ReactNode,
+  fonts: SatoriOptions['fonts'],
+  backdrop: OgBackdrop,
+): Promise<Response> => {
+  const png = await sharp(backdrop, {
+    raw: { width: WIDTH, height: HEIGHT, channels: 3 },
+  })
+    .composite([{ input: await renderSvg(element, fonts) }])
+    // 色を減らさないと、1 枚が 300KB ほどになる
+    .png({ palette: true })
+    .toBuffer();
   return new Response(new Uint8Array(png), {
     headers: { 'Content-Type': 'image/png' },
   });

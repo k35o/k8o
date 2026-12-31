@@ -1,9 +1,5 @@
-/* oxlint-disable import/no-cycle -- Drizzle relations は双方向参照で schema 間の循環を表現するため */
-
-import { relations } from 'drizzle-orm';
 import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
-import { blogComment } from './blog-comment.ts';
 import { feedbacks } from './feedback.ts';
 
 export const comments = sqliteTable(
@@ -23,14 +19,3 @@ export const comments = sqliteTable(
   },
   (table) => [index('comments_feedback_id_idx').on(table.feedbackId)],
 );
-
-export const commentsRelations = relations(comments, ({ one }) => ({
-  blogComment: one(blogComment, {
-    fields: [comments.id],
-    references: [blogComment.commentId],
-  }),
-  feedback: one(feedbacks, {
-    fields: [comments.feedbackId],
-    references: [feedbacks.id],
-  }),
-}));

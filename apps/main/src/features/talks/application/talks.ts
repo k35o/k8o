@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 
 import { getTalks as readTalks } from '@repo/api/build-data';
@@ -6,12 +5,8 @@ import type { Talk as ApiTalk } from '@repo/api/build-data';
 import { parsePdfDeck } from '@repo/talk-deck/deck';
 import type { PdfDeck } from '@repo/talk-deck/deck';
 
-import { deckMdxPath, pdfDeckPath } from './path';
+import { pdfDeckPath } from './path';
 import { pdfPageSources } from './pdf-deck';
-
-type DeckKind = 'mdx' | 'pdf';
-
-type Deck = { slug: string; kind: DeckKind };
 
 type Cover = {
   src: string;
@@ -21,7 +16,8 @@ type Cover = {
 };
 
 export type Talk = Omit<ApiTalk, 'slug'> & {
-  deck: Deck | null;
+  // k8o.me のデッキの slug。デッキが無ければ null
+  deckSlug: string | null;
   cover: Cover | null;
   slidesHref: string | null;
 };
@@ -40,58 +36,42 @@ export const findPdfDeck = async (slug: string): Promise<PdfDeck | null> => {
   return parsePdfDeck(JSON.parse(json));
 };
 
-// slug を持つトークの、k8o.me のデッキの種類。中身（MDX か、PDF から作ったマニフェスト）が無ければ null。
+// slug を持つトークのデッキ。PDF から作ったマニフェストが無ければ null。
 // 本番のビルドは中身の無い slug で止まるので、null になるのはストアを読まない preview と手元
-const findDeckKind = async (slug: string | null): Promise<DeckKind | null> => {
-  if (slug === null) {
-    return null;
+const findDeck = async (slug: string): Promise<PdfDeck | null> => {
+  const deck = await findPdfDeck(slug);
+  if (deck === null) {
+    console.warn(
+      `トーク "${slug}" のデッキのマニフェストが無いため、デッキを出しません`,
+    );
   }
-  if (existsSync(deckMdxPath(slug))) {
-    return 'mdx';
-  }
-  if ((await findPdfDeck(slug)) !== null) {
-    return 'pdf';
-  }
-  console.warn(
-    `トーク "${slug}" のデッキの MDX も PDF のマニフェストも無いため、デッキを出しません`,
-  );
-  return null;
+  return deck;
 };
 
-// 一覧に出す表紙。PDF から作ったデッキの 1 ページ目
-const findCover = async (deck: Deck | null): Promise<Cover | null> => {
-  if (deck?.kind !== 'pdf') {
-    return null;
-  }
-  const first = (await findPdfDeck(deck.slug))?.pages[0];
+// 一覧に出す表紙。デッキの 1 ページ目
+const coverOf = (slug: string, deck: PdfDeck): Cover | null => {
+  const [first] = deck.pages;
   return first === undefined
     ? null
     : {
-        ...pdfPageSources(deck.slug, 1),
+        ...pdfPageSources(slug, 1),
         width: first.width,
         height: first.height,
       };
 };
 
-// api の一覧の並びのまま、トークにデッキの種類・表紙・スライドのリンク先を足す
-export const getTalks = async (): Promise<Talk[]> =>
-  Promise.all(
-    (await readTalks()).map(async (talk) => {
-      const kind = await findDeckKind(talk.slug);
-      const deck =
-        talk.slug === null || kind === null ? null : { slug: talk.slug, kind };
-      return {
-        id: talk.id,
-        title: talk.title,
-        eventUrl: talk.eventUrl,
-        eventName: talk.eventName,
-        eventDate: talk.eventDate,
-        eventLocation: talk.eventLocation,
-        blog: talk.blog,
-        tags: talk.tags,
-        deck,
-        cover: await findCover(deck),
-        slidesHref: deck === null ? null : `/talks/${deck.slug}`,
+const withDeck = async ({ slug, ...talk }: ApiTalk): Promise<Talk> => {
+  const deck = slug === null ? null : await findDeck(slug);
+  return slug === null || deck === null
+    ? { ...talk, deckSlug: null, cover: null, slidesHref: null }
+    : {
+        ...talk,
+        deckSlug: slug,
+        cover: coverOf(slug, deck),
+        slidesHref: `/talks/${slug}`,
       };
-    }),
-  );
+};
+
+// api の一覧の並びのまま、トークにデッキの slug・表紙・スライドのリンク先を足す
+export const getTalks = async (): Promise<Talk[]> =>
+  Promise.all((await readTalks()).map(async (talk) => withDeck(talk)));

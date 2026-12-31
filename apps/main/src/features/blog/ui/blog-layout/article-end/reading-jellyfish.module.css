@@ -1,0 +1,103 @@
+/* 絵の下の端が、すぐ下のカードの上の端になる。そこで切れて、カードの後ろから顔を出して見える */
+.root {
+  width: calc(var(--spacing) * 78);
+  max-width: 80%;
+  margin-inline: auto;
+  view-timeline: --jellyfish block;
+  color: var(--color-fg-mute);
+  pointer-events: none;
+
+  @media print {
+    display: none;
+  }
+}
+
+.scene {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 絵が画面の下から入り切るころに、顔を出し終える */
+.rise {
+  animation: rise linear both;
+  animation-timeline: --jellyfish;
+  animation-range: entry 30% entry 115%;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    translate: 0 250px;
+    animation-timing-function: var(--easing-out);
+  }
+}
+
+.float {
+  [data-happy='true'] > .scene & {
+    /* better-css-modules-disable-next-line tokens/duration -- 水の中の、ゆっくりした動き。操作の応答ではない */
+    animation: float 2.5s 0.1s;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+
+@keyframes float {
+  from {
+    animation-timing-function: var(--easing-in-out);
+  }
+
+  30% {
+    translate: 0 -24px;
+    animation-timing-function: var(--easing-in-out);
+  }
+}
+
+.sparkles {
+  opacity: 0.6;
+  stroke: currentcolor;
+  stroke-width: 2.4;
+}
+
+/* ふだんは下のカードを見ていて、うれしいとこちらを見る */
+.pupil {
+  translate: 1px 8px;
+  transition: translate var(--duration-moderate) var(--easing-out);
+
+  [data-happy='true'] > .scene & {
+    translate: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.bubble {
+  opacity: 0;
+  fill: color-mix(in oklch, var(--color-primary-border) 14%, transparent);
+  stroke: var(--color-primary-border);
+  stroke-width: 1.4;
+  /* better-css-modules-disable-next-line tokens/duration -- 水の中の、ゆっくりした動き。操作の応答ではない */
+  animation: bubble 1.5s var(--easing-out);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes bubble {
+  15% {
+    opacity: 1;
+  }
+
+  to {
+    translate: 0 -220px;
+    opacity: 0;
+  }
+}

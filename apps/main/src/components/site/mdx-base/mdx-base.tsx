@@ -1,8 +1,7 @@
 import { Anchor, Code } from '@k8ordo/ui';
 import { LinkIcon } from '@k8ordo/ui/icons';
 import type { MDXComponents, MDXContent } from 'mdx/types';
-import { isValidElement } from 'react';
-import type { ComponentProps, FC, PropsWithChildren, ReactNode } from 'react';
+import type { ComponentProps, FC, PropsWithChildren } from 'react';
 
 import { CodeBlock } from '@/components/site/code-block/code-block';
 import { CodeGroup } from '@/components/site/code-block/code-group';
@@ -15,56 +14,36 @@ import '@repo/mdx-preset/math.css';
 import codeBlockStyles from '../code-block/code-block.module.css';
 import styles from './mdx-base.module.css';
 
-// インラインコード等を含む見出しからidに使う全文を取り出す。
-// features/blog/application/toc-tree.ts の phrasingText と同じ結果になる必要がある
-const isReactNodeArray = (value: ReactNode): value is readonly ReactNode[] =>
-  Array.isArray(value);
-
-const extractText = (children: ReactNode): string => {
-  if (typeof children === 'string') return children;
-  if (typeof children === 'number') return children.toString();
-  if (isReactNodeArray(children)) {
-    return children.map((child) => extractText(child)).join('');
-  }
-  if (isValidElement<PropsWithChildren>(children)) {
-    return extractText(children.props.children);
-  }
-  return '';
-};
-
-type HeadingLevel = 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+type HeadingLevel = 'h3' | 'h4' | 'h5' | 'h6';
 
 const headingLevelClass: Record<HeadingLevel, string> = {
-  h2: styles.h2,
   h3: styles.h3,
   h4: styles.h4,
   h5: styles.h5,
   h6: styles.h6,
 };
 
-const LinkHeading: FC<PropsWithChildren<{ type: HeadingLevel }>> = ({
+type HeadingProps = PropsWithChildren<{ id?: string }>;
+
+// id は @repo/mdx-preset の remark プラグインが、見出しの文字から付ける。文字の無い見出しには付かない
+const LinkHeading: FC<HeadingProps & { type: HeadingLevel }> = ({
   type,
+  id,
   children,
 }) => {
   const Comp = type;
 
-  const text = extractText(children);
-  const hasText = text !== '';
-
   return (
-    <Comp
-      className={cn(styles.heading, headingLevelClass[type])}
-      id={hasText ? text : undefined}
-    >
-      {hasText && (
+    <Comp className={cn(styles.heading, headingLevelClass[type])} id={id}>
+      {id !== undefined && (
         <a
           aria-hidden="true"
           className={styles.anchor}
-          href={`#${encodeURIComponent(text)}`}
+          href={`#${encodeURIComponent(id)}`}
           tabIndex={-1}
         >
           <span className={styles.anchorIcon}>
-            <LinkIcon size={['h2', 'h3'].includes(type) ? 'md' : 'sm'} />
+            <LinkIcon size={type === 'h3' ? 'md' : 'sm'} />
           </span>
         </a>
       )}
@@ -75,10 +54,10 @@ const LinkHeading: FC<PropsWithChildren<{ type: HeadingLevel }>> = ({
 
 const mdxBaseComponents: MDXComponents = {
   h1: () => null,
-  h2: ({ children }) => <LinkHeading type="h3">{children}</LinkHeading>,
-  h3: ({ children }) => <LinkHeading type="h4">{children}</LinkHeading>,
-  h4: ({ children }) => <LinkHeading type="h5">{children}</LinkHeading>,
-  h5: ({ children }) => <LinkHeading type="h6">{children}</LinkHeading>,
+  h2: (props: HeadingProps) => <LinkHeading {...props} type="h3" />,
+  h3: (props: HeadingProps) => <LinkHeading {...props} type="h4" />,
+  h4: (props: HeadingProps) => <LinkHeading {...props} type="h5" />,
+  h5: (props: HeadingProps) => <LinkHeading {...props} type="h6" />,
   a: ({ href, children }: PropsWithChildren<{ href: string }>) =>
     href ? (
       isInternalRoute(href) ? (

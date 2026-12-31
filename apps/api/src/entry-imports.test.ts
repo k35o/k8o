@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -12,10 +12,7 @@ const FORBIDDEN_PACKAGE = /^@(?:anthropic-ai|modelcontextprotocol)\/.+$/u;
 const FORBIDDEN_MODULE = /(?:^|\/)(?:mcp-tools|cron-routes|mcp)\.ts$/u;
 
 const resolveRelative = (from: string, specifier: string): string | null =>
-  [`${specifier}.ts`, `${specifier}/index.ts`, specifier]
-    .map((candidate) => join(dirname(from), candidate))
-    .find((candidate) => candidate.endsWith('.ts') && existsSync(candidate)) ??
-  null;
+  specifier.endsWith('.ts') ? join(dirname(from), specifier) : null;
 
 const reachableImports = (
   entry: string,

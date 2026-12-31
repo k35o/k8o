@@ -1,10 +1,8 @@
 import { parseFeed } from '@repo/feed/parse-feed';
-import { safeFetch } from '@repo/safe-fetch';
 
-import { readFeedText } from './feed-source.ts';
+import { fetchFeedText } from './feed-source.ts';
 import type { FeedItem } from './feed-source.ts';
 
-const TIMEOUT_MS = 10_000;
 const DEFAULT_TAG_PREFIX = 'v';
 
 const escapeRegExp = (text: string): string =>
@@ -33,16 +31,9 @@ export async function fetchGithubReleaseItems(
     'u',
   );
 
-  // SSRF 対策: 公開 https URL のみ許可し、リダイレクト先も都度検証する
-  const response = await safeFetch(url, {
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  if (!response.ok) {
-    throw new Error(
-      `リリースの一覧の取得失敗: ${response.status} ${response.statusText}`,
-    );
-  }
-  const entries = parseFeed(await readFeedText(response));
+  const entries = parseFeed(
+    await fetchFeedText(url, 'リリースの一覧の取得失敗'),
+  );
 
   const releases = entries.flatMap((item): Release[] => {
     if (item.link === undefined || item.publishedAt === undefined) {

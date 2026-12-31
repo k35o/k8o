@@ -62,7 +62,9 @@ jobs:
           path: vrt-baseline
           retention-days: 30
 
-      # PR: mainの最新ベースラインを取得する（無いアプリは比較をスキップ）
+      # PR: 撮影したのは PR を main に入れたコミットなので、入れた先の main のコミットのベースラインと比べる。続けて
+      # マージされて撮影が取り消されたコミットには無いので、あるところまで main をさかのぼる。run の一覧は検索の
+      # 結果で、新しい run が抜けることがあるので、artifact の一覧から探す（無いアプリは比較をスキップ）
       - name: Find baselines from main
         if: github.event_name == 'pull_request'
         id: baseline
@@ -70,30 +72,39 @@ jobs:
         with:
           script: |
             const { owner, repo } = context.repo;
-            const { data } = await github.rest.actions.listWorkflowRuns({
+            const { data } = await github.rest.actions.listArtifactsForRepo({
               owner,
               repo,
-              workflow_id: 'vrt.yml',
-              branch: 'main',
-              event: 'push',
-              status: 'success',
-              per_page: 1,
-            });
-            const run = data.workflow_runs[0];
-            // branch=main だけだと、fork の main ブランチから出た PR の run も当たる。この repo への push の run に限る
-            if (run === undefined || run.head_repository.full_name !== `${owner}/${repo}`) return;
-            const {
-              data: { artifacts },
-            } = await github.rest.actions.listWorkflowRunArtifacts({
-              owner,
-              repo,
-              run_id: run.id,
               name: 'vrt-baseline',
+              per_page: 100,
             });
-            if (artifacts.some((artifact) => !artifact.expired)) {
-              core.setOutput('found', 'true');
-              core.setOutput('run-id', String(run.id));
+            // fork の main ブランチから出た PR の run を除き、この repo への push の run に限る
+            const baselines = data.artifacts.filter(
+              ({ expired, workflow_run: run }) =>
+                !expired &&
+                run.head_branch === 'main' &&
+                run.head_repository_id === run.repository_id,
+            );
+            const parentOf = async (ref) => {
+              const { data: commit } = await github.rest.repos.getCommit({ owner, repo, ref });
+              return commit.parents[0]?.sha;
+            };
+            const base = await parentOf(context.sha);
+            let sha = base;
+            for (let depth = 0; depth < 20 && sha !== undefined; depth += 1) {
+              const found = baselines.find(({ workflow_run: run }) => run.head_sha === sha);
+              if (found !== undefined) {
+                if (sha !== base) {
+                  core.warning(`main の ${base} のベースラインが無いので、${sha} と比べます。あいだの main の変更も差分に出ます。`);
+                }
+                core.info(`ベースライン: ${sha}`);
+                core.setOutput('found', 'true');
+                core.setOutput('run-id', String(found.workflow_run.id));
+                return;
+              }
+              sha = await parentOf(sha);
             }
+            core.warning(`main の ${base} からさかのぼってもベースラインが無いので、比較しません。`);
 
       - name: Download baselines from main
         if: steps.baseline.outputs.found == 'true'

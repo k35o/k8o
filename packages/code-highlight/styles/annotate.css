@@ -161,12 +161,10 @@
       margin-block: 1.5rem;
     }
 
-    /* .code-annotate-copy を描くのはブログの CodeBlock だけなので、スライドや書き換える欄の wrapper には見た目を足さない */
+    /* .code-annotate-copy を描くのはブログの CodeBlock だけなので、書き換える欄の wrapper には見た目を足さない */
     :scope:has(> .code-annotate-copy) {
       --code-surface: var(--color-bg-surface);
-      --code-ink: var(--color-fg-base);
       --code-mute: var(--color-fg-mute);
-      --code-pill: var(--color-bg-mute);
       position: relative;
       margin-block: 1.75rem;
       border-radius: 0.75rem;
@@ -283,7 +281,6 @@
     --code-surface: var(--color-bg-surface);
     --code-ink: var(--color-fg-base);
     --code-mute: var(--color-fg-mute);
-    --code-pill: var(--color-bg-mute);
     --code-track: var(--color-bg-mute);
     --code-segment: var(--color-bg-base);
     writing-mode: horizontal-tb;
@@ -408,53 +405,6 @@
         font-weight: var(--shiki-dark-font-weight) !important;
         text-decoration: var(--shiki-dark-text-decoration) !important;
       }
-    }
-  }
-
-  /* スライドを刷るあいだ（[data-slide-print] があるとき）は、@k8ordo/ui のトークンを画面の配色のまま刷るので、
-     上のダークの割り当ても同じときにだけ当てる。:has() の詳細度を :where() で消し、
-     ほかの規則との勝ち負けを画面の規則とそろえる */
-  @media print {
-    :root:where(:has([data-slide-print]))[data-color-scheme='dark']
-      .code-annotate-group {
-      --code-track: var(--color-bg-subtle);
-      --code-segment: var(--color-bg-mute);
-    }
-
-    :root:where(:has([data-slide-print]))[data-color-scheme='dark'] .shiki {
-      color: var(--shiki-dark) !important;
-      background-color: var(--shiki-dark-bg) !important;
-    }
-
-    :root:where(:has([data-slide-print]))[data-color-scheme='dark']
-      .shiki
-      span:not(.line, .code-annotate-callout-text) {
-      color: var(--shiki-dark) !important;
-      font-style: var(--shiki-dark-font-style) !important;
-      font-weight: var(--shiki-dark-font-weight) !important;
-      text-decoration: var(--shiki-dark-text-decoration) !important;
-    }
-  }
-
-  @media print and (prefers-color-scheme: dark) {
-    :root:where(:has([data-slide-print])):not([data-color-scheme])
-      .code-annotate-group {
-      --code-track: var(--color-bg-subtle);
-      --code-segment: var(--color-bg-mute);
-    }
-
-    :root:where(:has([data-slide-print])):not([data-color-scheme]) .shiki {
-      color: var(--shiki-dark) !important;
-      background-color: var(--shiki-dark-bg) !important;
-    }
-
-    :root:where(:has([data-slide-print])):not([data-color-scheme])
-      .shiki
-      span:not(.line, .code-annotate-callout-text) {
-      color: var(--shiki-dark) !important;
-      font-style: var(--shiki-dark-font-style) !important;
-      font-weight: var(--shiki-dark-font-weight) !important;
-      text-decoration: var(--shiki-dark-text-decoration) !important;
     }
   }
 }

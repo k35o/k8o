@@ -48,10 +48,12 @@ pnpm -F @repo/database db:status   # 稼働状況の確認
 - `apps/demo-runner` - 記事の動く例で、読者が書き換えた js を動かすページ（k8o-demo.vercel.app。`packages/demo-sandbox` の定義を配るだけ）
 - `packages/database` - k8o の DB（Drizzle ORM + Turso (libSQL)）
 - `packages/baseline`・`packages/safe-fetch`・`packages/og`・`packages/date`・`packages/feed` - main と api で共有する処理。関心ごとにパッケージを分ける
+- `packages/blog` - ブログの記事（MDX・画像・記事だけの部品）と、記事のファイルを読む関数。ページの枠と部品は `apps/main` に置く
 - `packages/mdx-preset` - 記事の MDX に通す remark・rehype プラグインの preset（数式とコードハイライト）
 - `packages/black-hole` - ページを重力レンズで曲げ、近づいた文字を飲み込むブラックホール
 - `packages/code-highlight` - コードブロックにハイライトと注釈を付ける rehype プラグイン（Shiki のラッパー）
 - `packages/code-editor` - 色を付けたコードを重ねて見せる、コードの入力欄
+- `packages/demo-sandbox` - 記事の動く例を iframe で動かす仕組み。`apps/main` と `apps/demo-runner` で共有する
 - `packages/talk-deck` - PDF から作るトークのデッキの形。作る側（`tools/media`）と読む側（`apps/main`）で共有する
 - `packages/oxlint-plugin` - このリポジトリ固有の oxlint のカスタムルール
 - `packages/typescript-config` - 共通の tsconfig
@@ -60,12 +62,12 @@ pnpm -F @repo/database db:status   # 稼働状況の確認
 
 **apps/main の配置方針**:
 
-- main の `routes/` - k8ordo の route ファイル（`page.tsx`・`layout.tsx`・`route.ts` など）。部品は `components/<area>/`、記事とスライドは `content/`
+- main の `routes/` - k8ordo の route ファイル（`page.tsx`・`layout.tsx`・`route.ts` など）。部品は `components/<area>/`、記事は `packages/blog/src/articles/`
 - `features/` - 機能単位の非UIロジック。`interface` / `application` / `infrastructure` に分ける
 - `shared/` - アプリ内で横断利用する非UI共通処理
 - main だけが使う処理でも、アプリに依らず1つの仕組みとして説明できるもの（コードを書き換える入力欄など）は `packages/` に置く。`cn` のような数行の純粋な関数は `shared/` に置く
 
-DB のパッケージ（`@repo/database`）を import できるのは `features/*/infrastructure` と、小さな読み取りに限り `features/*/application` です。route と部品（main の `routes`・`components`）や `features/*/interface` からは直接読みません。この境界は oxc のカスタムルール `k8o/database-import-boundary` で強制しています。
+DB のパッケージ（`@repo/database`）を import できるのは `apps/api` だけで、その中でも `features/*/infrastructure` と、小さな読み取りに限り `features/*/application` だけです。main はどこからも import せず、ビルドのときに `@repo/api/build-data` を呼びます。この境界は oxc のカスタムルール `k8o/database-import-boundary` で強制しています。
 
 ## 本番環境
 

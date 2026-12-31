@@ -8,10 +8,7 @@ const ALLOWED_LAYER_PATTERN =
   /^features\/[^/]+\/(?:infrastructure|application)\//u;
 const APPS_WITHOUT_DATABASE = new Set(['main']);
 
-export type DatabaseImportVerdict =
-  | 'allowed'
-  | 'foreignDatabase'
-  | 'forbiddenLayer';
+export type DatabaseImportVerdict = 'foreignDatabase' | 'forbiddenLayer';
 
 export const judgeDatabaseImport = (
   filename: string,
@@ -31,9 +28,7 @@ export const judgeDatabaseImport = (
   if (APPS_WITHOUT_DATABASE.has(location.app)) {
     return 'foreignDatabase';
   }
-  return ALLOWED_LAYER_PATTERN.test(location.rel)
-    ? 'allowed'
-    : 'forbiddenLayer';
+  return ALLOWED_LAYER_PATTERN.test(location.rel) ? null : 'forbiddenLayer';
 };
 
 export const databaseImportBoundary: Rule = {
@@ -58,7 +53,7 @@ export const databaseImportBoundary: Rule = {
         return;
       }
       const verdict = judgeDatabaseImport(context.filename, source.value);
-      if (verdict === null || verdict === 'allowed') {
+      if (verdict === null) {
         return;
       }
       context.report({

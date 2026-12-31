@@ -1,0 +1,227 @@
+---
+title: 'Hono JSXのコンポーネントをStorybookで動かす'
+description: 'Hono JSXのコンポーネントをStorybookに表示し、Vitestでplay関数とa11yチェックを流すためのstorybook-framework-hono-viteを作りました。設定とhtml-viteとの違いを紹介します。'
+createdAt: 2026-04-22
+updatedAt: 2026-12-22
+cover:
+  lang: ts
+  code: |
+    import type {
+      Meta,
+      StoryObj,
+    } from 'storybook-framework-hono-vite';
+---
+
+# Hono JSXのコンポーネントをStorybookで動かす
+
+## はじめに
+
+`storybook-framework-hono-vite`は、Hono JSXで書いたコンポーネントをStorybookで表示し、テストするためのStorybookフレームワークです。`@storybook/react-vite`と同じく、storyに`component`を書くだけでHono JSXのランタイムでマウントされ、`useState`などのフックやイベントハンドラが動きます。
+
+propsごとの見た目を並べるときは、`@storybook/html-vite`のstoryで`renderToString`の結果を返す方法もあります。クリックで変わる状態や`useEffect`のcleanupも、マウントと後片付けを`.storybook/preview`に書けば`@storybook/html-vite`で動きます。decoratorをHono JSXで書きたいときや、`component`からargsの型を決めたいときに、このフレームワークが要ります。`hono/jsx`と`hono/jsx/dom`のどちらのランタイムを使うプロジェクトでも使えます。
+
+<LinkCard href="https://github.com/k35o/storybook-framework-hono-vite" variant="outline" />
+
+普段Reactで書くときは、`@storybook/react-vite`でコンポーネントのプレビューからinteraction testとa11yテストまで回しています。Hono JSXでも同じ環境が欲しくて作りました。この記事では、使い方と、既存のStorybookフレームワークの流用では足りなかった理由をまとめます。
+
+## 独自のStorybookフレームワークを作る
+
+独自のStorybookフレームワークを作るにあたって目指したのは、`@storybook/react-vite`と同じ使い心地です。
+React + `@storybook/react-vite`の環境で慣れ親しんだ書き方・挙動のまま、対象だけHono JSXに差し替えられる、という状態を目標にしました。
+
+具体的には以下です。
+
+- Hono JSXで書いたコンポーネントをstoryの戻り値としてそのまま書ける
+- マウントはHono JSXのランタイムで行い、`useState`などのフックやイベントハンドラが実際に動く状態でプレビューできる
+- `hono/jsx`と`hono/jsx/dom`のどちらを使っているプロジェクトからでも利用できる
+- `@storybook/addon-vitest`と組み合わせて、`@storybook/react-vite`と同じ感覚でinteraction testを書ける
+- `@storybook/addon-a11y`によるアクセシビリティチェックもそのまま有効にする
+
+Storybookのframework APIは、rendererとbuilderを差し替えられるように設計されています。
+`storybook-framework-hono-vite`はViteをbuilderとして利用しつつ、rendererとしてHono JSX用のマウント処理を提供します。
+
+### 使い方
+
+パッケージを入れます。下の例ではアドオンとVitestも一緒に入れています。
+
+```bash
+pnpm add -D storybook-framework-hono-vite storybook vite hono @storybook/addon-vitest @storybook/addon-a11y vitest @vitest/browser-playwright playwright
+```
+
+`.storybook/main.ts`で`framework`にこのパッケージを指定します。`stories`や`addons`はこれまで通りで、`@storybook/react-vite`を使っていたプロジェクトでは`framework.name`を差し替えます。
+
+```ts
+import type { StorybookConfig } from 'storybook-framework-hono-vite';
+
+const config: StorybookConfig = {
+  stories: ['../src/**/*.stories.@(ts|tsx)'],
+  addons: ['@storybook/addon-vitest', '@storybook/addon-a11y'],
+  framework: {
+    name: 'storybook-framework-hono-vite',
+    options: {},
+  },
+};
+
+export default config;
+```
+
+型を効かせるには、`tsconfig.json`の`jsxImportSource`を`hono/jsx`か`hono/jsx/dom`にします。
+
+storyの書き方も`@storybook/react-vite`と同じです。`Meta`と`StoryObj`を`storybook-framework-hono-vite`からimportすれば、Hono JSXコンポーネントに対して型が効き、`play`関数の中でユーザー操作を記述できます。
+
+```tsx
+import type { Meta, StoryObj } from 'storybook-framework-hono-vite';
+import { Counter } from './counter';
+
+const meta = {
+  component: Counter,
+} satisfies Meta<typeof Counter>;
+
+export default meta;
+
+export const Default: StoryObj<typeof meta> = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button'));
+  },
+};
+```
+
+`Counter`は、`useState`で数を持ち、押すと1増えるボタンです。storyを開くと、play関数がボタンを1回押し、表示が0から1に変わります。続けて手で押すと2になり、イベントハンドラもHono JSXのランタイムで動いています。
+
+decoratorもそのまま使えます。`Decorator`型を`storybook-framework-hono-vite`からimportし、Hono JSXで包みたい要素を返す関数を定義して、metaやpreviewの`decorators`に渡します。
+
+```tsx
+import type { Decorator, Meta } from 'storybook-framework-hono-vite';
+import { Counter } from './counter';
+
+const withContainer: Decorator = (Story) => (
+  <div style={{ padding: '1rem', maxWidth: '24rem' }}>
+    <Story />
+  </div>
+);
+
+const meta = {
+  component: Counter,
+  decorators: [withContainer],
+} satisfies Meta<typeof Counter>;
+```
+
+interaction testとa11yチェックをVitest経由で回す場合は、`vitest.config.ts`に`@storybook/addon-vitest`のプラグインを仕込みます。Vitestのbrowser modeでstoryを実際のブラウザ上に立ち上げ、play関数を実行する構成です。ここもReact系で書いていたVitest構成と差はありません。以下はPlaywrightのproviderを使う例です。ブラウザのコンテキストの設定（ここでは`reducedMotion`）は`playwright()`の`contextOptions`に渡します。
+
+```ts
+import { fileURLToPath } from 'node:url';
+import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
+import { playwright } from '@vitest/browser-playwright';
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  plugins: [
+    storybookTest({
+      configDir: fileURLToPath(new URL('./.storybook', import.meta.url)),
+      storybookScript: 'pnpm storybook --ci',
+    }),
+  ],
+  test: {
+    browser: {
+      enabled: true,
+      headless: true,
+      provider: playwright({
+        contextOptions: {
+          reducedMotion: 'reduce',
+        },
+      }),
+      instances: [{ browser: 'chromium' }],
+    },
+  },
+});
+```
+
+`instances`の要素に`context`を書くと型エラーになり、実行しても使われません。play関数から`matchMedia('(prefers-reduced-motion: reduce)').matches`を出すと、`instances`の`context`に書いたときは`false`、`contextOptions`に書いたときは`true`になります。
+
+a11yの違反は、そのままではテストを落としません。名前の無いボタンだけを描くstoryを流しても、テストは通ります。違反でテストを落とすには、`.storybook/preview.ts`で`a11y.test`を`'error'`にします。
+
+```ts
+import type { Preview } from 'storybook-framework-hono-vite';
+
+const preview: Preview = {
+  parameters: {
+    a11y: { test: 'error' },
+  },
+};
+
+export default preview;
+```
+
+この設定で同じstoryを流すと、`Buttons must have discernible text (button-name)`で落ちます。
+
+これで、Hono JSXで書いたコンポーネントを`@storybook/react-vite`と同じ感覚でStorybookで確認・テストできます。`useState`を含むインタラクティブな挙動もそのまま動き、interaction testとa11yチェックをVitest経由で回せます。
+
+## 既存のStorybookフレームワークで代替できるのか
+
+Storybookは[フレームワーク](https://storybook.js.org/docs/get-started/frameworks)単位でrendererを切り替える設計になっています。Hono向けの公式のフレームワークは無いので、作る前に、既存のもので何とかできないかを検討しました。
+
+### @storybook/html-viteを流用する場合の限界
+
+1つ目の候補は`@storybook/html-vite`です。もともとHono JSX向けではないので、storyの`render`関数の中でHono JSXを文字列かHTMLElementに変換して返す必要があります。
+
+前提として、Hono JSXには用途の異なる2つのランタイムがあります。`hono/jsx`はHTML文字列化やSuspenseストリーミングなどサーバーサイドレンダリングに寄ったランタイムで、`hono/jsx/dom`はブラウザ上でDOMにマウントして`useState`などのフックを動かすクライアント寄りのランタイムです（どちらもReact互換のフックAPIを持ちます）。以降で示す2つのアプローチは、storyの戻り値としてHTML文字列を返す方式と、自前でマウントしたHTMLElementを返す方式です。
+
+#### 方式1: `renderToString`でHTML文字列を返す
+
+storyとコンポーネントのJSXランタイムを`hono/jsx`に向けます（それぞれのファイルの冒頭に`/** @jsxImportSource hono/jsx */`を置くか、`tsconfig.json`で`jsxImportSource: "hono/jsx"`を指定）。そのうえで`hono/jsx/dom/server`の`renderToString`を使ってJSXをHTML文字列に変換し、storyの戻り値として返します。
+
+```tsx
+import { renderToString } from 'hono/jsx/dom/server';
+import { Button } from './button';
+
+export default {};
+
+export const Primary = {
+  render: (args) => renderToString(<Button {...args} />),
+};
+```
+
+html-vite側は戻り値の文字列を`innerHTML`でcanvasに流し込むため、propsのバリエーション表示やCSSプレビュー、Docs pageの生成といった静的な範囲は問題なく動きます。
+
+しかし、`innerHTML`注入の時点で`useState`やイベントハンドラは切り離されており、クリックしても状態が更新されません。初期DOMに対するa11yチェックは動きますが、interaction testや操作後の状態を含む検証は成立しません。
+
+#### 方式2: `render`で自前のhost要素にマウントしてHTMLElementを返す
+
+`hono/jsx/dom`の`render`を使って、自前で作った`host`要素にクライアント側のランタイムでマウントし、その要素をstoryの戻り値として返します。
+
+```tsx
+import { render } from 'hono/jsx/dom';
+import { Button } from './button';
+
+export default {};
+
+export const Primary = {
+  render: (args) => {
+    const host = document.createElement('div');
+    render(<Button {...args} />, host);
+    return host;
+  },
+};
+```
+
+戻り値が`HTMLElement`の場合、html-viteは中身に触らずその要素をcanvasに差し込むだけなので、`hono/jsx/dom`のランタイムが生きたまま保たれます。`useState`もイベントハンドラも動き、単一storyのinteraction testであれば通せます。
+
+ただし`hono/jsx/dom`の`render`は`void`を返し、描いたものを外す手段を持ちません。Storybookが古いhostをcanvasから外しても、`hono/jsx/dom`側はそれを検知できず、実行中の`useEffect`のcleanupは呼ばれません。argsが変わるたびに新しいhostを作り直す方式では、古いhostに紐付いたeffectsが残留してしまい、`useEffect`でリスナやタイマーを貼るコンポーネントでは静かに漏れていきます。`hono/jsx/dom/client`の`createRoot`なら`unmount`を持つRootを返します。hostとRootを使い回し、`beforeEach`から返す関数で`unmount`を呼ぶと、argsを変えても状態が残り、storyを切り替えたときにcleanupが呼ばれます。
+
+さらにdecoratorと組み合わせると、storyが返す`HTMLElement`をdecorator側で受け取ってラップする必要が出てきます。html-viteのdecoratorは`string | Node`を返す想定なので、Hono JSXで`<div><Story /></div>`のように宣言的に包むことができません。`document.createElement`で作ったwrapperに`appendChild`で差し込むか、wrapper自体もHono JSXで別hostにマウントしてさらに入れ子にするといった、手続き的な組み立てが必要になります。decoratorの利点が薄れ、host要素の入れ子管理の手間が増えます。
+
+#### `.storybook/preview`に書いても残る違い
+
+どちらの方式も、`render`を`.storybook/preview`に1回書けば、storyごとに書く必要はありません。残る違いは、decoratorと型の2つです。decoratorは、上で述べた手続き的な組み立てのままです。`component: Counter`は、Hono JSXのコンポーネントの戻り値がhtml-viteの型に合わないので型エラーになり、argsの型も`component`から決まりません。
+
+### 参考: @storybook/react-viteに混ぜる方式は成立しない
+
+念のため`@storybook/react-vite`に`jsxImportSource: "hono/jsx"`を指定する方式も検討しました。JSXのトランスパイル自体は通りますが、react-viteのrendererは`ReactDOM.createRoot(...).render()`でReact要素として扱おうとするため、Honoのvnodeが渡った時点で`Objects are not valid as a React child`でクラッシュします。`jsxImportSource`を差し替えるだけでは成立しないため、こちらの方向は早々に諦めました。
+
+## おわりに
+
+Hono JSXは、Reactとは別のランタイムを持ちながらReactライクな書き味でUIを書ける、実用的な選択肢です。StorybookはReactやVue、SvelteなどのUIフレームワークを幅広くサポートしていますが、Hono JSXに対応するStorybookフレームワークはこれまで用意されていませんでした。
+
+`@storybook/html-vite`の流用では、マウントと後片付けを自分で`.storybook/preview`に書いても、decoratorをHono JSXで書けず、`component`からargsの型も決まりません。`@storybook/react-vite`と同じ書き方でHono JSXを扱うには、Hono JSX向けのrenderer層を挟む必要がある、という結論になりました。
+
+`storybook-framework-hono-vite`はその層を提供する小さなパッケージです。`@storybook/react-vite`と同じ感覚のまま、Hono JSXのプロジェクトにStorybookを組み込めます。Hono JSXでUIを書いている方は、ぜひ試してみてください。[Issue](https://github.com/k35o/storybook-framework-hono-vite/issues)や[Pull Request](https://github.com/k35o/storybook-framework-hono-vite/pulls)をお待ちしています。
