@@ -193,32 +193,32 @@ catalogs:
       specifier: 1.1.1
       version: 1.1.1
     '@k8ordo/color-scheme':
-      specifier: 6.2.2
-      version: 6.2.2
+      specifier: 7.0.0
+      version: 7.0.0
     '@k8ordo/effects':
-      specifier: 6.2.2
-      version: 6.2.2
+      specifier: 7.0.0
+      version: 7.0.0
     '@k8ordo/field':
-      specifier: 6.2.2
-      version: 6.2.2
+      specifier: 7.0.0
+      version: 7.0.0
     '@k8ordo/form':
-      specifier: 6.2.2
-      version: 6.2.2
+      specifier: 7.0.0
+      version: 7.0.0
     '@k8ordo/framework':
-      specifier: 6.2.2
-      version: 6.2.2
+      specifier: 7.0.0
+      version: 7.0.0
     '@k8ordo/i18n':
-      specifier: 6.2.2
-      version: 6.2.2
+      specifier: 7.0.0
+      version: 7.0.0
     '@k8ordo/router':
-      specifier: 6.2.2
-      version: 6.2.2
+      specifier: 7.0.0
+      version: 7.0.0
     '@k8ordo/state':
-      specifier: 6.2.2
-      version: 6.2.2
+      specifier: 7.0.0
+      version: 7.0.0
     '@k8ordo/ui':
-      specifier: 6.2.2
-      version: 6.2.2
+      specifier: 7.0.0
+      version: 7.0.0
     '@libsql/client':
       specifier: 0.18.0
       version: 0.18.0
@@ -331,7 +331,7 @@ importers:
         version: 1.25.0(zod@4.6.7)
       '@k8ordo/field':
         specifier: 'catalog:'
-        version: 6.2.2(typescript@7.1.2)
+        version: 7.0.0(typescript@7.1.2)
       '@modelcontextprotocol/server':
         specifier: 2.6.0
         version: 2.6.0
@@ -396,25 +396,25 @@ importers:
     dependencies:
       '@k8ordo/color-scheme':
         specifier: 'catalog:'
-        version: 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/state@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/router@6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
+        version: 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/state@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/router@7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
       '@k8ordo/effects':
         specifier: 'catalog:'
-        version: 6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
+        version: 7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
       '@k8ordo/field':
         specifier: 'catalog:'
-        version: 6.2.2(typescript@7.1.2)
+        version: 7.0.0(typescript@7.1.2)
       '@k8ordo/form':
         specifier: 'catalog:'
-        version: 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/i18n@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
+        version: 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/i18n@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
       '@k8ordo/i18n':
         specifier: 'catalog:'
-        version: 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
+        version: 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
       '@k8ordo/state':
         specifier: 'catalog:'
-        version: 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/router@6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
+        version: 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/router@7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
       '@k8ordo/ui':
         specifier: 'catalog:'
-        version: 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/i18n@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)(typescript@7.1.2)
+        version: 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/i18n@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)(typescript@7.1.2)
       '@repo/api':
         specifier: workspace:*
         version: link:../api
@@ -475,10 +475,10 @@ importers:
         version: 0.10.0(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
       '@k8ordo/framework':
         specifier: 'catalog:'
-        version: 6.2.2(08bfe4732a6b5ecd0e350cbef06812f6)
+        version: 7.0.0(42ef308080461805d4bcfe32ab4c931c)
       '@k8ordo/router':
         specifier: 'catalog:'
-        version: 6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
+        version: 7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
       '@mdx-js/rollup':
         specifier: 3.1.1
         version: 3.1.1(rollup@5.1.0)(supports-color@10.2.2)
@@ -580,10 +580,10 @@ importers:
     dependencies:
       '@k8ordo/field':
         specifier: 'catalog:'
-        version: 6.2.2(typescript@7.1.2)
+        version: 7.0.0(typescript@7.1.2)
       '@k8ordo/ui':
         specifier: 'catalog:'
-        version: 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/i18n@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)(typescript@7.1.2)
+        version: 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/i18n@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)(typescript@7.1.2)
       '@repo/code-highlight':
         specifier: workspace:*
         version: link:../code-highlight
@@ -819,7 +819,7 @@ importers:
     dependencies:
       '@k8ordo/field':
         specifier: 'catalog:'
-        version: 6.2.2(typescript@7.1.2)
+        version: 7.0.0(typescript@7.1.2)
     devDependencies:
       '@repo/typescript-config':
         specifier: workspace:*
@@ -1670,11 +1670,11 @@ packages:
       oxlint-tailwindcss:
         optional: true
 
-  '@k8ordo/color-scheme@6.2.2':
-    resolution: {integrity: sha512-ewKG86xfygFcodM1OLKpOCOvDskOigoRpRNwkbGGYy80ngQU4f0xSHDhCJsr6DqLgoY6xq0Z5581vrUGoGGzPA==}
+  '@k8ordo/color-scheme@7.0.0':
+    resolution: {integrity: sha512-LV/CPEE6RGIXDkuuGjKG9ExzNte0DEx8/pB/P6KGDrpy2Dmdmq/6gOBN7hE+Bt7lDYOuXiFoRmH7jcPpgbHN0A==}
     peerDependencies:
-      '@k8ordo/field': ^6.2.2
-      '@k8ordo/state': ^6.2.2
+      '@k8ordo/field': ^7.0.0
+      '@k8ordo/state': ^7.0.0
       '@types/react': '>=19.3.0'
       react: '>=19.3.0'
       typescript: '>=7.0.0'
@@ -1684,8 +1684,8 @@ packages:
       typescript:
         optional: true
 
-  '@k8ordo/effects@6.2.2':
-    resolution: {integrity: sha512-hHvlIz8Gz+ki8OJzkmxGXsCMX9UX8wQdJ5IuhAChz6WtPU1lgi3Z8iijlXsU0S7q20DhA4aqk7o5xsnw6tZQQw==}
+  '@k8ordo/effects@7.0.0':
+    resolution: {integrity: sha512-ycYcUA7vRkQE3rbjXcz+PZhCG2ts2jxXrvMEeyNr5MxXPDFOafYdpSElnzTbdrlwD6gHpNd/qbGzckfTjoJkUQ==}
     peerDependencies:
       '@types/react': '>=19.3.0'
       react: '>=19.3.0'
@@ -1697,19 +1697,19 @@ packages:
       typescript:
         optional: true
 
-  '@k8ordo/field@6.2.2':
-    resolution: {integrity: sha512-iUod9TYvJapl8P1pbMfrrMkkC8y8WkF7NwOwvjaM2zSxgjiC0RBJT6t+jz3hKmrkS0WgVFgfWlFiWGmqWlaozg==}
+  '@k8ordo/field@7.0.0':
+    resolution: {integrity: sha512-neEuEgfqJaeLVi006TkXMDrpZzNXz/GBhbaCrfJ92+U/A9CCJh9P+YUxvxLn3MEN7lDk/aIcmpuSUuJCBDsTSA==}
     peerDependencies:
       typescript: '>=7.0.0'
     peerDependenciesMeta:
       typescript:
         optional: true
 
-  '@k8ordo/form@6.2.2':
-    resolution: {integrity: sha512-chVw+cklDkqYqj8zDNNRRy9c8tndp4N35LqwCrXCquRzDaQDmpvQdiRKgFm/OJq622D3Wlhgsvasycrg3AtyBg==}
+  '@k8ordo/form@7.0.0':
+    resolution: {integrity: sha512-I9henJ/2Ztd7UxzAhOZzp1XpeotBrxd6q4sgkJgwbq2LKrn0bo7imsubWDnaT0zQlNsmR4Xifsc/4KIQE81G0w==}
     peerDependencies:
-      '@k8ordo/field': ^6.2.2
-      '@k8ordo/i18n': ^6.2.2
+      '@k8ordo/field': ^7.0.0
+      '@k8ordo/i18n': ^7.0.0
       '@types/react': '>=19.3.0'
       react: '>=19.3.0'
       typescript: '>=7.0.0'
@@ -1721,17 +1721,17 @@ packages:
       typescript:
         optional: true
 
-  '@k8ordo/framework@6.2.2':
-    resolution: {integrity: sha512-XGblvW4HEIYwc3XblkwXwcaojm6SYJzGTxBdR14a5NN+0qM2O2nvSSIlmuTkMtII5y7yMgkPgAW0DN0t07LdiQ==}
+  '@k8ordo/framework@7.0.0':
+    resolution: {integrity: sha512-ZmqQ5Qvmixl6ijRq1TvSjwDXcuRcT/M23yWGHUugP4a2qzWs3o5eXr68hHLKmlJMjdANCmMwn1O1L5MCYro3Mg==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
-      '@k8ordo/color-scheme': ^6.2.2
-      '@k8ordo/field': ^6.2.2
-      '@k8ordo/i18n': ^6.2.2
-      '@k8ordo/router': ^6.2.2
-      '@k8ordo/state': ^6.2.2
-      '@k8ordo/ui': ^6.2.2
+      '@k8ordo/color-scheme': ^7.0.0
+      '@k8ordo/field': ^7.0.0
+      '@k8ordo/i18n': ^7.0.0
+      '@k8ordo/router': ^7.0.0
+      '@k8ordo/state': ^7.0.0
+      '@k8ordo/ui': ^7.0.0
       '@vercel/functions': '>=3.0.0 <5.0.0'
       oxc-transform-react: '>=0.152.0 <0.165.0'
       react: '>=19.3.0'
@@ -1757,10 +1757,10 @@ packages:
       subset-font:
         optional: true
 
-  '@k8ordo/i18n@6.2.2':
-    resolution: {integrity: sha512-mXFnp6EwrbJAvHb5yK1wP+Pngi2///1uMRbThezcIzo2N0E08k1LDMwB7nRuEdbeUBvMBiRb4GIQvsSlxi4CwA==}
+  '@k8ordo/i18n@7.0.0':
+    resolution: {integrity: sha512-Z1dcCWms7bwG4ymSlLefyZbSLEu6tcbJqTecrPr7K8rVHm4DxWpntupBQZVqKb19r/tWtO78qaCcO7CubWTHmA==}
     peerDependencies:
-      '@k8ordo/field': ^6.2.2
+      '@k8ordo/field': ^7.0.0
       '@types/react': '>=19.3.0'
       next: '>=16.3.0'
       react: '>=19.3.0'
@@ -1773,8 +1773,8 @@ packages:
       typescript:
         optional: true
 
-  '@k8ordo/router@6.2.2':
-    resolution: {integrity: sha512-2ECc0EtElhCWyN8W1SyxplgNEQisvWq+CVvwcEmXHpjXoU7BZdFxzihPDDSW7wg6/KBUuxZvc1rgSIzUb4JXLQ==}
+  '@k8ordo/router@7.0.0':
+    resolution: {integrity: sha512-oMGhWlo4kM4ZojUo1a2Sb67wksSx23s0O4bdJ+pZ+G5/avM0wvKS/KqVmNHWfouOQ2bYss9Ehie4ihLhyh0wKQ==}
     peerDependencies:
       '@types/react': '>=19.3.0'
       react: '>=19.3.0'
@@ -1786,11 +1786,11 @@ packages:
       typescript:
         optional: true
 
-  '@k8ordo/state@6.2.2':
-    resolution: {integrity: sha512-HU7pBP99D1UXY82I7qVZdlfka0+laZd7N60Lm4i4mveypMD02CvnvFsnCsIXT5IfX552snQiD+YSeu9QoCfaMw==}
+  '@k8ordo/state@7.0.0':
+    resolution: {integrity: sha512-R2ZS+8MlYloYqKnniM77EAckrrC2xaiPEPLDwdTmhP/ZFzndy0HdE+GVzP68MKHqC63ti0Jm07J7yaNIey4QeA==}
     peerDependencies:
-      '@k8ordo/field': ^6.2.2
-      '@k8ordo/router': ^6.2.2
+      '@k8ordo/field': ^7.0.0
+      '@k8ordo/router': ^7.0.0
       '@types/react': '>=19.3.0'
       react: '>=19.3.0'
       typescript: '>=7.0.0'
@@ -1802,11 +1802,11 @@ packages:
       typescript:
         optional: true
 
-  '@k8ordo/ui@6.2.2':
-    resolution: {integrity: sha512-JOABkpfnW9VNNI1XD1sUeivlFw44aQeMSvZzIHPwSGH5w4qDocbuLTRfiMhWtYZ3KAnELOxLHxGjfupLR9QbfA==}
+  '@k8ordo/ui@7.0.0':
+    resolution: {integrity: sha512-9Hyy5cO8nz2IZyq7rgFFvu7s2nxFYAsrEen720MicUJ/3z6Rwod1HhSt4Ex07+/6Vwrzrn/G0et+nvt2RtBYLg==}
     peerDependencies:
-      '@k8ordo/field': ^6.2.2
-      '@k8ordo/i18n': ^6.2.2
+      '@k8ordo/field': ^7.0.0
+      '@k8ordo/i18n': ^7.0.0
       '@types/react': '>=19.3.0'
       '@types/react-dom': '>=19.3.0'
       react: '>=19.3.0'
@@ -5955,16 +5955,16 @@ snapshots:
     dependencies:
       vite-plus: 1.12.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@7.1.2)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.13(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@7.1.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2))(playwright@1.66.1)(tsx@4.23.16)(typescript@7.1.2)(vitest@5.1.2)(yaml@2.9.1)
 
-  '@k8ordo/color-scheme@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/state@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/router@6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)':
+  '@k8ordo/color-scheme@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/state@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/router@7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)':
     dependencies:
-      '@k8ordo/field': 6.2.2(typescript@7.1.2)
-      '@k8ordo/state': 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/router@6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
+      '@k8ordo/field': 7.0.0(typescript@7.1.2)
+      '@k8ordo/state': 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/router@7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.4
       typescript: 7.1.2
 
-  '@k8ordo/effects@6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)':
+  '@k8ordo/effects@7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -5972,23 +5972,23 @@ snapshots:
       '@types/react': 19.3.4
       typescript: 7.1.2
 
-  '@k8ordo/field@6.2.2(typescript@7.1.2)':
+  '@k8ordo/field@7.0.0(typescript@7.1.2)':
     optionalDependencies:
       typescript: 7.1.2
 
-  '@k8ordo/form@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/i18n@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)':
+  '@k8ordo/form@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/i18n@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)':
     dependencies:
-      '@k8ordo/field': 6.2.2(typescript@7.1.2)
+      '@k8ordo/field': 7.0.0(typescript@7.1.2)
       react: 19.3.1
     optionalDependencies:
-      '@k8ordo/i18n': 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
+      '@k8ordo/i18n': 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
       '@types/react': 19.3.4
       typescript: 7.1.2
 
-  '@k8ordo/framework@6.2.2(08bfe4732a6b5ecd0e350cbef06812f6)':
+  '@k8ordo/framework@7.0.0(42ef308080461805d4bcfe32ab4c931c)':
     dependencies:
-      '@k8ordo/field': 6.2.2(typescript@7.1.2)
-      '@k8ordo/router': 6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
+      '@k8ordo/field': 7.0.0(typescript@7.1.2)
+      '@k8ordo/router': 7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
       '@vitejs/plugin-react': 6.4.0(oxc-transform-react@0.164.0)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
       '@vitejs/plugin-rsc': 0.5.41(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
       baseline-browser-mapping: 2.11.46
@@ -6003,10 +6003,10 @@ snapshots:
       vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
       vitefu: 1.1.4(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
     optionalDependencies:
-      '@k8ordo/color-scheme': 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/state@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/router@6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
-      '@k8ordo/i18n': 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
-      '@k8ordo/state': 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/router@6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
-      '@k8ordo/ui': 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/i18n@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)(typescript@7.1.2)
+      '@k8ordo/color-scheme': 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/state@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/router@7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
+      '@k8ordo/i18n': 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
+      '@k8ordo/state': 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/router@7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
+      '@k8ordo/ui': 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/i18n@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)(typescript@7.1.2)
       oxc-transform-react: 0.164.0
       sharp: 0.35.6(@types/node@26.6.12)
       subset-font: 2.10.0
@@ -6015,15 +6015,15 @@ snapshots:
       - babel-plugin-react-compiler
       - react-server-dom-webpack
 
-  '@k8ordo/i18n@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)':
+  '@k8ordo/i18n@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)':
     dependencies:
-      '@k8ordo/field': 6.2.2(typescript@7.1.2)
+      '@k8ordo/field': 7.0.0(typescript@7.1.2)
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.4
       typescript: 7.1.2
 
-  '@k8ordo/router@6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)':
+  '@k8ordo/router@7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -6031,25 +6031,25 @@ snapshots:
       '@types/react': 19.3.4
       typescript: 7.1.2
 
-  '@k8ordo/state@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/router@6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)':
+  '@k8ordo/state@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/router@7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)':
     dependencies:
-      '@k8ordo/field': 6.2.2(typescript@7.1.2)
+      '@k8ordo/field': 7.0.0(typescript@7.1.2)
       react: 19.3.1
     optionalDependencies:
-      '@k8ordo/router': 6.2.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
+      '@k8ordo/router': 7.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
       '@types/react': 19.3.4
       typescript: 7.1.2
 
-  '@k8ordo/ui@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@k8ordo/i18n@6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)(typescript@7.1.2)':
+  '@k8ordo/ui@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@k8ordo/i18n@7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)(typescript@7.1.2)':
     dependencies:
-      '@k8ordo/field': 6.2.2(typescript@7.1.2)
+      '@k8ordo/field': 7.0.0(typescript@7.1.2)
       baseline-browser-mapping: 2.11.46
       clsx: 2.1.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       server-only: 0.0.1
     optionalDependencies:
-      '@k8ordo/i18n': 6.2.2(@k8ordo/field@6.2.2(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
+      '@k8ordo/i18n': 7.0.0(@k8ordo/field@7.0.0(typescript@7.1.2))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)
       '@types/react': 19.3.4
       '@types/react-dom': 19.3.0(@types/react@19.3.4)
       shiki: 4.8.2
