@@ -5,7 +5,7 @@ import type { ESTree, Rule } from 'vite-plus/lint/plugins';
 import { parseAppSrcPath } from './app-src-path.ts';
 
 const FEATURE_LAYER_PATTERN =
-  /^features\/([^/]+)\/(interface|application|infrastructure)(?:\/|$)/u;
+  /^features\/([^/]+)\/(ui|interface|application|infrastructure)(?:\/|$)/u;
 const TEST_OR_STORY_PATTERN = /\.(?:test|stories)\.[cm]?[jt]sx?$/u;
 
 type FeatureLayer = {
@@ -38,7 +38,9 @@ const resolveInSrc = (rel: string, specifier: string): string | null => {
 };
 
 export type FeatureImportViolation =
-  | 'outsideInterfaceOnly'
+  | 'outsideInnerLayer'
+  | 'uiToInnerLayer'
+  | 'innerLayerToUi'
   | 'interfaceToInfrastructure'
   | 'crossFeatureInfrastructure'
   | 'infrastructureToUpperLayer'
@@ -61,8 +63,15 @@ export const judgeFeatureImport = (
     return null;
   }
   const from = parseFeatureLayer(location.rel);
+  const isEntryLayer = to.layer === 'ui' || to.layer === 'interface';
   if (from === null) {
-    return to.layer === 'interface' ? null : 'outsideInterfaceOnly';
+    return isEntryLayer ? null : 'outsideInnerLayer';
+  }
+  if (from.layer === 'ui') {
+    return isEntryLayer ? null : 'uiToInnerLayer';
+  }
+  if (to.layer === 'ui') {
+    return 'innerLayerToUi';
   }
   if (from.layer === 'infrastructure' && to.layer !== 'infrastructure') {
     return 'infrastructureToUpperLayer';
@@ -83,11 +92,15 @@ export const featureLayerBoundary: Rule = {
     type: 'problem',
     docs: {
       description:
-        'features の層（interface・application・infrastructure）をまたぐ import の向きを限定する',
+        'features の層（ui・interface・application・infrastructure）をまたぐ import の向きを限定する',
     },
     messages: {
-      outsideInterfaceOnly:
-        "features の外から import できるのは features/*/interface だけ。'{{specifier}}' の関数や型は、その feature の interface から出して読む。",
+      outsideInnerLayer:
+        "features の外から import できるのは features/*/ui と features/*/interface だけ。'{{specifier}}' の関数や型は、その feature の interface から出して読む。",
+      uiToInnerLayer:
+        "ui から import できる features の層は ui と interface だけ。'{{specifier}}' の関数や型は、その feature の interface から出して読む。",
+      innerLayerToUi:
+        "interface・application・infrastructure から ui は読まない。'{{specifier}}' の関数や型は、読む側の層に置き、ui がそれを読む。",
       interfaceToInfrastructure:
         "interface から infrastructure は直に読まない。'{{specifier}}' を呼ぶユースケースを同じ feature の application に置き、interface はそれを呼ぶ。",
       crossFeatureInfrastructure:

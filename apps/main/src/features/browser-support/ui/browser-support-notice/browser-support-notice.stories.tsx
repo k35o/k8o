@@ -1,6 +1,6 @@
 import { expect } from 'storybook/test';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../../../../.storybook/preview';
 import { BrowserSupportNotice } from './browser-support-notice';
 import { LACKING_BASELINE_CHECKS, lackBaseline } from './lack-baseline-story';
 

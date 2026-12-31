@@ -75,7 +75,7 @@ export default defineConfig({
           css: { include: [/@k8ordo\/ui\/dist\/styles\/tokens\.css\?raw$/u] },
           // @k8ordo/framework の href() は import.meta.env を読むので、Node に読ませず Vite で変換する
           server: { deps: { inline: [/@k8ordo\//u] } },
-          include: ['src/features/**/*.test.ts'],
+          include: ['src/features/**/*.test.{ts,tsx}'],
         },
       },
       {

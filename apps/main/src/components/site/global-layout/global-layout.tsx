@@ -1,8 +1,8 @@
 import type { FC, ReactNode } from 'react';
 
 import type { BaselineChecks } from '@/features/browser-support/interface/queries';
+import { BrowserSupportNotice } from '@/features/browser-support/ui/browser-support-notice/browser-support-notice';
 
-import { BrowserSupportNotice } from '../browser-support-notice/browser-support-notice';
 import { ErrorBoundary } from '../error-boundary/error-boundary';
 import { PageTransition } from '../page-transition/page-transition';
 import { Background } from './background/background';
