@@ -2,7 +2,7 @@
 title: '4つの理念を掲げて作っているReactのライブラリ群k8ordo'
 description: 'Reactのライブラリ群k8ordoを、Baseline、React、TypeScript、AIエージェントに関する4つの理念を掲げて作っています。理念に沿って実装するときの工夫と、AIと一緒に作って感じたことを紹介します。'
 createdAt: 2026-12-18
-updatedAt: 2026-12-18
+updatedAt: 2027-01-01
 cover:
   image: cover.png
 ---
@@ -13,7 +13,7 @@ cover:
 
 [ZEN Study Advent Calendar 2026](https://qiita.com/advent-calendar/2026/zenstudy)の18日目の記事です。
 
-[k8ordo](https://ordo.k8o.me)は、私が4つの理念を掲げて作っているReactのライブラリ群です。v5の時点で、npmに公開しているパッケージは次の10個です。
+[k8ordo](https://ordo.k8o.me)は、私が4つの理念を掲げて作っているReactのライブラリ群です。v7の時点で、npmに公開しているパッケージは次の11個です。
 
 - `@k8ordo/ui`：自作のデザインシステムを持つコンポーネントライブラリ
 - `@k8ordo/form`：Reactのフォームまわりの最新のAPIを活用したフォームライブラリ
@@ -25,6 +25,7 @@ cover:
 - `@k8ordo/effects`：`useEffect`なしで開発するためのReact Hooksのライブラリ
 - `@k8ordo/field`：k8ordoの中で使うスキーマライブラリ
 - `@k8ordo/lint`：k8ordoの書き方を整えるリンターのルール
+- `@k8ordo/css-modules`：TypeScript 7.1のcontent mapperによるCSS Modulesの型付けと、デザイントークンの使い方の検査
 
 framework以外は、ほかのパッケージと組み合わせなくても、1つだけ入れて使えるように設計しています。中で別のパッケージを使っているものもあり、たとえばcolor-schemeは選んだモードの保存をstateに任せています。
 
@@ -45,7 +46,6 @@ framework以外は、ほかのパッケージと組み合わせなくても、1�
 
 一方で、あえてk8ordoに含めていないものもあります。誰にでも使ってほしいものは独立したOSSとして公開していて、いずれもk8ordoの開発で使っています。
 
-- [better-css-modules](https://github.com/k35o/better-css-modules)：TypeScript 7.1のcontent mapperによるCSS Modulesの型付けと、デザイントークンの使い方の検査
 - [storybook-addon-vrt](https://github.com/k35o/storybook-addon-vrt)：Storybookのストーリーにビジュアルリグレッションテストを加えるアドオン
 - [pnpm-release-action](https://github.com/k35o/pnpm-release-action)：pnpmのバージョン管理機能に合わせて、リリースのPRやタグを作るGitHub Actions
 
@@ -107,9 +107,9 @@ lintとフォーマットには厳しめの規則を既定にした`@k8o/oxc-con
 - formやstateのようなパッケージがrouterやframeworkをimportしたら落とす（Next.jsや素のViteでも単体で使えるようにするため）
 - 同じパッケージが2つのコピーに分かれて入っていたら落とす（たとえばstateのコピーが2つあると、片方で用意した値をもう片方から読めず、型もビルドも通ったまま描画のときだけ落ちるため）
 - ドキュメントサイトのビルドで、同梱のドキュメントや目次の`llms.txt`が欠けていたら落とす
-- Baselineに入っていない機能を使ったら落とす（JavaScriptとHTMLは`@k8ordo/lint`、CSSはbetter-css-modulesで見る）
+- Baselineに入っていない機能を使ったら落とす（JavaScriptとHTMLは`@k8ordo/lint`、CSSは`@k8ordo/css-modules`で見る）
 
-uiは2026年10月にTailwind CSSからCSS Modulesへ移行しました。色や余白だけでなく文字の大きさや角の丸み、影やアニメーションの時間まで、見た目に関わる値はすべてデザインシステムのトークンで指定しています。これは4つの理念とは別の、ui固有の規約です。CSSは自作の[better-css-modules](https://github.com/k35o/better-css-modules)で検査していて、CSS Modulesに型を付けるほか、使われていないクラスや、トークンを使わずに直接書いた値を検出します。
+uiは2026年10月にTailwind CSSからCSS Modulesへ移行しました。色や余白だけでなく文字の大きさや角の丸み、影やアニメーションの時間まで、見た目に関わる値はすべてデザインシステムのトークンで指定しています。これは4つの理念とは別の、ui固有の規約です。CSSは`@k8ordo/css-modules`で検査していて、CSS Modulesに型を付けるほか、使われていないクラスや、トークンを使わずに直接書いた値を検出します。
 
 ```css
 .root {
