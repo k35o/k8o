@@ -1,5 +1,5 @@
 import { href } from '@k8ordo/framework';
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 
 import { ContentCard } from '@/components/site/content-card/content-card';
 
@@ -12,9 +12,8 @@ type BlogCardProps = {
   tags: string[];
   title: string;
   description: string | null;
+  cover: ReactNode;
   publishedOn: string;
-  updatedOn: string;
-  readingTime?: number;
 };
 
 export const BlogCard: FC<BlogCardProps> = ({ slug, title, ...props }) => (

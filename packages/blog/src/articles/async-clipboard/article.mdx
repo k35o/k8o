@@ -6,6 +6,13 @@ updatedAt: 2026-11-09
 featureIds:
   - async-clipboard
   - clipboard-supports
+cover:
+  lang: js
+  code: |
+    const { clipboard } = navigator;
+
+    await clipboard.writeText('コピー');
+    await clipboard.readText(); // 'コピー'
 ---
 
 # Clipboard APIでテキストや画像をコピー・ペーストする
@@ -121,7 +128,6 @@ for (const item of items) {
 `text/plain`と`text/html`、`image/png`は、どのブラウザでも`true`です。`text/uri-list`と`image/svg+xml`、`web `で始まる独自のMIMEタイプは、ブラウザによって結果が違います。
 
 ```js
-// [!og]
 ClipboardItem.supports('text/plain'); // true
 ClipboardItem.supports('text/html'); // true
 ClipboardItem.supports('image/png'); // true

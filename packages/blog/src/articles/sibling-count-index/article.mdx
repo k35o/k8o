@@ -5,6 +5,8 @@ createdAt: 2026-08-22
 updatedAt: 2026-11-09
 featureIds:
   - sibling-count
+cover:
+  image: cover.png
 ---
 
 # sibling-index()でアニメーションに時間差を付ける
@@ -111,7 +113,6 @@ list.lastElementChild.before(document.createElement('script'));
 リストの項目を順に出すには、`animation-delay`を`sibling-index()`から計算します。
 
 ```css demo="stagger"
-/* [!og] */
 li {
   animation: fade-in 320ms backwards;
   animation-delay: calc(sibling-index() * 90ms);

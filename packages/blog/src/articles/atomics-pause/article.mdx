@@ -6,6 +6,14 @@ updatedAt: 2026-11-09
 featureIds:
   - shared-memory
   - atomics-pause
+cover:
+  lang: js
+  code: |
+    Atomics.store(int32, 0, 1);
+    Atomics.load(int32, 0); // 1
+
+    // 待っているWorkerを起こす
+    Atomics.notify(int32, 0);
 ---
 
 # AtomicsでWorker間の共有メモリを安全に読み書きする
@@ -149,7 +157,6 @@ console.log(Atomics.load(int32, 0)); // 1
 タイムアウトを渡さなければ、`wait`で待機したスレッドは`notify`で通知されるまで再開しません。`notify`は、指定したインデックスで待っているスレッドに通知を送ります。
 
 ```js
-// [!og]
 // 0番目の値を1にする
 Atomics.store(int32, 0, 1);
 // 0番目の値で待機中のwaitに通知する

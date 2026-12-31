@@ -79,7 +79,7 @@ describe('mdxToMarkdown', () => {
     it('コードブロック内の注釈ディレクティブを整理する', () => {
       const source = [
         '```css',
-        '/* [!og] */',
+        '/* [!hl] */',
         '.button {',
         '  /* [!callout: 背景色から文字色を導出する] */',
         '  color: contrast-color(lightblue);',

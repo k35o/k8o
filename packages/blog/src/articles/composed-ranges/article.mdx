@@ -5,6 +5,14 @@ createdAt: 2025-08-25
 updatedAt: 2026-11-09
 featureIds:
   - composed-ranges
+cover:
+  lang: js
+  code: |
+    const selection = getSelection();
+
+    selection.getComposedRanges({
+      shadowRoots: [shadowRoot],
+    });
 ---
 
 # getComposedRangesでShadow DOM内の選択を取得

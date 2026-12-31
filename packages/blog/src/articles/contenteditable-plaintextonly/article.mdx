@@ -5,6 +5,12 @@ createdAt: 2025-03-14
 updatedAt: 2026-11-09
 featureIds:
   - contenteditable-plaintextonly
+cover:
+  lang: html
+  code: |
+    <div contenteditable="plaintext-only">
+      ここを編集できます
+    </div>
 ---
 
 import sample from './_images/sample.avif?img';
@@ -46,7 +52,6 @@ import sample from './_images/sample.avif?img';
 値を`plaintext-only`にすると、要素の中のテキストだけを編集できます。
 
 ```html demo="plaintext-only"
-<!-- [!og] -->
 <div contenteditable="plaintext-only">
   ここを編集できます
 </div>

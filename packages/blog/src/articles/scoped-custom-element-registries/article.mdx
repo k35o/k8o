@@ -5,6 +5,15 @@ createdAt: 2026-11-07
 updatedAt: 2026-11-09
 featureIds:
   - scoped-custom-element-registries
+cover:
+  lang: js
+  code: |
+    const customElementRegistry =
+      new CustomElementRegistry();
+
+    this.attachShadow({
+      mode: 'open', customElementRegistry,
+    });
 ---
 
 # CustomElementRegistryでカスタム要素名の衝突を防ぐ
@@ -37,7 +46,6 @@ customElements.define('x-badge', BadgeV2); // NotSupportedError
 次の例では、ページに追加されたときに版の文字を出すだけの2つの定義を使い、ページ全体の`x-badge`は`BadgeV1`のまま、`scoped-panel`の中の`x-badge`だけを`BadgeV2`にしています。
 
 ```js demo="badge"
-// [!og]
 class BadgeV1 extends HTMLElement {
   connectedCallback() {
     this.textContent = 'v1';

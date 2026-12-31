@@ -13,6 +13,7 @@ const blog = (slug: string, featureIds: string[]): Blog => ({
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
   featureIds,
+  cover: { kind: 'image' },
 });
 
 describe('buildFeatureBlogMap', () => {

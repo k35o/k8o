@@ -9,10 +9,9 @@ const createBlog = (overrides: Partial<BlogCardItem>): BlogCardItem => ({
   tags: [],
   title: 'タイトル',
   description: '説明',
+  cover: null,
   year: 2024,
   publishedOn: '2024年1月1日',
-  updatedOn: '2024年1月1日',
-  readingTime: 1,
   ...overrides,
 });
 

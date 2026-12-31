@@ -5,6 +5,15 @@ createdAt: 2026-09-26
 updatedAt: 2026-11-09
 featureIds:
   - top-level-await
+cover:
+  lang: ts
+  code: |
+    // config.ts
+    const response =
+      await fetch('/config.json');
+
+    export const config =
+      await response.json();
 ---
 
 # Top-level awaitでasync関数の外にawaitを書く
@@ -60,7 +69,6 @@ main();
 Top-level awaitで書くと、次のようになります。
 
 ```ts
-// [!og]
 // config.ts
 const response = await fetch('/config.json');
 export const config = await response.json();

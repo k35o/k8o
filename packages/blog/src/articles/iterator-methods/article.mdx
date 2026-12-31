@@ -7,6 +7,14 @@ featureIds:
   - iterator-methods
   - iterator-includes
   - iterator-join
+cover:
+  lang: js
+  code: |
+    users.values()
+      .filter((user) => user.active)
+      .map((user) => user.name)
+      .take(3)
+      .toArray();
 ---
 
 # Iterator Helpersで配列にせずmapやfilterを使う
@@ -165,7 +173,6 @@ console.log(mappedIter.next()); // { value: undefined, done: true }
 関数が呼ばれるのは、`map`を呼んだときではなく、`next()`を呼んだときです。コールバックに`console.log`を入れると、呼ばれるタイミングが分かります。
 
 ```js
-// [!og]
 const counterIter = Iterator.from(createCounter());
 const mappedIter = counterIter.map((x) => {
   console.log(x);

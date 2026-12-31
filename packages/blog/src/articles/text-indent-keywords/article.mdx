@@ -6,6 +6,8 @@ updatedAt: 2026-11-09
 featureIds:
   - text-indent-each-line
   - text-indent-hanging
+cover:
+  image: cover.png
 ---
 
 import {
@@ -64,7 +66,6 @@ Chrome 146が対応して、`each-line`と`hanging`はどちらもBaseline 2026�
 `each-line`と`hanging`を組み合わせると、1行目と改行した直後の行が左端に出て、それ以外の行が下がります。改行で区切って入力された注記を、1つずつぶら下げて表示できます。
 
 ```css
-/* [!og] */
 .notes {
   white-space: pre-line;
   text-indent: 1em hanging each-line;

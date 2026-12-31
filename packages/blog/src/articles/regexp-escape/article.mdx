@@ -5,6 +5,13 @@ createdAt: 2025-05-15
 updatedAt: 2026-11-09
 featureIds:
   - regexp-escape
+cover:
+  lang: js
+  code: |
+    const str = RegExp.escape('abc*');
+
+    new RegExp(str).test('abc*'); // true
+    new RegExp(str).test('abc'); // false
 ---
 
 # RegExp.escapeで正規表現の特殊文字をエスケープする
@@ -32,7 +39,6 @@ console.log(regexp.test('ab')); // true
 `*`は直前の文字の0回以上の繰り返しを表す構文なので、この正規表現は`abc*`だけでなく、`abc`や`ab`にもマッチします。`RegExp.escape`でエスケープしてから渡すと、`abc*`という並びだけにマッチします。
 
 ```ts
-// [!og]
 const str = 'abc*';
 // \x61bc\*
 const escapedStr = RegExp.escape(str);

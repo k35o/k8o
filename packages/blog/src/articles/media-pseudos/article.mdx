@@ -5,6 +5,15 @@ createdAt: 2026-11-27
 updatedAt: 2026-11-27
 featureIds:
   - media-pseudos
+cover:
+  lang: css
+  code: |
+    .player:has(video:paused) .play-button {
+      display: grid;
+    }
+    .player:has(video:buffering) .spinner {
+      display: block;
+    }
 ---
 
 # :playingと:pausedで動画の再生中だけスタイルを変える
@@ -32,7 +41,6 @@ featureIds:
 - `:volume-locked` - ブラウザが音量をロックしている。iOSのSafariのように本体のボタンでしか音量を変えられない環境
 
 ```css
-/* [!og] */
 .player:has(video:paused) .play-button {
   display: grid;
 }

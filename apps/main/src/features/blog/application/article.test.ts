@@ -1,12 +1,7 @@
 import { parseArticle, readArticle } from '@repo/blog/article';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-  getBlogDemos,
-  getBlogOgCode,
-  getBlogToc,
-  getMarkdown,
-} from './article';
+import { getBlogDemos, getBlogToc, getMarkdown } from './article';
 
 vi.mock(import('@repo/blog/article'), async (importOriginal) => ({
   ...(await importOriginal()),
@@ -33,19 +28,6 @@ describe('getBlogToc', () => {
         ],
       });
       expect(readArticle).toHaveBeenCalledWith('toc');
-    });
-  });
-});
-
-describe('getBlogOgCode', () => {
-  describe('正常系', () => {
-    it('slug の記事を読み、OG に載せるコードを返す', async () => {
-      mockArticle('```js', '// [!og]', 'console.log(1);', '```');
-
-      await expect(getBlogOgCode('og')).resolves.toStrictEqual({
-        lang: 'js',
-        code: 'console.log(1);',
-      });
     });
   });
 });

@@ -5,6 +5,14 @@ createdAt: 2026-04-05
 updatedAt: 2026-11-09
 featureIds:
   - reporting
+cover:
+  lang: js
+  code: |
+    const observer = new ReportingObserver(
+      (reports) => send(reports),
+    );
+
+    observer.observe();
 ---
 
 # Reporting APIでCSP違反などのレポートをサーバーに集める
@@ -126,7 +134,6 @@ Report-Onlyで送られるレポートの`disposition`は`"report"`になり、�
 `ReportingObserver`は、ページのJavaScriptでレポートを受け取るAPIです。サーバーに送らなくてよいときや、レポートに応じてページで何かしたいときに使います。
 
 ```js
-// [!og]
 const observer = new ReportingObserver((reports) => {
   for (const report of reports) {
     console.log(report.type); // "csp-violation"

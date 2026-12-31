@@ -1,5 +1,6 @@
 import { expect, within } from 'storybook/test';
 
+import { codeCover } from '../../../../.storybook/blog-cover-story';
 import preview from '../../../../.storybook/preview';
 import { BlogCard } from './blog-card';
 
@@ -10,13 +11,19 @@ const meta = preview.meta({
 
 export const Primary = meta.story({
   args: {
-    slug: 'tanstack-router-introduction',
-    tags: ['React', 'TypeScript', 'TanStackRouter'],
-    title: 'Reactの新しいルーティングライブラリ、TanStackRouterを学ぶ',
+    slug: 'user-select',
+    tags: ['CSS', 'Baseline'],
+    title: 'user-selectでコピーしたい文字だけを選択させる',
     description:
-      'Reactのルーティングには主にNextjs等のフレームワークやReact Routeが利用されます。この記事では新たなルーティング手法の選択肢としてTanStack Routerを紹介します。TanStack Routerでは最初に挙げた選択肢の使い心地を踏襲しつつ、ルーティングやサーチパラメータの型安全性や他にない便利な機能を提供します。',
+      'user-selectは、文字を選択できるかどうかを決めるCSSのプロパティです。',
+    cover: codeCover('time,', 'button {', '  user-select: none;', '}'),
     publishedOn: '2023年5月1日',
-    updatedOn: '2023年7月13日',
+  },
+  play: async ({ canvas }) => {
+    // 説明は画面に出さないが、読み上げには残す
+    await expect(canvas.getByText(/文字を選択できるか/u)).toHaveStyle({
+      position: 'absolute',
+    });
   },
 });
 
@@ -26,8 +33,8 @@ export const DisplaysTitle = meta.story({
     tags: ['React'],
     title: 'テスト記事のタイトル',
     description: 'テスト説明文',
+    cover: codeCover('.grid {', '  display: grid;', '}'),
     publishedOn: '2024年1月15日',
-    updatedOn: '2024年2月20日',
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -44,8 +51,8 @@ export const DisplaysTags = meta.story({
     tags: ['React', 'TypeScript', 'Next.js'],
     title: 'テスト記事',
     description: null,
+    cover: codeCover('.grid {', '  display: grid;', '}'),
     publishedOn: '2024年1月15日',
-    updatedOn: '2024年2月20日',
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -56,20 +63,19 @@ export const DisplaysTags = meta.story({
   },
 });
 
-export const DisplaysDates = meta.story({
+export const DisplaysDate = meta.story({
   args: {
     slug: 'test-slug',
     tags: [],
     title: 'テスト記事',
     description: null,
+    cover: codeCover('.grid {', '  display: grid;', '}'),
     publishedOn: '2024年1月15日',
-    updatedOn: '2024年2月20日',
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     await expect(canvas.getByText('公開: 2024年1月15日')).toBeInTheDocument();
-    await expect(canvas.getByText('更新: 2024年2月20日')).toBeInTheDocument();
   },
 });
 
@@ -79,8 +85,8 @@ export const HasLinkToBlog = meta.story({
     tags: ['React'],
     title: 'ブログ記事リンクテスト',
     description: null,
+    cover: codeCover('.grid {', '  display: grid;', '}'),
     publishedOn: '2024年1月15日',
-    updatedOn: '2024年2月20日',
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

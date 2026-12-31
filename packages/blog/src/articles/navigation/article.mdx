@@ -6,6 +6,15 @@ updatedAt: 2026-12-23
 featureIds:
   - navigation
   - navigation-precommit-handlers
+cover:
+  lang: js
+  code: |
+    navigation.addEventListener(
+      'navigate',
+      (event) => {
+        event.intercept({ handler });
+      },
+    );
 ---
 
 
@@ -114,7 +123,6 @@ History APIの`history.pushState()`を呼んだときも、`navigationType`が`"
 これらのプロパティで、SPAとしてインターセプトする遷移を見分けます。
 
 ```js
-// [!og]
 navigation.addEventListener('navigate', (event) => {
   // インターセプト不要なナビゲーションをスキップ
   if (!event.canIntercept) return;

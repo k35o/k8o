@@ -5,6 +5,14 @@ createdAt: 2025-04-04
 updatedAt: 2026-11-09
 featureIds:
   - screen-wake-lock
+cover:
+  lang: js
+  code: |
+    const { wakeLock } = navigator;
+    const lock =
+      await wakeLock.request('screen');
+
+    await lock.release();
 ---
 
 import monitor from './_images/monitor.avif?img';
@@ -72,7 +80,6 @@ Screen Wake Lock APIは、`navigator.wakeLock`から使用します。
 このインスタンスは、ロックを解除するための`release()`メソッドを持っています。
 
 ```js
-// [!og]
 let wakeLock = null;
 
 // 画面をロックする

@@ -5,6 +5,14 @@ createdAt: 2026-11-28
 updatedAt: 2026-11-28
 featureIds:
   - devicepixelratio
+cover:
+  lang: js
+  code: |
+    const ratio = window.devicePixelRatio;
+
+    canvas.width = 240 * ratio;
+    canvas.height = 80 * ratio;
+    ctx.scale(ratio, ratio);
 ---
 
 # devicePixelRatioでcanvasのぼやけを直す
@@ -16,7 +24,6 @@ featureIds:
 `window.devicePixelRatio`は、CSSの`1px`を画面のピクセルいくつ分の幅で表示しているかを返すプロパティです。Retinaのような高解像度の画面では2や3になり、ページを拡大縮小すると、値にその倍率が掛かります。Safari 26.4でページの倍率も値に反映されるようになり、Baseline 2026に入りました。
 
 ```js
-// [!og]
 // 高解像度でない画面（CSSの1pxを画面の1ピクセルで表示する）
 window.devicePixelRatio; // 1
 

@@ -3,6 +3,12 @@ title: 'Reactコンポーネントでchildrenに対してpropsを渡す'
 description: 'Reactで子コンポーネントにpropsを渡す2つの方法を紹介します。レガシーなcloneElement APIと、推奨されるrender propパターンの違いを解説します。'
 createdAt: 2023-05-20
 updatedAt: 2026-11-09
+cover:
+  lang: tsx
+  code: |
+    <ParentComponent>
+      {(props) => <button {...props} />}
+    </ParentComponent>
 ---
 
 # Reactコンポーネントでchildrenに対してpropsを渡す

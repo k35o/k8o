@@ -5,6 +5,14 @@ createdAt: 2026-05-03
 updatedAt: 2026-11-09
 featureIds:
   - contrast-color
+cover:
+  lang: css
+  code: |
+    .button {
+      --bg: #2563eb;
+      background-color: var(--bg);
+      color: contrast-color(var(--bg));
+    }
 ---
 
 # contrast-color()で背景色に合わせて文字色を白か黒にする
@@ -31,7 +39,6 @@ featureIds:
 背景色をカスタムプロパティに入れておくと、背景色を変えるだけで文字色も追従します。
 
 ```css demo="background"
-/* [!og] */
 .button {
   --button-bg: #2563eb;
   background-color: var(--button-bg);

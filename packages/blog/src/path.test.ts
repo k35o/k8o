@@ -2,7 +2,12 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { blogPath, isArticleFile, listArticleSlugs } from './path.ts';
+import {
+  blogCoverImagePath,
+  blogPath,
+  isArticleFile,
+  listArticleSlugs,
+} from './path.ts';
 
 const ARTICLES = join(import.meta.dirname, 'articles');
 
@@ -32,6 +37,16 @@ describe('blogPath', () => {
       ['ヌル文字', 'slug\0'],
     ])('%s を含むslugは例外を投げる', (_name, slug) => {
       expect(() => blogPath(slug)).toThrow(`Invalid slug: ${slug}`);
+    });
+  });
+});
+
+describe('blogCoverImagePath', () => {
+  describe('正常系', () => {
+    it('slugから cover の画像のファイルパスを生成する', () => {
+      expect(blogCoverImagePath('test-slug')).toBe(
+        join(ARTICLES, 'test-slug/_images/cover.png'),
+      );
     });
   });
 });

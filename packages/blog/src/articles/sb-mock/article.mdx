@@ -3,6 +3,13 @@ title: 'Storybookのsb.mockでモジュールをモックする'
 description: 'Storybookのsb.mockは、preview.tsに書くだけで、コンポーネントが読むモジュールをモック関数に置き換えます。mockedで戻り値を変えたり、spyで元の処理を動かしたり、__mocks__で差し替えたりできます。'
 createdAt: 2025-08-04
 updatedAt: 2026-11-09
+cover:
+  lang: ts
+  code: |
+    // .storybook/preview.ts
+    sb.mock(
+      import('../src/services/users.ts'),
+    );
 ---
 
 # Storybookのsb.mockでモジュールをモックする

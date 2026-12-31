@@ -5,6 +5,15 @@ createdAt: 2026-05-15
 updatedAt: 2026-11-09
 featureIds:
   - reporting-csp-violations
+cover:
+  lang: js
+  code: |
+    document.addEventListener(
+      'securitypolicyviolation',
+      (event) => {
+        console.log(event.blockedURI);
+      },
+    );
 ---
 
 # CSP違反をReport-Onlyとreport-toで検知する

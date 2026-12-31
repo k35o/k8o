@@ -5,6 +5,14 @@ createdAt: 2026-12-18
 updatedAt: 2026-12-18
 featureIds:
   - iterator-zip-zipkeyed
+cover:
+  lang: js
+  code: |
+    const names = ['あおい', 'はると'];
+    const scores = [82, 95];
+
+    [...Iterator.zip([names, scores])];
+    // [['あおい', 82], ['はると', 95]]
 ---
 
 # Iterator.zipで複数の配列を同時にループする
@@ -18,7 +26,6 @@ featureIds:
 2つの配列を同時にループするとき、これまでは`map`や`for`でインデックスを使い、`scores[i]`のようにもう一方の配列から値を引いていました。どちらも配列ならこのままでも書けますが、`Set`や`Map`の`values()`、ジェネレータはインデックスで引けません。こうしたIterableを組にするときや、長さが違うときの扱いを決めたいときは、`Iterator.zip()`を使います。
 
 ```js
-// [!og]
 const names = ['あおい', 'はると', 'ゆい'];
 const scores = [82, 95, 77];
 

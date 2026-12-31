@@ -12,9 +12,25 @@ const frontmatterField = field.object({
   createdAt: field.string(),
   updatedAt: field.string(),
   featureIds: field.optional(field.list(field.string())),
+  cover: field.optional(
+    field.object({
+      lang: field.optional(field.string()),
+      code: field.optional(field.string()),
+      image: field.optional(field.enum(['cover.png'])),
+    }),
+  ),
 });
 
-export type Frontmatter = OutputOf<typeof frontmatterField>;
+type RawFrontmatter = OutputOf<typeof frontmatterField>;
+
+// OG の画像と一覧のカードに出すもの。画像は記事の _images/cover.png
+export type Cover =
+  | { kind: 'code'; lang: string; code: string }
+  | { kind: 'image' };
+
+export type Frontmatter = Omit<RawFrontmatter, 'cover'> & {
+  cover: Cover;
+};
 
 const FRONTMATTER = /^---\r?\n(?<yaml>[\s\S]*?)\r?\n---(?:\r?\n|$)/u;
 
@@ -28,7 +44,13 @@ export const getFrontmatter = async (path: string): Promise<Frontmatter> => {
   ) {
     throw new Error(`Invalid frontmatter in ${path}`);
   }
-  return frontmatter.value;
+  const cover = toCover(frontmatter.value.cover);
+  if (cover === undefined) {
+    throw new Error(
+      `Invalid frontmatter in ${path}: cover には、code と lang の組か image のどちらか1つを書く`,
+    );
+  }
+  return { ...frontmatter.value, cover };
 };
 
 // 一覧系がファイル欠損だけをスキップ対象にできるよう、ENOENTのみnullに写し、
@@ -44,6 +66,22 @@ export const findFrontmatter = async (
     }
     throw error;
   }
+};
+
+// code と image のどちらか1つに決まらない cover は undefined
+const toCover = (cover: RawFrontmatter['cover']): Cover | undefined => {
+  if (cover === undefined) {
+    return undefined;
+  }
+  const { lang, code, image } = cover;
+  if (image !== undefined) {
+    return lang === undefined && code === undefined
+      ? { kind: 'image' }
+      : undefined;
+  }
+  return lang === undefined || code === undefined
+    ? undefined
+    : { kind: 'code', lang, code: code.trimEnd() };
 };
 
 const isDateString = (value: string): boolean => {

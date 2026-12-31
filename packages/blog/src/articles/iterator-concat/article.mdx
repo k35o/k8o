@@ -5,6 +5,14 @@ createdAt: 2026-04-06
 updatedAt: 2026-11-09
 featureIds:
   - iterator-concat
+cover:
+  lang: js
+  code: |
+    const array = [1, 2];
+    const set = new Set([3, 4]);
+
+    [...Iterator.concat(array, set)];
+    // [1, 2, 3, 4]
 ---
 
 # Iterator.concatでイテレータを配列にせずに結合する
@@ -69,7 +77,6 @@ console.log(iter.next()); // { value: undefined, done: true }
 引数にはいくつでもIterableを渡せます。配列と`Set`や`Map`のように、種類の違うIterableを混ぜても構いません。
 
 ```js
-// [!og]
 const array = [1, 2];
 const set = new Set([3, 4]);
 const map = new Map([['a', 5], ['b', 6]]);

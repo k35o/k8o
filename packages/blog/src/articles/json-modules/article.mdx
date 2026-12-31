@@ -6,6 +6,13 @@ updatedAt: 2026-12-18
 featureIds:
   - json-modules
   - text-modules
+cover:
+  lang: js
+  code: |
+    import data from './data.json'
+      with { type: 'json' };
+    import text from './hello.txt'
+      with { type: 'text' };
 ---
 
 # Import AttributesでJSONやテキストをimportする
@@ -19,7 +26,6 @@ Import Attributesは、`import`に`with { type: ... }`を付けて、JavaScript�
 ## Import Attributesの書き方
 
 ```js title="main.mjs"
-// [!og]
 import data from './data.json' with { type: 'json' };
 import text from './hello.txt' with { type: 'text' };
 console.log(data); // { name: 'k8o', tags: [ 'css', 'js' ] }

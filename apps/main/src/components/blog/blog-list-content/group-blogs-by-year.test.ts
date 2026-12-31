@@ -9,10 +9,9 @@ const createBlog = (id: number, year: number): BlogCardItem => ({
   tags: [],
   title: `タイトル${id}`,
   description: null,
+  cover: null,
   year,
   publishedOn: `${year}年1月1日`,
-  updatedOn: `${year}年1月1日`,
-  readingTime: 1,
 });
 
 describe('groupBlogsByYear', () => {

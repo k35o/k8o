@@ -5,6 +5,14 @@ createdAt: 2026-06-27
 updatedAt: 2026-11-09
 featureIds:
   - field-sizing
+cover:
+  lang: css
+  code: |
+    textarea {
+      field-sizing: content;
+      min-height: 3lh;
+      max-height: 10lh;
+    }
 ---
 
 # field-sizingでtextareaの高さを内容に合わせる
@@ -140,7 +148,6 @@ input {
 `field-sizing: content`だけを指定すると、`input`は最小でテキストカーソルの幅まで縮みます。`min-width`と`max-width`で、伸び縮みの範囲を決めておきます。
 
 ```css
-/* [!og] */
 input {
   field-sizing: content;
   min-width: 8rem;
