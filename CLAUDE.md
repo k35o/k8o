@@ -9,6 +9,13 @@ k8o の個人サイトのモノレポ（pnpm の workspace）。app・package �
 - features の application で DB を読むのは小さな読み取りだけにし、外への接続は infrastructure に置く
 - 共有の処理のパッケージ（baseline・safe-fetch・og・date・feed）には、アプリ固有の処理、UI の部品、資格情報の要る外への接続を置かない
 
+## テスト
+
+- 期待値は、実装の出力を写さず、依頼・Issue・仕様から決めて書く。仕様から決まらないときはユーザーに聞く
+- 1件を選ぶ・直す・消す処理では、似た別の行や要素も並べ、そちらが変わらないことまで見る
+- 足した・直したテストは、見ている実装を1か所壊し、落ちるのを見てから終える。落ちなければ確かめ方を直す
+- 今あるテストを消す・期待値を変えるのは、仕様が変わったか、同じことを見るテストがほかにあるときだけにし、どちらなのかをコミットに書く
+
 ## UI（apps/main）
 
 - ダークは色トークン（必要なら `light-dark()`）で表し、色以外の変形だけを `:root[data-color-scheme='dark'] &` と、固定していないときの `@media (prefers-color-scheme: dark) { :root:not([data-color-scheme]) & }` の両方で書く。縦書きは `@container style(--writing: vertical)` で書く
