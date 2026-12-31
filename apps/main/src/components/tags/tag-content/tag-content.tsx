@@ -6,8 +6,8 @@ import type { ComponentProps, FC } from 'react';
 
 import { BlogCard } from '@/components/blog/blog-card/blog-card';
 import { toBlogCard } from '@/components/blog/blog-card/to-blog-card';
-import { TalkCard } from '@/components/talks/talk-card/talk-card';
 import type { BlogSummary } from '@/features/blog/interface/queries';
+import { TalkCard } from '@/features/talks/ui/talk-card/talk-card';
 
 import { TagChips } from '../tag-chips/tag-chips';
 

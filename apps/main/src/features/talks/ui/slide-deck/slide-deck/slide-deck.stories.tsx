@@ -5,8 +5,8 @@ import { expect, spyOn, userEvent, waitFor, within } from 'storybook/test';
 
 import { GlobalLayout } from '@/components/site/global-layout/global-layout';
 
-import preview from '../../../../../.storybook/preview';
-import { mountStoryUrl } from '../../../../../.storybook/url-state-story';
+import preview from '../../../../../../.storybook/preview';
+import { mountStoryUrl } from '../../../../../../.storybook/url-state-story';
 import { PdfPage } from '../../pdf-page/pdf-page';
 import type { Slide } from './slide';
 import { SlideDeck } from './slide-deck';
