@@ -3,7 +3,7 @@ import { Suspense, useState } from 'react';
 import type { FC, ReactNode } from 'react';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../../../../.storybook/preview';
 import { resetReadingList } from '../reading-list-source/reading-list-source';
 import type { ReadingDay } from '../reading-list-source/reading-list-source';
 import { ReadingListLoader } from './reading-list-loader';

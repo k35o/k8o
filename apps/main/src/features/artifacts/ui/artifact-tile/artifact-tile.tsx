@@ -15,6 +15,10 @@ import type { FC } from 'react';
 
 import { GitHubIcon } from '@/components/site/brand-icons/github-icon';
 import type { LatestRelease } from '@/features/activity/interface/queries';
+import type {
+  Artifact,
+  ArtifactIcon,
+} from '@/features/artifacts/interface/artifacts';
 
 import {
   DiceIcon,
@@ -22,7 +26,6 @@ import {
   JellyfishIcon,
   PullRequestIcon,
 } from '../artifact-icons/artifact-icons';
-import type { Artifact, ArtifactIcon } from '../artifacts/artifacts';
 
 import styles from './artifact-tile.module.css';
 

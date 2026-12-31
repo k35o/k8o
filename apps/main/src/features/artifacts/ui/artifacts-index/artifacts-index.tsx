@@ -2,9 +2,12 @@ import { Heading } from '@k8ordo/ui';
 import type { FC } from 'react';
 
 import type { LatestRelease } from '@/features/activity/interface/queries';
+import {
+  ARTIFACT_GROUPS,
+  getArtifacts,
+} from '@/features/artifacts/interface/artifacts';
 
 import { ArtifactTile } from '../artifact-tile/artifact-tile';
-import { ARTIFACT_GROUPS, getArtifacts } from '../artifacts/artifacts';
 
 import styles from './artifacts-index.module.css';
 

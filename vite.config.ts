@@ -92,6 +92,7 @@ export default defineConfig({
           'k8o/feature-order': [
             'error',
             [
+              'artifacts',
               'activity',
               'tags',
               'blog',

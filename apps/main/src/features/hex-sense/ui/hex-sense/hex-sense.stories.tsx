@@ -1,6 +1,6 @@
 import { expect, within } from 'storybook/test';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../../../../.storybook/preview';
 import { HexSense } from './hex-sense';
 
 const meta = preview.meta({

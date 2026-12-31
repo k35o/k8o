@@ -1,7 +1,7 @@
 import { HttpResponse, http } from 'msw/http';
 import { expect, fn, waitFor } from 'storybook/test';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../../../../.storybook/preview';
 import { ReadingSummary } from './reading-summary';
 
 const SUMMARIES_URL = 'https://api.k8o.me/public/reading-list/summaries';
