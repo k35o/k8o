@@ -1,21 +1,23 @@
-import { parseArticle, readArticle } from '@repo/blog/article';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  removeArticles,
+  writeArticle,
+} from '@/features/blog/testing/article-files';
 
 import { getBlogDemos, getBlogToc, getMarkdown } from './article';
 
-vi.mock(import('@repo/blog/article'), async (importOriginal) => ({
-  ...(await importOriginal()),
-  readArticle: vi.fn(),
-}));
+vi.mock(
+  '@repo/blog/path',
+  () => import('@/features/blog/testing/article-files'),
+);
 
-const mockArticle = (...lines: string[]): void => {
-  vi.mocked(readArticle).mockResolvedValue(parseArticle(lines.join('\n')));
-};
+afterEach(removeArticles);
 
 describe('getBlogToc', () => {
   describe('正常系', () => {
     it('slug の記事を読み、見出しの木を返す', async () => {
-      mockArticle('## 導入', '', '### 使い方');
+      await writeArticle('toc', { body: '## 導入\n\n### 使い方' });
 
       await expect(getBlogToc('toc')).resolves.toStrictEqual({
         depth: 0,
@@ -27,7 +29,6 @@ describe('getBlogToc', () => {
           },
         ],
       });
-      expect(readArticle).toHaveBeenCalledWith('toc');
     });
   });
 });
@@ -35,7 +36,9 @@ describe('getBlogToc', () => {
 describe('getBlogDemos', () => {
   describe('正常系', () => {
     it('slug の記事を読み、動く例を返す', async () => {
-      mockArticle('```html demo="dots"', '<ul></ul>', '```');
+      await writeArticle('demos', {
+        body: '```html demo="dots"\n<ul></ul>\n```',
+      });
 
       await expect(getBlogDemos('demos')).resolves.toStrictEqual([
         { name: 'dots', html: '<ul></ul>', css: '', js: '', tsx: '' },
@@ -47,7 +50,9 @@ describe('getBlogDemos', () => {
 describe('getMarkdown', () => {
   describe('正常系', () => {
     it('サイトの中へのリンクカードを、k8o.me の URL にして返す', async () => {
-      mockArticle('<LinkCard href="/blog/other" />');
+      await writeArticle('markdown', {
+        body: '<LinkCard href="/blog/other" />',
+      });
 
       await expect(getMarkdown('markdown')).resolves.toBe(
         '<https://k8o.me/blog/other>\n',
