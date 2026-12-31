@@ -730,6 +730,28 @@ export const KeepsBundledCodeReadOnly = meta.story({
   },
 });
 
+// pre の中で動くと、横のスクロールバーがコードの最後の行の下にしか出ない
+export const ScrollsLongLineWithWholeCode = meta.story({
+  globals: { viewport: { value: 'desktop' } },
+  parameters: { vrt: { skip: true } },
+  args: {
+    // 記事の幅には収まり、結果と並べた半分の幅からはみ出す長さ
+    children: (
+      <CodeGroup>{renderBlock('tsx', `// ${'a'.repeat(100)}`)}</CodeGroup>
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    const detail = await openReadOnlyDetail(canvas, userEvent);
+    const line = detail.getByText(/^\/\/ a+$/u);
+
+    line.scrollIntoView({ inline: 'end' });
+
+    await expect(
+      line.closest('.code-annotate-detail')?.scrollLeft,
+    ).toBeGreaterThan(0);
+  },
+});
+
 export const KeepsCopyButtonAboveTabs = meta.story({
   parameters: { vrt: { skip: true } },
   args: {

@@ -149,11 +149,6 @@
       display: none;
     }
 
-    /* 全文のビューは外側の欄が縦にも横にもスクロールするので、pre の中で横にスクロールさせない */
-    :scope:is(.code-annotate-detail *) > .shiki {
-      overflow: visible;
-    }
-
     :scope {
       /* 縦書き記事内でもコードブロックは横書きの島として扱い、
          ヘッダー行とコードが縦に積まれるようにする */

@@ -61,3 +61,8 @@
   border-radius: var(--radius-xl);
   background-color: var(--color-bg-surface);
 }
+
+.detailCode {
+  /* この欄が縦にも横にもスクロールするので、コードの中では横にスクロールさせない */
+  --code-block-overflow: visible;
+}
