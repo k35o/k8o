@@ -2,12 +2,9 @@ import { runInNewContext } from 'node:vm';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  BRIDGE_SCRIPT,
-  EDIT_BRIDGE_SCRIPT,
-  RUNNER_DEMO_SCRIPT,
-} from './bridge.ts';
-import { buildDemoDocument, DOCUMENT_SCRIPTS } from './document.ts';
+import { buildDemoDocument, DOCUMENT_SCRIPTS } from '../document.ts';
+import { BRIDGE_SCRIPT, EDIT_BRIDGE_SCRIPT } from '../in-demo/bridge.ts';
+import { RUNNER_DEMO_SCRIPT } from '../in-demo/runner-bridge.ts';
 import { prepareRun } from './run.ts';
 import type { Run } from './run.ts';
 

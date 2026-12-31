@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { MESSAGE } from '../messages.ts';
 import { toLiveDemoEvent } from './live-demo-event.ts';
 import type { LiveDemoEvent } from './live-demo-event.ts';
-import { MESSAGE } from './messages.ts';
 
 const error = (
   message: string,

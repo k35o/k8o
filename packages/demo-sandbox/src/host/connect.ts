@@ -1,5 +1,5 @@
-import { MESSAGE, readFrameMessage } from './messages.ts';
-import type { FrameMessage } from './messages.ts';
+import { MESSAGE, readFrameMessage } from '../messages.ts';
+import type { FrameMessage } from '../messages.ts';
 import type { RunnerDocument, UnreadableJs } from './run.ts';
 
 const LOAD_TIMEOUT_MS = 10_000;

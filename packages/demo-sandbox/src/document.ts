@@ -1,4 +1,3 @@
-import { BRIDGE_SCRIPT, EDIT_BRIDGE_SCRIPT } from './bridge.ts';
 import { documentPolicy } from './csp.ts';
 import {
   CSS_START,
@@ -6,6 +5,7 @@ import {
   ORIGIN_PLACEHOLDER,
 } from './document-parts.ts';
 import type { DemoSource } from './document-parts.ts';
+import { BRIDGE_SCRIPT, EDIT_BRIDGE_SCRIPT } from './in-demo/bridge.ts';
 
 const inline = (script: string): string => `\n${script}\n`;
 

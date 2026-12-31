@@ -10,32 +10,32 @@
       "default": "./src/assets.ts"
     },
     "./demo-frame": {
-      "types": "./src/demo-frame.tsx",
-      "default": "./src/demo-frame.tsx"
+      "types": "./src/host/demo-frame.tsx",
+      "default": "./src/host/demo-frame.tsx"
     },
     "./document": {
       "types": "./src/document.ts",
       "default": "./src/document.ts"
     },
     "./live-demo": {
-      "types": "./src/live-demo.tsx",
-      "default": "./src/live-demo.tsx"
+      "types": "./src/host/live-demo.tsx",
+      "default": "./src/host/live-demo.tsx"
     },
     "./run": {
-      "types": "./src/run.ts",
-      "default": "./src/run.ts"
+      "types": "./src/host/run.ts",
+      "default": "./src/host/run.ts"
     },
     "./runner-page": {
-      "types": "./src/runner-page.ts",
-      "default": "./src/runner-page.ts"
+      "types": "./src/runner/runner-page.ts",
+      "default": "./src/runner/runner-page.ts"
     },
     "./source": {
-      "types": "./src/source.ts",
-      "default": "./src/source.ts"
+      "types": "./src/host/source.ts",
+      "default": "./src/host/source.ts"
     },
     "./trusted-types": {
-      "types": "./src/trusted-types.ts",
-      "default": "./src/trusted-types.ts"
+      "types": "./src/host/trusted-types.ts",
+      "default": "./src/host/trusted-types.ts"
     }
   },
   "scripts": {

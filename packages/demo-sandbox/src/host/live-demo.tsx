@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import type { CSSProperties, FC } from 'react';
 
+import { MESSAGE } from '../messages.ts';
 import type { ColorScheme, FrameEvent } from './connect.ts';
 import { RunnerFrame, SrcdocFrame } from './iframes.tsx';
 import { toLiveDemoEvent } from './live-demo-event.ts';
 import type { LiveDemoEvent } from './live-demo-event.ts';
-import { MESSAGE } from './messages.ts';
 import type { Run } from './run.ts';
 
 export type { LiveDemoEvent } from './live-demo-event.ts';

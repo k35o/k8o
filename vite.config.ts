@@ -134,7 +134,7 @@ export default defineConfig({
           'apps/main/src/routes/layout.tsx',
           'apps/main/src/components/json-ld/json-ld-script.tsx',
           'apps/main/src/features/blog/ui/code-demo/demo-base-style.stories.tsx',
-          'packages/demo-sandbox/src/iframes.tsx',
+          'packages/demo-sandbox/src/host/iframes.tsx',
         ],
         rules: {
           'react/forbid-elements': 'off',

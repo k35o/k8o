@@ -1,11 +1,11 @@
 import { useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, FC, RefObject } from 'react';
 
+import { ORIGIN_PLACEHOLDER } from '../document-parts.ts';
+import { MESSAGE } from '../messages.ts';
 import { toDemoAllow } from './allow.ts';
 import { connectFrame } from './connect.ts';
 import type { ColorScheme, Connection, FrameEvent } from './connect.ts';
-import { ORIGIN_PLACEHOLDER } from './document-parts.ts';
-import { MESSAGE } from './messages.ts';
 import type { RunnerDocument } from './run.ts';
 import { DEMO_TRUSTED_TYPES_POLICY } from './trusted-types.ts';
 
