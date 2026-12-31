@@ -25,7 +25,6 @@ import {
 } from './src/site/browser-targets.ts';
 import { demoAssetsCors } from './src/site/demo-assets.ts';
 import { demoRunnerDev } from './src/site/demo-runner-dev.ts';
-import { devPagePolicy } from './src/site/dev-page-policy.ts';
 import {
   blobStore,
   fillMissingPdfDecks,
@@ -196,7 +195,6 @@ const config: UserConfigFnPromise = async ({ command, isPreview }) => {
       blogReviewApi,
       demoAssetsCors,
       demoRunnerDev,
-      devPagePolicy,
       buildTargets === null
         ? null
         : emitBrowserTargetsVersion(buildTargets.upstreamVersion),

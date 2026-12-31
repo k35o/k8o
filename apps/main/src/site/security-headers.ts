@@ -68,7 +68,7 @@ export const securityHeaders = (
 
 // framework() が各ページに書く CSP（ビルドは <meta>、vite dev は応答の頭）。framework は自分の書く inline の
 // script を自分で許すので、ここには、記事の動く例のどの文書にもある inline の script のハッシュを渡す。例の文書は
-// iframe の srcdoc で記事の CSP を引き継ぎ、例の js は 'self' のファイルとして読む（dev は dev-page-policy.ts）。
+// iframe の srcdoc で記事の CSP を引き継ぎ、例の js は 'self' のファイルとして読む。
 // router はページを読み直さずに移り、最初に読んだページの <meta> が残るので、例の無いページにも同じものを書く
 export const pagePolicy = (
   environment: DeployTarget,
