@@ -10,6 +10,7 @@ import {
   OgFrame,
   OgTitle,
   ogTitleFontSize,
+  ogTitleMaxHeight,
 } from './og-frame';
 
 type OgImageProps = {
@@ -31,9 +32,9 @@ export async function OgImage({
         description={description}
         fontSize={ogTitleFontSize(title, {
           width: OG_CONTENT_WIDTH,
-          maxHeight: description === undefined ? 300 : 220,
-          sizes: [64, 56, 48],
-          min: 40,
+          maxHeight: ogTitleMaxHeight(description),
+          sizes: [64, 56, 48, 44, 40, 36, 32],
+          min: 28,
         })}
         title={title}
       />

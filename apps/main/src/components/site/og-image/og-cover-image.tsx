@@ -1,18 +1,17 @@
 import { highlightCode } from '@repo/code-highlight/tokenize';
-import { loadDefaultJapaneseParser } from 'budoux';
 import type { ReactNode } from 'react';
 
 import { getJetBrainsMonoFont } from '@/shared/og/og-assets';
 import { renderOgPng } from '@/shared/og/render-og-png';
 
 import {
+  emWidth,
   mPlus2Font,
   ogBackdrop,
   OG_CONTENT_WIDTH,
   OgFrame,
   OgTitle,
   ogTitleFontSize,
-  TITLE_LINE_HEIGHT,
 } from './og-frame';
 
 const PANEL_HEIGHT = 194;
@@ -22,54 +21,6 @@ const CODE_PADDING_Y = 16;
 const CODE_LINE_HEIGHT = 1.5;
 const MAX_CODE_FONT_SIZE = 26;
 const TITLE_MAX_HEIGHT = 156;
-const TITLE_FONT_SIZES = [38, 36, 34, 32, 30, 28];
-const MIN_TITLE_FONT_SIZE = 28;
-
-const isHalfWidth = (char: string): boolean => (char.codePointAt(0) ?? 0) < 256;
-
-// 字の幅の、字の大きさに対する比。コードの半角は JetBrains Mono、それ以外は M PLUS 2 で描く
-const emWidth = (line: string): number =>
-  Array.from(line).reduce(
-    (sum, char) => sum + (isHalfWidth(char) ? 0.6 : 1),
-    0,
-  );
-
-const countLines = (widths: readonly number[], maxWidth: number): number => {
-  let lines = 1;
-  let filled = 0;
-  for (const width of widths) {
-    if (filled > 0 && filled + width > maxWidth) {
-      lines += 1;
-      filled = 0;
-    }
-    filled += width;
-  }
-  return lines;
-};
-
-// 題は文節ごとに折り返すので、字数からは行数が出ない。下の面が署名に重ならないよう、文節を詰めて数える
-const titleFontSize = (title: string): number => {
-  const widths = loadDefaultJapaneseParser()
-    .parse(title)
-    .map((word) => emWidth(word));
-
-  return (
-    TITLE_FONT_SIZES.find((size) => {
-      const maxWidth = OG_CONTENT_WIDTH / size;
-      return (
-        widths.every((width) => width <= maxWidth) &&
-        countLines(widths, maxWidth) * size * TITLE_LINE_HEIGHT <=
-          TITLE_MAX_HEIGHT
-      );
-    }) ??
-    ogTitleFontSize(title, {
-      width: OG_CONTENT_WIDTH,
-      maxHeight: TITLE_MAX_HEIGHT,
-      sizes: [],
-      min: MIN_TITLE_FONT_SIZE,
-    })
-  );
-};
 
 const codeFontSize = (lines: readonly string[]): number =>
   Math.floor(
@@ -139,7 +90,15 @@ export async function OgCoverImage({
 }: OgCoverImageProps): Promise<Response> {
   return renderOgPng(
     <OgFrame>
-      <OgTitle fontSize={titleFontSize(title)} title={title} />
+      <OgTitle
+        fontSize={ogTitleFontSize(title, {
+          width: OG_CONTENT_WIDTH,
+          maxHeight: TITLE_MAX_HEIGHT,
+          sizes: [38, 36, 34, 32, 30],
+          min: 28,
+        })}
+        title={title}
+      />
       {cover.kind === 'code' ? (
         await codePanel(cover.code, cover.lang)
       ) : (
