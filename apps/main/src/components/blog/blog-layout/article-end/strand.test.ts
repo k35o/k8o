@@ -10,7 +10,6 @@ const HANGING: PathPoint[] = Array.from({ length: 20 }, (_, index) => [
 ]);
 const FRAME = 16;
 const CALM = { stir: 0, phase: 0 };
-const WAVE = { stir: 1, phase: Math.PI / 2 };
 
 const tipOf = (points: readonly PathPoint[]): PathPoint =>
   points.at(-1) ?? [Number.NaN, Number.NaN];
@@ -36,17 +35,20 @@ describe('createStrand', () => {
     expect(y).toBeCloseTo(190);
   });
 
-  it('揺れると先ほど大きく曲がり、根元と長さは変わらない', () => {
+  it('揺れると先ほど大きく振れ、根元と長さは変わらない', () => {
     const strand = createStrand(HANGING, { order: 0 });
-    for (let index = 0; index < 30; index += 1) {
-      strand.bend(WAVE, FRAME);
+    let nearRoot = 0;
+    let tip = 0;
+    for (let index = 0; index < 300; index += 1) {
+      strand.bend({ stir: 1, phase: index / 20 }, FRAME);
+      const points = strand.points();
+      nearRoot = Math.max(nearRoot, Math.abs(points[5]?.[0] ?? 0));
+      tip = Math.max(tip, Math.abs(tipOf(points)[0]));
     }
     const points = strand.points();
 
     expect(points[0]).toStrictEqual([0, 0]);
-    expect(Math.abs(tipOf(points)[0])).toBeGreaterThan(
-      Math.abs(points[5]?.[0] ?? 0) * 4,
-    );
+    expect(tip).toBeGreaterThan(nearRoot * 2);
     expect(lengthOf(points)).toBeCloseTo(190);
   });
 
