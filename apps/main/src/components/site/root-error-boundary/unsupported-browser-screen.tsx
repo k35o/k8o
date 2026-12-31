@@ -5,13 +5,13 @@ import type { FC } from 'react';
 import { BrowserLogo } from '@/components/site/brand-icons/browser-logo/browser-logo';
 import type { BrowserName } from '@/components/site/brand-icons/browser-logo/browser-logo';
 import { Logo } from '@/components/site/brand-icons/logo';
-import { BrowserFamilyList } from '@/components/site/browser-support-status/browser-family-list';
 import { Background } from '@/components/site/global-layout/background/background';
 import {
   minVersionsFor,
   supportsBaseline,
 } from '@/features/browser-support/interface/baseline-support';
 import type { BaselineCheckFeature } from '@/features/browser-support/interface/queries';
+import { BrowserFamilyList } from '@/features/browser-support/ui/browser-support-status/browser-family-list';
 
 import styles from './unsupported-browser-screen.module.css';
 

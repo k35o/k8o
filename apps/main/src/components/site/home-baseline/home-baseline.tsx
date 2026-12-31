@@ -7,7 +7,8 @@ import { BookTextIcon, ShieldCheckIcon } from '@k8ordo/ui/icons';
 import { dateInJapan, formatDate } from '@repo/date';
 import type { FC } from 'react';
 
-import { STATUS_META } from '../browser-support-status/status-meta';
+import { STATUS_META } from '@/features/browser-support/ui/browser-support-status/status-meta';
+
 import {
   HomePanel,
   HomePanelSkeleton,

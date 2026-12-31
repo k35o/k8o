@@ -3,7 +3,7 @@ import { expect, fn, waitFor } from 'storybook/test';
 
 import type { BrowserSupportFeature } from '@/features/browser-support/interface/queries';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../../../../.storybook/preview';
 import { BrowserSupportStatusLive } from './browser-support-status-live';
 
 const FEATURE_URL =

@@ -1,12 +1,13 @@
 import { expect, waitFor } from 'storybook/test';
 
-import preview from '../../../../.storybook/preview';
 import {
   LACKING_BASELINE_CHECKS,
   lackBaseline,
   lackGetOrInsertComputed,
   lackTemporal,
-} from '../browser-support-notice/lack-baseline-story';
+} from '@/features/browser-support/ui/browser-support-notice/lack-baseline-story';
+
+import preview from '../../../../.storybook/preview';
 import { GlobalLayout } from './global-layout';
 
 const meta = preview.meta({

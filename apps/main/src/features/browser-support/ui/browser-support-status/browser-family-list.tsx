@@ -1,9 +1,9 @@
 import type { FC } from 'react';
 
 import { BrowserLogo } from '@/components/site/brand-icons/browser-logo/browser-logo';
+import { VisuallyHidden } from '@/components/site/visually-hidden/visually-hidden';
 import type { BrowserAvailability } from '@/features/browser-support/interface/queries';
 
-import { VisuallyHidden } from '../visually-hidden/visually-hidden';
 import { toBrowserFamilies } from './browser-families';
 
 import styles from './browser-family-list.module.css';

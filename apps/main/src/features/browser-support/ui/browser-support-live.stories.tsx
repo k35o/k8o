@@ -6,7 +6,7 @@ import type {
   BrowserSupportSnapshot,
 } from '@/features/browser-support/interface/queries';
 
-import preview from '../../../.storybook/preview';
+import preview from '../../../../.storybook/preview';
 import { BrowserSupportLive } from './browser-support-live';
 
 const SNAPSHOT_URL = 'https://api.k8o.me/public/browser-support';

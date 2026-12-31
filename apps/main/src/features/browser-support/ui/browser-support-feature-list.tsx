@@ -16,12 +16,11 @@ import { memo, useMemo } from 'react';
 import type { FC } from 'react';
 
 import { BrowserLogo } from '@/components/site/brand-icons/browser-logo/browser-logo';
-import { toBrowserFamilies } from '@/components/site/browser-support-status/browser-families';
-import { STATUS_META } from '@/components/site/browser-support-status/status-meta';
-import type { BlogLink } from '@/features/blog/interface/queries';
 import type { BrowserSupportFeedFeature } from '@/features/browser-support/interface/queries';
 import { cn } from '@/shared/class-name/cn';
 
+import { toBrowserFamilies } from './browser-support-status/browser-families';
+import { STATUS_META } from './browser-support-status/status-meta';
 import { matchesFeatureFilters } from './matches-feature-filters/matches-feature-filters';
 import type { StatusVisibility } from './matches-feature-filters/matches-feature-filters';
 import {
@@ -34,9 +33,15 @@ import styles from './browser-support-feature-list.module.css';
 
 const RECENT_DAYS = 7;
 
+// blog が browser-support の部品を使うので、逆向きに blog の型は読まず、要る形だけをここに持つ
+export type FeatureArticle = {
+  slug: string;
+  title: string;
+};
+
 const FeatureList: FC<{
   features: BrowserSupportFeedFeature[];
-  blogMap: Record<string, BlogLink>;
+  blogMap: Record<string, FeatureArticle>;
   visibility: StatusVisibility;
   query: string;
   recentOnly: boolean;
@@ -149,7 +154,7 @@ const FeatureList: FC<{
 
 export const BrowserSupportFeatureList: FC<{
   features: BrowserSupportFeedFeature[];
-  blogMap: Record<string, BlogLink>;
+  blogMap: Record<string, FeatureArticle>;
   currentYear: string;
   generatedAt: string;
 }> = ({ features, blogMap, currentYear, generatedAt }) => {

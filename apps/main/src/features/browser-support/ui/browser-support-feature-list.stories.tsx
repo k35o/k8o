@@ -1,14 +1,14 @@
 import { expect, userEvent, within } from 'storybook/test';
 
-import type { BlogLink } from '@/features/blog/interface/queries';
 import type { BrowserSupportFeedFeature } from '@/features/browser-support/interface/queries';
 
-import preview from '../../../.storybook/preview';
+import preview from '../../../../.storybook/preview';
 import {
   expectParamInUrl,
   mountStoryUrl,
-} from '../../../.storybook/url-state-story';
+} from '../../../../.storybook/url-state-story';
 import { BrowserSupportFeatureList } from './browser-support-feature-list';
+import type { FeatureArticle } from './browser-support-feature-list';
 
 // VRTを決定的にするため実行日時ではなく固定基準日を使う。args はモジュール評価時に
 // 走り mockingDate では固定できず、BrowserSupportFeatureList は generatedAt で時刻を注入されるため
@@ -94,7 +94,7 @@ const FEATURES: BrowserSupportFeedFeature[] = [
   },
 ];
 
-const BLOG_MAP: Record<string, BlogLink> = {
+const BLOG_MAP: Record<string, FeatureArticle> = {
   popover: { slug: 'popover', title: 'Popover APIを使ってみよう' },
   'font-family-math': {
     slug: 'font-family-math',

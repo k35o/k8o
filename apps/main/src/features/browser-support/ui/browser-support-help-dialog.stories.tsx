@@ -1,6 +1,6 @@
 import { expect, waitFor } from 'storybook/test';
 
-import preview from '../../../.storybook/preview';
+import preview from '../../../../.storybook/preview';
 import { BrowserSupportHelpDialog } from './browser-support-help-dialog';
 
 const meta = preview.meta({
