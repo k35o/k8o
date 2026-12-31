@@ -1,8 +1,8 @@
 import type { FC } from 'react';
 
-import { PdfPage } from '@/components/talks/pdf-page/pdf-page';
-import { SlideDeck } from '@/components/talks/slide-deck/slide-deck/slide-deck';
 import { getPdfDeck, pdfPageSources } from '@/features/talks/interface/queries';
+import { PdfPage } from '@/features/talks/ui/pdf-page/pdf-page';
+import { SlideDeck } from '@/features/talks/ui/slide-deck/slide-deck/slide-deck';
 
 export const PdfDeckArticle: FC<{ slug: string; title: string }> = async ({
   slug,

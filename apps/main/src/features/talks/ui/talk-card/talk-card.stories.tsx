@@ -1,6 +1,6 @@
 import { expect, within } from 'storybook/test';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../../../../.storybook/preview';
 import { TalkCard } from './talk-card';
 
 const meta = preview.meta({

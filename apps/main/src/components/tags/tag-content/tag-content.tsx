@@ -6,7 +6,7 @@ import type { ComponentProps, FC } from 'react';
 
 import { BlogCardList } from '@/components/blog/blog-card-list/blog-card-list';
 import type { BlogCardItem } from '@/components/blog/blog-card/to-blog-card';
-import { TalkCard } from '@/components/talks/talk-card/talk-card';
+import { TalkCard } from '@/features/talks/ui/talk-card/talk-card';
 
 import { TagChips } from '../tag-chips/tag-chips';
 

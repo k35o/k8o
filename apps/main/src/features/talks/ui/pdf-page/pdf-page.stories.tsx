@@ -1,8 +1,8 @@
 import { expect, waitFor } from 'storybook/test';
 
-import { Stage } from '@/components/talks/slide-deck/stage/stage';
+import { Stage } from '@/features/talks/ui/slide-deck/stage/stage';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../../../../.storybook/preview';
 import { PdfPage } from './pdf-page';
 import type { Block } from './pdf-page-text';
 

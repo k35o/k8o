@@ -1,6 +1,6 @@
 import { expect, within } from 'storybook/test';
 
-import preview from '../../../../../.storybook/preview';
+import preview from '../../../../../../.storybook/preview';
 import { Stage } from './stage';
 
 import styles from './stage.stories.module.css';

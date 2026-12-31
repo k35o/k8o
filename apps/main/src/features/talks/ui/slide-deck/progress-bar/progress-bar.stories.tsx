@@ -1,6 +1,6 @@
 import { fn } from 'storybook/test';
 
-import preview from '../../../../../.storybook/preview';
+import preview from '../../../../../../.storybook/preview';
 import { ProgressBar } from './progress-bar';
 
 const meta = preview.meta({

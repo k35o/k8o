@@ -1,6 +1,6 @@
 import { expect, fn, within } from 'storybook/test';
 
-import preview from '../../../../../.storybook/preview';
+import preview from '../../../../../../.storybook/preview';
 import { NavButton } from './nav-button';
 
 const meta = preview.meta({
