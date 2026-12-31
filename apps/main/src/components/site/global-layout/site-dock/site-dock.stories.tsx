@@ -1,11 +1,11 @@
 import { expect, within } from 'storybook/test';
 
 import preview from '../../../../../.storybook/preview';
-import { Dock } from './dock';
+import { SiteDock } from './site-dock';
 
 const meta = preview.meta({
   title: 'app/globals/global-layout/dock',
-  component: Dock,
+  component: SiteDock,
   // 行き先とページの項目が並ぶのは狭い幅のドック
   globals: { viewport: { value: 'mobile1' } },
 });

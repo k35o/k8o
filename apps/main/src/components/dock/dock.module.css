@@ -32,7 +32,7 @@
        :focus-within で戻すと、押した瞬間に項目が動いてクリックが外れる */
     &[data-scrolling-down='true']:has(.slot > *):not(
         :has(.item:focus-visible),
-        :has(.lab :popover-open)
+        :has(.list :popover-open)
       ) {
       background-color: transparent;
       box-shadow: none;

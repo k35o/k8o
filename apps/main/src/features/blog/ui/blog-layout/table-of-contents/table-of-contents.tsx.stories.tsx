@@ -1,6 +1,6 @@
 import { expect, waitFor } from 'storybook/test';
 
-import { Dock } from '@/components/site/global-layout/dock/dock';
+import { SiteDock } from '@/components/site/global-layout/site-dock/site-dock';
 import type { HeadingTree } from '@/features/blog/interface/queries';
 
 import preview from '../../../../../../.storybook/preview';
@@ -67,7 +67,7 @@ const meta = preview.meta({
   decorators: [
     (Story) => (
       <>
-        <Dock />
+        <SiteDock />
         <Story />
       </>
     ),

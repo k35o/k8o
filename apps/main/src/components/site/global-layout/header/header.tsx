@@ -2,7 +2,7 @@
 
 import type { FC, ReactNode } from 'react';
 
-import { useIsScrollingDown } from './use-is-scrolling-down';
+import { useIsScrollingDown } from '@/shared/browser/use-is-scrolling-down';
 
 import styles from './header.module.css';
 

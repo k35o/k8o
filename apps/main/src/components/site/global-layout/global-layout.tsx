@@ -8,12 +8,12 @@ import { BrowserSupportNotice } from '@/features/browser-support/ui/browser-supp
 import { ErrorBoundary } from '../error-boundary/error-boundary';
 import { PageTransition } from '../page-transition/page-transition';
 import { Background } from './background/background';
-import { Dock } from './dock/dock';
 import { Footer } from './footer/footer';
 import { HeaderActions } from './header-actions/header-actions';
 import { HeaderLogo } from './header-logo/header-logo';
 import { HeaderNav } from './header-nav/header-nav';
 import { Header } from './header/header';
+import { SiteDock } from './site-dock/site-dock';
 
 import styles from './global-layout.module.css';
 
@@ -68,7 +68,7 @@ export const GlobalLayout: FC<{
     </BlackHoleProvider>
     <Footer />
     <ErrorBoundary>
-      <Dock />
+      <SiteDock />
     </ErrorBoundary>
   </div>
 );
