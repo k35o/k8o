@@ -1,4 +1,4 @@
-import preview from '../../../../.storybook/preview';
+import preview from '../../../../../.storybook/preview';
 import { TagChips } from './tag-chips';
 
 const meta = preview.meta({

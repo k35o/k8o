@@ -94,7 +94,14 @@ export default defineConfig({
           // 上の機能は下の機能を読めて、逆は読めない
           'k8o/feature-order': [
             'error',
-            ['activity', 'blog', 'talks', 'browser-support', 'blog-review'],
+            [
+              'activity',
+              'tags',
+              'blog',
+              'talks',
+              'browser-support',
+              'blog-review',
+            ],
           ],
         },
       },
