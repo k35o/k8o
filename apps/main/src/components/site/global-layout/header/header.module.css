@@ -13,6 +13,11 @@
     translate: 0 -100%;
   }
 
+  /* ページを移ると先頭へ戻り、隠れていたヘッダーが滑り出てくる。新しい画面には、はじめから出しておく */
+  :root:active-view-transition & {
+    transition-property: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     transition-property: none;
   }

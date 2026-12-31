@@ -8,13 +8,12 @@ import {
   inArray,
   isNull,
   lt,
+  max,
   or,
   sql,
 } from '@repo/database/orm';
 import type { SQL } from '@repo/database/orm';
 import type { ArticleSourceType } from '@repo/database/schema';
-
-import { MIN_SUMMARY_INPUT_CHARS } from './summary-input.ts';
 
 export type ArticleSource = {
   id: number;
@@ -135,21 +134,32 @@ export type SummaryTarget = {
   summaryAttempts: number;
 };
 
-const unsummarizedTarget = (since: string): SQL | undefined =>
+type SummaryTargetCriteria = {
+  since: string;
+  // 本文を持つ記事のうち、これより短いものは対象にしない
+  minBodyChars: number;
+  maxAttempts: number;
+};
+
+const unsummarizedTarget = ({
+  since,
+  minBodyChars,
+}: Pick<SummaryTargetCriteria, 'since' | 'minBodyChars'>): SQL | undefined =>
   and(
     isNull(db._schema.articles.summary),
     gte(db._schema.articles.publishedAt, since),
     or(
       isNull(db._schema.articles.body),
-      gte(sql`length(${db._schema.articles.body})`, MIN_SUMMARY_INPUT_CHARS),
+      gte(sql`length(${db._schema.articles.body})`, minBodyChars),
     ),
   );
 
-export const findSummaryTargets = (
-  since: string,
-  maxAttempts: number,
-  limit: number,
-): Promise<SummaryTarget[]> =>
+export const findSummaryTargets = ({
+  since,
+  minBodyChars,
+  maxAttempts,
+  limit,
+}: SummaryTargetCriteria & { limit: number }): Promise<SummaryTarget[]> =>
   db.query.articles.findMany({
     columns: {
       id: true,
@@ -159,7 +169,7 @@ export const findSummaryTargets = (
       summaryAttempts: true,
     },
     where: and(
-      unsummarizedTarget(since),
+      unsummarizedTarget({ since, minBodyChars }),
       lt(db._schema.articles.summaryAttempts, maxAttempts),
     ),
     orderBy: (articles) => [desc(articles.publishedAt)],
@@ -214,26 +224,50 @@ export const saveArticleSummary = async (
   return result.rowsAffected > 0;
 };
 
+export type ReadingListTotals = {
+  articles: number;
+  sources: number;
+  latestPublishedAt: string | null;
+};
+
+export const countReadingList = async (): Promise<ReadingListTotals> => {
+  const [articleRow, sourceRow] = await Promise.all([
+    db
+      .select({
+        value: count(),
+        latestPublishedAt: max(db._schema.articles.publishedAt),
+      })
+      .from(db._schema.articles),
+    db.select({ value: count() }).from(db._schema.articleSources),
+  ]);
+  return {
+    articles: articleRow[0]?.value ?? 0,
+    sources: sourceRow[0]?.value ?? 0,
+    latestPublishedAt: articleRow[0]?.latestPublishedAt ?? null,
+  };
+};
+
 export type SummaryProgress = {
   unsummarized: number;
   summaryGaveUp: number;
 };
 
-export const countSummaryProgress = async (
-  since: string,
-  maxAttempts: number,
-): Promise<SummaryProgress> => {
+export const countSummaryProgress = async ({
+  since,
+  minBodyChars,
+  maxAttempts,
+}: SummaryTargetCriteria): Promise<SummaryProgress> => {
   const [unsummarized, gaveUp] = await Promise.all([
     db
       .select({ value: count() })
       .from(db._schema.articles)
-      .where(unsummarizedTarget(since)),
+      .where(unsummarizedTarget({ since, minBodyChars })),
     db
       .select({ value: count() })
       .from(db._schema.articles)
       .where(
         and(
-          unsummarizedTarget(since),
+          unsummarizedTarget({ since, minBodyChars }),
           gte(db._schema.articles.summaryAttempts, maxAttempts),
         ),
       ),

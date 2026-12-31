@@ -1,11 +1,13 @@
 import { expect, waitFor } from 'storybook/test';
 
-import preview from '../../../../.storybook/preview';
 import {
   LACKING_BASELINE_CHECKS,
   lackBaseline,
+  lackGetOrInsertComputed,
   lackTemporal,
-} from '../browser-support-notice/lack-baseline-story';
+} from '@/features/browser-support/ui/browser-support-notice/lack-baseline-story';
+
+import preview from '../../../../.storybook/preview';
 import { GlobalLayout } from './global-layout';
 
 const meta = preview.meta({
@@ -186,18 +188,32 @@ export const UnsupportedBrowser = meta.story({
   },
 });
 
-// 今年を求められなくても、ビルドで決めた著作権表示に替わるだけで、ページの残りは描く
+// 今年を求められなくても、ビルドした年に替わるだけで、ページの残りは描く
 export const WithoutTemporal = meta.story({
   args: { children: <p>ページの本文</p> },
   parameters: { vrt: { skip: true } },
   beforeEach: lackTemporal,
   play: async ({ canvas }) => {
     await expect(
-      await canvas.findByText('©︎ 2024〜2026 k8o. All Rights Reserved.'),
+      await canvas.findByText(/^©︎ 2024〜\d{4} k8o\. All Rights Reserved\.$/u),
     ).toBeInTheDocument();
     await expect(canvas.getByText('ページの本文')).toBeInTheDocument();
     await expect(
       canvas.getByRole('heading', { level: 1, name: 'k8o' }),
     ).toBeInTheDocument();
+  },
+});
+
+// 新しい Map のメソッドが無くても、ヘッダーとナビゲーションは残る
+export const WithoutGetOrInsertComputed = meta.story({
+  args: { children: <p>ページの本文</p> },
+  parameters: { vrt: { skip: true } },
+  beforeEach: lackGetOrInsertComputed,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('banner')).toBeInTheDocument();
+    await expect(
+      canvas.getByRole('navigation', { name: 'メイン' }),
+    ).toBeInTheDocument();
+    await expect(canvas.getByText('ページの本文')).toBeInTheDocument();
   },
 });

@@ -3,12 +3,13 @@ import { useState } from 'react';
 import type { FC, ReactNode } from 'react';
 import { expect } from 'storybook/test';
 
-import preview from '../../../../.storybook/preview';
 import {
   LACKING_BASELINE_CHECKS,
   lackBaseline,
   lackTemporal,
-} from '../browser-support-notice/lack-baseline-story';
+} from '@/features/browser-support/ui/browser-support-notice/lack-baseline-story';
+
+import preview from '../../../../.storybook/preview';
 import { RootErrorBoundary } from './root-error-boundary';
 
 let failing = true;

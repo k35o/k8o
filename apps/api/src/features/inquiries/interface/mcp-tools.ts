@@ -7,10 +7,7 @@ import {
   pageSizeInput,
 } from '../../../shared/mcp/pagination-input.ts';
 import { READ_ONLY_TOOL_ANNOTATIONS } from '../../../shared/mcp/read-only-annotations.ts';
-import {
-  INQUIRY_PAGE_SIZE_MAX,
-  listInquiries,
-} from '../application/list-inquiries.ts';
+import { listInquiries } from '../application/list-inquiries.ts';
 
 export const registerInquiryTools = (server: McpServer): void => {
   server.registerTool(
@@ -22,7 +19,7 @@ export const registerInquiryTools = (server: McpServer): void => {
       inputSchema: toStandardSchema(
         field.object({
           page: pageInput,
-          pageSize: pageSizeInput(INQUIRY_PAGE_SIZE_MAX, 20),
+          pageSize: pageSizeInput(50, 20),
         }),
       ),
       outputSchema: toStandardSchema(

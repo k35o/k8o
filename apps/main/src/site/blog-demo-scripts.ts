@@ -1,3 +1,4 @@
+import { ARTICLES_DIR, isArticleFile } from '@repo/blog/path';
 import { build } from 'vite';
 import type { Plugin, Rolldown } from 'vite';
 
@@ -47,8 +48,8 @@ const entryPlugin = (tsx: string, slugAndName: string): Plugin => ({
 const isOutput = (value: unknown): value is Rolldown.RolldownOutput =>
   typeof value === 'object' && value !== null && 'output' in value;
 
-// tsx を、本番版の React ごと 1 本の ESM に束ねて minify する。例の iframe は origin を持たず、
-// サイトの共有のファイルを module で読めないので、React も中に入れる
+// tsx を、本番版の React ごと 1 本の ESM に束ねて minify する。例の文書の CSP は
+// 例の js のほかのファイルを読ませないので、React も中に入れる
 export const bundleDemoScript = async (
   demo: Pick<TsxDemo, 'tsx'> & { label: string },
   { root, target }: BundleOptions,
@@ -85,8 +86,7 @@ export const bundleDemoScript = async (
 
 export type DemoBundler = (demo: TsxDemo) => Promise<string>;
 
-// 束ねた結果は tsx の中身ごとに覚える。ビルドは例の文書の CSP のハッシュと route.ts が読む JS に同じ
-// 結果を使い、dev は記事を保存したときに変わった例だけを束ね直す
+// 束ねた結果は tsx の中身ごとに覚え、dev は記事を保存したときに変わった例だけを束ね直す
 export const demoBundler = (options: BundleOptions): DemoBundler => {
   const bundles = new Map<string, Promise<string>>();
   return (demo) => {
@@ -105,7 +105,6 @@ export const demoBundler = (options: BundleOptions): DemoBundler => {
 
 const VIRTUAL_ID = 'virtual:blog-demo-scripts';
 const RESOLVED_VIRTUAL_ID = `\0${VIRTUAL_ID}`;
-export const ARTICLE_FILE = /\/content\/blog\/[^/]+\/article\.mdx$/u;
 
 // 記事の tsx の例を束ねた JS を、route.ts が読む virtual:blog-demo-scripts にする
 export const blogDemoScripts = (
@@ -113,6 +112,10 @@ export const blogDemoScripts = (
   bundle: DemoBundler,
 ): Plugin => ({
   name: 'k8o:blog-demo-scripts',
+  configureServer(server) {
+    // Vite は、アプリのフォルダの外のファイルを一度読むまで見張らない。開いていない記事と新しい記事の変更にも気づかせる
+    server.watcher.add(ARTICLES_DIR);
+  },
   resolveId(source) {
     return source === VIRTUAL_ID ? RESOLVED_VIRTUAL_ID : undefined;
   },
@@ -134,7 +137,7 @@ export const blogDemoScripts = (
     ].join('\n');
   },
   hotUpdate({ file, modules }) {
-    if (!ARTICLE_FILE.test(file)) {
+    if (!isArticleFile(file)) {
       return undefined;
     }
     const scripts =

@@ -13,7 +13,7 @@ import {
   redirectReadingListFeedQuery,
 } from './features/reading-list/interface/public-routes.ts';
 import { reportPublicRoutes } from './features/reports/interface/public-routes.ts';
-import { createErrorHandler } from './shared/http/error-handler.ts';
+import { errorHandler } from './shared/http/error-handler.ts';
 import { hasQuery, isReadMethod } from './shared/http/read-request.ts';
 
 const ALLOWED_ORIGINS = new Set(['https://k8o.me', 'https://www.k8o.me']);
@@ -77,6 +77,6 @@ export const publicRoutes = new Hono()
   .route('/push-logs', pushLogPublicRoutes)
   .route('/reading-list', readingListPublicRoutes)
   .route('/reports', reportPublicRoutes)
-  .onError(createErrorHandler('公開 API'));
+  .onError(errorHandler);
 
 export type PublicApi = typeof publicRoutes;

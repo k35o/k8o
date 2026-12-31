@@ -33,12 +33,24 @@ export const PrivacyIndex: FC = () => (
             Insights：Cookieを使用せず、ページのパフォーマンス指標を匿名で収集します。
           </li>
         </ul>
+        <p className={styles.paragraph}>
+          これらのツールとは別に、記事が表示された回数を、記事ごとに日別と累計で数えています。保存するのは記事、日付、回数で、だれが見たかを示す情報は保存しません。
+        </p>
       </section>
       <section className={styles.section}>
-        <Heading level="h3">お問い合わせで取得する情報</Heading>
+        <Heading level="h3">お問い合わせとフィードバックで取得する情報</Heading>
         <p className={styles.paragraph}>
-          サイト内のお問い合わせフォームでは、入力されたメッセージ本文のみを保存します。氏名やメールアドレスなどの個人情報は収集しません。保存した内容は、お問い合わせへの対応とサイト改善の目的にのみ使用します。メールやGitHub
+          サイト内のお問い合わせフォームでは、入力されたメッセージ本文と送信日時を保存します。記事のフィードバックでは、役に立ったかどうかの選択とコメントを、対象の記事、送信日時とともに保存します。どちらも、氏名やメールアドレスなどの個人情報は収集しません。保存した内容は、お問い合わせへの対応とサイト改善の目的にのみ使用します。メールやGitHub
           Issueで連絡をもらった場合も、その内容を対応以外の目的に使用することはありません。
+        </p>
+      </section>
+      <section className={styles.section}>
+        <Heading level="h3">エラーの記録</Heading>
+        <p className={styles.paragraph}>
+          ページの表示中にエラーが起きたときは、ページのURLと、エラーの名前、メッセージ、発生箇所（スタックトレース）などを保存します。当サイトのセキュリティ設定に反する読み込みや処理をブラウザが報告したときは、ページのURLと報告の内容を保存します。報告の内容には、直前に見ていたページのURL、対象になった読み込み先のURL、コードの一部などが含まれることがあります。
+        </p>
+        <p className={styles.paragraph}>
+          どちらも、受け取った日時とともに保存します。保存するURLには、サイト内の検索に入力した言葉が含まれることがあります。これらの記録は、サイトの不具合を調べて直すために使用します。
         </p>
       </section>
       <section className={styles.section}>
@@ -55,6 +67,7 @@ export const PrivacyIndex: FC = () => (
           に記載の手段で連絡してください。
         </p>
         <p className={styles.enacted}>制定日: 2026年8月24日</p>
+        <p className={styles.enacted}>改定日: 2026年12月30日</p>
       </section>
     </Stack>
   </div>

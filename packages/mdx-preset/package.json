@@ -5,6 +5,10 @@
   "description": "k8o の MDX に通す remark・rehype プラグインの preset（数式とコードハイライト）",
   "type": "module",
   "exports": {
+    "./heading": {
+      "types": "./src/heading.ts",
+      "default": "./src/heading.ts"
+    },
     "./remark": {
       "types": "./src/remark.ts",
       "default": "./src/remark.ts"
@@ -31,6 +35,7 @@
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
     "@types/hast": "3.0.5",
+    "@types/mdast": "4.0.4",
     "vitest": "catalog:"
   }
 }

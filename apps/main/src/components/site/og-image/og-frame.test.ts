@@ -31,9 +31,14 @@ describe('ogTitleFontSize', () => {
       ).toBe(64);
     });
 
-    it('大きい字で 4 行に収まらない長い題は、収まる大きさまで字を下げる', () => {
-      // 全角 60 字は 64 と 56 で 5 行、48 で 4 行になる
-      expect(ogTitleFontSize('あ'.repeat(60), TEXT_AREA)).toBe(48);
+    it('文節で折り返して行が増える題は、増えた行も収まる大きさまで字を下げる', () => {
+      // 48 は、字の幅の合計なら 4 行で収まるが、文節で折り返すと 5 行になる
+      expect(
+        ogTitleFontSize(
+          'Panda CSSにみる、ライブラリを直接importしないCSS in JSだからできること',
+          { width: 484, maxHeight: 270, sizes: [48, 36], min: 28 },
+        ),
+      ).toBe(36);
     });
   });
 
@@ -48,28 +53,28 @@ describe('ogTitleFontSize', () => {
         NARROW_AREA,
       );
 
-      // 折り返しだけなら 56 で収まる題。英数字は字の大きさの 0.55 倍の幅に数える
+      // 英数字は字の大きさの 0.6 倍の幅に数える
       expect(size).toBeLessThan(56);
-      expect('caretPositionFromPoint'.length * 0.55 * size).toBeLessThanOrEqual(
+      expect('caretPositionFromPoint'.length * 0.6 * size).toBeLessThanOrEqual(
         NARROW_AREA.width,
       );
     });
 
-    it('ハイフンでつないだ英単語は、ハイフンで折り返せるので字を下げない', () => {
+    it('ハイフンでつないだ英単語が 1 行に入らなければ min にし、ハイフンで折り返せるのでそれより下げない', () => {
       expect(
         ogTitleFontSize(
           'text-decoration-skip-inkで下線を文字に重ねない',
           NARROW_AREA,
         ),
-      ).toBe(56);
+      ).toBe(40);
     });
 
     it('英数字は全角の字の半分ほどの幅に数える', () => {
-      // 高さは 1 行ぶん。全角 20 字は 64 でも 48 でも 2 行になって収まらず、英数字 20 字は 64 で 1 行に収まる
+      // 高さは 1 行ぶん。全角 24 字は 64 でも 48 でも 1 行に収まらず、英数字 24 字は 64 で 1 行に収まる
       const area = { width: 1004, maxHeight: 90, sizes: [64, 48], min: 32 };
 
-      expect(ogTitleFontSize('a'.repeat(20), area)).toBe(64);
-      expect(ogTitleFontSize('あ'.repeat(20), area)).toBe(32);
+      expect(ogTitleFontSize('a'.repeat(24), area)).toBe(64);
+      expect(ogTitleFontSize('あ'.repeat(24), area)).toBe(32);
     });
   });
 });

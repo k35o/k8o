@@ -1,24 +1,25 @@
+import { getBlogTotals } from '../../blog/interface/queries.ts';
+import type { BlogTotals } from '../../blog/interface/queries.ts';
 import { getBrowserSupportSyncStatus } from '../../browser-support/interface/queries.ts';
 import type { BrowserSupportSyncStatus } from '../../browser-support/interface/queries.ts';
-import { getSummaryProgress } from '../../reading-list/interface/queries.ts';
-import type { SummaryProgress } from '../../reading-list/interface/queries.ts';
-import { findOverview } from '../infrastructure/overview-repository.ts';
-import type { Overview } from '../infrastructure/overview-repository.ts';
+import { getInquiryTotals } from '../../inquiries/interface/queries.ts';
+import type { InquiryTotals } from '../../inquiries/interface/queries.ts';
+import { getReadingListStatus } from '../../reading-list/interface/queries.ts';
+import type { ReadingListStatus } from '../../reading-list/interface/queries.ts';
 
-type SiteOverview = Overview & {
-  readingList: SummaryProgress;
+type SiteOverview = {
+  blogs: BlogTotals;
+  inquiries: InquiryTotals;
+  readingList: ReadingListStatus;
   browserSupport: BrowserSupportSyncStatus;
 };
 
 export const getOverview = async (): Promise<SiteOverview> => {
-  const [overview, summaryProgress, browserSupport] = await Promise.all([
-    findOverview(),
-    getSummaryProgress(),
+  const [blogs, inquiries, readingList, browserSupport] = await Promise.all([
+    getBlogTotals(),
+    getInquiryTotals(),
+    getReadingListStatus(),
     getBrowserSupportSyncStatus(),
   ]);
-  return {
-    ...overview,
-    readingList: { ...overview.readingList, ...summaryProgress },
-    browserSupport,
-  };
+  return { blogs, inquiries, readingList, browserSupport };
 };

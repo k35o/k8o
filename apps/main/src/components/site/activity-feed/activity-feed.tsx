@@ -1,14 +1,12 @@
 import { Badge } from '@k8ordo/ui';
-import {
-  BookTextIcon,
-  ExternalLinkIcon,
-  PackageIcon,
-  PresentationIcon,
-} from '@k8ordo/ui/icons';
+import { BookTextIcon, PackageIcon, PresentationIcon } from '@k8ordo/ui/icons';
 import { dateInJapan, formatDate } from '@repo/date';
 import type { FC, ReactNode } from 'react';
 
 import type { ActivityItem } from '@/features/activity/interface/queries';
+import { BlogTitleTransition } from '@/features/blog/ui/blog-title-transition/blog-title-transition';
+
+import { NewTabMark } from '../new-tab-mark/new-tab-mark';
 
 import styles from './activity-feed.module.css';
 
@@ -43,13 +41,14 @@ const Row: FC<{ item: ActivityItem }> = ({ item }) => {
             ? { rel: 'noopener noreferrer', target: '_blank' }
             : {})}
         >
-          {titleOf(item)}
-          {external && (
-            <span className={styles.external}>
-              <ExternalLinkIcon size="sm" />
-              <span className={styles.srOnly}>（新しいタブで開く）</span>
-            </span>
+          {item.kind === 'blog' ? (
+            <BlogTitleTransition slug={item.slug}>
+              <span className={styles.title}>{titleOf(item)}</span>
+            </BlogTitleTransition>
+          ) : (
+            titleOf(item)
           )}
+          {external && <NewTabMark />}
         </a>
         <p className={styles.meta}>
           <span className={styles.kind}>{KIND[item.kind].label}</span>

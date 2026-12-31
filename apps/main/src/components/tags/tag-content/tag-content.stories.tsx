@@ -1,3 +1,4 @@
+import { codeCover } from '../../../../.storybook/blog-cover-story';
 import preview from '../../../../.storybook/preview';
 import { TagContent } from './tag-content';
 
@@ -41,9 +42,12 @@ export const Primary = meta.story({
         title: 'TSKaigi 2025で話したuseReducerの型の話',
         description:
           'useReducerの型引数がReact 19で変わった背景と、reducerから型を推論させる書き方をまとめます。',
-        createdAt: '2025-05-30',
-        updatedAt: '2025-06-02',
-        readingTime: 8,
+        year: 2025,
+        publishedOn: '2025年5月30日',
+        cover: codeCover(
+          'const [state, dispatch] =',
+          '  useReducer(reducer, 0);',
+        ),
       },
       {
         id: 3,
@@ -51,9 +55,13 @@ export const Primary = meta.story({
         tags: ['TSKaigi', 'daily'],
         title: 'TSKaigi 2024に参加しました',
         description: null,
-        createdAt: '2024-05-12',
-        updatedAt: '2024-05-12',
-        readingTime: 3,
+        year: 2024,
+        publishedOn: '2024年5月12日',
+        cover: codeCover(
+          'type Result<T> =',
+          '  | { ok: true; value: T }',
+          '  | { ok: false };',
+        ),
       },
     ],
   },

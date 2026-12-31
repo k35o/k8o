@@ -29,6 +29,7 @@ const items: ActivityItem[] = [
     id: 'blog:scroll-state-queries',
     date: '2026-11-10T09:12:00.000Z',
     title: 'スクロールの状態で見た目を変えるscroll-state()',
+    slug: 'scroll-state-queries',
     href: '/blog/scroll-state-queries',
   },
   {

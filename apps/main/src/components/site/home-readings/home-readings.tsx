@@ -1,9 +1,9 @@
 'use client';
 
+import { useResource } from '@k8ordo/effects';
 import { href } from '@k8ordo/framework';
-import { ExternalLinkIcon, ListIcon } from '@k8ordo/ui/icons';
+import { ListIcon } from '@k8ordo/ui/icons';
 import { formatDate } from '@repo/date';
-import { use } from 'react';
 import type { FC } from 'react';
 
 import { isHttpUrl } from '@/shared/url/is-http-url';
@@ -13,7 +13,8 @@ import {
   HomePanelSkeleton,
   SkeletonLine,
 } from '../home-panel/home-panel';
-import { loadLatestReadingDay } from './latest-reading-source';
+import { NewTabMark } from '../new-tab-mark/new-tab-mark';
+import { latestReadingDay } from './latest-reading-source';
 import type { ReadingDay } from './latest-reading-source';
 
 import styles from './home-readings.module.css';
@@ -36,10 +37,7 @@ const Pick: FC<{ article: ReadingDay['picks'][number]['article'] }> = ({
         target="_blank"
       >
         {article.title}
-        <span className={styles.external}>
-          <ExternalLinkIcon size="sm" />
-          <span className={styles.srOnly}>（新しいタブで開く）</span>
-        </span>
+        <NewTabMark />
       </a>
     ) : (
       <p className={styles.pickTitle}>{article.title}</p>
@@ -49,7 +47,7 @@ const Pick: FC<{ article: ReadingDay['picks'][number]['article'] }> = ({
 );
 
 export const HomeReadings: FC = () => {
-  const day = use(loadLatestReadingDay());
+  const day = useResource(latestReadingDay, 'all');
   if (day === null) {
     return null;
   }

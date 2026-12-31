@@ -1,3 +1,7 @@
+import { posix } from 'node:path';
+
+export const TEST_OR_STORY_PATTERN = /\.(?:test|stories)\.[cm]?[jt]sx?$/u;
+
 export type AppSrcPath = {
   app: string;
   rel: string;
@@ -17,4 +21,16 @@ export const parseAppSrcPath = (filename: string): AppSrcPath | null => {
     return null;
   }
   return { app, rel };
+};
+
+// specifier が指す先を、apps/<app>/src からの相対パスにする。src の中を指さなければ null
+export const resolveInSrc = (rel: string, specifier: string): string | null => {
+  if (specifier.startsWith('@/')) {
+    return specifier.slice(2);
+  }
+  if (!specifier.startsWith('.')) {
+    return null;
+  }
+  const resolved = posix.join(posix.dirname(rel), specifier);
+  return resolved.startsWith('..') ? null : resolved;
 };

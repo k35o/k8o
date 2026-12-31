@@ -28,7 +28,7 @@ const blog = (id: number, title: string): BlogSummary => ({
   description: null,
   createdAt: '2026-01-05',
   updatedAt: '2026-01-06',
-  readingTime: 3,
+  cover: { kind: 'image' },
 });
 
 const talk = (id: number, title: string): Talk => ({
@@ -40,7 +40,7 @@ const talk = (id: number, title: string): Talk => ({
   eventLocation: null,
   blog: { id: 1, slug: 'blog-1' },
   tags: [],
-  deck: null,
+  deckSlug: null,
   cover: null,
   slidesHref: 'https://example.com/slide.pdf',
 });

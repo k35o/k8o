@@ -8,7 +8,6 @@ import { advanceFrame, holdFrames } from '../../../../.storybook/held-frames';
 import preview from '../../../../.storybook/preview';
 import { mountStoryUrl } from '../../../../.storybook/url-state-story';
 import type { ReadingArticle } from '../reading-list-source/reading-list-source';
-import { resetReadingSummaries } from '../reading-summary/reading-summary-source';
 import { ReadingSearchResults } from './reading-search-results';
 
 const seriesOf = (length: number): ReadingArticle[] =>
@@ -55,7 +54,7 @@ const meta = preview.meta({
   title: 'app/reading-list/reading-search-results',
   component: ReadingSearchResults,
   args: { articles: series },
-  beforeEach: [mountStoryUrl, resetReadingSummaries],
+  beforeEach: mountStoryUrl,
 });
 
 // 正常系: 記事の行に公開日と要約を添えて並べる

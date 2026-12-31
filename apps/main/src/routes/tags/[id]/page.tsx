@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { JsonLd } from '@/components/site/json-ld/json-ld';
 import { PageMeta } from '@/components/site/page-meta/page-meta';
 import { TagContent } from '@/components/tags/tag-content/tag-content';
+import { toBlogCard } from '@/features/blog/ui/blog-card/to-blog-card';
 import { tagBreadcrumbJsonLd } from '@/shared/site/json-ld';
 import { getTagContent } from '@/shared/site/tag-contents';
 
@@ -27,7 +28,7 @@ export default async function TagPage({
       />
       <JsonLd data={tagBreadcrumbJsonLd(tag)} />
       <TagContent
-        blogs={tag.blogs}
+        blogs={tag.blogs.map((blog) => toBlogCard(blog))}
         id={tag.id}
         key={tag.id}
         name={tag.name}

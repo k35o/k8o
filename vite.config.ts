@@ -41,7 +41,7 @@ export default defineConfig({
     rules: {
       // DB パッケージ（@repo/database）の import 層を強制する
       'k8o/database-import-boundary': 'error',
-      // features の層（interface・application・infrastructure）をまたぐ import の向きを強制する
+      // features の層（ui・interface・application・infrastructure）をまたぐ import の向きを強制する
       'k8o/feature-layer-boundary': 'error',
       'k8o/application-db-read-only': 'error',
       'k8o/route-content-type': 'error',
@@ -64,6 +64,37 @@ export default defineConfig({
           'no-restricted-imports': [
             'error',
             { patterns: [drizzleImportPattern] },
+          ],
+        },
+      },
+      {
+        files: ['apps/*/src/features/*/application/**'],
+        rules: {
+          // override は規則の設定を丸ごと置き換えるので、apps/** の drizzle の制限も並べる
+          'no-restricted-imports': [
+            'error',
+            {
+              paths: [
+                '@repo/safe-fetch',
+                '@repo/og/fetch-og-metadata',
+                '@anthropic-ai/sdk',
+              ].map((name) => ({
+                name,
+                message:
+                  '外への接続は features/*/infrastructure に置き、application はそれを呼ぶ。',
+              })),
+              patterns: [drizzleImportPattern],
+            },
+          ],
+        },
+      },
+      {
+        files: ['apps/main/src/features/**'],
+        rules: {
+          // 上の機能は下の機能を読めて、逆は読めない
+          'k8o/feature-order': [
+            'error',
+            ['activity', 'blog', 'talks', 'browser-support', 'blog-review'],
           ],
         },
       },
@@ -94,30 +125,11 @@ export default defineConfig({
         files: [
           'apps/main/src/routes/layout.tsx',
           'apps/main/src/components/site/json-ld/json-ld-script.tsx',
-          'apps/main/src/components/blog/code-demo/demo-base-style.stories.tsx',
+          'apps/main/src/features/blog/ui/code-demo/demo-base-style.stories.tsx',
           'packages/demo-sandbox/src/iframes.tsx',
         ],
         rules: {
           'react/forbid-elements': 'off',
-        },
-      },
-      {
-        files: ['apps/main/src/content/**'],
-        rules: {
-          // override は規則の設定を丸ごと置き換えるので、apps/** の drizzle の制限も並べる
-          'no-restricted-imports': [
-            'error',
-            {
-              patterns: [
-                drizzleImportPattern,
-                {
-                  group: ['@/**'],
-                  message:
-                    '記事はアプリの中に依らずに描けるように保つ。@/ を import しない。',
-                },
-              ],
-            },
-          ],
         },
       },
       {
@@ -132,7 +144,22 @@ export default defineConfig({
           'import/extensions': ['error', 'always', { ignorePackages: true }],
         },
       },
-      { files: [...TEST_GLOBS], ...test },
+      {
+        // 端末から動かす道具は、結果を標準出力に書く
+        files: ['apps/*/scripts/**', 'packages/*/scripts/**', 'tools/**'],
+        rules: {
+          'no-console': 'off',
+        },
+      },
+      {
+        files: [...TEST_GLOBS],
+        ...test,
+        rules: {
+          ...test.rules,
+          // 期待を分ける if だけでなく、filter や map の中の && や ?? も警告にする
+          'vitest/no-conditional-in-test': 'off',
+        },
+      },
     ],
   },
   staged: {

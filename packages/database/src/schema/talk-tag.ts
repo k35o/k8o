@@ -22,7 +22,6 @@ export const talkTag = sqliteTable(
       .references(() => tags.id),
   },
   (table) => [
-    index('talk_tag_talk_id_idx').on(table.talkId),
     index('talk_tag_tag_id_idx').on(table.tagId),
     uniqueIndex('talk_tag_unique_idx').on(table.talkId, table.tagId),
   ],

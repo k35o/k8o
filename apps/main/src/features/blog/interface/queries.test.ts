@@ -1,17 +1,20 @@
 import { isNotFound } from '@k8ordo/framework';
 import { getDraftBlogs, getPublishedBlogs } from '@repo/api/build-data';
 import type { SiteBlog } from '@repo/api/build-data';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Cover } from '@repo/blog/frontmatter';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { getBlogDemos, getMarkdown } from '@/features/blog/application/article';
 import { findBlogMetadata } from '@/features/blog/application/blog';
-import { getBlogDemos } from '@/features/blog/application/demos';
-import { getMarkdown } from '@/features/blog/application/markdown';
+import { readBlogCoverImage } from '@/features/blog/application/cover-image';
 import { getTalks } from '@/features/talks/interface/queries';
 
 import {
   findBlogContent,
   findBlogDemoDocument,
+  findBlogDemoScript,
   findBlogMarkdown,
+  findBlogOg,
   getBlogContent,
   getBlogContents,
   getBlogDemoNames,
@@ -28,20 +31,23 @@ vi.mock('@/features/talks/interface/queries', () => ({
 }));
 vi.mock('@/features/blog/application/blog', () => ({
   findBlogMetadata: vi.fn(),
+}));
+vi.mock('@/features/blog/application/cover-image', () => ({
+  readBlogCoverImage: vi.fn(),
+}));
+vi.mock('@/features/blog/application/article', () => ({
+  getBlogDemos: vi.fn(),
   getBlogToc: vi.fn(),
-}));
-vi.mock('@/features/blog/application/og-code', () => ({
-  getBlogOgCode: vi.fn(),
-}));
-vi.mock('@/features/blog/application/markdown', () => ({
   getMarkdown: vi.fn(),
 }));
-vi.mock('@/features/blog/application/demos', () => ({
-  getBlogDemos: vi.fn(),
-}));
 vi.mock('@/features/blog/application/demo-document', () => ({
-  buildDemoDocument: ({ name, js }: { name: string; js: string }) =>
-    `<title>${name}</title><script>${js}</script>`,
+  buildDemoDocument: ({
+    name,
+    scriptPath,
+  }: {
+    name: string;
+    scriptPath: string | undefined;
+  }) => `${name}: ${String(scriptPath)}`,
 }));
 vi.mock('@/features/blog/application/demo-scripts', () => ({
   getBundledDemoScript: (slug: string, name: string) =>
@@ -76,7 +82,7 @@ const talkOf = (
   eventLocation: null,
   blog: { id: blogId, slug: 'blog' },
   tags: [],
-  deck: slidesHref === null ? null : { slug: 'talk', kind: 'pdf' },
+  deckSlug: slidesHref === null ? null : 'talk',
   cover: null,
   slidesHref,
 });
@@ -86,6 +92,7 @@ const mockMetadata = (
   missing: readonly string[] = [],
   featureIds: Readonly<Record<string, string[]>> = {},
   createdAts: Readonly<Record<string, string>> = {},
+  covers: Readonly<Record<string, Cover>> = {},
 ): void => {
   vi.mocked(findBlogMetadata).mockImplementation((slug) =>
     Promise.resolve(
@@ -97,6 +104,7 @@ const mockMetadata = (
             createdAt: createdAts[slug] ?? '2026-01-01T00:00:00.000Z',
             updatedAt: '2026-01-02T00:00:00.000Z',
             featureIds: featureIds[slug],
+            cover: covers[slug] ?? { kind: 'image' },
           },
     ),
   );
@@ -113,7 +121,6 @@ describe('getBlogContents', () => {
       vi.mocked(getPublishedBlogs).mockResolvedValue([published(1, 'blog-a')]);
       vi.mocked(getDraftBlogs).mockResolvedValue([published(2, 'draft-b')]);
       mockMetadata([], {}, { 'draft-b': '2026-03-01T00:00:00.000Z' });
-      vi.mocked(getMarkdown).mockResolvedValue('本文');
 
       await expect(
         getBlogContents().then((blogs) => blogs.map((blog) => blog.slug)),
@@ -125,20 +132,23 @@ describe('getBlogContents', () => {
       vi.mocked(getPublishedBlogs).mockResolvedValue([published(1, 'blog-a')]);
       vi.mocked(getDraftBlogs).mockResolvedValue([published(2, 'draft-b')]);
       mockMetadata();
-      vi.mocked(getMarkdown).mockResolvedValue('本文');
 
       await expect(
         getBlogContents().then((blogs) => blogs.map((blog) => blog.slug)),
       ).resolves.toStrictEqual(['blog-a']);
     });
 
-    it('MDX の createdAt の新しい順に、タグの名前・MDX の題と日付・読了時間を付けて返す', async () => {
+    it('MDX の createdAt の新しい順に、タグの名前・MDX の題と日付・cover を付けて返す', async () => {
       vi.mocked(getPublishedBlogs).mockResolvedValue([
         published(2, 'blog-b', [CSS, BASELINE]),
         published(1, 'blog-a'),
       ]);
-      mockMetadata([], {}, { 'blog-a': '2026-02-01T00:00:00.000Z' });
-      vi.mocked(getMarkdown).mockResolvedValue('本文');
+      mockMetadata(
+        [],
+        {},
+        { 'blog-a': '2026-02-01T00:00:00.000Z' },
+        { 'blog-a': { kind: 'code', lang: 'js', code: 'a;' } },
+      );
 
       await expect(getBlogContents()).resolves.toStrictEqual([
         {
@@ -149,7 +159,7 @@ describe('getBlogContents', () => {
           description: null,
           createdAt: '2026-02-01T00:00:00.000Z',
           updatedAt: '2026-01-02T00:00:00.000Z',
-          readingTime: 1,
+          cover: { kind: 'code', lang: 'js', code: 'a;' },
         },
         {
           id: 2,
@@ -159,7 +169,7 @@ describe('getBlogContents', () => {
           description: null,
           createdAt: '2026-01-01T00:00:00.000Z',
           updatedAt: '2026-01-02T00:00:00.000Z',
-          readingTime: 1,
+          cover: { kind: 'image' },
         },
       ]);
     });
@@ -172,7 +182,6 @@ describe('getBlogContents', () => {
         published(2, 'missing-blog'),
       ]);
       mockMetadata(['missing-blog']);
-      vi.mocked(getMarkdown).mockResolvedValue('本文');
 
       const result = await getBlogContents();
 
@@ -195,7 +204,6 @@ describe('getBlogContents', () => {
         published(1, 'blog-a'),
       ]);
       mockMetadata();
-      vi.mocked(getMarkdown).mockResolvedValue('本文');
 
       await expect(
         getBlogContents().then((blogs) => blogs.map((blog) => blog.slug)),
@@ -255,6 +263,46 @@ describe('findBlogContent', () => {
       mockMetadata(['missing-blog']);
 
       await expect(findBlogContent('missing-blog')).resolves.toBeNull();
+    });
+  });
+});
+
+describe('findBlogOg', () => {
+  const code = { kind: 'code', lang: 'js', code: 'a;' } as const;
+
+  beforeEach(() => {
+    vi.mocked(getPublishedBlogs).mockResolvedValue([
+      published(1, 'with-code'),
+      published(2, 'with-image'),
+    ]);
+    mockMetadata(
+      [],
+      {},
+      {},
+      { 'with-code': code, 'with-image': { kind: 'image' } },
+    );
+    vi.mocked(readBlogCoverImage).mockResolvedValue('data:image/png;base64,');
+  });
+
+  describe('正常系', () => {
+    it('コードの cover は、題と一緒にそのまま返す', async () => {
+      await expect(findBlogOg('with-code')).resolves.toStrictEqual({
+        title: '題 with-code',
+        cover: code,
+      });
+    });
+
+    it('画像の cover は、題と一緒に、画像を data URL にして返す', async () => {
+      await expect(findBlogOg('with-image')).resolves.toStrictEqual({
+        title: '題 with-image',
+        cover: { kind: 'image', src: 'data:image/png;base64,' },
+      });
+    });
+  });
+
+  describe('異常系', () => {
+    it('一覧に無い記事は null を返す', async () => {
+      await expect(findBlogOg('draft-blog')).resolves.toBeNull();
     });
   });
 });
@@ -322,35 +370,30 @@ describe('getBlogDemoNames', () => {
   });
 });
 
+const counter = {
+  name: 'counter',
+  html: '',
+  css: '',
+  js: '',
+  tsx: 'export default function App() { return null; }',
+};
+
 describe('findBlogDemoDocument', () => {
   describe('正常系', () => {
-    it('一覧の記事の、名前の合う例の文書を、例の JS をそのまま置いて返す', async () => {
-      vi.mocked(getPublishedBlogs).mockResolvedValue([published(1, 'blog-a')]);
-      mockMetadata();
-      vi.mocked(getBlogDemos).mockResolvedValue([dots]);
+    it.each([dots, counter])(
+      '一覧の記事の、名前の合う例（$name）の文書を、例の js の URL を入れて返す',
+      async (demo) => {
+        vi.mocked(getPublishedBlogs).mockResolvedValue([
+          published(1, 'blog-a'),
+        ]);
+        mockMetadata();
+        vi.mocked(getBlogDemos).mockResolvedValue([demo]);
 
-      await expect(findBlogDemoDocument('blog-a', 'dots')).resolves.toBe(
-        '<title>dots</title><script>console.log(1);</script>',
-      );
-    });
-
-    it('tsx の例は、ビルドが React ごと束ねた JS を置く', async () => {
-      vi.mocked(getPublishedBlogs).mockResolvedValue([published(1, 'blog-a')]);
-      mockMetadata();
-      vi.mocked(getBlogDemos).mockResolvedValue([
-        {
-          name: 'counter',
-          html: '',
-          css: '',
-          js: '',
-          tsx: 'export default function App() { return null; }',
-        },
-      ]);
-
-      await expect(findBlogDemoDocument('blog-a', 'counter')).resolves.toBe(
-        '<title>counter</title><script>bundled(blog-a/counter)</script>',
-      );
-    });
+        await expect(findBlogDemoDocument('blog-a', demo.name)).resolves.toBe(
+          `${demo.name}: /blog/blog-a/demos/${demo.name}/script.js`,
+        );
+      },
+    );
   });
 
   describe('異常系', () => {
@@ -371,6 +414,50 @@ describe('findBlogDemoDocument', () => {
       await expect(
         findBlogDemoDocument('blog-a', 'missing'),
       ).resolves.toBeNull();
+    });
+  });
+
+  describe('エッジケース', () => {
+    it('js の無い例の文書には、js の URL を入れない', async () => {
+      vi.mocked(getPublishedBlogs).mockResolvedValue([published(1, 'blog-a')]);
+      mockMetadata();
+      vi.mocked(getBlogDemos).mockResolvedValue([{ ...dots, js: '' }]);
+
+      await expect(findBlogDemoDocument('blog-a', 'dots')).resolves.toBe(
+        'dots: undefined',
+      );
+    });
+  });
+});
+
+describe('findBlogDemoScript', () => {
+  describe('正常系', () => {
+    it.each([
+      { what: '例の js をそのまま', demo: dots, script: dots.js },
+      {
+        what: 'tsx の例は、ビルドが React ごと束ねた JS を',
+        demo: counter,
+        script: 'bundled(blog-a/counter)',
+      },
+    ])('$what返す', async ({ demo, script }) => {
+      vi.mocked(getPublishedBlogs).mockResolvedValue([published(1, 'blog-a')]);
+      mockMetadata();
+      vi.mocked(getBlogDemos).mockResolvedValue([demo]);
+
+      await expect(findBlogDemoScript('blog-a', demo.name)).resolves.toBe(
+        script,
+      );
+    });
+  });
+
+  describe('異常系', () => {
+    it('一覧に無い記事は null を返し、例を読まない', async () => {
+      vi.mocked(getPublishedBlogs).mockResolvedValue([]);
+
+      await expect(
+        findBlogDemoScript('draft-blog', 'dots'),
+      ).resolves.toBeNull();
+      expect(getBlogDemos).not.toHaveBeenCalled();
     });
   });
 });

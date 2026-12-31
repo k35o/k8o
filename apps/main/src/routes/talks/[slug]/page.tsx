@@ -2,10 +2,9 @@ import type { PageProps } from '@k8ordo/framework';
 import type { ReactNode } from 'react';
 
 import { PageMeta } from '@/components/site/page-meta/page-meta';
-import { DeckFrame } from '@/components/talks/deck-frame/deck-frame';
-import { PdfDeckArticle } from '@/components/talks/pdf-deck-article/pdf-deck-article';
-import { SlideArticle } from '@/components/talks/slide-article/slide-article';
 import { getTalkDeck } from '@/features/talks/interface/queries';
+import { DeckFrame } from '@/features/talks/ui/deck-frame/deck-frame';
+import { PdfDeckArticle } from '@/features/talks/ui/pdf-deck-article/pdf-deck-article';
 
 export default async function TalkDeckPage({
   params,
@@ -23,11 +22,7 @@ export default async function TalkDeckPage({
         titleTemplate={false}
       />
       <DeckFrame>
-        {talk.deck.kind === 'pdf' ? (
-          <PdfDeckArticle key={slug} slug={slug} title={talk.title} />
-        ) : (
-          <SlideArticle key={slug} slug={slug} />
-        )}
+        <PdfDeckArticle key={slug} slug={slug} title={talk.title} />
       </DeckFrame>
     </>
   );

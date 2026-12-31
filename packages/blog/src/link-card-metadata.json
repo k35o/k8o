@@ -1,0 +1,69 @@
+{
+  "https://2025.tskaigi.org/talks/k35o": {
+    "title": "React19で変化したuseReducerの型から学ぶTypeScriptの型推論 | TSKaigi 2025",
+    "description": "TSKaigi 2025 のスピーカー、トーク情報です。",
+    "imageUrl": "https://2025.tskaigi.org/ogp/talks/k35o.png"
+  },
+  "https://docs.google.com/presentation/d/1c7fYqn7-v3hnbKtmwXHbvwuCs6cNq_ThLKVDZ7rvbA0/preview?slide=id.g260298bad6d_0_77": {
+    "title": "2025-05-23 SignalとObservable ― 新たなデータモデルを解きほぐす (TSKaigi 2025)",
+    "description": "SignalとObservable ― 新たなデータモデルを解きほぐす TSKaigi 2025 lacolaco @laco2net",
+    "imageUrl": "https://lh7-us.googleusercontent.com/docs/AHkbwyIMA6jYOY-2hUItza9chLfMtBRHXrq0Rk_OxNqzoZaVunvWPB31SEFmb9QUKyBKjBVG3D4kSHNERMa1FXKUy5mhOLxhBYbu_CWpE1HimrMjrp4tJAw=w1200-h630-p"
+  },
+  "https://github.blog/changelog/2025-07-31-npm-trusted-publishing-with-oidc-is-generally-available/": {
+    "title": "npm trusted publishing with OIDC is generally available - GitHub Changelog",
+    "description": "As of today, npm trusted publishing with OpenID Connect (OIDC) is now generally available. This feature enables you to securely publish npm packages directly from CI/CD workflows using OpenID Connect&hellip;",
+    "imageUrl": "https://github.blog/wp-content/themes/github-2021-child/dist/img/social-v3-new-releases.jpg"
+  },
+  "https://github.com/DefinitelyTyped/DefinitelyTyped/discussions/63607": {
+    "title": "Improve [react] useReducer type inference · DefinitelyTyped DefinitelyTyped · Discussion #63607",
+    "description": "The problem useReducer does not infer the state parameter from the initial state passed in: const [state, dispatch] = useReducer( (state, action: Action) => { // ... }, 0, ); This should infer stat...",
+    "imageUrl": "https://opengraph.githubassets.com/a8525ac24d575ff95002615456073410ec31a4255aa8af91f7b29e937bec711b/DefinitelyTyped/DefinitelyTyped/discussions/63607"
+  },
+  "https://github.com/k35o/pnpm-release-action": {
+    "title": "GitHub - k35o/pnpm-release-action: CI layer for pnpm built-in versioning: release PRs, tags, and GitHub Releases",
+    "description": "CI layer for pnpm built-in versioning: release PRs, tags, and GitHub Releases - k35o/pnpm-release-action",
+    "imageUrl": "https://opengraph.githubassets.com/43c4523427fec294a3cfa01cb5fdc2931fe5948899ee4bfaaca8d1486f3df44d/k35o/pnpm-release-action"
+  },
+  "https://github.com/k35o/storybook-framework-hono-vite": {
+    "title": "GitHub - k35o/storybook-framework-hono-vite",
+    "description": "Contribute to k35o/storybook-framework-hono-vite development by creating an account on GitHub.",
+    "imageUrl": "https://opengraph.githubassets.com/b8711b6e05b73467faae53e4309d79354236027297df363de0376d37c6e6287e/k35o/storybook-framework-hono-vite"
+  },
+  "https://github.com/pnpm/rfcs/blob/main/text/0006-monorepo-versioning.md": {
+    "title": "rfcs/text/0006-monorepo-versioning.md at main · pnpm/rfcs",
+    "description": "Contribute to pnpm/rfcs development by creating an account on GitHub.",
+    "imageUrl": "https://opengraph.githubassets.com/4450e2fbb05dceeec798ba6a0ec6d92fd7d650d10be67e95943aeec7ec7f218d/pnpm/rfcs"
+  },
+  "https://k8o.me/blog/react19-usereducer-ts-type-inference": {},
+  "https://pnpm.io/versioning": {
+    "title": "Release management | pnpm",
+    "description": "Added in: v11.13.0",
+    "imageUrl": "https://pnpm.io/img/ogimage.png"
+  },
+  "https://speakerdeck.com/berlysia/typescript-native-porting-observation-tskaigi-2025": {
+    "title": "TypeScriptネイティブ移植観察レポート TSKaigi 2025",
+    "description": "https://2025.tskaigi.org/talks/berlysia\r\n\r\n## 2025-03-11 ネイティブ移植に関する発表と周辺出演\r\nhttps://devblogs.microsoft.com/typescript/typescript-native-port/\r\nhttps://&hellip;",
+    "imageUrl": "https://files.speakerdeck.com/presentations/1bd58d5cf1454b879024e003c0585f5d/slide_0.jpg?35198687"
+  },
+  "https://speakerdeck.com/noritakaikeda/ji-neng-de-ning-ji-nogai-nian-woyong-ite-fu-shu-roru-lei-si-noji-neng-woduo-kuhan-musisutemuno-hurontoendonokonponentowoshi-qie-nifen-ge-suru": {
+    "title": "機能的凝集の概念を用いて 複数ロール、類似の機能を多く含むシステムの フロントエンドのコンポーネントを適切に分割する",
+    "description": "TSKaigi2025の登壇資料です",
+    "imageUrl": "https://files.speakerdeck.com/presentations/f581e9637f424bbbadb772a283a196e8/slide_0.jpg?35203636"
+  },
+  "https://storybook.js.org/docs/sharing/storybook-composition": {
+    "title": "Storybook: Frontend workshop for UI development",
+    "description": "Storybook is a frontend workshop for building UI components and pages in isolation. Thousands of teams use it for UI development, testing, and documentation. It's open source and free.",
+    "imageUrl": "https://storybook.js.org/opengraph-image.jpg?841db310ba5a3a1e"
+  },
+  "https://talks.antfu.me/2025/tskaigi/1": {
+    "title": "The New Powerful ESLint Config with Type Safety - Slidev"
+  },
+  "https://wicg.github.io/entries-api/#html-forms": {
+    "title": "File and Directory Entries API"
+  },
+  "https://www.chromatic.com/docs/storybook-mcp/": {
+    "title": "Publish your Storybook MCP • Chromatic docs",
+    "description": "Learn how to deploy a Storybook MCP server using Chromatic.",
+    "imageUrl": "https://www.chromatic.com/docs/assets/og-docs.png"
+  }
+}

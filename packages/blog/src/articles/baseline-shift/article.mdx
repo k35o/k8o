@@ -1,0 +1,183 @@
+---
+title: 'baseline-shiftでSVGの文字を上付き・下付きにする'
+description: 'baseline-shiftは、文字のベースラインを上下にずらすCSSプロパティです。SVGのtextの中で化学式や単位の数字を上付き・下付きにする書き方と、subとsuperでずれる量のブラウザごとの違いを説明します。'
+createdAt: 2026-05-23
+updatedAt: 2026-12-23
+featureIds:
+  - baseline-shift
+  - alignment-baseline
+cover:
+  image: cover.png
+---
+
+# baseline-shiftでSVGの文字を上付き・下付きにする
+
+<BrowserSupportStatus featureId="baseline-shift" />
+
+## はじめに
+
+`baseline-shift`は、文字が並ぶ基準の線（ベースライン）を、親の文字に対して上下にずらすCSSプロパティです。SVGの`<text>`の中の`<tspan>`に指定すると、化学式や単位の数字のように、その部分だけを上付きや下付きにできます。Firefox 149が対応して、Baseline 2026に入りました。
+
+HTMLの文章では、`<sub>`や`<sup>`、`vertical-align`で文字の高さをずらせます。SVGの`<text>`の中では、ChromeとSafariで`vertical-align`が効きません。`<tspan>`の`dy`属性でもずらせますが、後ろの文字まで一緒にずれるので、戻すための`dy`がもう1つ要ります。後ろの文字を元の高さに残したまま、その部分だけをずらせるのが`baseline-shift`です。
+
+SVGには古くから`baseline-shift`属性があり、`<text>`や`<tspan>`に書けばずらせました。この属性は、同じ名前のCSSプロパティの値を決めるプレゼンテーション属性なので、CSSから`baseline-shift`を指定しても同じようにずれます。
+
+## 基本の使い方
+
+SVGの`<text>`の中の`<tspan>`に`baseline-shift`を当てると、その部分だけベースラインが動きます。
+
+```html
+<svg viewBox="0 0 360 100" width="360" height="100">
+  <text x="0" y="40" font-size="28">
+    水の化学式は H<tspan class="sub">2</tspan>O です。
+  </text>
+  <text x="0" y="85" font-size="28">
+    面積は 10 m<tspan class="sup">2</tspan> です。
+  </text>
+</svg>
+```
+
+```css selected
+.sub {
+  /* [!hl] */
+  baseline-shift: sub;
+  font-size: 0.8em;
+}
+
+.sup {
+  /* [!hl] */
+  baseline-shift: super;
+  font-size: 0.8em;
+}
+```
+
+長さで指定するときは、文字の大きさに合わせて変わる`em`を使います。
+
+```css
+.note {
+  baseline-shift: 0.3em;
+  font-size: 0.75em;
+}
+```
+
+CSSで書けば、`<tspan>`ごとに属性を書かずにクラスでまとめて指定できます。属性とCSSの両方があるときは、CSSが優先されます。
+
+```html demo="shift"
+<label>
+  baseline-shift
+  <select id="value">
+    <option value="0">0（既定）</option>
+    <option value="sub">sub</option>
+    <option value="super" selected>super</option>
+    <option value="0.3em">0.3em</option>
+    <option value="-0.3em">-0.3em</option>
+  </select>
+</label>
+<svg viewBox="0 0 360 160" width="360" height="160">
+  <line x1="0" x2="360" y1="40" y2="40" />
+  <text x="0" y="40">水の化学式は H<tspan>2</tspan>O です。</text>
+  <line x1="0" x2="360" y1="90" y2="90" />
+  <text x="0" y="90">面積は 10 m<tspan>2</tspan> です。</text>
+  <line x1="0" x2="360" y1="140" y2="140" />
+  <text x="0" y="140">注釈付きの語<tspan>※1</tspan>を本文に。</text>
+</svg>
+```
+
+```css demo="shift" selected
+tspan {
+  baseline-shift: var(--shift, super);
+  font-size: 0.8em;
+  font-weight: bold;
+  fill: light-dark(crimson, salmon);
+}
+
+text {
+  font-size: 28px;
+  fill: CanvasText;
+}
+
+/* 親の text のベースライン */
+line {
+  stroke: GrayText;
+  stroke-dasharray: 3;
+}
+
+svg {
+  display: block;
+  max-width: 100%;
+}
+```
+
+```js demo="shift"
+const select = document.querySelector('#value');
+const svg = document.querySelector('svg');
+
+select.addEventListener('change', () => {
+  svg.style.setProperty('--shift', select.value);
+});
+```
+
+セレクトで値を切り替えると、赤い数字が灰色の破線（親の`<text>`のベースライン）から上下に動きます。`sub`と`super`は、開いたブラウザによってずれる量が変わります。
+
+## プロパティの値
+
+`baseline-shift`は、インラインの要素とSVGのテキストの要素（`<tspan>`や`<textPath>`）に効き、親のベースラインからずらします。ただしHTMLのインライン要素に指定してずれるのはFirefoxだけで、ChromeとSafariでは位置が変わらないので、SVGのテキストで使います。取る値は次の3種類で、初期値は`0`（ずらさない）です。
+
+- 長さか割合：その分だけずらす。`em`や`px`、`%`で書く。正の値で上に、負の値で下に動く
+- `sub`：親のフォントで決まっている下付きの位置までずらす
+- `super`：親のフォントで決まっている上付きの位置までずらす
+
+`sub`と`super`でずれる量はブラウザで違い、特に`sub`は、ChromeとSafariの方がFirefoxより大きく下がります。ブラウザの間で揃えたいときは、`0.3em`のような長さで指定します。
+
+## vertical-alignとの関係
+
+CSS Inline Layout 3では、`vertical-align`は`baseline-source`、`alignment-baseline`、`baseline-shift`の3つを束ねるショートハンドとして定義されています。SVG 2の草案も、新しく書くなら`vertical-align`を使うよう勧めています。ただ、今`vertical-align`をショートハンドとして扱うのはFirefoxだけです。ChromeとSafariでは、`<tspan>`に`vertical-align: 0.3em`や`vertical-align: super`を指定しても位置が変わらず、`baseline-shift`の計算値もそのままです。SVGのテキストをずらすなら、今は`baseline-shift`を書きます。
+
+```css
+/* ショートハンド。ChromeとSafariのtspanでは効かない */
+text .note {
+  vertical-align: 0.3em;
+}
+
+/* ロングハンド。3つのブラウザで効く */
+text .note {
+  baseline-shift: 0.3em;
+}
+```
+
+## alignment-baselineとdominant-baseline
+
+<BrowserSupportStatus featureId="alignment-baseline" />
+
+`alignment-baseline`は、文字のどの高さを基準の線に合わせるかを選ぶプロパティです。SVGの`<text>`に`central`を指定すると、文字の足元ではなく中央が`y`の位置に来ます。
+
+Baseline 2026に入っていますが、3つのブラウザで揃って効く使い方はまだありません。SVGのテキストで位置が変わるのはChromeとSafariだけで、HTMLのインライン要素で変わるのはFirefoxだけです。`@supports`はどのブラウザでも真になるので、効かないブラウザを見分けることもできません。
+
+円の中に番号を入れるときのように、文字の中央を`y`に合わせたいときは、`<text>`に`dominant-baseline`を指定します。
+
+```html
+<svg viewBox="0 0 100 100" width="100" height="100">
+  <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" />
+  <text x="50" y="50" font-size="40" text-anchor="middle">8</text>
+</svg>
+```
+
+```css selected
+/* Firefoxでは位置が変わらない */
+text {
+  alignment-baseline: central;
+}
+
+/* 3つのブラウザで効く */
+text {
+  dominant-baseline: central;
+}
+```
+
+`dominant-baseline: middle`は小文字の`x`の高さの半分を中央とみなすので、数字や漢字は円の中心より上に寄ります。`central`の方が中心に近く、残るずれの大きさはフォントで変わります。
+
+HTMLの文章では、`vertical-align: middle`を使います。
+
+## おわりに
+
+`baseline-shift`を使うと、SVGの`<text>`の中で、化学式や単位の数字を、後ろの文字を動かさずに上付きや下付きにできます。HTMLの文章や`vertical-align`のショートハンドとしては、今はFirefoxでしか効かないので、SVGのテキストで`baseline-shift`を書きます。

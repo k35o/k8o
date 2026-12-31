@@ -1,6 +1,5 @@
 import type { FrameEvent } from './connect.ts';
 import { MESSAGE } from './messages.ts';
-import type { Run } from './run.ts';
 
 // Chromium は消した iframe のプロセスを約10秒残し、そのあいだに作り直すと固まった側に戻る
 const RETRY_AFTER_MS = 11_000;
@@ -39,13 +38,12 @@ const kindOf = ({ by, what }: { by: string; what: string }): BlockedKind => {
 
 export const toLiveDemoEvent = (
   message: FrameEvent,
-  { scriptLine }: Pick<Run, 'scriptLine'>,
 ): LiveDemoEvent | undefined => {
   switch (message.type) {
     case MESSAGE.error: {
       // 高さを測る橋渡しの script が起こす。残りは次の描画で届くので、例のコードの失敗ではない
       if (message.message.startsWith('ResizeObserver loop')) return undefined;
-      const line = (message.line ?? 0) - scriptLine;
+      const { line = 0 } = message;
       return {
         type: 'error',
         // Firefox は、例外の文に js の URL を入れることがある。実行ページの js では、見張りまで含めたコードの全文になる

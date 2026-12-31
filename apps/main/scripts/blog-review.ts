@@ -1,6 +1,8 @@
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { argv, exit, stderr, stdin, stdout } from 'node:process';
 import { text as readText } from 'node:stream/consumers';
+
+import { blogPath } from '@repo/blog/path';
 
 import {
   answerReviewThread,
@@ -12,8 +14,7 @@ import {
 } from '../src/features/blog-review/interface/review.ts';
 import type { ReviewReply } from '../src/features/blog-review/interface/review.ts';
 
-const articlePath = (slug: string): string =>
-  join('apps/main/src/content/blog', slug, 'article.mdx');
+const REPO_ROOT = join(import.meta.dirname, '../../..');
 
 const usage: () => never = () => {
   stderr.write(
@@ -54,7 +55,7 @@ switch (command) {
     const review = await readReview(slug);
     const threads = review.threads.filter(({ status }) => status === 'open');
     stdout.write(
-      `${JSON.stringify({ article: articlePath(slug), threads }, null, 2)}\n`,
+      `${JSON.stringify({ article: relative(REPO_ROOT, blogPath(slug)), threads }, null, 2)}\n`,
     );
     break;
   }

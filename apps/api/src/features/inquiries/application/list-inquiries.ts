@@ -2,9 +2,6 @@ import { toUntrustedText } from '../../../shared/text/untrusted-text.ts';
 import type { UntrustedText } from '../../../shared/text/untrusted-text.ts';
 import { findInquiries } from '../infrastructure/inquiry-repository.ts';
 
-// MCP が受ける 1 ページの件数の上限
-export const INQUIRY_PAGE_SIZE_MAX = 50;
-
 // 投稿時の上限（お問い合わせ255字・フィードバック500字）より大きく取り、切り詰めは保険にとどめる
 const MESSAGE_MAX_LENGTH = 1000;
 

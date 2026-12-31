@@ -1,6 +1,7 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
-  "globalEnv": ["NODE_ENV", "VERCEL_ENV"],
+  "globalEnv": ["NODE_ENV"],
+  "cacheMaxSize": "300MB",
   "tasks": {
     "dev": {
       "cache": false,

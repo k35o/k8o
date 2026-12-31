@@ -3,7 +3,14 @@ import { dateInJapan } from '@repo/date';
 import type { ReleaseGroup } from './releases';
 
 export type ActivityItem =
-  | { kind: 'blog'; id: string; date: string; title: string; href: string }
+  | {
+      kind: 'blog';
+      id: string;
+      date: string;
+      title: string;
+      slug: string;
+      href: string;
+    }
   | {
       kind: 'talk';
       id: string;
@@ -52,6 +59,7 @@ export const buildActivityFeed = ({
       id: `blog:${blog.slug}`,
       date: blog.createdAt,
       title: blog.title,
+      slug: blog.slug,
       href: `/blog/${blog.slug}`,
     })),
     ...talks.map((talk) => ({

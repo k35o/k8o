@@ -4,9 +4,7 @@ import { expect, waitFor } from 'storybook/test';
 import type { ActivityItem } from '@/features/activity/interface/queries';
 
 import preview from '../../../../.storybook/preview';
-import { resetBaselineChanges } from '../home-baseline/baseline-changes-source';
 import type { BaselineChange } from '../home-baseline/baseline-changes-source';
-import { resetLatestReadingDay } from '../home-readings/latest-reading-source';
 import type { ReadingDay } from '../home-readings/latest-reading-source';
 import { Home } from './home';
 
@@ -37,6 +35,7 @@ const activity: ActivityItem[] = [
     id: 'blog:article-9',
     date: '2026-09-10T09:12:00.000Z',
     title: '9月の記事',
+    slug: 'article-9',
     href: '/blog/article-9',
   },
   {
@@ -44,6 +43,7 @@ const activity: ActivityItem[] = [
     id: 'blog:article-8',
     date: '2026-08-10T09:12:00.000Z',
     title: '8月の記事',
+    slug: 'article-8',
     href: '/blog/article-8',
   },
   {
@@ -51,6 +51,7 @@ const activity: ActivityItem[] = [
     id: 'blog:article-7',
     date: '2026-07-10T09:12:00.000Z',
     title: '7月の記事',
+    slug: 'article-7',
     href: '/blog/article-7',
   },
   {
@@ -58,6 +59,7 @@ const activity: ActivityItem[] = [
     id: 'blog:article-6',
     date: '2026-06-10T09:12:00.000Z',
     title: '6月の記事',
+    slug: 'article-6',
     href: '/blog/article-6',
   },
   {
@@ -65,6 +67,7 @@ const activity: ActivityItem[] = [
     id: 'blog:article-5',
     date: '2026-05-10T09:12:00.000Z',
     title: '5月の記事',
+    slug: 'article-5',
     href: '/blog/article-5',
   },
   {
@@ -72,6 +75,7 @@ const activity: ActivityItem[] = [
     id: 'blog:article-4',
     date: '2026-04-10T09:12:00.000Z',
     title: '4月の記事',
+    slug: 'article-4',
     href: '/blog/article-4',
   },
   {
@@ -79,6 +83,7 @@ const activity: ActivityItem[] = [
     id: 'blog:article-3',
     date: '2026-03-10T09:12:00.000Z',
     title: '3月の記事',
+    slug: 'article-3',
     href: '/blog/article-3',
   },
 ];
@@ -161,8 +166,6 @@ const meta = preview.meta({
     },
   },
   beforeEach: ({ msw }) => {
-    resetLatestReadingDay();
-    resetBaselineChanges();
     msw.use(
       http.get(LATEST_READING_URL, () => HttpResponse.json(latestReading)),
       http.get(RECENT_CHANGES_URL, () => HttpResponse.json(recentChanges)),

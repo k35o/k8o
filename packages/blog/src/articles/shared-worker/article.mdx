@@ -1,0 +1,225 @@
+---
+title: 'SharedWorkerで複数のタブの状態を共有する'
+description: 'SharedWorkerは、同じオリジンの複数のタブやiframeから1つのWorkerにつなげる仕組みです。タブ間で状態を共有し、どのタブで起きた変化も全部のタブに配れます。タブを閉じたことの伝え方も説明します。'
+createdAt: 2026-05-15
+updatedAt: 2026-11-09
+featureIds:
+  - shared-workers
+  - js-modules-shared-workers
+cover:
+  lang: js
+  code: |
+    const worker =
+      new SharedWorker('./worker.js');
+
+    worker.port.onmessage = ({ data }) => {
+      console.log('count:', data);
+    };
+---
+
+# SharedWorkerで複数のタブの状態を共有する
+
+<BrowserSupportStatus featureId="shared-workers" />
+
+## はじめに
+
+SharedWorkerは、同じオリジンの複数のタブやiframeから1つのWorkerにつなげる仕組みです。Worker側の変数は全部のタブで共有され、どのタブで起きた変化もほかのタブへ配れます。Android版のChrome 148が対応して、Baseline 2026に入りました。
+
+ページの裏で処理を回すときは、通常の`Worker`（Dedicated Worker）を使います。ただし、Dedicated Workerはそれを生成したドキュメント1つにだけ紐づき、別のタブやiframeから直接アクセスすることはできません。タブ間でメッセージを送り合うのは`BroadcastChannel`でもできますが、状態はタブごとに持つことになります。1つの状態や接続を全部のタブで持ちたいときにSharedWorkerを使います。
+
+## SharedWorkerの基本
+
+SharedWorkerはページ側とWorker側のコードがペアで動きます。
+
+ページ側では`new SharedWorker(url)`でWorkerに接続し、返ってきた`worker.port`の`MessagePort`を経由してWorkerと通信します。`MessagePort`は既定ではメッセージを受け取らず、受信を始めるきっかけが要ります。`onmessage`プロパティに代入すると、ポートは自動で開始されます。
+
+```js
+// page.js
+const worker = new SharedWorker('./worker.js');
+
+worker.port.onmessage = (event) => {
+  console.log('count:', event.data);
+};
+worker.port.postMessage({ type: 'increment' });
+```
+
+`addEventListener('message', ...)`でリスナーを登録する場合は自動開始されないので、`worker.port.start()`を明示的に呼ぶ必要があります。どのブラウザでも、`start()`を呼ぶまではメッセージが届かず、呼んだ時点でそれまでのメッセージが届きます。
+
+```js
+// page.js
+const worker = new SharedWorker('./worker.js');
+
+worker.port.addEventListener('message', (event) => {
+  console.log('count:', event.data);
+});
+// [!hl]
+worker.port.start();
+worker.port.postMessage({ type: 'increment' });
+```
+
+Worker側は`SharedWorkerGlobalScope`の`connect`イベントで、各接続から渡される`MessagePort`を受け取ります。
+
+```js
+// worker.js
+let count = 0;
+const ports = new Set();
+
+self.addEventListener('connect', (event) => {
+  // [!callout: 各接続専用のMessagePort]
+  const port = event.ports[0];
+  ports.add(port);
+
+  port.addEventListener('message', (msg) => {
+    if (msg.data.type === 'increment') {
+      count += 1;
+      for (const p of ports) {
+        p.postMessage(count);
+      }
+    }
+  });
+
+  port.start();
+});
+```
+
+`connect`イベントは新しいブラウジングコンテキストが接続するたびに発火します。`event.ports[0]`がそのコンテキスト専用のポートで、これを通じて双方向にメッセージをやり取りします。すべてのポートを集めておけば、いずれかのページで起きた変化を全タブにブロードキャストすることもできます。
+
+`event.ports`は要素が1つの凍結された配列なので、`event.ports[1]`以降は常に`undefined`です。接続後に追加のチャネルが必要になったら、`port.postMessage(data, [extraPort])`のように第2引数のtransferリストで`MessagePort`を送り、受け取り側の`message`イベントの`event.ports`から取り出します。`MessageChannel`で作った2本のポートのうち片方をWorkerに渡せば、独立した通信レーンを後付けで張れます。
+
+## 同一性とインスタンス共有
+
+SharedWorkerはURLと`name`の組み合わせで同一性が判定されます。同じURL（と同じ`name`）で複数回`new SharedWorker(...)`しても、起動済みのWorkerが再利用され、`connect`イベントが既存のWorkerに対して新しいポートを通知するだけです。
+
+```js
+const a = new SharedWorker('./worker.js');
+const b = new SharedWorker('./worker.js'); // 同じWorkerインスタンスに接続
+```
+
+別の`name`を渡すと、同じスクリプトから独立したインスタンスを起動できます。
+
+```js
+const realtime = new SharedWorker('./worker.js', { name: 'realtime' });
+const analytics = new SharedWorker('./worker.js', { name: 'analytics' });
+```
+
+ライフタイムは、いずれかの接続が生きている限り維持されます。すべての接続元ドキュメントが閉じられるとWorkerも終了します。
+
+どのブラウザでも、同じページで同じURLと`name`の`new SharedWorker(...)`を2回呼ぶと、起動時刻は同じで`connect`の回数だけが増えます。`name`を変えると起動時刻が別になり、第2引数に文字列で`'realtime'`を渡しても`{ name: 'realtime' }`と同じインスタンスにつながります。唯一の接続だったiframeを消して2秒後につなぎ直すと、新しいインスタンスが起動します。
+
+スクリプトのトップレベルコードは、SharedWorkerが起動するときに一度だけ実行されます。以降は同じURLと`name`で`new SharedWorker(...)`しても再実行されず、`connect`イベントだけが追加で発火して新しい`MessagePort`が渡されます。先ほどの`worker.js`の`let count = 0;`や`const ports = new Set();`が1回だけ評価される一方で、`connect`ハンドラが接続のたびに走るのはこのためです。タブをまたぐ状態は、Worker側のグローバルに置けます。
+
+## タブ間で同期するカウンタ
+
+複数のタブで1つのカウンタを持つWorkerのコードは、次のとおりです。Workerが起動した時刻とカウンタ、接続中のタブの数を、つないだ全部のタブに配ります。
+
+```js
+// worker.js
+// [!hl]
+const STARTED_AT = Date.now();
+let count = 0;
+const ports = new Set();
+
+const broadcast = (message) => {
+  for (const p of ports) {
+    p.postMessage(message);
+  }
+};
+
+self.addEventListener('connect', (event) => {
+  const port = event.ports[0];
+  ports.add(port);
+
+  port.postMessage({
+    type: 'init',
+    startedAt: STARTED_AT,
+    count,
+    connections: ports.size,
+  });
+  broadcast({ type: 'connections', connections: ports.size });
+
+  port.addEventListener('message', (msg) => {
+    if (msg.data?.type === 'increment') {
+      count += 1;
+      broadcast({ type: 'count', count });
+      return;
+    }
+    if (msg.data?.type === 'disconnect') {
+      ports.delete(port);
+      broadcast({ type: 'connections', connections: ports.size });
+    }
+  });
+
+  port.start();
+});
+```
+
+ハイライトした`STARTED_AT`はWorkerが起動した瞬間のタイムスタンプで、トップレベルが一度しか実行されないことを見せるために置いています。タブを追加で開いても同じ時刻が両方のタブに出るので、`let count = 0`や`ports`のSetがタブごとには初期化されないことが分かります。
+
+Worker側には、タブが閉じたことやページを移ったことを知らせるイベントがありません。どのブラウザでも`MessagePort`に`close`イベントは無く、つないでいたiframeを消しても、ページを移っても、Worker側には何も届きません。そのままでは`ports`に閉じたタブのポートが残り、接続数も減りません。
+
+そこで、ページ側で`pagehide`のときに`disconnect`を送り、Worker側が`ports`から外します。
+
+```js
+// page.js
+window.addEventListener('pagehide', (event) => {
+  // bfcacheに入るときは戻ってくることがあるので、接続を残す
+  if (event.persisted) return;
+  worker.port.postMessage({ type: 'disconnect' });
+});
+```
+
+このWorkerにiframeからつないでから、iframeを消したときとiframeの中でページを移ったときのどちらでも、接続数が2から1に戻ります。
+
+## ES Modulesとして読み込む
+
+<BrowserSupportStatus featureId="js-modules-shared-workers" />
+
+`type: 'module'`オプションを渡すと、SharedWorkerをES Modulesとして実行できます。
+
+```js
+// page.js
+// [!hl]
+const worker = new SharedWorker('./worker.js', { type: 'module' });
+```
+
+Worker側では`import`文がそのまま使えるため、メインスレッドと同じモジュールをWorkerから読み込んでロジックを共有できます。
+
+```js
+// worker.js
+// [!hl]
+import { calculate } from './shared-logic.js';
+
+self.addEventListener('connect', (event) => {
+  const port = event.ports[0];
+  port.addEventListener('message', (msg) => {
+    port.postMessage(calculate(msg.data));
+  });
+  port.start();
+});
+```
+
+モジュールWorkerにはいくつか挙動の違いがあります。
+
+- `importScripts()`はモジュールWorker内で呼び出すと失敗する。代わりに`import`を使う（Chromeでは`Module scripts don't support importScripts().`という`TypeError`）
+- スクリプトは自動的にStrict modeで実行される
+- トップレベルのvar / function宣言はモジュールスコープに閉じ、Worker全体のグローバルを汚染しない
+- `credentials`オプション（`'omit'` / `'same-origin'` / `'include'`）が有効になり、モジュールのフェッチに使う認証情報を制御できる
+
+なお、起動中のSharedWorkerに対して異なる`type`や`credentials`で`new SharedWorker(...)`しても、例外は投げられません。返った`SharedWorker`に`error`イベントが届き、そのポートにはメッセージが届かないまま終わります。クラシックで起動したWorkerに`type: 'module'`でつなぐと、どのブラウザでもそうなります。`classic`モードと`module`モードを同居させたいときは、別の`name`を指定して別インスタンスとして扱います。
+
+`type: 'module'`の挙動はService Workerの場合とほぼ同じです。ただし、Service Workerでは使えない動的`import()`も、SharedWorkerではどのブラウザでも使えます。Service Workerについては、[Service WorkerでES Modulesのimportを使う](/blog/js-modules-service-workers)で書いています。
+
+## 使いどころ
+
+SharedWorkerが効くのは、同一オリジンの複数の画面が同じバックエンド処理を共有したい場面です。
+
+- WebSocketなどの永続接続をタブごとに張らずWorker側で1本にまとめる
+- リアルタイム更新やプッシュ通知の受信ポイントを集約し、開いている全タブへ配信する
+- 重い計算やキャッシュをタブ間で共有して、二重実行を避ける
+- ログイン状態やフィーチャーフラグなど、タブをまたいだ状態の単一の窓口を作る
+
+ページの裏でちょっとした処理を回すときは、Dedicated Workerを使います。
+
+## おわりに
+
+SharedWorkerを使うと、同じオリジンのタブで1つのWorkerを共有し、状態や接続を1か所にまとめられます。`type: 'module'`で読み込めば、メインスレッドと同じES ModulesもWorkerから使えます。

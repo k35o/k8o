@@ -28,7 +28,6 @@ type TalkRow = {
   eventName: string;
   eventDate: string;
   eventLocation: string | null;
-  slideUrl: string | null;
   blogId: number | null;
   blog: { id: number; slug: string; published: boolean } | null;
   talkTag: Array<{ talkId: number; tagId: number; tag: TagRef }>;
@@ -62,6 +61,17 @@ export const findTagRows = (): Promise<TagRow[]> =>
 
 export const findTalkRows = (): Promise<TalkRow[]> =>
   db.query.talks.findMany({
+    columns: {
+      id: true,
+      title: true,
+      slug: true,
+      deckPublishedAt: true,
+      eventUrl: true,
+      eventName: true,
+      eventDate: true,
+      eventLocation: true,
+      blogId: true,
+    },
     with: {
       blog: { columns: { id: true, slug: true, published: true } },
       talkTag: { with: { tag: { columns: { id: true, name: true } } } },

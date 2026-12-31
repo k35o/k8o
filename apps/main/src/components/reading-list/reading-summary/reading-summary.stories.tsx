@@ -3,7 +3,6 @@ import { expect, fn, waitFor } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
 import { ReadingSummary } from './reading-summary';
-import { resetReadingSummaries } from './reading-summary-source';
 
 const SUMMARIES_URL = 'https://api.k8o.me/public/reading-list/summaries';
 
@@ -17,9 +16,6 @@ const requested = fn();
 const meta = preview.meta({
   component: ReadingSummary,
   args: { articleId: 1 },
-  beforeEach: () => {
-    resetReadingSummaries();
-  },
 });
 
 // 正常系: 記事がいくつあっても、要約は 1 回の要求でまとめて読む

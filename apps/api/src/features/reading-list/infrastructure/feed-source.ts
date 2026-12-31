@@ -16,19 +16,26 @@ export type FeedItem = {
   text?: string;
 };
 
-/** 記事の一覧の応答を、大きさに上限を付けて読む。途中で切れた一覧は正しく読めないので、超えたら投げる */
-export const readFeedText = (response: Response): Promise<string> =>
-  readText(response, { maxBytes: MAX_FEED_BYTES, overflow: 'throw' });
-
-export async function fetchFeedItems(url: string): Promise<FeedItem[]> {
+/**
+ * 記事の一覧を取得し、大きさに上限を付けて読む。取得に失敗したら `label` で始まるエラーを投げる。
+ * 途中で切れた一覧は正しく読めないので、上限を超えても投げる
+ */
+export const fetchFeedText = async (
+  url: string,
+  label: string,
+  init?: RequestInit,
+): Promise<string> => {
   // SSRF 対策: 公開 https URL のみ許可し、リダイレクト先も都度検証する
   const response = await safeFetch(url, {
+    ...init,
     signal: AbortSignal.timeout(FEED_TIMEOUT_MS),
   });
   if (!response.ok) {
-    throw new Error(
-      `フィード取得失敗: ${response.status} ${response.statusText}`,
-    );
+    throw new Error(`${label}: ${response.status} ${response.statusText}`);
   }
-  return parseFeed(await readFeedText(response));
+  return readText(response, { maxBytes: MAX_FEED_BYTES, overflow: 'throw' });
+};
+
+export async function fetchFeedItems(url: string): Promise<FeedItem[]> {
+  return parseFeed(await fetchFeedText(url, 'フィード取得失敗'));
 }

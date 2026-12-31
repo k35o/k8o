@@ -29,6 +29,7 @@ const TAB_SWITCH = 'code-group-tab-switch';
 export const CodeGroupTransitionContext = createContext(true);
 
 export const CodeGroup: FC<{ children?: ReactNode }> = ({ children }) => {
+  // oxlint-disable-next-line react/no-react-children -- MDX が子に並べたコードブロックを、1 つずつタブにする
   const blocks = Children.toArray(children).filter((child) =>
     isValidElement(child),
   );

@@ -1,6 +1,4 @@
-import { readdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-
+import { listArticleSlugs } from '@repo/blog/path';
 import { describe, expect, it } from 'vitest';
 
 import { ARTICLE, SLUG } from './patterns';
@@ -8,9 +6,7 @@ import { ARTICLE, SLUG } from './patterns';
 // Vercel は src をパスの全体に当てるので、試すときも全体で当てる
 const wholly = (pattern: string): RegExp => new RegExp(`^${pattern}$`, 'u');
 
-const articleSlugs = readdirSync(
-  fileURLToPath(new URL('../content/blog', import.meta.url)),
-).filter((name) => !name.startsWith('.'));
+const articleSlugs = listArticleSlugs();
 
 describe('SLUG', () => {
   describe('正常系', () => {

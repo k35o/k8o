@@ -11,8 +11,32 @@
 
 .list {
   display: flex;
+  position: relative;
   align-items: center;
   gap: var(--spacing);
+
+  /* 今いる区画の下線。区画を移ると、前の行き先から滑っていく */
+  &:has(> li > .link:is([aria-current], [data-current='true']))::after {
+    position: absolute;
+    right: calc(anchor(--nav-current right) + var(--spacing) * 3);
+    bottom: calc(anchor(--nav-current bottom) + var(--spacing) * 1.5);
+    left: calc(anchor(--nav-current left) + var(--spacing) * 3);
+    height: calc(var(--spacing) * 0.5);
+    border-radius: var(--radius-full);
+    background-color: var(--color-primary-bg);
+    content: '';
+    transition:
+      right var(--duration-moderate) var(--easing-in-out),
+      left var(--duration-moderate) var(--easing-in-out);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    @media (forced-colors: active) {
+      background-color: var(--color-system-highlight);
+    }
+  }
 }
 
 .link {
@@ -52,21 +76,9 @@
     color: var(--color-fg-base);
   }
 
-  /* 今いる区画の下線 */
-  &[aria-current]::after,
-  &[data-current='true']::after {
-    position: absolute;
-    right: calc(var(--spacing) * 3);
-    bottom: calc(var(--spacing) * 1.5);
-    left: calc(var(--spacing) * 3);
-    height: calc(var(--spacing) * 0.5);
-    border-radius: var(--radius-full);
-    background-color: var(--color-primary-bg);
-    content: '';
-
-    @media (forced-colors: active) {
-      background-color: var(--color-system-highlight);
-    }
+  &[aria-current],
+  &[data-current='true'] {
+    anchor-name: --nav-current;
   }
 }
 

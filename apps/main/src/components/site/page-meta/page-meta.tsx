@@ -22,7 +22,6 @@ type PageMetaProps = {
   titleTemplate?: boolean;
   description?: string | null;
   path: string;
-  canonical?: boolean;
   image?: { path: string; alt: string };
   rssFeedPath?: string;
   article?: { publishedTime: string; modifiedTime?: string };
@@ -40,7 +39,6 @@ export const PageMeta: FC<PageMetaProps> = ({
   article,
   category,
   noindex = false,
-  canonical = !noindex,
 }) => {
   const pageTitle = title ?? SITE_NAME;
   const url = absoluteUrl(path);
@@ -61,7 +59,7 @@ export const PageMeta: FC<PageMetaProps> = ({
       )}
       {category !== undefined && <meta content={category} name="category" />}
       {noindex && <meta content="noindex" name="robots" />}
-      {canonical && <link href={url} rel="canonical" />}
+      {!noindex && <link href={url} rel="canonical" />}
       {rssFeedPath !== undefined && (
         <link
           href={absoluteUrl(rssFeedPath)}

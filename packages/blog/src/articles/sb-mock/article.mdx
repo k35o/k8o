@@ -1,0 +1,226 @@
+---
+title: 'Storybookのsb.mockでモジュールをモックする'
+description: 'Storybookのsb.mockは、preview.tsに書くだけで、コンポーネントが読むモジュールをモック関数に置き換えます。mockedで戻り値を変えたり、spyで元の処理を動かしたり、__mocks__で差し替えたりできます。'
+createdAt: 2025-08-04
+updatedAt: 2026-11-09
+cover:
+  lang: ts
+  code: |
+    // .storybook/preview.ts
+    sb.mock(
+      import('../src/services/users.ts'),
+    );
+---
+
+# Storybookのsb.mockでモジュールをモックする
+
+## はじめに
+
+`sb.mock`は、Storybookのストーリーが読み込むモジュールを、モック関数に置き換える関数です。`.storybook/preview.ts`に書いたモジュールはどのストーリーでもモックになり、戻り値をストーリーごとに変えられます。Storybookのv9.1.0で、`Automocking`という機能として追加されました。
+
+コンポーネントが直接importする関数（データベースやAPIを呼ぶ関数など）の戻り値をストーリーごとに変えたいときに、モジュールのモックが要ります。従来のStorybookで主流だった、サブパスインポートや`Vite`や`Webpack`のエイリアス機能を利用した手法を置き換えるような機能となっています（[サブパスインポートを用いたモックについて](https://storybook.js.org/blog/type-safe-module-mocking/)）。
+
+## sb.mockを使ってみる
+
+`sb`はオブジェクトで、`storybook/test`からインポートできます。
+
+```ts
+import { sb } from 'storybook/test';
+```
+
+`sb`で公開されているのは`mock`メソッドだけです。
+
+`mock`メソッドは第一引数にモックするモジュールのパス、第二引数にオプションをオブジェクトで指定します。パスは`.storybook/preview.ts`からの相対パスで、拡張子まで書きます。
+
+```ts
+// オプション無し
+sb.mock('../src/services/users.ts');
+// オプション有り
+sb.mock('../src/services/users.ts', {
+  spy: true,
+});
+```
+
+拡張子を省いた`'../src/services/users'`や、プロジェクトのルートからの`'./src/services/users.ts'`を渡すと、`Cannot find module`のエラーでビルドが失敗します。
+
+オプションは`spy`だけがサポートされています。
+
+### mockしてみる
+
+`sb.mock`の第一引数に渡したモジュールをモックします。
+
+```ts
+// .storybook/preview.ts
+import { sb } from 'storybook/test';
+
+sb.mock('../src/services/users.ts');
+```
+
+この行を足すと、`src/services/users.ts`の`getUser`を呼ぶコンポーネントのストーリーでは、`getUser`の戻り値が`undefined`になります。戻り値の決め方は後で紹介します。
+
+`sb.mock`はグローバルなモックなので定義可能な箇所は`preview.ts(x)`のみであることに注意してください。ストーリーのファイルに`sb.mock`を書いても、エラーにはならず、モジュールもモックされません。
+
+`import()`構文を用いてより確実にモジュールをモックすることも可能です。
+
+```ts
+// .storybook/preview.ts
+sb.mock(import('../src/services/users.ts'));
+```
+
+#### デフォルトの挙動
+
+デフォルトの状態、またはspyをfalseに設定した場合、モックしたモジュールのメソッドを呼び出しても、そのメソッドの実際の処理は実行されません。
+
+```ts
+// .storybook/preview.ts
+sb.mock('../src/services/users.ts', {
+  spy: false,
+});
+
+// src/services/users.ts
+console.log('これは呼ばれちゃいます');
+export const getUser = async (id: number) => {
+  return { id, name: 'John Doe' };
+};
+```
+
+上記のように定義されている場合、Storyに表示するコンポーネント内で`getUser`メソッドを呼び出しても、`users.ts`に定義された元の`getUser`は実行されません。`getUser`はモック関数に置き換わり、呼ぶと`undefined`を返します。元の`getUser`は`async`の関数ですが、モックはPromiseも返しません。
+
+ただし、元のメソッドが記述された`users.ts`ファイル自体は読み込まれるので、例の`console.log`のようなグローバルに定義された宣言は実行されることに注意してください。ストーリーを開くと、モックしていても開発者ツールのコンソールに`users.ts`の`console.log`が出ます。
+
+#### モックしたモジュールのメソッドをspyする
+
+`spy`を`true`に設定すると、モックしたモジュールのメソッドを呼び出した際に、元の関数の処理が実際に実行されます。
+
+```ts
+// .storybook/preview.ts
+sb.mock('../src/services/users.ts', {
+  spy: true,
+});
+
+// src/services/users.ts
+// この関数がそのまま使われる。
+export const getUser = async (id: number) => {
+  return { id, name: 'John Doe' };
+};
+```
+
+モックしたモジュールのメソッドはモック関数としても記録され、呼ばれた回数や引数を検証できます。
+
+### モックしたモジュールのメソッドを検証する
+
+デフォルトの挙動ではメソッドの戻り値がないため、何かしらの値を返すようにしたいことが多いです。spyした場合であっても（そうでなくても）、検証のためにモックしたメソッドを制御したいです。
+
+そのような場合はストーリーの`beforeEach`で`mocked`関数を用いて制御できます。
+
+```tsx
+// src/user.stories.tsx
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, mocked } from 'storybook/test';
+import { getUser } from './services/users';
+import { User } from './user';
+
+const meta = {
+  title: 'user',
+  component: User,
+  beforeEach: async () => {
+    mocked(getUser).mockResolvedValue({
+      id: 1,
+      name: 'John Doe',
+    });
+  },
+} satisfies Meta<typeof User>;
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('John Doe')).toBeInTheDocument();
+    await expect(getUser).toHaveBeenCalledWith(1);
+  },
+};
+
+export const NotFound: Story = {
+  beforeEach: async () => {
+    mocked(getUser).mockResolvedValue(null);
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByText('ユーザーが見つかりません'),
+    ).toBeInTheDocument();
+  },
+};
+```
+
+`User`は、`getUser(1)`の結果の名前を表示し、`null`なら`ユーザーが見つかりません`と表示するコンポーネントです。
+
+`storybook/test`の`mocked`関数にモックしたモジュールのメソッドを渡すことで、モックしたメソッドを制御できます。
+[Storybookの`beforeEach`](https://storybook.js.org/docs/writing-tests/interaction-testing#beforeeach)の単位で制御できるので便利ですね。
+
+`mocked`関数は`Vitest`の`MaybeMocked`等を返すので、`Vitest`の`Mock Functions`で利用可能なすべてのメソッドを利用可能です。
+
+### 別のファイルを呼び出す
+
+`sb.mock`はデフォルトでモックしたモジュールのグローバルな宣言は実行されると前述しました。
+
+サーバーでのみ動くような宣言がグローバルに含まれていたり、他のいくつかのケースではモック先のファイルを一切呼び出して欲しくないケースもあるでしょう。
+その場合はモック専用のファイルを用意することで、モジュールごと置き換えられます。
+
+#### 手元のファイルのモック
+
+`src/services/users.ts`のような手元のファイルをモックしたい場合は、`src/services/__mocks__/users.ts`のように同一の階層に`__mocks__`ディレクトリを作成し、その中にモックしたいファイルと同じ名前のファイルを作成します。`preview.ts`の`sb.mock`はそのまま残します。`sb.mock`を書かずに`__mocks__`のファイルを置いても、元のファイルが使われます。
+
+```ts
+// .storybook/preview.ts
+sb.mock('../src/services/users.ts');
+
+// src/services/users.ts
+console.log('呼ばれなくなりました');
+export const getUser = async (id: number) => {
+  const user = await User.findById(id);
+  if (!user) {
+    return null;
+  }
+
+  return { id: user.id, name: user.name };
+};
+
+// src/services/__mocks__/users.ts
+import { fn } from 'storybook/test';
+
+export const getUser = fn(async (id: number) => {
+  return { id, name: 'Mocked User' };
+});
+```
+
+`__mocks__`のファイルが書き出した関数は、そのままではモック関数になりません。`mocked(getUser).mockResolvedValue()`で戻り値を変えたり、呼ばれた回数を検証したりするときは、`fn()`で包みます。
+
+#### ライブラリのモック
+
+`node_modules`から呼び出すようなパッケージのモジュールをモックしたい場合は、プロジェクトのルートに`__mocks__`ディレクトリを作成し、その中にパッケージと同じ名前のファイルを作成します。`sb.mock`にはパッケージ名を渡します。
+
+たとえば`uuid`の`v4`は呼ぶたびに違うIDを返すので、IDを表示するストーリーは開くたびに見た目が変わります。固定のIDを返すモックに置き換えれば、スクリーンショットを比べるテストでも毎回同じ見た目になります。
+
+```ts
+// .storybook/preview.ts
+sb.mock('uuid');
+
+// __mocks__/uuid.ts
+export const v4 = () => '00000000-0000-4000-8000-000000000000';
+```
+
+`__mocks__`のファイルはパッケージをまるごと置き換えるので、使う関数はすべて書き出します。
+
+プロジェクトのルートは、`Vite`では`.storybook`の親ディレクトリです。`Webpack`では`context`に設定したディレクトリで、既定はStorybookを起動したディレクトリです。
+
+## おわりに
+
+従来の`alias`を用いたモックでは、きめ細かい制御が難しく、思うような実装ができないことがありました。
+サブパスインポートによるモックは詳細な制御が可能で便利でしたが、TypeScriptの`paths`設定と競合し、インポートの解決でトラブルが多くストレスを感じる場面がありました。
+
+新しく登場した`sb.mock`は、これらの問題を解決してくれます。現在のところ何のストレスもなく利用でき、まさに求めていた機能を手に入れることができました。
+
+近年のStorybookはテスト機能が大きく充実し、これまで手が届かなかったテストも簡単に書けるようになるなど、開発者にとって非常に価値のある機能が次々と追加されています。
+
+今後もStorybookのさらなる進化に注目していきたいです。

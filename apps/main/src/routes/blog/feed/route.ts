@@ -16,7 +16,6 @@ export async function GET(): Promise<Response> {
       title: blog.title,
       description: blog.description ?? '',
       url: `${BLOG_URL}/${blog.slug}`,
-      guid: `${BLOG_URL}/${blog.slug}`,
       // pubDate は公開日にする。更新のたびに新着として再浮上させない
       date: blog.createdAt,
       categories: blog.tags,
