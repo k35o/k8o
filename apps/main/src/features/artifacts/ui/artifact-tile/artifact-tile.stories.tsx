@@ -1,7 +1,8 @@
 import { expect } from 'storybook/test';
 
-import preview from '../../../../.storybook/preview';
-import type { Artifact } from '../artifacts/artifacts';
+import type { Artifact } from '@/features/artifacts/interface/artifacts';
+
+import preview from '../../../../../.storybook/preview';
 import { ArtifactTile } from './artifact-tile';
 
 const vrt: Artifact = {
