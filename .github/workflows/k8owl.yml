@@ -26,7 +26,7 @@ jobs:
     # Renovate はコメントが `# main` だけのときしか追跡しないので、zizmor の抑制は .github/zizmor.yml に書く
     uses: k35o/k8owl/.github/workflows/review.yml@508cdcfc7abb6ec792fd522b134c56022245a450 # main
     with:
-      instructions: default,react,typescript
+      instructions: default,react,typescript,testing
       # Renovate を k8owl と同じ App（k8o-bot）で動かしているので、k8o-bot が開いた PR もレビューさせる
       allow_bots: renovate,k8o-bot
       ignore_paths: packages/database/migrations/meta/**
