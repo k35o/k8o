@@ -79,10 +79,10 @@ const MAX_COVER_LINES = 6;
 const MAX_COVER_WIDTH = 40;
 
 const covers = await Promise.all(
-  slugs.map(async (slug) => ({
-    slug,
-    cover: (await getFrontmatter(blogPath(slug))).cover,
-  })),
+  slugs.map(async (slug) => {
+    const { cover, description } = await getFrontmatter(blogPath(slug));
+    return { slug, cover, description };
+  }),
 );
 
 const codeCovers = covers.flatMap(({ slug, cover }) =>
@@ -225,6 +225,14 @@ describe('src/content/blog の記事', () => {
         expect(width * 2).toBe(height * 5);
       },
     );
+
+    it('cover の無い記事には、一覧のカードに代わりに出す description を書く', () => {
+      expect(
+        covers
+          .filter(({ cover, description }) => cover === null && !description)
+          .map(({ slug }) => slug),
+      ).toStrictEqual([]);
+    });
 
     it('_images/cover.png があるのは、cover に image を書いた記事だけである', () => {
       expect(
