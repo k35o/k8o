@@ -7,8 +7,8 @@
   "scripts": {
     "dev": "portless proxy start --https && turbo run dev",
     "build": "turbo run build",
-    "check": "turbo run typegen && vp check && turbo run check:css && knip",
-    "check:write": "turbo run typegen && vp check --fix",
+    "check": "turbo run typegen && TSRS_LINT_RUN_EXTERNAL_CODE=1 vp check && turbo run check:css && knip",
+    "check:write": "turbo run typegen && TSRS_LINT_RUN_EXTERNAL_CODE=1 vp check --fix",
     "ls-lint": "ls-lint",
     "typegen": "turbo run typegen",
     "type-check": "turbo run type-check",
