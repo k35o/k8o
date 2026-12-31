@@ -44,6 +44,14 @@ describe('parseAnnotations', () => {
       expect(result.annotations).toStrictEqual([[{ type: 'highlight' }]]);
     });
 
+    it(';; [!hl] のようなWATコメントも認識する', () => {
+      const input = [';; [!hl]', 'i32.const 1'].join('\n');
+      const result = parseAnnotations(input);
+
+      expect(result.code).toBe('i32.const 1');
+      expect(result.annotations).toStrictEqual([[{ type: 'highlight' }]]);
+    });
+
     it('// [!callout: テキスト] をコールアウト指示として扱う', () => {
       const input = ['// [!callout: ここがポイント]', 'const x = 1;'].join(
         '\n',

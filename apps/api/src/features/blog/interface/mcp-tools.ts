@@ -7,11 +7,6 @@ import {
   pageSizeInput,
 } from '../../../shared/mcp/pagination-input.ts';
 import { READ_ONLY_TOOL_ANNOTATIONS } from '../../../shared/mcp/read-only-annotations.ts';
-import {
-  BLOG_SORTS,
-  BLOG_STATS_PAGE_SIZE_MAX,
-  BLOG_STATUSES,
-} from '../application/blog-stats.ts';
 import { listBlogStats } from '../application/list-blog-stats.ts';
 
 export const registerBlogTools = (server: McpServer): void => {
@@ -23,10 +18,10 @@ export const registerBlogTools = (server: McpServer): void => {
         'ブログ記事を公開状態・閲覧数・フィードバック件数・タグ付きで返す。status で公開済み/下書きに絞り、sort で作成日順か閲覧数順を選ぶ。',
       inputSchema: toStandardSchema(
         field.object({
-          status: field.enum(BLOG_STATUSES, { default: 'all' }),
-          sort: field.enum(BLOG_SORTS, { default: 'recent' }),
+          status: field.enum(['all', 'published', 'draft'], { default: 'all' }),
+          sort: field.enum(['recent', 'views'], { default: 'recent' }),
           page: pageInput,
-          pageSize: pageSizeInput(BLOG_STATS_PAGE_SIZE_MAX, 20),
+          pageSize: pageSizeInput(50, 20),
         }),
       ),
       outputSchema: toStandardSchema(

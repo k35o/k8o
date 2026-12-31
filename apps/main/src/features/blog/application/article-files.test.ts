@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { cwd } from 'node:process';
 
+import { parseAnnotations } from '@repo/code-highlight/parser';
 import { highlightCode } from '@repo/code-highlight/tokenize';
 import type { Nodes } from 'mdast';
 import sharp from 'sharp';
@@ -91,6 +92,17 @@ const codeCovers = covers.flatMap(({ slug, cover }) =>
 const imageCoverSlugs = covers.flatMap(({ slug, cover }) =>
   cover?.kind === 'image' ? [slug] : [],
 );
+
+const unparsedAnnotations = (node: Nodes): string[] => {
+  if (node.type === 'code') {
+    return parseAnnotations(node.value)
+      .code.split('\n')
+      .filter((line) => line.includes('[!'));
+  }
+  return 'children' in node
+    ? node.children.flatMap((child) => unparsedAnnotations(child))
+    : [];
+};
 
 const imageSlugs = slugs.filter(
   (slug) => collectImageSources(parse(slug)).length > 0,
@@ -219,6 +231,13 @@ describe('src/content/blog の記事', () => {
         slugs.filter((slug) => existsSync(blogCoverImagePath(slug))),
       ).toStrictEqual(imageCoverSlugs);
     });
+
+    it.each(slugs)(
+      '%s のコードブロックに、注釈として読めない [!…] の行が残っていない（残った行は記事と Markdown にそのまま出る）',
+      (slug) => {
+        expect(unparsedAnnotations(parse(slug))).toStrictEqual([]);
+      },
+    );
 
     it.each(slugs)(
       '%s の動く例（demo のメタを書いたコードブロック）は、HTML・CSS・JS で隣り合わせに書いてある',

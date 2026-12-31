@@ -192,7 +192,6 @@ erDiagram
     text event_name
     text event_date
     text event_location
-    text slide_url
     integer blog_id FK
   }
   article_sources ||--o{ articles : "article_source_id"

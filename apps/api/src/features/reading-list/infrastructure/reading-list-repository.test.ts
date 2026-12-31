@@ -2,6 +2,7 @@ import { db } from '@repo/database';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  countReadingList,
   countSummaryProgress,
   findArticleSources,
   findArticleSummaries,
@@ -172,7 +173,14 @@ describe('reading-list-repository', () => {
       await insertArticle({ id: 3, body: 'あ'.repeat(299) });
       await insertArticle({ id: 4, summary: '要約' });
 
-      await expect(findSummaryTargets(SINCE, 3, 60)).resolves.toStrictEqual([
+      await expect(
+        findSummaryTargets({
+          since: SINCE,
+          minBodyChars: 300,
+          maxAttempts: 3,
+          limit: 60,
+        }),
+      ).resolves.toStrictEqual([
         {
           id: 2,
           url: 'https://example.com/2',
@@ -248,9 +256,27 @@ describe('reading-list-repository', () => {
         summaryAttempts: 3,
       });
 
-      await expect(countSummaryProgress(SINCE, 3)).resolves.toStrictEqual({
+      await expect(
+        countSummaryProgress({
+          since: SINCE,
+          minBodyChars: 300,
+          maxAttempts: 3,
+        }),
+      ).resolves.toStrictEqual({
         unsummarized: 3,
         summaryGaveUp: 2,
+      });
+    });
+
+    it('記事とソースを数え、いちばん新しい記事の日時を添えて返す', async () => {
+      await insertArticle({ id: 1, publishedAt: '2026-09-01T00:00:00.000Z' });
+      await insertArticle({ id: 2, publishedAt: '2026-09-03T00:00:00.000Z' });
+      await insertArticle({ id: 3, publishedAt: '2026-09-02T00:00:00.000Z' });
+
+      await expect(countReadingList()).resolves.toStrictEqual({
+        articles: 3,
+        sources: 2,
+        latestPublishedAt: '2026-09-03T00:00:00.000Z',
       });
     });
   });
@@ -320,6 +346,16 @@ describe('reading-list-repository', () => {
   });
 
   describe('エッジケース', () => {
+    it('記事もソースも無ければ、数は 0、日時は null にする', async () => {
+      await db.delete(db._schema.articleSources);
+
+      await expect(countReadingList()).resolves.toStrictEqual({
+        articles: 0,
+        sources: 0,
+        latestPublishedAt: null,
+      });
+    });
+
     it('始まりちょうどの記事は入れ、1 ミリ秒でも前の記事は入れない', async () => {
       await insertArticle({ id: 1, publishedAt: SINCE, description: '説明' });
       await insertArticle({
@@ -334,9 +370,14 @@ describe('reading-list-repository', () => {
       await expect(findArticleSummaries(SINCE)).resolves.toStrictEqual([
         { id: 1, summary: '説明' },
       ]);
-      await expect(findSummaryTargets(SINCE, 3, 60)).resolves.toMatchObject([
-        { id: 1 },
-      ]);
+      await expect(
+        findSummaryTargets({
+          since: SINCE,
+          minBodyChars: 300,
+          maxAttempts: 3,
+          limit: 60,
+        }),
+      ).resolves.toMatchObject([{ id: 1 }]);
     });
 
     it('試行の上限に達した記事は要約の対象にせず、残りから渡した件数までを選ぶ', async () => {
@@ -349,10 +390,14 @@ describe('reading-list-repository', () => {
       await insertArticle({ id: 3, publishedAt: '2026-10-02T00:00:00.000Z' });
       await insertArticle({ id: 4, publishedAt: '2026-10-01T00:00:00.000Z' });
 
-      await expect(findSummaryTargets(SINCE, 3, 2)).resolves.toMatchObject([
-        { id: 2 },
-        { id: 3 },
-      ]);
+      await expect(
+        findSummaryTargets({
+          since: SINCE,
+          minBodyChars: 300,
+          maxAttempts: 3,
+          limit: 2,
+        }),
+      ).resolves.toMatchObject([{ id: 2 }, { id: 3 }]);
     });
   });
 });

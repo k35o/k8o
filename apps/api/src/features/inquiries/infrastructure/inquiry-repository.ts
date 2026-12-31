@@ -1,5 +1,5 @@
 import { db } from '@repo/database';
-import { count, desc, eq, inArray } from '@repo/database/orm';
+import { count, desc, eq, inArray, max } from '@repo/database/orm';
 
 type InquiryRecord = {
   id: number;
@@ -82,6 +82,24 @@ export const findInquiries = async ({
       blogSlug: slugByCommentId.get(row.id) ?? null,
     })),
     total,
+  };
+};
+
+export type InquiryTotals = {
+  total: number;
+  latestReceivedAt: string | null;
+};
+
+export const countInquiries = async (): Promise<InquiryTotals> => {
+  const [row] = await db
+    .select({
+      total: count(),
+      latestReceivedAt: max(db._schema.comments.createdAt),
+    })
+    .from(db._schema.comments);
+  return {
+    total: row?.total ?? 0,
+    latestReceivedAt: row?.latestReceivedAt ?? null,
   };
 };
 
