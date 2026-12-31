@@ -101,19 +101,19 @@ jobs:
           CHANGED=$(git diff --name-only "$BASE" HEAD)
 
           # ビルド判定の基盤やルート依存が変わったら全 app を安全側でデプロイする
-          if echo "$CHANGED" | grep -qE '^(turbo\.json|mise\.toml|package\.json|pnpm-workspace\.yaml|pnpm-lock\.yaml|\.github/workflows/vercel-prebuilt\.yml|\.github/vercel-cli/.+)$'; then
+          if echo "$CHANGED" | grep -qE '^(mise\.toml|package\.json|pnpm-workspace\.yaml|pnpm-lock\.yaml|\.github/workflows/vercel-prebuilt\.yml|\.github/vercel-cli/.+)$'; then
             echo "apps=$ALL" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
           # 判定不能時は安全側で全 app をデプロイする
-          if ! AFFECTED=$(pnpm turbo query affected --packages --base "$BASE"); then
+          if ! AFFECTED=$(pnpm ls -r --depth -1 --json --filter "...[$BASE]"); then
             echo "apps=$ALL" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          APPS=$(jq -ce --argjson all "$ALL" \
-            '[.data.affectedPackages.items[] | .path // error] as $paths | $all | map(select("apps/\(.)" | IN($paths[])))' \
+          APPS=$(jq -ce --argjson all "$ALL" --arg root "$PWD" \
+            '[.[] | .path // error] as $paths | $all | map(select("\($root)/apps/\(.)" | IN($paths[])))' \
             <<< "$AFFECTED") || APPS=$ALL
           echo "apps=$APPS" >> "$GITHUB_OUTPUT"
 
