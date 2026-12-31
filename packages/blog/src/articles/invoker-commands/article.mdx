@@ -5,6 +5,15 @@ createdAt: 2026-01-13
 updatedAt: 2026-11-09
 featureIds:
   - invoker-commands
+cover:
+  lang: html
+  code: |
+    <button
+      commandfor="dialog"
+      command="show-modal"
+    >ダイアログを開く</button>
+
+    <dialog id="dialog">...</dialog>
 ---
 
 # Invoker Commands APIでモーダルをJSなしで開く
@@ -132,7 +141,6 @@ img {
 ```
 
 ```js demo="zoom"
-// [!og]
 const image = document.getElementById('my-image');
 let scale = 1;
 

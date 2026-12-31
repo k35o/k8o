@@ -5,6 +5,14 @@ createdAt: 2026-12-19
 updatedAt: 2026-12-19
 featureIds:
   - getallrecords
+cover:
+  lang: js
+  code: |
+    store.getAllRecords({
+      direction: 'prev',
+      count: 3,
+    });
+    // 5 読書、4 日報、3 掃除
 ---
 
 # getAllRecords()でIndexedDBを新しい順に取り出す
@@ -66,7 +74,6 @@ cursorRequest.onsuccess = () => {
 `getAllRecords()`を使うと、同じ処理を次のように書けます。
 
 ```js
-// [!og]
 const store = db.transaction('notes').objectStore('notes');
 const records = await request(
   store.getAllRecords({ direction: 'prev', count: 3 }),

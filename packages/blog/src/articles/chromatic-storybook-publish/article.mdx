@@ -3,6 +3,14 @@ title: 'ChromaticでStorybookを公開しMCPサーバーにする'
 description: 'ChromaticにStorybookを公開すると、URLの末尾に/mcpを付けるだけでAIエージェント向けのMCPサーバーになり、別のリポジトリのStorybookもCompositionでまとめられます。設定と今の制限を紹介します。'
 createdAt: 2026-04-07
 updatedAt: 2026-12-22
+cover:
+  lang: json
+  code: |
+    // .mcp.json
+    "storybook-mcp": {
+      "type": "http",
+      "url": "<公開したURL>/mcp"
+    }
 ---
 
 import compositionSidebar from './_images/composition-sidebar.avif?img';

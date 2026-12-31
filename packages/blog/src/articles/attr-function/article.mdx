@@ -5,6 +5,15 @@ createdAt: 2026-12-18
 updatedAt: 2026-12-18
 featureIds:
   - attr
+cover:
+  lang: css
+  code: |
+    .bars li {
+      width: attr(data-value %);
+      background-color: attr(
+        data-color type(<color>), gray
+      );
+    }
 ---
 
 # attr()でdata属性の値をCSSの幅や色に使う
@@ -27,7 +36,6 @@ featureIds:
 ```
 
 ```css demo="bars" selected
-/* [!og] */
 /* [!fold] */
 .bars {
   display: grid;

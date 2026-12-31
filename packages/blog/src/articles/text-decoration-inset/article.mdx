@@ -5,6 +5,8 @@ createdAt: 2026-12-17
 updatedAt: 2026-12-17
 featureIds:
   - text-decoration-inset
+cover:
+  image: cover.png
 ---
 
 import adjacentLinks025em from './_images/adjacent-links-025em.avif?img';
@@ -82,7 +84,6 @@ a {
 `background-image`の線は行ごとに付きますが、背景なので`text-underline-offset`や[`text-decoration-skip-ink`](/blog/text-decoration-skip-ink-all)が効きません。`text-decoration-inset`は本物の下線の端を動かすので、線の位置や太さ、文字を避ける切れ方をそのまま使えます。折り返したリンクでは、値は1行目の始まりと最後の行の終わりにだけかかります。
 
 ```css
-/* [!og] */
 a {
   text-decoration: underline;
   /* 始まりと終わりを0.5emずつ縮める */

@@ -5,6 +5,14 @@ createdAt: 2026-12-17
 updatedAt: 2026-12-17
 featureIds:
   - supports-at-rule
+cover:
+  lang: css
+  code: |
+    @supports at-rule(@starting-style) {
+      .toast {
+        transition: opacity 0.3s;
+      }
+    }
 ---
 
 # @supports at-rule()でアットルールに対応しているかを調べる

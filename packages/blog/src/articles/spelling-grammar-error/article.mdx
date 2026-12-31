@@ -6,6 +6,12 @@ updatedAt: 2026-11-09
 featureIds:
   - text-decoration-spelling-grammar
   - spelling-grammar-error
+cover:
+  lang: css
+  code: |
+    .custom-spelling {
+      text-decoration-line: spelling-error;
+    }
 ---
 
 # spelling-errorでスペルミスと同じ下線をCSSで引く
@@ -25,7 +31,6 @@ featureIds:
 `spelling-error`と`grammar-error`は、エラーの検出とは関係なく、ブラウザのエラー表示と同じ見た目を任意のテキストに与えます。
 
 ```css demo="decoration"
-/* [!og] */
 .custom-spelling {
   text-decoration-line: spelling-error;
 }

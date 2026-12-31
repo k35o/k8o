@@ -5,6 +5,8 @@ createdAt: 2026-12-11
 updatedAt: 2026-12-11
 featureIds:
   - background-clip-border-area
+cover:
+  image: cover.png
 ---
 
 # background-clip: border-areaでボーダーをグラデーションにする
@@ -20,7 +22,6 @@ featureIds:
 この2つを解決するのが`border-area`です。角丸や破線のボーダーをグラデーションにしても、内側は透明なまま残ります。縞模様の上に、3つのやり方で描いた角丸の箱を並べると、次のようになります。
 
 ```css demo="border"
-/* [!og] */
 .card {
   border: 6px solid transparent;
   border-radius: 1.5rem;

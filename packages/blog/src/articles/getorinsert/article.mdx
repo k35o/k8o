@@ -5,6 +5,13 @@ createdAt: 2026-03-02
 updatedAt: 2026-11-09
 featureIds:
   - getorinsert
+cover:
+  lang: js
+  code: |
+    const map = new Map();
+
+    map.getOrInsert('a', 0); // 0（追加）
+    map.getOrInsert('a', 1); // 0（既存値）
 ---
 
 # MapのgetOrInsertComputedでキーが無ければ追加する
@@ -44,7 +51,6 @@ map.getOrInsert(key: K, defaultValue: V): V
 キーがあればその値をそのまま返し、無ければ`defaultValue`を`set`してから返します。
 
 ```js
-// [!og]
 const map1 = new Map();
 console.log(map1.getOrInsert('a', 0)); //  0（挿入して返す）
 console.log(map1.getOrInsert('a', 1)); //  0（既存値を返す）

@@ -7,6 +7,7 @@ import {
   getBlogs as _getBlogs,
   selectRelatedBlogs,
 } from '@/features/blog/application/blogs';
+import { readBlogCoverImage } from '@/features/blog/application/cover-image';
 import { buildDemoDocument } from '@/features/blog/application/demo-document';
 import { buildFeatureBlogMap } from '@/features/blog/application/feature-blog-map';
 import type { BlogLink } from '@/features/blog/application/feature-blog-map';
@@ -16,8 +17,8 @@ type Blog = Awaited<ReturnType<typeof _getBlogs>>[number];
 
 export type BlogSummary = Pick<
   Blog,
-  'id' | 'slug' | 'title' | 'description' | 'createdAt' | 'updatedAt'
-> & { tags: string[]; readingTime: number };
+  'id' | 'slug' | 'title' | 'description' | 'createdAt' | 'updatedAt' | 'cover'
+> & { tags: string[] };
 
 export type BlogDetail = Pick<
   Blog,
@@ -46,18 +47,16 @@ export const getBlogReadingTime = memoizeInBuild(
 
 export const getBlogContents = memoizeInBuild(
   async (): Promise<BlogSummary[]> =>
-    Promise.all(
-      (await getBlogs()).map(async (blog) => ({
-        id: blog.id,
-        slug: blog.slug,
-        tags: blog.tags.map((tag) => tag.name),
-        title: blog.title,
-        description: blog.description,
-        createdAt: blog.createdAt,
-        updatedAt: blog.updatedAt,
-        readingTime: await getBlogReadingTime(blog.slug),
-      })),
-    ),
+    (await getBlogs()).map((blog) => ({
+      id: blog.id,
+      slug: blog.slug,
+      tags: blog.tags.map((tag) => tag.name),
+      title: blog.title,
+      description: blog.description,
+      createdAt: blog.createdAt,
+      updatedAt: blog.updatedAt,
+      cover: blog.cover,
+    })),
 );
 
 export const findBlogContent = async (
@@ -85,6 +84,29 @@ export const getBlogContent = async (slug: string): Promise<BlogDetail> => {
     notFound();
   }
   return blog;
+};
+
+export type BlogOg = {
+  title: string;
+  cover:
+    | Extract<Blog['cover'], { kind: 'code' }>
+    | { kind: 'image'; src: string };
+};
+
+// OG に描く題と cover。画像は data URL で返す
+export const findBlogOg = async (slug: string): Promise<BlogOg | null> => {
+  const blog = (await getBlogs()).find((content) => content.slug === slug);
+  if (blog === undefined) {
+    return null;
+  }
+  const { title, cover } = blog;
+  return {
+    title,
+    cover:
+      cover.kind === 'image'
+        ? { kind: 'image', src: await readBlogCoverImage(slug) }
+        : cover,
+  };
 };
 
 export const findBlogMarkdown = async (slug: string): Promise<string | null> =>
@@ -160,6 +182,6 @@ export const getFeatureBlogMap = async (): Promise<Record<string, BlogLink>> =>
 export const getBlogFeatureIds = async (): Promise<string[]> =>
   (await getBlogs()).flatMap((blog) => blog.featureIds);
 
-export { getBlogOgCode, getBlogToc } from '@/features/blog/application/article';
+export { getBlogToc } from '@/features/blog/application/article';
 export type { BlogLink } from '@/features/blog/application/feature-blog-map';
 export type { HeadingTree } from '@repo/blog/toc-tree';

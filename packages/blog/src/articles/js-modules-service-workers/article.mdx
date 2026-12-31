@@ -5,6 +5,13 @@ createdAt: 2026-01-25
 updatedAt: 2026-11-09
 featureIds:
   - js-modules-service-workers
+cover:
+  lang: js
+  code: |
+    navigator.serviceWorker.register(
+      '/sw.js',
+      { type: 'module' },
+    );
 ---
 
 # Service WorkerでES Modulesのimportを使う
@@ -43,7 +50,6 @@ Service Workerを登録するときに、`type`オプションに`'module'`を�
 `type`の値は`'classic'`か`'module'`で、既定は`'classic'`です。`'module'`にすると、Service Workerの中で静的な`import`文を使えます。
 
 ```js title="sw.js"
-// [!og]
 import { cacheName, precacheFiles } from './cache-config.js';
 
 self.addEventListener('install', (event) => {

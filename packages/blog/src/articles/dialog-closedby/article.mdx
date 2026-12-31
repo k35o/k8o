@@ -5,6 +5,12 @@ createdAt: 2026-12-16
 updatedAt: 2026-12-16
 featureIds:
   - dialog-closedby
+cover:
+  lang: html
+  code: |
+    <dialog closedby="any">
+      <p>外側をクリックすると閉じます。</p>
+    </dialog>
 ---
 
 # closedbyでdialogを外側のクリックで閉じる
@@ -28,7 +34,6 @@ dialog.addEventListener('click', (event) => {
 `closedby="any"`を書くと、JavaScriptを書かなくても外側のクリックで閉じます。`padding`をクリックしても閉じないので、`<dialog>`要素の`padding`をそのまま使えます。
 
 ```html demo="any"
-<!-- [!og] -->
 <button commandfor="dialog" command="show-modal">ダイアログを開く</button>
 
 <!-- [!hl] -->

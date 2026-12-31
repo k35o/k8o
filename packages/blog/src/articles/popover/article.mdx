@@ -6,6 +6,14 @@ updatedAt: 2026-12-18
 featureIds:
   - popover
   - popover-hint
+cover:
+  lang: html
+  code: |
+    <button popovertarget="menu">
+      メニューを開く
+    </button>
+
+    <div id="menu" popover>メニュー</div>
 ---
 
 # Popover APIでツールチップやドロップダウンをJSなしで作る
@@ -64,7 +72,6 @@ Popover APIで使うのは、HTMLの`popover`と`popovertarget`、`popovertarget
 ポップオーバーを開閉するボタンには`popovertarget`属性を付け、値にポップオーバーの要素の`id`を書きます。
 
 ```html
-<!-- [!og] -->
 <button popovertarget="popover1">
   ポップオーバーの表示を管理する要素
 </button>

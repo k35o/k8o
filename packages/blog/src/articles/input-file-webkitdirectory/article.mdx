@@ -5,6 +5,10 @@ createdAt: 2025-11-08
 updatedAt: 2026-11-09
 featureIds:
   - input-file-webkitdirectory
+cover:
+  lang: html
+  code: |
+    <input type="file" webkitdirectory />
 ---
 
 # webkitdirectoryでinputからフォルダを選択する
@@ -17,7 +21,6 @@ featureIds:
 ファイルを1つ、または`multiple`で複数選ばせるのは、`type="file"`でできます。`<input>`でフォルダを丸ごと選ばせて、どのファイルがどのサブフォルダにあったかまで受け取るのは、`webkitdirectory`でしかできません。
 
 ```html demo="directory"
-<!-- [!og] -->
 <!-- ディレクトリ選択 -->
 <input type="file" webkitdirectory />
 ```

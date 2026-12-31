@@ -1,10 +1,12 @@
 import { isNotFound } from '@k8ordo/framework';
 import { getDraftBlogs, getPublishedBlogs } from '@repo/api/build-data';
 import type { SiteBlog } from '@repo/api/build-data';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Cover } from '@repo/blog/frontmatter';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getBlogDemos, getMarkdown } from '@/features/blog/application/article';
 import { findBlogMetadata } from '@/features/blog/application/blog';
+import { readBlogCoverImage } from '@/features/blog/application/cover-image';
 import { getTalks } from '@/features/talks/interface/queries';
 
 import {
@@ -12,6 +14,7 @@ import {
   findBlogDemoDocument,
   findBlogDemoScript,
   findBlogMarkdown,
+  findBlogOg,
   getBlogContent,
   getBlogContents,
   getBlogDemoNames,
@@ -29,9 +32,11 @@ vi.mock('@/features/talks/interface/queries', () => ({
 vi.mock('@/features/blog/application/blog', () => ({
   findBlogMetadata: vi.fn(),
 }));
+vi.mock('@/features/blog/application/cover-image', () => ({
+  readBlogCoverImage: vi.fn(),
+}));
 vi.mock('@/features/blog/application/article', () => ({
   getBlogDemos: vi.fn(),
-  getBlogOgCode: vi.fn(),
   getBlogToc: vi.fn(),
   getMarkdown: vi.fn(),
 }));
@@ -87,6 +92,7 @@ const mockMetadata = (
   missing: readonly string[] = [],
   featureIds: Readonly<Record<string, string[]>> = {},
   createdAts: Readonly<Record<string, string>> = {},
+  covers: Readonly<Record<string, Cover>> = {},
 ): void => {
   vi.mocked(findBlogMetadata).mockImplementation((slug) =>
     Promise.resolve(
@@ -98,6 +104,7 @@ const mockMetadata = (
             createdAt: createdAts[slug] ?? '2026-01-01T00:00:00.000Z',
             updatedAt: '2026-01-02T00:00:00.000Z',
             featureIds: featureIds[slug],
+            cover: covers[slug] ?? { kind: 'image' },
           },
     ),
   );
@@ -114,7 +121,6 @@ describe('getBlogContents', () => {
       vi.mocked(getPublishedBlogs).mockResolvedValue([published(1, 'blog-a')]);
       vi.mocked(getDraftBlogs).mockResolvedValue([published(2, 'draft-b')]);
       mockMetadata([], {}, { 'draft-b': '2026-03-01T00:00:00.000Z' });
-      vi.mocked(getMarkdown).mockResolvedValue('本文');
 
       await expect(
         getBlogContents().then((blogs) => blogs.map((blog) => blog.slug)),
@@ -126,20 +132,23 @@ describe('getBlogContents', () => {
       vi.mocked(getPublishedBlogs).mockResolvedValue([published(1, 'blog-a')]);
       vi.mocked(getDraftBlogs).mockResolvedValue([published(2, 'draft-b')]);
       mockMetadata();
-      vi.mocked(getMarkdown).mockResolvedValue('本文');
 
       await expect(
         getBlogContents().then((blogs) => blogs.map((blog) => blog.slug)),
       ).resolves.toStrictEqual(['blog-a']);
     });
 
-    it('MDX の createdAt の新しい順に、タグの名前・MDX の題と日付・読了時間を付けて返す', async () => {
+    it('MDX の createdAt の新しい順に、タグの名前・MDX の題と日付・cover を付けて返す', async () => {
       vi.mocked(getPublishedBlogs).mockResolvedValue([
         published(2, 'blog-b', [CSS, BASELINE]),
         published(1, 'blog-a'),
       ]);
-      mockMetadata([], {}, { 'blog-a': '2026-02-01T00:00:00.000Z' });
-      vi.mocked(getMarkdown).mockResolvedValue('本文');
+      mockMetadata(
+        [],
+        {},
+        { 'blog-a': '2026-02-01T00:00:00.000Z' },
+        { 'blog-a': { kind: 'code', lang: 'js', code: 'a;' } },
+      );
 
       await expect(getBlogContents()).resolves.toStrictEqual([
         {
@@ -150,7 +159,7 @@ describe('getBlogContents', () => {
           description: null,
           createdAt: '2026-02-01T00:00:00.000Z',
           updatedAt: '2026-01-02T00:00:00.000Z',
-          readingTime: 1,
+          cover: { kind: 'code', lang: 'js', code: 'a;' },
         },
         {
           id: 2,
@@ -160,7 +169,7 @@ describe('getBlogContents', () => {
           description: null,
           createdAt: '2026-01-01T00:00:00.000Z',
           updatedAt: '2026-01-02T00:00:00.000Z',
-          readingTime: 1,
+          cover: { kind: 'image' },
         },
       ]);
     });
@@ -173,7 +182,6 @@ describe('getBlogContents', () => {
         published(2, 'missing-blog'),
       ]);
       mockMetadata(['missing-blog']);
-      vi.mocked(getMarkdown).mockResolvedValue('本文');
 
       const result = await getBlogContents();
 
@@ -196,7 +204,6 @@ describe('getBlogContents', () => {
         published(1, 'blog-a'),
       ]);
       mockMetadata();
-      vi.mocked(getMarkdown).mockResolvedValue('本文');
 
       await expect(
         getBlogContents().then((blogs) => blogs.map((blog) => blog.slug)),
@@ -256,6 +263,46 @@ describe('findBlogContent', () => {
       mockMetadata(['missing-blog']);
 
       await expect(findBlogContent('missing-blog')).resolves.toBeNull();
+    });
+  });
+});
+
+describe('findBlogOg', () => {
+  const code = { kind: 'code', lang: 'js', code: 'a;' } as const;
+
+  beforeEach(() => {
+    vi.mocked(getPublishedBlogs).mockResolvedValue([
+      published(1, 'with-code'),
+      published(2, 'with-image'),
+    ]);
+    mockMetadata(
+      [],
+      {},
+      {},
+      { 'with-code': code, 'with-image': { kind: 'image' } },
+    );
+    vi.mocked(readBlogCoverImage).mockResolvedValue('data:image/png;base64,');
+  });
+
+  describe('正常系', () => {
+    it('コードの cover は、題と一緒にそのまま返す', async () => {
+      await expect(findBlogOg('with-code')).resolves.toStrictEqual({
+        title: '題 with-code',
+        cover: code,
+      });
+    });
+
+    it('画像の cover は、題と一緒に、画像を data URL にして返す', async () => {
+      await expect(findBlogOg('with-image')).resolves.toStrictEqual({
+        title: '題 with-image',
+        cover: { kind: 'image', src: 'data:image/png;base64,' },
+      });
+    });
+  });
+
+  describe('異常系', () => {
+    it('一覧に無い記事は null を返す', async () => {
+      await expect(findBlogOg('draft-blog')).resolves.toBeNull();
     });
   });
 });

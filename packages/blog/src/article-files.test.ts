@@ -2,14 +2,17 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 import { parseAnnotations } from '@repo/code-highlight/parser';
+import { highlightCode } from '@repo/code-highlight/tokenize';
 import type { Nodes } from 'mdast';
+import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 
 import { readDemos } from './demos.ts';
+import { getFrontmatter } from './frontmatter.ts';
 import linkCardMetadata from './link-card-metadata.json' with { type: 'json' };
 import { collectLinkCardHrefs } from './link-card-urls.ts';
 import { mdxParser } from './mdx-tree.ts';
-import { ARTICLES_DIR, blogPath } from './path.ts';
+import { ARTICLES_DIR, blogCoverImagePath, blogPath } from './path.ts';
 
 // macOS の .DS_Store のような隠しファイルだけを外す。直下に置いた foo.mdx のような誤りは、
 // slug として blogPath に渡して落とす
@@ -60,6 +63,31 @@ const collectImageSources = (node: Nodes): Array<string | undefined> => {
     ? [attributeValue(node, 'src'), ...children]
     : children;
 };
+
+// 1 字の幅。日本語の字は半角の 2 字ぶんに数える
+const lineWidth = (line: string): number =>
+  Array.from(line).reduce(
+    (width, char) => width + ((char.codePointAt(0) ?? 0) < 256 ? 1 : 2),
+    0,
+  );
+
+const MAX_COVER_LINES = 6;
+const MAX_COVER_WIDTH = 40;
+
+const covers = await Promise.all(
+  slugs.map(async (slug) => {
+    const { cover } = await getFrontmatter(blogPath(slug));
+    return { slug, cover };
+  }),
+);
+
+const codeCovers = covers.flatMap(({ slug, cover }) =>
+  cover.kind === 'code' ? [{ slug, lang: cover.lang, code: cover.code }] : [],
+);
+
+const imageCoverSlugs = covers.flatMap(({ slug, cover }) =>
+  cover.kind === 'image' ? [slug] : [],
+);
 
 const unparsedAnnotations = (node: Nodes): string[] => {
   if (node.type === 'code') {
@@ -146,6 +174,44 @@ describe('記事', () => {
       );
 
       expect(linkCardMetadataHrefs).toStrictEqual(new Set(hrefs));
+    });
+
+    it.each(codeCovers)(
+      '$slug の cover のコードは、一覧と OG で切れずに読める、6 行・半角 40 字（日本語は 20 字）までで書く',
+      ({ code }) => {
+        const lines = code.split('\n');
+
+        expect(lines.length).toBeLessThanOrEqual(MAX_COVER_LINES);
+        expect(
+          lines.filter((line) => lineWidth(line) > MAX_COVER_WIDTH),
+        ).toStrictEqual([]);
+      },
+    );
+
+    it.each(codeCovers)(
+      '$slug の cover の言語（$lang）は、色付けに対応している',
+      async ({ code, lang }) => {
+        await expect(highlightCode(code, lang)).resolves.toHaveLength(
+          code.split('\n').length,
+        );
+      },
+    );
+
+    it.each(imageCoverSlugs)(
+      '%s の cover の画像は、横 5 : 縦 2 にする',
+      async (slug) => {
+        const { width, height } = await sharp(
+          blogCoverImagePath(slug),
+        ).metadata();
+
+        expect(width * 2).toBe(height * 5);
+      },
+    );
+
+    it('_images/cover.png があるのは、cover に image を書いた記事だけである', () => {
+      expect(
+        slugs.filter((slug) => existsSync(blogCoverImagePath(slug))),
+      ).toStrictEqual(imageCoverSlugs);
     });
 
     it.each(slugs)(

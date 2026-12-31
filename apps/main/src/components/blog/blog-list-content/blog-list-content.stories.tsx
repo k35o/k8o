@@ -1,6 +1,7 @@
 import { ToastProvider } from '@k8ordo/ui';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { codeCover } from '../../../../.storybook/blog-cover-story';
 import preview from '../../../../.storybook/preview';
 import {
   hydrateAfterTyping,
@@ -17,10 +18,9 @@ const blogs: BlogCardItem[] = [
     tags: ['CSS'],
     title: 'コンテナクエリでレイアウトを切り替える',
     description: '親の大きさに合わせて部品の見た目を変えます。',
+    cover: codeCover('.card {', '  container-type: inline-size;', '}'),
     year: 2025,
     publishedOn: '2025年3月1日',
-    updatedOn: '2025年3月10日',
-    readingTime: 5,
   },
   {
     id: 2,
@@ -28,10 +28,9 @@ const blogs: BlogCardItem[] = [
     tags: ['React', 'TypeScript'],
     title: 'React Hooks 入門',
     description: 'useState と useEffect を学ぶ',
+    cover: codeCover('const [count, setCount] = useState(0);'),
     year: 2024,
     publishedOn: '2024年6月1日',
-    updatedOn: '2024年6月20日',
-    readingTime: 8,
   },
   {
     id: 1,
@@ -39,10 +38,9 @@ const blogs: BlogCardItem[] = [
     tags: ['CSS'],
     title: 'CSS Grid レイアウト',
     description: null,
+    cover: codeCover('.grid {', '  display: grid;', '}'),
     year: 2024,
     publishedOn: '2024年1月15日',
-    updatedOn: '2024年1月20日',
-    readingTime: 3,
   },
 ];
 

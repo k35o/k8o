@@ -5,6 +5,8 @@ createdAt: 2026-05-16
 updatedAt: 2026-11-09
 featureIds:
   - crisp-edges
+cover:
+  image: cover.png
 ---
 
 import { CheckerboardComparison } from './_components/checkerboard-comparison';
@@ -40,7 +42,6 @@ import { CheckerboardComparison } from './_components/checkerboard-comparison';
 ドット絵風の小さな画像を`<img>`で拡大して表示する例です。
 
 ```css
-/* [!og] */
 img.pixel-art {
   image-rendering: crisp-edges;
   width: 256px; /* 元画像が16x16でも、最近傍法で滲まずに拡大される */

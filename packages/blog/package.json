@@ -31,10 +31,6 @@
       "types": "./src/mdx-tree.ts",
       "default": "./src/mdx-tree.ts"
     },
-    "./og-code": {
-      "types": "./src/og-code.ts",
-      "default": "./src/og-code.ts"
-    },
     "./package.json": "./package.json",
     "./path": {
       "types": "./src/path.ts",
@@ -74,6 +70,7 @@
     "@types/mdx": "2.0.14",
     "@types/react": "catalog:",
     "better-css-modules": "catalog:",
+    "sharp": "0.35.6",
     "vite": "catalog:",
     "vitest": "catalog:"
   }

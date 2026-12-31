@@ -8,6 +8,13 @@ featureIds:
   - rch
   - rex
   - ric
+cover:
+  lang: css
+  code: |
+    .input-number {
+      /* ルートの文字で数字10桁分の幅 */
+      width: 10rch;
+    }
 ---
 
 # rcap・rch・rex・ric単位でremのように文字数で幅を決める
@@ -139,7 +146,6 @@ document.querySelector('#size').addEventListener('input', (event) => {
 ルート要素の`0`の幅を1とする単位です。
 
 ```css
-/* [!og] */
 .input-number {
   /* 入力欄の文字サイズに関係なく、ルートの文字で数字10桁分の幅にそろえる */
   width: 10rch;

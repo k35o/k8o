@@ -1,0 +1,35 @@
+.code,
+.image {
+  aspect-ratio: 5 / 2;
+  width: 100%;
+  border-radius: var(--radius-lg);
+}
+
+.image {
+  display: block;
+  height: auto;
+  object-fit: cover;
+}
+
+.code {
+  display: grid;
+  align-content: center;
+  overflow: hidden;
+  container-type: inline-size;
+  background-color: var(--color-bg-surface);
+}
+
+.pre {
+  margin: 0;
+  padding-inline: calc(var(--spacing) * 4);
+  font-family: var(--font-family-mono);
+  /* better-css-modules-disable-next-line tokens/font-size -- 半角 40 字の行が狭いカードでも切れないよう、字の幅（字の大きさの 0.6 倍）と左右の余白から、幅に収まる大きさまで下げる */
+  font-size: min(var(--font-size-sm), calc((100cqi - 2rem) / 24.2));
+  line-height: var(--line-height-relaxed);
+}
+
+.line {
+  display: block;
+  /* 空の行もつぶさない */
+  min-height: 1lh;
+}

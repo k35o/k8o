@@ -5,6 +5,11 @@ createdAt: 2026-12-20
 updatedAt: 2026-12-20
 featureIds:
   - wasm-memory64
+cover:
+  lang: wasm
+  code: |
+    (module
+      (memory (export "memory") i64 1))
 ---
 
 # Memory64でWebAssemblyのメモリを4GiBより大きくする
@@ -20,7 +25,6 @@ Memory64は、WebAssemblyのメモリのアドレスを32ビットから64ビッ
 WebAssemblyのメモリは、64KiBのページを単位に大きさを数えます。次のコードは、Memory64のメモリを4GiBより大きく拡張し、4GiBより先のアドレスに値を書いてから取り出します。
 
 ```js
-// [!og]
 // 次のWATを、memory64を有効にしたwat2wasmで変換したバイト列
 // (module
 //   (memory (export "memory") i64 1)

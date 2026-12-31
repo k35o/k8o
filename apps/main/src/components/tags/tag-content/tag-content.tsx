@@ -4,9 +4,8 @@ import { TagIcon } from '@k8ordo/ui/icons';
 import { useId } from 'react';
 import type { ComponentProps, FC } from 'react';
 
-import { BlogCard } from '@/components/blog/blog-card/blog-card';
-import { toBlogCard } from '@/components/blog/blog-card/to-blog-card';
-import type { BlogSummary } from '@/features/blog/interface/queries';
+import { BlogCardList } from '@/components/blog/blog-card-list/blog-card-list';
+import type { BlogCardItem } from '@/components/blog/blog-card/to-blog-card';
 import { TalkCard } from '@/features/talks/ui/talk-card/talk-card';
 
 import { TagChips } from '../tag-chips/tag-chips';
@@ -30,7 +29,7 @@ const describeCounts = (blogCount: number, talkCount: number): string => {
 export const TagContent: FC<{
   id: number;
   name: string;
-  blogs: readonly BlogSummary[];
+  blogs: readonly BlogCardItem[];
   talks: readonly Talk[];
   relatedTags: ReadonlyArray<{ id: number; name: string }>;
 }> = ({ id, name, blogs, talks, relatedTags }) => {
@@ -86,11 +85,7 @@ export const TagContent: FC<{
         {blogs.length > 0 && (
           <section className={styles.section}>
             <Heading level="h3">Blog</Heading>
-            <Stack gap="md">
-              {blogs.map((blog) => (
-                <BlogCard key={blog.id} {...toBlogCard(blog)} />
-              ))}
-            </Stack>
+            <BlogCardList blogs={blogs} />
           </section>
         )}
       </Stack>

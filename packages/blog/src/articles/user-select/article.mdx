@@ -5,6 +5,13 @@ createdAt: 2026-12-24
 updatedAt: 2026-12-24
 featureIds:
   - user-select
+cover:
+  lang: css
+  code: |
+    time,
+    button {
+      user-select: none;
+    }
 ---
 
 # user-selectでコピーしたい文字だけを選択させる
@@ -34,7 +41,6 @@ featureIds:
 ```
 
 ```css demo="none" selected
-/* [!og] */
 time,
 button {
   /* [!hl] */

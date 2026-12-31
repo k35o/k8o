@@ -5,6 +5,14 @@ createdAt: 2026-04-07
 updatedAt: 2026-11-09
 featureIds:
   - webtransport
+cover:
+  lang: js
+  code: |
+    const transport = new WebTransport(url);
+    await transport.ready;
+
+    const stream = await transport
+      .createBidirectionalStream();
 ---
 
 # WebTransportでQUIC（HTTP/3）の双方向通信をする
@@ -107,7 +115,6 @@ while (true) {
 送信と受信は独立しているので、送信の完了を待たずに受信のループを回せます。
 
 ```ts
-// [!og]
 const stream = await transport.createBidirectionalStream();
 
 // 受信ループを先に起動しておく

@@ -5,6 +5,13 @@ createdAt: 2026-12-23
 updatedAt: 2026-12-23
 featureIds:
   - wasm-multi-memory
+cover:
+  lang: wasm
+  code: |
+    (memory $input (export "input") 1)
+    (memory $heap (export "heap") 1)
+
+    memory.copy $heap $input
 ---
 
 # Multi-memoryでWebAssemblyのメモリを分ける
@@ -56,7 +63,6 @@ console.log(new Uint8Array(input.buffer)[8]); // 0
 冒頭のバイト列は、WebAssemblyのテキスト形式の[WAT](/blog/wasm-branch-hinting)で書いた次のコードを変換したものです。WATでは番号の代わりに`$input`のような名前を書けて、変換すると番号になります。命令に渡す値は、`local.get`で先に並べておきます。
 
 ```wasm
-;; [!og]
 (module
   // [!callout: 先に宣言したinputが番号0、次のheapが番号1になる]
   (memory $input (export "input") 1)

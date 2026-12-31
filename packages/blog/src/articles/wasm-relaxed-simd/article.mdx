@@ -5,6 +5,14 @@ createdAt: 2026-12-20
 updatedAt: 2026-12-20
 featureIds:
   - wasm-simd-relaxed
+cover:
+  lang: wasm
+  code: |
+    ;; a * b + c
+    local.get $a
+    local.get $b
+    local.get $c
+    f32x4.relaxed_madd
 ---
 
 # Relaxed SIMDでWebAssemblyのSIMDを速くする
@@ -22,7 +30,6 @@ Relaxed SIMDは、WebAssemblyのSIMDに、結果の一部をCPUに任せる命�
 次のコードは、`a * b + c`を普通のSIMDの命令とRelaxed SIMDの`f32x4.relaxed_madd`で計算して、結果を比べます。
 
 ```js
-// [!og]
 // 次のWATを、relaxed_simdを有効にしたwat2wasmで変換したバイト列
 // (module
 //   (func (export "relaxedMadd") (param f32 f32 f32) (result f32)

@@ -4,7 +4,9 @@ import { renderOgPng } from '@/shared/og/render-og-png';
 
 import {
   mPlus2Font,
+  ogBackdrop,
   OG_CONTENT_WIDTH,
+  OgEyebrow,
   OgFrame,
   OgTitle,
   ogTitleFontSize,
@@ -24,7 +26,7 @@ export async function OgImage({
   label,
 }: OgImageProps): Promise<Response> {
   return renderOgPng(
-    <OgFrame icon={icon} label={label}>
+    <OgFrame eyebrow={<OgEyebrow icon={icon} label={label} />}>
       <OgTitle
         description={description}
         fontSize={ogTitleFontSize(title, {
@@ -37,5 +39,6 @@ export async function OgImage({
       />
     </OgFrame>,
     [mPlus2Font()],
+    await ogBackdrop(),
   );
 }

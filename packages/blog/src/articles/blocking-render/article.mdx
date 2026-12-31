@@ -6,6 +6,14 @@ updatedAt: 2026-12-13
 featureIds:
   - blocking-render
   - link-rel-expect
+cover:
+  lang: html
+  code: |
+    <script
+      defer
+      blocking="render"
+      src="experiment.js"
+    ></script>
 ---
 
 import { RenderTimeline } from './_components/render-timeline';
@@ -23,7 +31,6 @@ import { RenderTimeline } from './_components/render-timeline';
 `<body>`の要素を書き換えるscriptには`defer`を使います。`defer`のscriptはパースも描画も止めず、パースが終わってから動きます。そのため読み込みが遅いと、書き換える前の画面が先に表示されます。A/Bテストでボタンの文言を差し替えるときのように、この画面を見せたくないscriptには`blocking="render"`を付けます。パースを止めずに、scriptが動くまで最初の描画だけを待たせる書き方は、これまでありませんでした。
 
 ```html title="index.html"
-<!-- [!og] -->
 <!doctype html>
 <html lang="ja">
   <head>
