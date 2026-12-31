@@ -3,8 +3,8 @@ import type { FC, ReactNode } from 'react';
 
 import { Logo } from '@/components/site/brand-icons/logo';
 import type { BaselineChecks } from '@/features/browser-support/interface/queries';
+import { BrowserSupportNotice } from '@/features/browser-support/ui/browser-support-notice/browser-support-notice';
 
-import { BrowserSupportNotice } from '../browser-support-notice/browser-support-notice';
 import { ErrorBoundary } from '../error-boundary/error-boundary';
 import { VisuallyHidden } from '../visually-hidden/visually-hidden';
 import { Background } from './background/background';

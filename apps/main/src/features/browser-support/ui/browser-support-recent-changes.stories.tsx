@@ -2,7 +2,7 @@ import { expect, userEvent, within } from 'storybook/test';
 
 import type { BrowserSupportFeatureChange } from '@/features/browser-support/interface/queries';
 
-import preview from '../../../.storybook/preview';
+import preview from '../../../../.storybook/preview';
 import { BrowserSupportRecentChanges } from './browser-support-recent-changes';
 
 const change = (

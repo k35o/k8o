@@ -2,11 +2,12 @@ import { Accordion, Badge, Stack } from '@k8ordo/ui';
 import { dateInJapan, formatDate } from '@repo/date';
 import type { FC } from 'react';
 
-import { STATUS_META } from '@/components/site/browser-support-status/status-meta';
 import type {
   BrowserSupportFeatureChange,
   SupportStatus,
 } from '@/features/browser-support/interface/queries';
+
+import { STATUS_META } from './browser-support-status/status-meta';
 
 import styles from './browser-support-recent-changes.module.css';
 

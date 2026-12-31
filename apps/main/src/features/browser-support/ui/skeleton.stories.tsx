@@ -1,6 +1,6 @@
 import { expect } from 'storybook/test';
 
-import preview from '../../../.storybook/preview';
+import preview from '../../../../.storybook/preview';
 import { BrowserSupportFeatureListSkeleton } from './skeleton';
 
 const meta = preview.meta({ component: BrowserSupportFeatureListSkeleton });

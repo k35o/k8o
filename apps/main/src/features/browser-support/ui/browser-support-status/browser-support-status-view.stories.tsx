@@ -2,7 +2,7 @@ import { expect, within } from 'storybook/test';
 
 import type { BrowserSupportFeature } from '@/features/browser-support/interface/queries';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../../../../.storybook/preview';
 import { BrowserSupportStatusView } from './browser-support-status-view';
 
 const allBrowsers = (version: string): BrowserSupportFeature['support'] => [

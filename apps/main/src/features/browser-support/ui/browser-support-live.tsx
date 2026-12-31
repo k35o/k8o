@@ -9,12 +9,12 @@ import {
   ErrorBoundary,
   SectionBoundary,
 } from '@/components/site/error-boundary/error-boundary';
-import type { BlogLink } from '@/features/blog/interface/queries';
 import type { BrowserSupportSnapshot } from '@/features/browser-support/interface/queries';
 import { useLiveSnapshot } from '@/shared/api/live-snapshot';
 import { publicApi, readOrNull } from '@/shared/api/public-api';
 
 import { BrowserSupportFeatureList } from './browser-support-feature-list';
+import type { FeatureArticle } from './browser-support-feature-list';
 import { BrowserSupportRecentChanges } from './browser-support-recent-changes';
 import { BrowserSupportFeatureListSkeleton } from './skeleton';
 
@@ -25,7 +25,7 @@ const loadSnapshot = (): Promise<BrowserSupportSnapshot | null> =>
 
 export const BrowserSupportLive: FC<{
   snapshot: BrowserSupportSnapshot;
-  blogMap: Record<string, BlogLink>;
+  blogMap: Record<string, FeatureArticle>;
 }> = ({ snapshot, blogMap }) => {
   const { dataset, features, recentChanges, generatedAt } = useLiveSnapshot(
     'browser-support',
