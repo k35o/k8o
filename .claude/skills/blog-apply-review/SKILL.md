@@ -5,7 +5,7 @@ description: k8o のブログ記事に、記事のレビュワーで残したコ
 
 # 記事のレビューを反映する
 
-main の dev（`pnpm run dev --filter=main`）で記事を開き、右下の「レビュー」から残したコメントを、記事の MDX にまとめて反映する。コメントは `apps/main/.blog-review/<slug>.json` にあり、git には入らない。読み書きはこのファイルを直に触らず、`pnpm -s -F main blog-review` を通す。
+main の dev（`pnpm run dev`）で記事を開き、右下の「レビュー」から残したコメントを、記事の MDX にまとめて反映する。コメントは `apps/main/.blog-review/<slug>.json` にあり、git には入らない。読み書きはこのファイルを直に触らず、`pnpm -s -F main blog-review` を通す。
 
 ## 進め方
 
@@ -14,7 +14,7 @@ main の dev（`pnpm run dev --filter=main`）で記事を開き、右下の「�
 3. スレッドごとに MDX の中の場所を決める（下の「場所の探し方」）
 4. 1本の記事の指摘をまとめて直す。直し方は `/blog-prep` の記事の決まりに従う
 5. スレッドごとに、返事と直した所を標準入力の JSON で `pnpm -s -F main blog-review reply <slug> <id>` に渡す（下の「返事」）。返したスレッドは反映済みになり、持ち主がレビュワーで確認済みにするまで残る
-6. `pnpm run check` と記事のテスト（`pnpm run test --filter=main -- --project="features test" --project="components test"`）を通す
+6. `pnpm run check` と記事のテスト（`pnpm -F @repo/blog run test` と `pnpm -F main run test --project="features test"`）を通す
 7. 直したスレッドと返事の一覧を報告する。コミットはしない
 
 ## 場所の探し方
