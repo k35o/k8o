@@ -1,6 +1,6 @@
 import { expect, fn } from 'storybook/test';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../../.storybook/preview';
 import { ErrorFallback } from './error-fallback';
 
 const meta = preview.meta({

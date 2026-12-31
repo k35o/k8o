@@ -3,7 +3,7 @@
 import { useAppState } from '@k8ordo/state';
 import type { FC } from 'react';
 
-import { BrowserOnly } from '@/components/site/browser-only/browser-only';
+import { BrowserOnly } from '@/components/browser-only/browser-only';
 
 import { DeckPresenter } from '../deck-presenter/deck-presenter';
 import { DeckPlaceholder } from '../deck-viewer/deck-placeholder';

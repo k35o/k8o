@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { FC } from 'react';
 
-import { VisuallyHidden } from '@/components/site/visually-hidden/visually-hidden';
+import { VisuallyHidden } from '@/components/visually-hidden/visually-hidden';
 import type { HeadingTree } from '@/features/blog/interface/queries';
 
 import { END_OF_CONTENT_ID } from '../constants';

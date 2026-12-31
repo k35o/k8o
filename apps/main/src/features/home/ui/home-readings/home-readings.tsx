@@ -6,7 +6,7 @@ import { ListIcon } from '@k8ordo/ui/icons';
 import { formatDate } from '@repo/date';
 import type { FC } from 'react';
 
-import { NewTabMark } from '@/components/site/new-tab-mark/new-tab-mark';
+import { NewTabMark } from '@/components/new-tab-mark/new-tab-mark';
 import { isHttpUrl } from '@/shared/url/is-http-url';
 
 import {

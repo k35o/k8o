@@ -2,7 +2,7 @@ import '@/styles/globals.css';
 import type { LayoutProps } from '@k8ordo/framework';
 import type { ReactNode } from 'react';
 
-import { ErrorBoundary } from '@/components/site/error-boundary/error-boundary';
+import { ErrorBoundary } from '@/components/error-boundary/error-boundary';
 import { getBlogFeatureIds } from '@/features/blog/interface/queries';
 import { WritingModeProvider } from '@/features/blog/ui/blog-layout/writing-mode/writing-mode-context';
 import { getBaselineChecks } from '@/features/browser-support/interface/queries';

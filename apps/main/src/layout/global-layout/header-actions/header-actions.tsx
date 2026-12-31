@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 
-import { ErrorBoundary } from '@/components/site/error-boundary/error-boundary';
+import { ErrorBoundary } from '@/components/error-boundary/error-boundary';
 import { preparedContactForm } from '@/features/contact/ui/contact-to-me/contact-fields';
 import { ContactToMe } from '@/features/contact/ui/contact-to-me/contact-to-me';
 

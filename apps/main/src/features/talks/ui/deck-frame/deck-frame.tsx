@@ -2,7 +2,7 @@ import { href } from '@k8ordo/framework';
 import { Heading, Stack } from '@k8ordo/ui';
 import type { FC, ReactNode } from 'react';
 
-import { SectionBoundary } from '@/components/site/error-boundary/error-boundary';
+import { SectionBoundary } from '@/components/error-boundary/error-boundary';
 
 import styles from './deck-frame.module.css';
 

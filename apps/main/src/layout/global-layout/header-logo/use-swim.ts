@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { REST_POSE, swimPose } from '@/components/site/brand-icons/logo-shape';
-import type { LogoPose } from '@/components/site/brand-icons/logo-shape';
+import { REST_POSE, swimPose } from '@/components/brand-icons/logo-shape';
+import type { LogoPose } from '@/components/brand-icons/logo-shape';
 
 const SWIM_MS = 1900;
 // ページを移った直後はコマが落ちる。落ちたぶんの時間をそのまま進めると姿が飛ぶので、

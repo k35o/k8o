@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { PageMeta } from '@/components/site/page-meta/page-meta';
+import { PageMeta } from '@/components/page-meta/page-meta';
 import { getTagSummaries } from '@/features/tags/interface/queries';
 import { TagsFrame } from '@/features/tags/ui/tags-frame/tags-frame';
 import { TagsIndex } from '@/features/tags/ui/tags-index/tags-index';

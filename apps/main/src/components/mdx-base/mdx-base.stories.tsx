@@ -2,7 +2,7 @@ import type { MDXContent } from 'mdx/types';
 import { createElement } from 'react';
 import { expect, userEvent } from 'storybook/test';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../../.storybook/preview';
 import { MdxContent } from './mdx-base';
 
 import styles from './mdx-base.stories.module.css';

@@ -1,7 +1,7 @@
 import type { RouteContext } from '@k8ordo/framework';
 import { PresentationIcon } from '@k8ordo/ui/icons';
 
-import { OgImage } from '@/components/site/og-image/og-image';
+import { OgImage } from '@/components/og-image/og-image';
 import { findTalkDeck } from '@/features/talks/interface/queries';
 
 export async function GET({

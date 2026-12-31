@@ -1,6 +1,6 @@
 import type { FC, ReactNode } from 'react';
 
-import { ErrorBoundary } from '@/components/site/error-boundary/error-boundary';
+import { ErrorBoundary } from '@/components/error-boundary/error-boundary';
 import { BlackHoleStage } from '@/features/black-hole/ui/black-hole-stage/black-hole-stage';
 import { BlackHoleProvider } from '@/features/black-hole/ui/black-hole-state/black-hole-state';
 import type { BaselineChecks } from '@/features/browser-support/interface/queries';

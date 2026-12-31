@@ -3,7 +3,7 @@ import { ExternalLinkIcon } from '@k8ordo/ui/icons';
 import type { OgMetadata } from '@repo/og/og-metadata';
 import type { FC } from 'react';
 
-import { ErrorBoundary } from '@/components/site/error-boundary/error-boundary';
+import { ErrorBoundary } from '@/components/error-boundary/error-boundary';
 import { MetaImage } from '@/features/blog/ui/meta-image/meta-image';
 import { cn } from '@/shared/class-name/cn';
 

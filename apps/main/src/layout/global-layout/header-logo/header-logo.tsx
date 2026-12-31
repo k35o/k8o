@@ -4,8 +4,8 @@ import { href, usePathname } from '@k8ordo/framework';
 import { useEffect, useRef } from 'react';
 import type { FC } from 'react';
 
-import { Logo } from '@/components/site/brand-icons/logo';
-import { VisuallyHidden } from '@/components/site/visually-hidden/visually-hidden';
+import { Logo } from '@/components/brand-icons/logo';
+import { VisuallyHidden } from '@/components/visually-hidden/visually-hidden';
 
 import { useSwim } from './use-swim';
 

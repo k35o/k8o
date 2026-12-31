@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { FC, ReactNode } from 'react';
 import { expect } from 'storybook/test';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../../.storybook/preview';
 import { ErrorBoundary, SectionBoundary } from './error-boundary';
 
 let failing = true;

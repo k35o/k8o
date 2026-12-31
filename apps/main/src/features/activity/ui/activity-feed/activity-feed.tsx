@@ -3,7 +3,7 @@ import { BookTextIcon, PackageIcon, PresentationIcon } from '@k8ordo/ui/icons';
 import { dateInJapan, formatDate } from '@repo/date';
 import type { FC, ReactNode } from 'react';
 
-import { NewTabMark } from '@/components/site/new-tab-mark/new-tab-mark';
+import { NewTabMark } from '@/components/new-tab-mark/new-tab-mark';
 import type { ActivityItem } from '@/features/activity/interface/queries';
 import { BlogTitleTransition } from '@/features/blog/ui/blog-title-transition/blog-title-transition';
 

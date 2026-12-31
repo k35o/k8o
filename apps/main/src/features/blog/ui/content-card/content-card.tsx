@@ -2,7 +2,7 @@ import { Badge, Heading, Card } from '@k8ordo/ui';
 import { CalendarIcon, TagIcon } from '@k8ordo/ui/icons';
 import type { FC, ReactNode } from 'react';
 
-import { VisuallyHidden } from '@/components/site/visually-hidden/visually-hidden';
+import { VisuallyHidden } from '@/components/visually-hidden/visually-hidden';
 
 import styles from './content-card.module.css';
 

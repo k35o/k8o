@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { OgCoverImage } from '@/components/site/og-image/og-cover-image';
+import { OgCoverImage } from '@/components/og-image/og-cover-image';
 import {
   findBlogDemoDocument,
   findBlogDemoScript,
@@ -19,7 +19,7 @@ vi.mock('@/features/blog/interface/queries', () => ({
   findBlogMarkdown: vi.fn(),
   findBlogOg: vi.fn(),
 }));
-vi.mock('@/components/site/og-image/og-cover-image', () => ({
+vi.mock('@/components/og-image/og-cover-image', () => ({
   OgCoverImage: vi.fn(),
 }));
 

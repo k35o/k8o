@@ -3,9 +3,9 @@ import { LinkIcon } from '@k8ordo/ui/icons';
 import type { MDXComponents, MDXContent } from 'mdx/types';
 import type { ComponentProps, FC, PropsWithChildren } from 'react';
 
-import { CodeBlock } from '@/components/site/code-block/code-block';
-import { CodeGroup } from '@/components/site/code-block/code-group';
-import { ErrorBoundary } from '@/components/site/error-boundary/error-boundary';
+import { CodeBlock } from '@/components/code-block/code-block';
+import { CodeGroup } from '@/components/code-block/code-group';
+import { ErrorBoundary } from '@/components/error-boundary/error-boundary';
 import { cn } from '@/shared/class-name/cn';
 import { isInternalRoute } from '@/shared/url/is-internal-route';
 

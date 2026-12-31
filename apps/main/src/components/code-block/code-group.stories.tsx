@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import { expect, spyOn, waitFor, within } from 'storybook/test';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../../.storybook/preview';
 import { CodeBlock } from './code-block';
 import { CodeGroup } from './code-group';
 

@@ -2,8 +2,8 @@ import { Heading } from '@k8ordo/ui';
 import type { MDXContent } from 'mdx/types';
 import type { FC, PropsWithChildren } from 'react';
 
-import { SectionBoundary } from '@/components/site/error-boundary/error-boundary';
-import { MdxContent } from '@/components/site/mdx-base/mdx-base';
+import { SectionBoundary } from '@/components/error-boundary/error-boundary';
+import { MdxContent } from '@/components/mdx-base/mdx-base';
 
 import { ReleaseButton } from '../release-button/release-button';
 

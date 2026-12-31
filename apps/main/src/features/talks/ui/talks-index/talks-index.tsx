@@ -1,7 +1,7 @@
 import { Heading, Stack } from '@k8ordo/ui';
 import type { ComponentProps, FC } from 'react';
 
-import { JsonLd } from '@/components/site/json-ld/json-ld';
+import { JsonLd } from '@/components/json-ld/json-ld';
 import { talkEventsJsonLd } from '@/features/talks/interface/json-ld';
 
 import { TalkCard } from '../talk-card/talk-card';

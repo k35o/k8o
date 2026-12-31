@@ -4,7 +4,7 @@ import { dateInJapan, formatDate } from '@repo/date';
 import { memo, useState } from 'react';
 import type { FC } from 'react';
 
-import { NewTabMark } from '@/components/site/new-tab-mark/new-tab-mark';
+import { NewTabMark } from '@/components/new-tab-mark/new-tab-mark';
 import { replayImageError } from '@/shared/browser/replay-image-error';
 import { isHttpUrl } from '@/shared/url/is-http-url';
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { PageMeta } from '@/components/site/page-meta/page-meta';
+import { PageMeta } from '@/components/page-meta/page-meta';
 import { getLatestReleases } from '@/features/activity/interface/queries';
 import { getArtifacts } from '@/features/artifacts/interface/artifacts';
 import { ArtifactsIndex } from '@/features/artifacts/ui/artifacts-index/artifacts-index';

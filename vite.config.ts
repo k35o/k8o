@@ -117,7 +117,7 @@ export default defineConfig({
                 {
                   element: 'script',
                   message:
-                    '遷移でブラウザが作る script は React が innerHTML で組み、Trusted Types の sink を通る。JSON-LD は components/site/json-ld の JsonLd で描く。',
+                    '遷移でブラウザが作る script は React が innerHTML で組み、Trusted Types の sink を通る。JSON-LD は components/json-ld の JsonLd で描く。',
                 },
                 {
                   element: 'iframe',
@@ -132,7 +132,7 @@ export default defineConfig({
       {
         files: [
           'apps/main/src/routes/layout.tsx',
-          'apps/main/src/components/site/json-ld/json-ld-script.tsx',
+          'apps/main/src/components/json-ld/json-ld-script.tsx',
           'apps/main/src/features/blog/ui/code-demo/demo-base-style.stories.tsx',
           'packages/demo-sandbox/src/iframes.tsx',
         ],

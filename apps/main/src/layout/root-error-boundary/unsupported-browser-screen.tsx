@@ -2,9 +2,9 @@ import { Heading } from '@k8ordo/ui';
 import type { CoreBrowser } from '@repo/baseline/core-browsers';
 import type { FC } from 'react';
 
-import { BrowserLogo } from '@/components/site/brand-icons/browser-logo/browser-logo';
-import type { BrowserName } from '@/components/site/brand-icons/browser-logo/browser-logo';
-import { Logo } from '@/components/site/brand-icons/logo';
+import { BrowserLogo } from '@/components/brand-icons/browser-logo/browser-logo';
+import type { BrowserName } from '@/components/brand-icons/browser-logo/browser-logo';
+import { Logo } from '@/components/brand-icons/logo';
 import {
   minVersionsFor,
   supportsBaseline,

@@ -3,7 +3,7 @@
 import { Button, Heading } from '@k8ordo/ui';
 import type { FC, ReactNode } from 'react';
 
-import { ErrorBoundary } from '@/components/site/error-boundary/error-boundary';
+import { ErrorBoundary } from '@/components/error-boundary/error-boundary';
 import type { BaselineCheckFeature } from '@/features/browser-support/interface/queries';
 import { useBaselineSupport } from '@/features/browser-support/ui/browser-support-notice/use-baseline-support';
 import { Background } from '@/layout/global-layout/background/background';

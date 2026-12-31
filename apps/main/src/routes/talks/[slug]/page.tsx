@@ -1,7 +1,7 @@
 import type { PageProps } from '@k8ordo/framework';
 import type { ReactNode } from 'react';
 
-import { PageMeta } from '@/components/site/page-meta/page-meta';
+import { PageMeta } from '@/components/page-meta/page-meta';
 import { getTalkDeck } from '@/features/talks/interface/queries';
 import { DeckFrame } from '@/features/talks/ui/deck-frame/deck-frame';
 import { PdfDeckArticle } from '@/features/talks/ui/pdf-deck-article/pdf-deck-article';

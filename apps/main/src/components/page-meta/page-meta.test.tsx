@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { PageMeta } from './page-meta';
 
 // 本物はサイトの OG の画像を描いてから版を出し、数秒かかる
-vi.mock('@/components/site/og-image/site-og-image', () => ({
+vi.mock('@/components/og-image/site-og-image', () => ({
   SITE_OG_IMAGE_VERSION: '0123456789abcdef',
 }));
 

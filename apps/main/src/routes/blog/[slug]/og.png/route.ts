@@ -1,6 +1,6 @@
 import type { RouteContext } from '@k8ordo/framework';
 
-import { OgCoverImage } from '@/components/site/og-image/og-cover-image';
+import { OgCoverImage } from '@/components/og-image/og-cover-image';
 import { findBlogOg } from '@/features/blog/interface/queries';
 
 export async function GET({

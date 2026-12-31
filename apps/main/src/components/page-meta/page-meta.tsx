@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 
-import { SITE_OG_IMAGE_VERSION } from '@/components/site/og-image/site-og-image';
+import { SITE_OG_IMAGE_VERSION } from '@/components/og-image/site-og-image';
 import { SITE_URL } from '@/shared/site/site-url';
 
 const SITE_NAME = 'k8o';

@@ -3,8 +3,8 @@
 import { IconButton } from '@k8ordo/ui';
 import type { FC } from 'react';
 
-import { GitHubIcon } from '@/components/site/brand-icons/github-icon';
-import { TwitterIcon } from '@/components/site/brand-icons/twitter-icon';
+import { GitHubIcon } from '@/components/brand-icons/github-icon';
+import { TwitterIcon } from '@/components/brand-icons/twitter-icon';
 
 export const SocialIcons: FC = () => (
   <>

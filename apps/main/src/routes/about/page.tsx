@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { PageMeta } from '@/components/site/page-meta/page-meta';
+import { PageMeta } from '@/components/page-meta/page-meta';
 import { AboutIndex } from '@/features/about/ui/about-index/about-index';
 
 export default function AboutPage(): ReactNode {
