@@ -3,6 +3,13 @@ title: 'pnpmのリリース管理をGitHub Actionsで自動化する'
 description: 'pnpm 11.13で本体に入ったリリース管理をGitHub Actionsにつなぎ、リリースPRの作成、npmへの公開、タグとGitHub Releaseの作成を自動にするpnpm-release-actionを作りました。'
 createdAt: 2026-07-23
 updatedAt: 2026-11-09
+cover:
+  lang: yaml
+  code: |
+    - uses: k35o/pnpm-release-action@v0.2.2
+      with:
+        build: pnpm build
+        auto-merge: true
 ---
 
 # pnpmのリリース管理をGitHub Actionsで自動化する
