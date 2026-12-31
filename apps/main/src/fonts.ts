@@ -54,6 +54,7 @@ export default defineFonts(
         // マイグレーションと、取り込んだデッキの字も集める
         charactersIn: [
           'src/**/*.{css,json,mdx,ts,tsx}',
+          '../../packages/blog/src/**/*.{css,json,mdx,ts,tsx}',
           'public/talks/*/deck.json',
           '../../packages/database/migrations/*.sql',
           // 消した漢字のクイズの題。どのページも使わない字が並び、入れると、すべてのページで読む量が増える

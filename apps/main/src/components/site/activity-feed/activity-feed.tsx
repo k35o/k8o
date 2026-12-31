@@ -3,6 +3,7 @@ import { BookTextIcon, PackageIcon, PresentationIcon } from '@k8ordo/ui/icons';
 import { dateInJapan, formatDate } from '@repo/date';
 import type { FC, ReactNode } from 'react';
 
+import { BlogTitleTransition } from '@/components/blog/blog-title-transition/blog-title-transition';
 import type { ActivityItem } from '@/features/activity/interface/queries';
 
 import { NewTabMark } from '../new-tab-mark/new-tab-mark';
@@ -40,7 +41,13 @@ const Row: FC<{ item: ActivityItem }> = ({ item }) => {
             ? { rel: 'noopener noreferrer', target: '_blank' }
             : {})}
         >
-          {titleOf(item)}
+          {item.kind === 'blog' ? (
+            <BlogTitleTransition slug={item.slug}>
+              <span className={styles.title}>{titleOf(item)}</span>
+            </BlogTitleTransition>
+          ) : (
+            titleOf(item)
+          )}
           {external && <NewTabMark />}
         </a>
         <p className={styles.meta}>

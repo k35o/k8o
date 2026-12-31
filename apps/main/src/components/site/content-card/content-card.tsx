@@ -10,7 +10,7 @@ type ContentCardProps = {
   href: string;
   headingType: 'h3' | 'h4';
   tags: string[];
-  title: string;
+  title: ReactNode;
   description: string | null;
   // カードの上に出す、横 5 : 縦 2 の絵やコード
   cover: ReactNode;

@@ -1,8 +1,8 @@
 import { getDraftBlogs, getPublishedBlogs } from '@repo/api/build-data';
 import type { SiteBlog } from '@repo/api/build-data';
+import type { Cover } from '@repo/blog/frontmatter';
 
 import { getTalks } from '@/features/talks/interface/queries';
-import type { Cover } from '@/shared/mdx/frontmatter';
 
 import { findBlogMetadata } from './blog';
 

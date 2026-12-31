@@ -1,19 +1,11 @@
+import { findFrontmatter } from '@repo/blog/frontmatter';
+import { blogPath } from '@repo/blog/path';
 import { describe, expect, it, vi } from 'vitest';
 
-import { findFrontmatter } from '@/shared/mdx/frontmatter';
+import { findBlogMetadata } from './blog';
 
-import { parseArticle, readArticle } from './article';
-import { findBlogMetadata, getBlogToc } from './blog';
-import { blogPath } from './path';
-import { getTocTree } from './toc-tree';
-
-vi.mock('@/shared/mdx/frontmatter');
-vi.mock(import('./article'), async (importOriginal) => ({
-  ...(await importOriginal()),
-  readArticle: vi.fn(),
-}));
-vi.mock('./toc-tree');
-vi.mock('./path');
+vi.mock('@repo/blog/frontmatter');
+vi.mock('@repo/blog/path');
 
 describe('findBlogMetadata', () => {
   describe('正常系', () => {
@@ -60,38 +52,6 @@ describe('findBlogMetadata', () => {
       await expect(findBlogMetadata('broken-slug')).rejects.toThrow(
         'Invalid frontmatter',
       );
-    });
-  });
-});
-
-describe('getBlogToc', () => {
-  describe('正常系', () => {
-    it('記事の MDX を読み、見出しの木を返す', async () => {
-      const toc = {
-        depth: 0 as const,
-        children: [
-          {
-            depth: 1 as const,
-            text: 'Introduction',
-            children: [
-              {
-                depth: 2 as const,
-                text: 'Getting Started',
-                children: [],
-              },
-            ],
-          },
-        ],
-      };
-      const article = parseArticle('## Introduction');
-      vi.mocked(readArticle).mockResolvedValue(article);
-      vi.mocked(getTocTree).mockReturnValue(toc);
-
-      const result = await getBlogToc('test-slug');
-
-      expect(readArticle).toHaveBeenCalledWith('test-slug');
-      expect(getTocTree).toHaveBeenCalledWith(article.tree);
-      expect(result).toBe(toc);
     });
   });
 });

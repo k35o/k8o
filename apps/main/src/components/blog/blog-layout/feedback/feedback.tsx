@@ -6,12 +6,16 @@ import type { FC } from 'react';
 import { FeedbackCard } from '@/components/site/feedback-card/feedback-card';
 import { publicApi } from '@/shared/api/public-api';
 
+const HELPFUL = 1;
+
 const FAILED_MESSAGE =
   'フィードバックの送信に失敗しました。しばらくしてから再度お試しください。';
 
 export const Feedback: FC<{
   slug: string;
-}> = ({ slug }) => {
+  /** 「役に立った」を送れたとき */
+  onHelpful?: () => void;
+}> = ({ slug, onHelpful }) => {
   const { open } = useToast();
   return (
     <FeedbackCard
@@ -22,6 +26,7 @@ export const Feedback: FC<{
             json: { feedbackId, comment },
           });
           if (res.ok) {
+            if (feedbackId === HELPFUL) onHelpful?.();
             return true;
           }
           open(

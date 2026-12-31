@@ -1,20 +1,18 @@
-import { existsSync, readdirSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import betterCssModules from '@better-css-modules/vite';
 import { vercel } from '@k8ordo/framework/vercel';
 import { framework, scriptHash } from '@k8ordo/framework/vite';
 import mdx from '@mdx-js/rollup';
+import { readArticle } from '@repo/blog/article';
+import { readDemos } from '@repo/blog/demos';
+import { listArticleSlugs } from '@repo/blog/path';
 import { DOCUMENT_SCRIPTS } from '@repo/demo-sandbox/document';
 import rehypePreset from '@repo/mdx-preset/rehype';
 import remarkPreset from '@repo/mdx-preset/remark';
 import { defineConfig } from 'vite';
 import type { Plugin, UserConfigFnPromise } from 'vite';
 
-import { readDemos } from './src/features/blog/application/demos.ts';
-import { mdxParser } from './src/shared/mdx/mdx-tree.ts';
 import { SITE_URL } from './src/shared/site/site-url.ts';
 import { blogDemoScripts, demoBundler } from './src/site/blog-demo-scripts.ts';
 import type { TsxDemo } from './src/site/blog-demo-scripts.ts';
@@ -25,7 +23,6 @@ import {
 } from './src/site/browser-targets.ts';
 import { demoAssetsCors } from './src/site/demo-assets.ts';
 import { demoRunnerDev } from './src/site/demo-runner-dev.ts';
-import { devPagePolicy } from './src/site/dev-page-policy.ts';
 import {
   blobStore,
   fillMissingPdfDecks,
@@ -41,23 +38,14 @@ import { BEFORE_FILES, BEFORE_NOT_FOUND } from './src/site/vercel-routes.ts';
 const deployTarget: DeployTarget =
   process.env['DEPLOY_TARGET'] === 'preview' ? 'preview' : 'production';
 
-const CONTENT_DIR = join(import.meta.dirname, 'src/content');
-
 // dev で記事を直したら束ね直すので、そのつど記事のファイルを読む
 const readTsxDemos = async (): Promise<TsxDemo[]> => {
-  const blogDir = join(CONTENT_DIR, 'blog');
   const perArticle = await Promise.all(
-    readdirSync(blogDir)
-      .filter((slug) => existsSync(join(blogDir, slug, 'article.mdx')))
-      .map(async (slug) =>
-        readDemos(
-          mdxParser.parse(
-            await readFile(join(blogDir, slug, 'article.mdx'), 'utf8'),
-          ),
-        )
-          .filter(({ tsx }) => tsx !== '')
-          .map(({ name, tsx }) => ({ slug, name, tsx })),
-      ),
+    listArticleSlugs().map(async (slug) =>
+      readDemos((await readArticle(slug)).tree)
+        .filter(({ tsx }) => tsx !== '')
+        .map(({ name, tsx }) => ({ slug, name, tsx })),
+    ),
   );
   return perArticle.flat();
 };
@@ -192,11 +180,16 @@ const config: UserConfigFnPromise = async ({ command, isPreview }) => {
         }),
       }),
       betterCssModules(),
+      // 1つの設定は、設定ファイルのあるフォルダの下の CSS だけを layer に入れる。記事の部品の CSS は packages/blog の設定で入れる
+      betterCssModules({
+        config: fileURLToPath(
+          import.meta.resolve('@repo/blog/better-css-modules.config.ts'),
+        ),
+      }),
       blogDemoScripts(readTsxDemos, bundleTsxDemo),
       blogReviewApi,
       demoAssetsCors,
       demoRunnerDev,
-      devPagePolicy,
       buildTargets === null
         ? null
         : emitBrowserTargetsVersion(buildTargets.upstreamVersion),

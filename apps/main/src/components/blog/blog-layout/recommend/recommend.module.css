@@ -32,3 +32,8 @@
   font-size: var(--font-size-xs);
   line-height: var(--line-height-xs);
 }
+
+/* 行の途中の箱は、ページの切り替えでひとまとまりに写せない */
+.title {
+  display: block;
+}

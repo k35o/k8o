@@ -48,6 +48,7 @@ pnpm -F @repo/database db:status   # 稼働状況の確認
 - `apps/demo-runner` - 記事の動く例で、読者が書き換えた js を動かすページ（k8o-demo.vercel.app。`packages/demo-sandbox` の定義を配るだけ）
 - `packages/database` - k8o の DB（Drizzle ORM + Turso (libSQL)）
 - `packages/baseline`・`packages/safe-fetch`・`packages/og`・`packages/date`・`packages/feed` - main と api で共有する処理。関心ごとにパッケージを分ける
+- `packages/blog` - ブログの記事（MDX・画像・記事だけの部品）と、記事のファイルを読む関数。ページの枠と部品は `apps/main` に置く
 - `packages/mdx-preset` - 記事の MDX に通す remark・rehype プラグインの preset（数式とコードハイライト）
 - `packages/code-highlight` - コードブロックにハイライトと注釈を付ける rehype プラグイン（Shiki のラッパー）
 - `packages/code-editor` - 色を付けたコードを重ねて見せる、コードの入力欄
@@ -60,7 +61,7 @@ pnpm -F @repo/database db:status   # 稼働状況の確認
 
 **apps/main の配置方針**:
 
-- main の `routes/` - k8ordo の route ファイル（`page.tsx`・`layout.tsx`・`route.ts` など）。部品は `components/<area>/`、記事は `content/`
+- main の `routes/` - k8ordo の route ファイル（`page.tsx`・`layout.tsx`・`route.ts` など）。部品は `components/<area>/`、記事は `packages/blog/src/articles/`
 - `features/` - 機能単位の非UIロジック。`interface` / `application` / `infrastructure` に分ける
 - `shared/` - アプリ内で横断利用する非UI共通処理
 - main だけが使う処理でも、アプリに依らず1つの仕組みとして説明できるもの（コードを書き換える入力欄など）は `packages/` に置く。`cn` のような数行の純粋な関数は `shared/` に置く

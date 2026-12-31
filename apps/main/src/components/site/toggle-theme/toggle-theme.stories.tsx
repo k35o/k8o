@@ -3,9 +3,27 @@ import { expect, waitFor, within } from 'storybook/test';
 import preview from '../../../../.storybook/preview';
 import { ToggleTheme } from './toggle-theme';
 
+const isSpreading = (): boolean =>
+  document
+    .getAnimations()
+    .some(
+      ({ effect }) =>
+        effect instanceof KeyframeEffect &&
+        effect.pseudoElement === '::view-transition-new(root)',
+    );
+
 const meta = preview.meta({
   title: 'app/globals/toggle-theme',
   component: ToggleTheme,
+  // 広がっている途中を撮らず、次の Story にも残さない
+  afterEach: async () => {
+    await waitFor(
+      async () => {
+        await expect(isSpreading()).toBe(false);
+      },
+      { timeout: 3000 },
+    );
+  },
 });
 
 export const Primary = meta.story();
@@ -57,5 +75,23 @@ export const FollowsSystemAgain = meta.story({
         'data-color-scheme',
       );
     });
+  },
+});
+
+// 押したボタンから、新しい配色が広がる
+export const SpreadsFromButton = meta.story({
+  parameters: { theme: 'light', vrt: { skip: true } },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'テーマを切り替える' }),
+    );
+
+    await waitFor(async () => {
+      await expect(isSpreading()).toBe(true);
+    });
+    await expect(document.documentElement).toHaveAttribute(
+      'data-color-scheme',
+      'dark',
+    );
   },
 });
