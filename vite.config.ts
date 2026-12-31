@@ -1,9 +1,6 @@
 import { fmt, react, test, TEST_GLOBS } from '@k8o/oxc-config';
 import { defineConfig } from 'vite-plus';
 
-// 型付き lint の tsrs は、これがないと tsconfig の contentMappers（CSS Modules の型）を動かさず、tsconfig ごと無効とみなす
-process.env.TSRS_LINT_RUN_EXTERNAL_CODE ??= '1';
-
 const ignorePatterns = [
   '**/migrations/meta/**',
   '**/public/**',
