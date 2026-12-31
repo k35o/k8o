@@ -12,7 +12,7 @@ vi.mock('@/features/blog/interface/queries', () => ({
 vi.mock('@/features/talks/interface/queries', () => ({
   getTalks: vi.fn(),
 }));
-vi.mock('@/shared/site/site-entries', () => ({
+vi.mock('@/features/home/application/site-entries', () => ({
   siteEntries: [
     {
       title: 'Blog',

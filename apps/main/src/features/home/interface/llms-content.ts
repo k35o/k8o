@@ -1,8 +1,8 @@
 import { dateInJapan } from '@repo/date';
 
 import { getBlogContents } from '@/features/blog/interface/queries';
+import { siteEntries } from '@/features/home/application/site-entries';
 import { getTalks } from '@/features/talks/interface/queries';
-import { siteEntries } from '@/shared/site/site-entries';
 import { SITE_URL } from '@/shared/site/site-url';
 
 export async function generateLlmsContent(): Promise<string> {
