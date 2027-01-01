@@ -1,0 +1,74 @@
+.root {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 5);
+  min-width: 0;
+  padding: calc(var(--spacing) * 5);
+  border-radius: var(--radius-2xl);
+  background-color: var(--color-bg-base);
+  box-shadow: var(--shadow-sm);
+}
+
+.message {
+  /* 文が変わっても盤面が動かないよう、2行ぶんを空けておく */
+  min-height: calc(var(--spacing) * 13);
+}
+
+.title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-lg);
+
+  [data-tone='correct'] & {
+    color: var(--color-fg-success);
+  }
+
+  [data-tone='wrong'] & {
+    color: var(--color-fg-error);
+  }
+}
+
+.detail {
+  color: var(--color-fg-mute);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+
+.tools {
+  display: flex;
+  justify-content: space-between;
+}
+
+.score {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.scoreLabel {
+  color: var(--color-fg-mute);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+
+.scoreValue {
+  font-size: var(--font-size-3xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-3xl);
+}
+
+.lead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing);
+}

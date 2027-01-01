@@ -1,0 +1,22 @@
+{
+  "name": "@repo/spin-sense",
+  "version": "1.0.0",
+  "private": true,
+  "description": "次に決まるマスが1つだけの、↑と↓のパズルを作る",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/spin-sense.ts",
+      "default": "./src/spin-sense.ts"
+    }
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "vitest": "catalog:"
+  }
+}
