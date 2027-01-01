@@ -1,14 +1,14 @@
-/* css-modules-disable tokens/color -- ↑と↓を見分けるための2色。状態を表すトークンを使うと、正解や間違いの色に見える */
 .root {
   display: block;
   width: 1em;
   height: 1em;
 
   &[data-arrow='up'] {
-    color: light-dark(oklch(61% 0.165 55), oklch(75% 0.22 55));
+    /* css-modules-disable-next-line tokens/color -- ロゴのティール。トークンには、墨色と見分けられて薄いマスの上でも読める濃さが無い */
+    color: light-dark(oklch(57.5% 0.145 180), oklch(75% 0.175 180));
   }
 
   &[data-arrow='down'] {
-    color: light-dark(oklch(50% 0.15 268), oklch(84% 0.145 260));
+    color: var(--color-fg-base);
   }
 }
