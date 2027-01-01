@@ -16,6 +16,5 @@ export const SpinSenseIndex: FC = () => (
         <Game />
       </BrowserOnly>
     </SectionBoundary>
-    <p className={styles.note}>ルールはLinkedInの「Tango」と同じです。</p>
   </div>
 );
