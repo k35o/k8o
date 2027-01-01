@@ -132,6 +132,28 @@ export const PressTurnsArrow = meta.story({
   },
 });
 
+// ↓を入れたあと、少し迷ってからでも取り消せる
+export const CancelsAfterDown = meta.story({
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const cell = emptyCells(canvasElement)[0] as HTMLElement;
+    await userEvent.click(cell);
+    await userEvent.click(cell);
+    await expect(
+      canvas.getByText('もう一度押すと、空きに戻ります。'),
+    ).toBeVisible();
+    await new Promise((resolve) => {
+      setTimeout(resolve, 700);
+    });
+    await userEvent.click(cell);
+    await expect(cell).toHaveAccessibleName(/、空き/u);
+
+    await new Promise((resolve) => {
+      setTimeout(resolve, 1200);
+    });
+    await expect(titleOf(canvasElement)).toBe('決まるマスはどこ？');
+  },
+});
+
 export const JudgesAfterPause = meta.story({
   play: async ({ canvasElement, userEvent }) => {
     const before = titleOf(canvasElement);

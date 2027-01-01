@@ -121,7 +121,10 @@ const messageOf = (round: Round, streak: number): Message => {
   return {
     tone: 'none',
     title: '決まるマスはどこ？',
-    detail: 'マスを押すと↑、もう一度押すと↓が入ります。',
+    detail:
+      round.pending?.arrow === 'down'
+        ? 'もう一度押すと、空きに戻ります。'
+        : 'マスを押すと↑、もう一度押すと↓が入ります。',
   };
 };
 
@@ -224,7 +227,7 @@ export const Game: FC = () => {
       recordMiss();
       return;
     }
-    const waited = pending === null ? 0 : JUDGE_DELAY_MS;
+    const waited = pending === null ? 0 : JUDGE_DELAY_MS[pending.arrow];
     const seconds = Math.max(0, Date.now() - waited - round.startedAt) / 1000;
     setRound({
       ...round,
@@ -250,7 +253,7 @@ export const Game: FC = () => {
 
   useEffect(() => {
     if (pending === null) return undefined;
-    const timer = setTimeout(judgePending, JUDGE_DELAY_MS);
+    const timer = setTimeout(judgePending, JUDGE_DELAY_MS[pending.arrow]);
     return () => {
       clearTimeout(timer);
     };

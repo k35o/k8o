@@ -167,6 +167,7 @@ export const Board: FC<{
                     <span
                       key={`wait-${view.arrow ?? 'none'}`}
                       className={styles.wait}
+                      data-arrow={view.arrow}
                     />
                   )}
                 </button>
