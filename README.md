@@ -50,6 +50,7 @@ pnpm -F @repo/database db:status   # 稼働状況の確認
 - `packages/baseline`・`packages/safe-fetch`・`packages/og`・`packages/date`・`packages/feed` - main と api で共有する処理。関心ごとにパッケージを分ける
 - `packages/blog` - ブログの記事（MDX・画像・記事だけの部品）と、記事のファイルを読む関数。ページの枠と部品は `apps/main` に置く
 - `packages/mdx-preset` - 記事の MDX に通す remark・rehype プラグインの preset（数式とコードハイライト）
+- `packages/spin-sense` - 次に決まるマスが1つだけの、↑と↓のパズルを作る
 - `packages/black-hole` - ページを重力レンズで曲げ、近づいた文字を飲み込むブラックホール
 - `packages/code-highlight` - コードブロックにハイライトと注釈を付ける rehype プラグイン（Shiki のラッパー）
 - `packages/code-editor` - 色を付けたコードを重ねて見せる、コードの入力欄
