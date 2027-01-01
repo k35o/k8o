@@ -4,11 +4,12 @@
   height: 1em;
 
   &[data-arrow='up'] {
-    /* css-modules-disable-next-line tokens/color -- ロゴのティール。トークンには、墨色と見分けられて薄いマスの上でも読める濃さが無い */
+    /* css-modules-disable-next-line tokens/color -- ロゴのティール。トークンには、青と見分けられて薄いマスの上でも読める濃さが無い */
     color: light-dark(oklch(57.5% 0.145 180), oklch(75% 0.175 180));
   }
 
   &[data-arrow='down'] {
-    color: var(--color-fg-base);
+    /* css-modules-disable-next-line tokens/color -- ティールと同じ明るさの青。secondary のシアンは、ティールと並べると見分けにくい */
+    color: light-dark(oklch(57.5% 0.275 260), oklch(75% 0.21 260));
   }
 }
