@@ -162,6 +162,14 @@ export const HintsOpenInOrder = meta.story({
     await userEvent.click(canvas.getByRole('button', { name: '答えを見る' }));
     await expect(canvas.getByText(/に決まります。$/u)).toBeVisible();
 
+    // 前に出したヒントも残す
+    await expect(
+      canvas.getByText('この考え方で解けます。同じところを探してみましょう。'),
+    ).toBeVisible();
+    await expect(
+      canvas.getByText('色のついた列に注目してください。'),
+    ).toBeVisible();
+
     await solve(canvasElement, userEvent);
     await expect(canvas.getByText('正解率0%')).toBeVisible();
     await expect(statOf(canvasElement, '連続正解')).toBe('0');

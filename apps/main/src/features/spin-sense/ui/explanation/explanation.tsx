@@ -9,9 +9,7 @@ import type {
 import type { FC } from 'react';
 
 import { TechniqueFigure } from '../technique-figure/technique-figure';
-import { TECHNIQUE_GUIDES } from '../technique-guide/technique-guide';
 import type { Figure } from '../technique-guide/technique-guide';
-import { TechniqueNote } from '../technique-note/technique-note';
 
 const SYMBOL = { up: '↑', down: '↓' } as const satisfies Record<Arrow, string>;
 
@@ -98,11 +96,11 @@ export const Explanation: FC<{
 }> = ({ board, signs, reason }) => {
   const { text, figures } = explain(board, signs, reason);
   return (
-    <TechniqueNote name={TECHNIQUE_GUIDES[reason.technique].name}>
+    <>
       <p>{text}</p>
       {figures.length > 0 && (
         <TechniqueFigure direction={reason.line.direction} figures={figures} />
       )}
-    </TechniqueNote>
+    </>
   );
 };

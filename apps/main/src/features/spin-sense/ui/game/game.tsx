@@ -141,11 +141,6 @@ const focusOnMount = (element: HTMLButtonElement | null): void => {
   element?.focus({ preventScroll: true });
 };
 
-const GUIDE_HINTS = {
-  1: 'この考え方で解けます。同じところを探してみましょう。',
-  2: '色のついた列に注目してください。',
-} as const satisfies Partial<Record<Round['hintLevel'], string>>;
-
 export const Game: FC = () => {
   const [{ hasSeenTutorial, streak, solvedCount, attempts }, update] =
     useAppState(practiceState);
@@ -347,23 +342,28 @@ export const Game: FC = () => {
           )}
           <div aria-live="polite">
             {solved !== null && (
-              <Explanation
-                board={puzzle.board}
-                reason={solved.reason}
-                signs={puzzle.signs}
-              />
+              <TechniqueNote
+                name={TECHNIQUE_GUIDES[solved.reason.technique].name}
+              >
+                <Explanation
+                  board={puzzle.board}
+                  reason={solved.reason}
+                  signs={puzzle.signs}
+                />
+              </TechniqueNote>
             )}
-            {solved === null && hintLevel === 3 && hint !== null && (
-              <Explanation
-                board={puzzle.board}
-                reason={hint}
-                signs={puzzle.signs}
-              />
-            )}
-            {solved === null && (hintLevel === 1 || hintLevel === 2) && (
+            {solved === null && hint !== null && (
               <TechniqueNote name={guide.name}>
                 <TechniqueFigure figures={guide.figures} />
-                <p>{GUIDE_HINTS[hintLevel]}</p>
+                <p>この考え方で解けます。同じところを探してみましょう。</p>
+                {hintLevel >= 2 && <p>色のついた列に注目してください。</p>}
+                {hintLevel === 3 && (
+                  <Explanation
+                    board={puzzle.board}
+                    reason={hint}
+                    signs={puzzle.signs}
+                  />
+                )}
               </TechniqueNote>
             )}
           </div>
