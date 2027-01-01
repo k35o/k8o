@@ -31,10 +31,20 @@
   &[aria-pressed='true'] {
     background-color: var(--color-primary-bg);
     color: var(--color-primary-fg);
+
+    @media (forced-colors: active) {
+      outline: 2px solid var(--color-system-highlight);
+      outline-offset: -2px;
+    }
   }
 
   &:focus-visible {
     box-shadow: var(--shadow-ring-info);
+
+    @media (forced-colors: active) {
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+    }
   }
 }
 

@@ -27,12 +27,23 @@
   touch-action: manipulation;
   transition: background-color var(--duration-fast) var(--easing-out);
 
+  /* 強制カラーでは背景色と影が消えるので、境目を線で見せる */
+  @media (forced-colors: active) {
+    outline: 1px solid;
+    outline-offset: -1px;
+  }
+
   &[data-tone='given'] {
     background-color: var(--color-bg-mute);
   }
 
   &[data-tone='highlight'] {
     background-color: var(--color-primary-bg-mute);
+
+    @media (forced-colors: active) {
+      outline: 2px dashed var(--color-system-highlight);
+      outline-offset: -2px;
+    }
   }
 
   &[data-tone='broken'] {
@@ -46,6 +57,11 @@
 
   &:focus-visible {
     box-shadow: var(--shadow-ring-info);
+
+    @media (forced-colors: active) {
+      outline: 4px double;
+      outline-offset: 0;
+    }
   }
 
   &:disabled {
