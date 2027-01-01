@@ -5,7 +5,7 @@ import { TechniqueList } from './technique-list';
 
 const meta = preview.meta({
   component: TechniqueList,
-  args: { selected: 'auto', attempts: [], onSelect: fn() },
+  args: { selected: 'normal', attempts: [], onSelect: fn() },
 });
 
 export const Primary = meta.story();

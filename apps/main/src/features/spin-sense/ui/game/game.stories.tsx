@@ -54,6 +54,21 @@ const solve = async (
 const statOf = (canvasElement: HTMLElement, term: string): string | null =>
   within(canvasElement).getByText(term).nextElementSibling?.textContent ?? null;
 
+const UNSOLVED =
+  '.udu...dud...duud.uuddududdududuud..,8-14=,14-20x,19-25x,16-22x,7-13=,8-9x,21-27x,7-8x,5-11=';
+const OTHER_UNSOLVED =
+  '.dud.uuuddud..du....ud...udu...duud.,14-20x,23-29=,5-11x,12-18x,10-11x,22-23x,28-34x,25-26x,8-9=,3-9=';
+
+const boardOf = (canvasElement: HTMLElement): Array<string | null> =>
+  within(gridOf(canvasElement))
+    .getAllByRole('button')
+    .map((button) => button.getAttribute('aria-label'));
+
+const historyOf = (canvasElement: HTMLElement): HTMLElement[] =>
+  within(
+    within(canvasElement).getByRole('region', { name: '履歴' }),
+  ).queryAllByRole('button');
+
 export const Primary = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByText('決まるマスはどこ？')).toBeVisible();
@@ -117,6 +132,28 @@ export const PressTurnsArrow = meta.story({
   },
 });
 
+// ↓を入れたあと、少し迷ってからでも取り消せる
+export const CancelsAfterDown = meta.story({
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const cell = emptyCells(canvasElement)[0] as HTMLElement;
+    await userEvent.click(cell);
+    await userEvent.click(cell);
+    await expect(
+      canvas.getByText('もう一度押すと、空きに戻ります。'),
+    ).toBeVisible();
+    await new Promise((resolve) => {
+      setTimeout(resolve, 700);
+    });
+    await userEvent.click(cell);
+    await expect(cell).toHaveAccessibleName(/、空き/u);
+
+    await new Promise((resolve) => {
+      setTimeout(resolve, 1200);
+    });
+    await expect(titleOf(canvasElement)).toBe('決まるマスはどこ？');
+  },
+});
+
 export const JudgesAfterPause = meta.story({
   play: async ({ canvasElement, userEvent }) => {
     const before = titleOf(canvasElement);
@@ -148,6 +185,65 @@ export const SolvesAndGoesNext = meta.story({
   },
 });
 
+// 正解したあとに盤面を押しても、問題を変えない
+export const KeepsSolvedBoard = meta.story({
+  play: async ({ canvasElement, userEvent }) => {
+    await solve(canvasElement, userEvent);
+    const before = boardOf(canvasElement);
+
+    await new Promise((resolve) => {
+      setTimeout(resolve, 600);
+    });
+    await userEvent.click(emptyCells(canvasElement)[0] as HTMLElement);
+
+    await expect(titleOf(canvasElement)).toBe('正解！');
+    await expect(boardOf(canvasElement)).toStrictEqual(before);
+  },
+});
+
+// 読み込み直したときは、解いている途中の問題から始める
+export const ResumesAfterReload = meta.story({
+  beforeEach: () => {
+    store({
+      hasSeenTutorial: true,
+      history: [{ puzzle: UNSOLVED, missed: true }],
+    });
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await solve(canvasElement, userEvent);
+    await userEvent.click(canvas.getByRole('button', { name: '次の問題へ' }));
+
+    // 別の問題から始めていれば、2件になる
+    await expect(historyOf(canvasElement)).toHaveLength(1);
+    // 読み込み直す前に間違えていた問題は、一発正解にしない
+    await expect(historyOf(canvasElement)[0]).toHaveAccessibleName(
+      /^1つ前の問題\s*正解/u,
+    );
+  },
+});
+
+// 「別の問題」で送った問題にも、履歴から戻れる
+export const ResumesFromHistory = meta.story({
+  beforeEach: () => {
+    store({
+      hasSeenTutorial: true,
+      history: [
+        { puzzle: UNSOLVED, missed: false },
+        { puzzle: OTHER_UNSOLVED, missed: false },
+      ],
+    });
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const first = boardOf(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: '別の問題' }));
+    await expect(boardOf(canvasElement)).not.toStrictEqual(first);
+
+    await userEvent.click(historyOf(canvasElement)[0] as HTMLElement);
+    await expect(boardOf(canvasElement)).toStrictEqual(first);
+    await expect(historyOf(canvasElement)).toHaveLength(2);
+  },
+});
+
 // ヒントは、考え方、列、答えの順に見せる。見た問題は正解率に入らない
 export const HintsOpenInOrder = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -173,6 +269,23 @@ export const HintsOpenInOrder = meta.story({
     await solve(canvasElement, userEvent);
     await expect(canvas.getByText('正解率0%')).toBeVisible();
     await expect(statOf(canvasElement, '連続正解')).toBe('0');
+  },
+});
+
+// 選んだ難易度は、読み込み直しても変わらないように残す
+export const ChangesLevel = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'むずかしい' }));
+    const board = within(canvas.getByRole('region', { name: '盤面' }));
+    await userEvent.click(board.getByRole('button', { name: 'ヒント' }));
+    await expect(
+      board.getByText(/^(?:残りが3つ続く|空きマスの = と ×)$/u),
+    ).toBeVisible();
+    await waitFor(async () => {
+      await expect(localStorage.getItem(practiceState.storageKey)).toContain(
+        '"practice":"hard"',
+      );
+    });
   },
 });
 

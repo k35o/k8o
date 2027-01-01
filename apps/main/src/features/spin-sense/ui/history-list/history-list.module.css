@@ -1,0 +1,94 @@
+.root {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+  gap: var(--spacing);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: calc(var(--spacing) * 1.5);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--easing-out);
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--color-bg-subtle);
+    }
+  }
+
+  &:focus-visible {
+    box-shadow: var(--shadow-ring-info);
+  }
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 0.5);
+  width: 100%;
+  margin-bottom: var(--spacing);
+  container-type: inline-size;
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: var(--radius-xs);
+  background-color: var(--color-bg-mute);
+  /* css-modules-disable-next-line tokens/font-size -- 矢印の大きさを縮小した盤面の幅に合わせる */
+  font-size: 12cqi;
+
+  &:empty {
+    background-color: var(--color-bg-subtle);
+  }
+}
+
+.result {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-xs);
+
+  &[data-clean='true'] {
+    color: var(--color-fg-success);
+  }
+}
+
+.seconds,
+.empty {
+  color: var(--color-fg-mute);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-height-xs);
+}
+
+.empty {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+
+.detail {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+
+  @media (width >= 48rem) {
+    grid-template-columns: 22rem minmax(0, 1fr);
+    align-items: start;
+    column-gap: calc(var(--spacing) * 6);
+  }
+}
+
+.detailBoard {
+  width: 100%;
+  max-width: 15.5rem;
+  margin-inline: auto;
+
+  @media (width >= 48rem) {
+    max-width: none;
+  }
+}

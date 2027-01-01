@@ -4,13 +4,11 @@ import type { Technique } from '@repo/spin-sense';
 import type { FC, ReactNode } from 'react';
 
 import { statsOf, weakestTechnique } from '../practice/practice';
-import type { Attempt } from '../practice/practice';
+import type { Attempt, Practice } from '../practice/practice';
 import { TechniqueFigure } from '../technique-figure/technique-figure';
 import { TECHNIQUE_GUIDES } from '../technique-guide/technique-guide';
 
 import styles from './technique-list.module.css';
-
-export type Practice = Technique | 'auto';
 
 const Choice: FC<{
   isSelected: boolean;
@@ -33,23 +31,12 @@ const Choice: FC<{
 export const TechniqueList: FC<{
   selected: Practice;
   attempts: readonly Attempt[];
-  onSelect: (practice: Practice) => void;
+  onSelect: (technique: Technique) => void;
 }> = ({ selected, attempts, onSelect }) => {
   const weakest = weakestTechnique(attempts);
 
   return (
     <ul className={styles.root}>
-      <Choice
-        isSelected={selected === 'auto'}
-        onSelect={() => {
-          onSelect('auto');
-        }}
-      >
-        <span className={styles.name}>おまかせ</span>
-        <span className={styles.text}>
-          やさしい考え方から順に出題します。苦手なものは多めに出ます。
-        </span>
-      </Choice>
       {TECHNIQUES.map((technique) => {
         const { name, text, figures } = TECHNIQUE_GUIDES[technique];
         const stats = statsOf(attempts, technique);

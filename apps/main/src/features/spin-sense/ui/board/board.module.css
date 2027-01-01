@@ -84,6 +84,11 @@
     /* css-modules-disable-next-line tokens/duration -- 判定までの待ち時間（JUDGE_DELAY_MS）と同じ長さ */
     transition: scale 0.5s linear;
 
+    &[data-arrow='down'] {
+      /* css-modules-disable-next-line tokens/duration -- 同上 */
+      transition-duration: 1s;
+    }
+
     @starting-style {
       scale: 0 1;
     }

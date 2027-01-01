@@ -13,19 +13,32 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { FC } from 'react';
 
 import { VisuallyHidden } from '@/components/visually-hidden/visually-hidden';
+import { cn } from '@/shared/class-name/cn';
 
 import { Board } from '../board/board';
 import type { CellView } from '../board/board';
 import { JUDGE_DELAY_MS } from '../board/judge-delay';
 import { Explanation } from '../explanation/explanation';
+import { HistoryList } from '../history-list/history-list';
+import {
+  openPuzzle,
+  parsePuzzle,
+  serializePuzzle,
+  updateEntry,
+} from '../history/history';
+import type { HistoryEntry } from '../history/history';
+import { LevelPicker } from '../level-picker/level-picker';
 import { PageHeader } from '../page-header/page-header';
-import { addAttempt, chooseTechnique } from '../practice/practice';
-import type { Attempt } from '../practice/practice';
+import {
+  addAttempt,
+  chooseTechnique,
+  techniquesOf,
+} from '../practice/practice';
+import type { Attempt, Practice } from '../practice/practice';
 import { practiceState } from '../practice/practice-state';
 import { TechniqueFigure } from '../technique-figure/technique-figure';
 import { TECHNIQUE_GUIDES } from '../technique-guide/technique-guide';
 import { TechniqueList } from '../technique-list/technique-list';
-import type { Practice } from '../technique-list/technique-list';
 import { TechniqueNote } from '../technique-note/technique-note';
 import { Tutorial } from '../tutorial/tutorial';
 
@@ -36,7 +49,7 @@ type Feedback =
   | { kind: 'opposite'; cell: number; line: Line };
 
 type Round = {
-  puzzle: OneMovePuzzle;
+  puzzle: Pick<OneMovePuzzle, 'board' | 'signs' | 'technique'>;
   startedAt: number;
   /** 判定を待っている矢印 */
   pending: { cell: number; arrow: Arrow } | null;
@@ -44,7 +57,7 @@ type Round = {
   /** 1で考え方、2で列、3で答えを見せる */
   hintLevel: 0 | 1 | 2 | 3;
   missed: boolean;
-  solved: { reason: Reason; seconds: number; at: number } | null;
+  solved: { reason: Reason; seconds: number } | null;
 };
 
 type Message = {
@@ -53,25 +66,34 @@ type Message = {
   detail: string;
 };
 
-/** 正解した勢いで続けて押しても、次の問題へ進まない時間 */
-const NEXT_GUARD_MS = 500;
-
 const HINT_LABELS = ['ヒント', 'もっとヒント', '答えを見る', '答えを見る'];
 
-const startRound = (
-  practice: Practice,
-  attempts: readonly Attempt[],
-): Round => ({
-  puzzle: createOneMovePuzzle(
-    practice === 'auto' ? chooseTechnique(attempts) : practice,
-  ),
+const startRound = (puzzle: Round['puzzle'], missed = false): Round => ({
+  puzzle,
   startedAt: Date.now(),
   pending: null,
   feedback: null,
   hintLevel: 0,
-  missed: false,
+  missed,
   solved: null,
 });
+
+const newRound = (practice: Practice, attempts: readonly Attempt[]): Round =>
+  startRound(
+    createOneMovePuzzle(chooseTechnique(attempts, techniquesOf(practice))),
+  );
+
+/** 履歴の問題をもう一度開く。解き終えたものと読めないものは null */
+const resumeRound = (entry: HistoryEntry | undefined): Round | null => {
+  if (entry === undefined || entry.seconds !== undefined) return null;
+  const puzzle = parsePuzzle(entry.puzzle);
+  if (puzzle === null) return null;
+  const { board, signs, reason } = puzzle;
+  return startRound(
+    { board, signs, technique: reason.technique },
+    entry.missed,
+  );
+};
 
 const messageOf = (round: Round, streak: number): Message => {
   const { solved, feedback } = round;
@@ -99,7 +121,10 @@ const messageOf = (round: Round, streak: number): Message => {
   return {
     tone: 'none',
     title: '決まるマスはどこ？',
-    detail: 'マスを押すと↑、もう一度押すと↓が入ります。',
+    detail:
+      round.pending?.arrow === 'down'
+        ? 'もう一度押すと、空きに戻ります。'
+        : 'マスを押すと↑、もう一度押すと↓が入ります。',
   };
 };
 
@@ -142,10 +167,14 @@ const focusOnMount = (element: HTMLButtonElement | null): void => {
 };
 
 export const Game: FC = () => {
-  const [{ hasSeenTutorial, streak, solvedCount, attempts }, update] =
-    useAppState(practiceState);
-  const [practice, setPractice] = useState<Practice>('auto');
-  const [round, setRound] = useState(() => startRound('auto', attempts));
+  const [
+    { hasSeenTutorial, practice, streak, solvedCount, attempts, history },
+    update,
+  ] = useAppState(practiceState);
+  // 読み込み直しても問題が変わらないよう、解いている途中の問題から始める
+  const [round, setRound] = useState(
+    () => resumeRound(history[0]) ?? newRound(practice, attempts),
+  );
   const [tutorial, setTutorial] = useState(() => ({
     isOpen: !hasSeenTutorial,
     openedAt: Date.now(),
@@ -156,6 +185,25 @@ export const Game: FC = () => {
   const guide = TECHNIQUE_GUIDES[puzzle.technique];
   const hint = hintLevel > 0 ? easiestReason(puzzle.board, puzzle.signs) : null;
   const message = messageOf(round, streak);
+  const puzzleText = serializePuzzle(puzzle);
+
+  const openInHistory = useEffectEvent((): void => {
+    update((current) => ({
+      history: openPuzzle(current.history, puzzleText),
+    }));
+  });
+
+  // 最初の問題は描画のときに決まり、きっかけになる操作が無いので、ここで残す
+  useEffect(() => {
+    openInHistory();
+  }, [puzzleText]);
+
+  const recordMiss = (): void => {
+    update((current) => ({
+      streak: 0,
+      history: updateEntry(current.history, puzzleText, { missed: true }),
+    }));
+  };
 
   const judge = (cell: number, arrow: Arrow): void => {
     const reason = reasonFor(puzzle.board, puzzle.signs, cell);
@@ -166,7 +214,7 @@ export const Game: FC = () => {
         missed: true,
         feedback: { kind: 'unsettled', cell },
       });
-      update({ streak: 0 });
+      recordMiss();
       return;
     }
     if (reason.arrow !== arrow) {
@@ -176,17 +224,16 @@ export const Game: FC = () => {
         missed: true,
         feedback: { kind: 'opposite', cell, line: reason.line },
       });
-      update({ streak: 0 });
+      recordMiss();
       return;
     }
-    const at = Date.now();
-    const waited = pending === null ? 0 : JUDGE_DELAY_MS;
-    const seconds = Math.max(0, at - waited - round.startedAt) / 1000;
+    const waited = pending === null ? 0 : JUDGE_DELAY_MS[pending.arrow];
+    const seconds = Math.max(0, Date.now() - waited - round.startedAt) / 1000;
     setRound({
       ...round,
       pending: null,
       feedback: null,
-      solved: { reason, seconds, at },
+      solved: { reason, seconds },
     });
     update((current) => ({
       streak: round.missed ? 0 : current.streak + 1,
@@ -196,6 +243,7 @@ export const Game: FC = () => {
         seconds,
         missed: round.missed,
       }),
+      history: updateEntry(current.history, puzzleText, { seconds }),
     }));
   };
 
@@ -205,7 +253,7 @@ export const Game: FC = () => {
 
   useEffect(() => {
     if (pending === null) return undefined;
-    const timer = setTimeout(judgePending, JUDGE_DELAY_MS);
+    const timer = setTimeout(judgePending, JUDGE_DELAY_MS[pending.arrow]);
     return () => {
       clearTimeout(timer);
     };
@@ -218,16 +266,12 @@ export const Game: FC = () => {
   };
 
   const next = (): void => {
-    setRound(startRound(practice, attempts));
+    setRound(newRound(practice, attempts));
     focusBoard();
   };
 
   const press = (cell: number): void => {
-    if (solved !== null) {
-      if (Date.now() - solved.at > NEXT_GUARD_MS) next();
-      return;
-    }
-    if (puzzle.board[cell] !== null) return;
+    if (solved !== null || puzzle.board[cell] !== null) return;
     const current = pending?.cell === cell ? pending.arrow : null;
     setRound({
       ...round,
@@ -252,12 +296,21 @@ export const Game: FC = () => {
       missed: true,
       hintLevel: hintLevel === 0 ? 1 : hintLevel === 1 ? 2 : 3,
     });
-    update({ streak: 0 });
+    recordMiss();
+  };
+
+  const resume = (entry: HistoryEntry): void => {
+    const resumed = resumeRound(entry);
+    if (resumed === null) return;
+    setRound(resumed);
+    focusBoard();
+    board.current?.scrollIntoView({ block: 'center' });
   };
 
   const select = (selected: Practice): void => {
-    setPractice(selected);
-    setRound(startRound(selected, attempts));
+    if (selected === practice) return;
+    update({ practice: selected });
+    setRound(newRound(selected, attempts));
   };
 
   const changeTutorial = (isOpen: boolean): void => {
@@ -368,7 +421,10 @@ export const Game: FC = () => {
             )}
           </div>
         </section>
-        <section aria-label="成績と考え方" className={styles.card}>
+        <section
+          aria-label="成績と考え方"
+          className={cn(styles.card, styles.practice)}
+        >
           <dl className={styles.score}>
             <div>
               <dt className={styles.scoreLabel}>連続正解</dt>
@@ -380,15 +436,31 @@ export const Game: FC = () => {
             </div>
           </dl>
           <div className={styles.lead}>
+            <Heading level="h3">難易度</Heading>
+            <LevelPicker onSelect={select} selected={practice} />
+          </div>
+          <div className={styles.lead}>
             <Heading level="h3">6つの考え方</Heading>
             <p className={styles.detail}>
-              どの問題も、このうちのどれかで解けます。選ぶと、その考え方だけを練習できます。
+              どの問題も、このうちのどれかで解けます。間違えた考え方は多めに出題します。選ぶと、その考え方だけを練習できます。
             </p>
           </div>
           <TechniqueList
             attempts={attempts}
             onSelect={select}
             selected={practice}
+          />
+        </section>
+        <section aria-label="履歴" className={styles.card}>
+          <div className={styles.lead}>
+            <Heading level="h3">履歴</Heading>
+            <p className={styles.detail}>
+              最近の問題です。解いた問題は答えを見返せます。
+            </p>
+          </div>
+          <HistoryList
+            entries={history.filter((entry) => entry.puzzle !== puzzleText)}
+            onResume={resume}
           />
         </section>
       </div>

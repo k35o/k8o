@@ -51,17 +51,17 @@ export const Tutorial: FC<{
   const before = (TUTORIAL_STEPS[position.previous] ?? step).board;
   const isLast = position.index === LAST;
   const isSolved = trial.isJudged && trial.arrow === 'down';
-  const isWaiting = trial.arrow !== null && !trial.isJudged;
+  const waiting = trial.isJudged ? null : trial.arrow;
 
   useEffect(() => {
-    if (!isWaiting) return undefined;
+    if (waiting === null) return undefined;
     const timer = setTimeout(() => {
       setTrial({ ...trial, isJudged: true });
-    }, JUDGE_DELAY_MS);
+    }, JUDGE_DELAY_MS[waiting]);
     return () => {
       clearTimeout(timer);
     };
-  }, [isWaiting, trial]);
+  }, [waiting, trial]);
 
   const cells = step.board.map((placed, cell): CellView => {
     const isTarget = cell === TUTORIAL_CELL;
@@ -80,7 +80,7 @@ export const Tutorial: FC<{
       arrow,
       tone,
       isRinged: step.isAimed && isTarget && !isSolved,
-      isWaiting: isTrying && isWaiting,
+      isWaiting: isTrying && waiting !== null,
       turn: changed
         ? arrow === 'down' && (isTrying || before[cell] === 'up')
           ? 'flip'

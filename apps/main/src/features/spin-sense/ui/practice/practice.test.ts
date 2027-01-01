@@ -5,9 +5,10 @@ import {
   addAttempt,
   chooseTechnique,
   statsOf,
+  techniquesOf,
   weakestTechnique,
 } from './practice';
-import type { Attempt } from './practice';
+import type { Attempt, Practice } from './practice';
 
 const attempt = (
   technique: Technique,
@@ -18,10 +19,17 @@ const times = (count: number, item: Attempt): Attempt[] =>
   Array.from({ length: count }, () => ({ ...item }));
 
 /** 0 から 1 の手前までを等間隔に渡し、選ばれた考え方を数える */
-const countChosen = (attempts: readonly Attempt[]): Map<Technique, number> => {
+const countChosen = (
+  attempts: readonly Attempt[],
+  practice: Practice,
+): Map<Technique, number> => {
   const counts = new Map<Technique, number>();
   for (let step = 0; step < 100; step++) {
-    const technique = chooseTechnique(attempts, () => step / 100);
+    const technique = chooseTechnique(
+      attempts,
+      techniquesOf(practice),
+      () => step / 100,
+    );
     counts.set(technique, (counts.get(technique) ?? 0) + 1);
   }
   return counts;
@@ -109,26 +117,45 @@ describe('addAttempt', () => {
 
 describe('chooseTechnique', () => {
   describe('正常系', () => {
-    it('はじめは、いちばんやさしい考え方だけを出す', () => {
-      expect([...countChosen([]).keys()]).toStrictEqual(['pair']);
-      expect([...countChosen([attempt('pair')]).keys()]).toStrictEqual([
+    it('やさしいでは、やさしい3つの考え方だけを出す', () => {
+      expect([...countChosen([], 'easy').keys()]).toStrictEqual([
         'pair',
+        'sandwich',
+        'sign',
       ]);
     });
 
-    it('2問解くと、次の考え方も出す', () => {
-      expect([...countChosen(times(2, attempt('pair'))).keys()]).toStrictEqual([
+    it('ふつうでは、6つの考え方すべてを出す', () => {
+      expect([...countChosen([], 'normal').keys()]).toStrictEqual([
         'pair',
         'sandwich',
+        'sign',
+        'count',
+        'run',
+        'sign-count',
       ]);
+    });
+
+    it('むずかしいでは、はじめから難しい2つの考え方だけを出す', () => {
+      expect([...countChosen([], 'hard').keys()]).toStrictEqual([
+        'run',
+        'sign-count',
+      ]);
+    });
+
+    it('考え方を1つ選ぶと、それだけを出す', () => {
+      expect([...countChosen([], 'count').keys()]).toStrictEqual(['count']);
     });
 
     it('間違えた考え方を多めに出す', () => {
-      const counts = countChosen([
-        ...times(2, attempt('pair')),
-        ...times(2, attempt('sandwich', { missed: true })),
-        ...times(2, attempt('sign')),
-      ]);
+      const counts = countChosen(
+        [
+          ...times(2, attempt('pair')),
+          ...times(2, attempt('sandwich', { missed: true })),
+          ...times(2, attempt('sign')),
+        ],
+        'easy',
+      );
 
       expect(counts.get('sandwich')).toBeGreaterThan(counts.get('pair') ?? 0);
       expect(counts.get('sandwich')).toBeGreaterThan(counts.get('sign') ?? 0);
