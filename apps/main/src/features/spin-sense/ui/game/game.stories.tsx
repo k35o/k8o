@@ -32,7 +32,7 @@ const emptyCells = (canvasElement: HTMLElement): HTMLElement[] =>
 
 const titleOf = (canvasElement: HTMLElement): string =>
   within(canvasElement).getByText(
-    /^(?:正解！|ここはまだ決まりません|おしい！向きが逆です|決まるマスはどこ？|新しい考え方：.+)$/u,
+    /^(?:正解！|ここはまだ決まりません|おしい！向きが逆です|決まるマスはどこ？)$/u,
   ).textContent;
 
 /** 空きマスを端から試し、正解するまで続ける。盤の中身は見ずに、画面の返事だけで進める */
@@ -56,7 +56,13 @@ const statOf = (canvasElement: HTMLElement, term: string): string | null =>
 
 export const Primary = meta.story({
   play: async ({ canvas, canvasElement }) => {
-    await expect(canvas.getByText('新しい考え方：2つ並び')).toBeVisible();
+    await expect(canvas.getByText('決まるマスはどこ？')).toBeVisible();
+    // 解く前に、どの考え方で解くかを見せない
+    await expect(
+      within(canvas.getByRole('region', { name: '盤面' })).queryByText(
+        '2つ並び',
+      ),
+    ).not.toBeInTheDocument();
     await expect(
       within(gridOf(canvasElement)).getAllByRole('gridcell'),
     ).toHaveLength(36);
@@ -167,8 +173,13 @@ export const PracticesOneTechnique = meta.story({
     await userEvent.click(
       canvas.getByRole('button', { name: /^3つそろったら/u }),
     );
-    await expect(canvas.getByText('新しい考え方：3つそろったら')).toBeVisible();
-    await userEvent.click(canvas.getByRole('button', { name: '別の問題' }));
-    await expect(canvas.getByText('新しい考え方：3つそろったら')).toBeVisible();
+    const board = within(canvas.getByRole('region', { name: '盤面' }));
+    await userEvent.click(board.getByRole('button', { name: 'ヒント' }));
+    await expect(board.getByText('3つそろったら')).toBeVisible();
+
+    await userEvent.click(board.getByRole('button', { name: '別の問題' }));
+    await expect(board.queryByText('3つそろったら')).not.toBeInTheDocument();
+    await userEvent.click(board.getByRole('button', { name: 'ヒント' }));
+    await expect(board.getByText('3つそろったら')).toBeVisible();
   },
 });

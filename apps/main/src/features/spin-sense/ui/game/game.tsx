@@ -73,8 +73,8 @@ const startRound = (
   solved: null,
 });
 
-const messageOf = (round: Round, streak: number, isNew: boolean): Message => {
-  const { puzzle, solved, feedback, hintLevel } = round;
+const messageOf = (round: Round, streak: number): Message => {
+  const { solved, feedback } = round;
   if (solved !== null) {
     return {
       tone: 'correct',
@@ -94,13 +94,6 @@ const messageOf = (round: Round, streak: number, isNew: boolean): Message => {
       tone: 'wrong',
       title: 'おしい！向きが逆です',
       detail: '場所は合っています。色のついた列を見てみましょう。',
-    };
-  }
-  if (isNew && hintLevel === 0) {
-    return {
-      tone: 'none',
-      title: `新しい考え方：${TECHNIQUE_GUIDES[puzzle.technique].name}`,
-      detail: '下の図と同じところを探してみましょう。',
     };
   }
   return {
@@ -149,11 +142,9 @@ const focusOnMount = (element: HTMLButtonElement | null): void => {
 };
 
 const GUIDE_HINTS = {
-  0: null,
   1: 'この考え方で解けます。同じところを探してみましょう。',
   2: '色のついた列に注目してください。',
-  3: null,
-} as const satisfies Record<Round['hintLevel'], string | null>;
+} as const satisfies Partial<Record<Round['hintLevel'], string>>;
 
 export const Game: FC = () => {
   const [{ hasSeenTutorial, streak, solvedCount, attempts }, update] =
@@ -169,11 +160,7 @@ export const Game: FC = () => {
   const { puzzle, pending, solved, hintLevel } = round;
   const guide = TECHNIQUE_GUIDES[puzzle.technique];
   const hint = hintLevel > 0 ? easiestReason(puzzle.board, puzzle.signs) : null;
-  const isNew = attempts.every(
-    ({ technique }) => technique !== puzzle.technique,
-  );
-  const message = messageOf(round, streak, isNew);
-  const showsGuide = hintLevel === 1 || hintLevel === 2 || isNew;
+  const message = messageOf(round, streak);
 
   const judge = (cell: number, arrow: Arrow): void => {
     const reason = reasonFor(puzzle.board, puzzle.signs, cell);
@@ -373,10 +360,10 @@ export const Game: FC = () => {
                 signs={puzzle.signs}
               />
             )}
-            {solved === null && hintLevel < 3 && showsGuide && (
+            {solved === null && (hintLevel === 1 || hintLevel === 2) && (
               <TechniqueNote name={guide.name}>
                 <TechniqueFigure figures={guide.figures} />
-                <p>{GUIDE_HINTS[hintLevel] ?? guide.text}</p>
+                <p>{GUIDE_HINTS[hintLevel]}</p>
               </TechniqueNote>
             )}
           </div>
