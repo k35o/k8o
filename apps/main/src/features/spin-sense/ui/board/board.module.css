@@ -100,7 +100,5 @@
   border-radius: var(--radius-full);
   background-color: var(--color-bg-base);
   font-size: var(--font-size-md);
-  font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-none);
   pointer-events: none;
 }

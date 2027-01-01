@@ -53,8 +53,6 @@
   background-color: var(--color-bg-base);
   color: var(--color-fg-base);
   font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-none);
 
   [data-direction='row'] & {
     right: calc(var(--spacing) * -3);

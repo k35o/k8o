@@ -1,6 +1,7 @@
 import type { FC } from 'react';
 
 import { ArrowMark } from '../arrow-mark/arrow-mark';
+import { RelationMark } from '../relation-mark/relation-mark';
 import type { Figure } from '../technique-guide/technique-guide';
 
 import styles from './technique-figure.module.css';
@@ -29,7 +30,7 @@ export const TechniqueFigure: FC<{
               {arrow !== null && <ArrowMark arrow={arrow} />}
               {relation !== null && (
                 <span className={styles.sign}>
-                  {relation === 'same' ? '=' : '×'}
+                  <RelationMark relation={relation} />
                 </span>
               )}
             </span>
