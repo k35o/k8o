@@ -10,6 +10,7 @@ import {
 } from '@k8ordo/ui/icons';
 
 import { BlackHoleIcon } from '@/features/black-hole/ui/black-hole-icon/black-hole-icon';
+import { SpinSenseIcon } from '@/features/spin-sense/ui/spin-sense-icon/spin-sense-icon';
 
 export const LINKS = [
   { label: 'Blog', path: href('/blog'), icon: <BookTextIcon size="md" /> },
@@ -36,6 +37,13 @@ export const LAB = [
     path: href('/hex-sense'),
     description: '色を見て Hex コードを当てる。',
     icon: <BlendIcon size="md" />,
+    external: false,
+  },
+  {
+    label: 'Spin Sense',
+    path: href('/spin-sense'),
+    description: '↑か↓に決まるマスを見つける。',
+    icon: <SpinSenseIcon size="md" />,
     external: false,
   },
   {

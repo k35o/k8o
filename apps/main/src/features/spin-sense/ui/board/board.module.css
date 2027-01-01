@@ -1,0 +1,106 @@
+.root {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--spacing);
+  container-type: inline-size;
+}
+
+.row {
+  display: contents;
+}
+
+.cell {
+  aspect-ratio: 1;
+}
+
+.button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-subtle);
+  /* css-modules-disable-next-line tokens/font-size -- 矢印の大きさを盤面の幅に合わせる */
+  font-size: 9cqi;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--duration-fast) var(--easing-out);
+
+  &[data-tone='given'] {
+    background-color: var(--color-bg-mute);
+  }
+
+  &[data-tone='highlight'] {
+    background-color: var(--color-primary-bg-mute);
+  }
+
+  &[data-tone='broken'] {
+    background-color: var(--color-bg-error);
+  }
+
+  &[data-ringed='true'] {
+    outline: 3px solid var(--color-primary-border);
+    outline-offset: -3px;
+  }
+
+  &:focus-visible {
+    box-shadow: var(--shadow-ring-info);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.arrow {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--duration-slow) var(--easing-out);
+
+    &[data-turn='appear'] {
+      @starting-style {
+        transform: perspective(7.5rem) rotateX(90deg);
+      }
+    }
+
+    &[data-turn='flip'] {
+      @starting-style {
+        transform: perspective(7.5rem) rotateX(180deg);
+      }
+    }
+  }
+}
+
+.wait {
+  position: absolute;
+  inset-inline: 22%;
+  bottom: calc(var(--spacing) * 1.5);
+  height: 3px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-border);
+  transform-origin: left;
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* css-modules-disable-next-line tokens/duration -- 判定までの待ち時間（JUDGE_DELAY_MS）と同じ長さ */
+    transition: scale 0.8s linear;
+
+    @starting-style {
+      scale: 0 1;
+    }
+  }
+}
+
+.sign {
+  position: relative;
+  display: grid;
+  place-self: center;
+  place-items: center;
+  width: calc(var(--spacing) * 5.5);
+  height: calc(var(--spacing) * 5.5);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-base);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-none);
+  pointer-events: none;
+}

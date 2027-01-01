@@ -1,0 +1,67 @@
+/* ダイアログの高さの上限に、盤面と説明とボタンが一度に収まる大きさにする */
+.root {
+  display: grid;
+  grid-template-areas: 'board' 'text' 'actions';
+  gap: calc(var(--spacing) * 3);
+
+  @media (width >= 48rem) {
+    grid-template-areas: 'board text' 'board actions';
+    grid-template-rows: 1fr auto;
+    grid-template-columns: 22rem minmax(0, 1fr);
+    column-gap: calc(var(--spacing) * 6);
+  }
+}
+
+.board {
+  grid-area: board;
+  width: 100%;
+  max-width: 15.5rem;
+  margin-inline: auto;
+
+  @media (width >= 48rem) {
+    max-width: none;
+  }
+}
+
+.text {
+  grid-area: text;
+  /* 文が変わっても「次へ」が動かないよう、いちばん長い説明のぶんを空けておく */
+  min-height: calc(var(--spacing) * 28);
+}
+
+.title {
+  margin-bottom: var(--spacing);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-lg);
+}
+
+.description {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+
+  @media (width >= 48rem) {
+    font-size: var(--font-size-md);
+    line-height: var(--line-height-md);
+  }
+}
+
+.actions {
+  display: grid;
+  grid-area: actions;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  justify-items: start;
+  min-height: calc(var(--spacing) * 10);
+}
+
+.forward {
+  justify-self: end;
+}
+
+.count {
+  color: var(--color-fg-mute);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-height-sm);
+}

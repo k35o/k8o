@@ -448,6 +448,9 @@ importers:
       '@repo/og':
         specifier: workspace:*
         version: link:../../packages/og
+      '@repo/spin-sense':
+        specifier: workspace:*
+        version: link:../../packages/spin-sense
       '@repo/talk-deck':
         specifier: workspace:*
         version: link:../../packages/talk-deck

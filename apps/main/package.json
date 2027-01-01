@@ -36,6 +36,7 @@
     "@repo/feed": "workspace:*",
     "@repo/mdx-preset": "workspace:*",
     "@repo/og": "workspace:*",
+    "@repo/spin-sense": "workspace:*",
     "@repo/talk-deck": "workspace:*",
     "budoux": "0.11.0",
     "hono": "catalog:",

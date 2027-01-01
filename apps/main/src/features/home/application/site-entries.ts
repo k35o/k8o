@@ -36,6 +36,12 @@ export const siteEntries: readonly SiteEntry[] = [
     description: '色からHexコードを当てたり、Hexコードから色を選ぶクイズです。',
   },
   {
+    title: 'Spin Sense',
+    link: '/spin-sense',
+    description:
+      '↑と↓のどちらが入るか、もう決まっているマスを1つ見つけるパズルです。',
+  },
+  {
     title: 'Black Hole',
     link: '/black-hole',
     description:

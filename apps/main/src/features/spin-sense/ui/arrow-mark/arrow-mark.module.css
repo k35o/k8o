@@ -1,0 +1,14 @@
+/* css-modules-disable tokens/color -- ↑と↓を見分けるための2色。状態を表すトークンを使うと、正解や間違いの色に見える */
+.root {
+  display: block;
+  width: 1em;
+  height: 1em;
+
+  &[data-arrow='up'] {
+    color: light-dark(oklch(61% 0.165 55), oklch(75% 0.22 55));
+  }
+
+  &[data-arrow='down'] {
+    color: light-dark(oklch(50% 0.15 268), oklch(84% 0.145 260));
+  }
+}
