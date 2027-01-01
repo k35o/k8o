@@ -17,5 +17,12 @@ export const practiceState = defineLocalState('spin-sense', {
         missed: field.boolean(),
       }),
     ),
+    history: field.list(
+      field.object({
+        puzzle: field.string(),
+        missed: field.boolean(),
+        seconds: field.number({ min: 0 }),
+      }),
+    ),
   },
 });

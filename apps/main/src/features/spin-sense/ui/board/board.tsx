@@ -88,7 +88,8 @@ export const Board: FC<{
   signs: readonly Sign[];
   /** Tab で最初に入るマス */
   initialCell?: number;
-  onPress: (cell: number) => void;
+  /** 見るだけの盤面では渡さない */
+  onPress?: (cell: number) => void;
   /** 1 と 2 のキーで、向きを直に選んだとき */
   onChoose?: (cell: number, arrow: Arrow) => void;
   ref?: Ref<HTMLDivElement>;
@@ -136,7 +137,7 @@ export const Board: FC<{
                   disabled={view.isDisabled}
                   onClick={() => {
                     setActiveCell(cell);
-                    onPress(cell);
+                    onPress?.(cell);
                   }}
                   onKeyDown={(event) => {
                     handleKeyDown(event, cell);

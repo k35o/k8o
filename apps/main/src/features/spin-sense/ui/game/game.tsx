@@ -13,11 +13,20 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { FC } from 'react';
 
 import { VisuallyHidden } from '@/components/visually-hidden/visually-hidden';
+import { cn } from '@/shared/class-name/cn';
 
 import { Board } from '../board/board';
 import type { CellView } from '../board/board';
 import { JUDGE_DELAY_MS } from '../board/judge-delay';
 import { Explanation } from '../explanation/explanation';
+import { HistoryList } from '../history-list/history-list';
+import {
+  openPuzzle,
+  parsePuzzle,
+  serializePuzzle,
+  updateEntry,
+} from '../history/history';
+import type { HistoryEntry } from '../history/history';
 import { LevelPicker } from '../level-picker/level-picker';
 import { PageHeader } from '../page-header/page-header';
 import {
@@ -40,7 +49,7 @@ type Feedback =
   | { kind: 'opposite'; cell: number; line: Line };
 
 type Round = {
-  puzzle: OneMovePuzzle;
+  puzzle: Pick<OneMovePuzzle, 'board' | 'signs' | 'technique'>;
   startedAt: number;
   /** 判定を待っている矢印 */
   pending: { cell: number; arrow: Arrow } | null;
@@ -59,20 +68,32 @@ type Message = {
 
 const HINT_LABELS = ['ヒント', 'もっとヒント', '答えを見る', '答えを見る'];
 
-const startRound = (
-  practice: Practice,
-  attempts: readonly Attempt[],
-): Round => ({
-  puzzle: createOneMovePuzzle(
-    chooseTechnique(attempts, techniquesOf(practice)),
-  ),
+const startRound = (puzzle: Round['puzzle'], missed = false): Round => ({
+  puzzle,
   startedAt: Date.now(),
   pending: null,
   feedback: null,
   hintLevel: 0,
-  missed: false,
+  missed,
   solved: null,
 });
+
+const newRound = (practice: Practice, attempts: readonly Attempt[]): Round =>
+  startRound(
+    createOneMovePuzzle(chooseTechnique(attempts, techniquesOf(practice))),
+  );
+
+/** 履歴の問題をもう一度開く。解き終えたものと読めないものは null */
+const resumeRound = (entry: HistoryEntry | undefined): Round | null => {
+  if (entry === undefined || entry.seconds !== undefined) return null;
+  const puzzle = parsePuzzle(entry.puzzle);
+  if (puzzle === null) return null;
+  const { board, signs, reason } = puzzle;
+  return startRound(
+    { board, signs, technique: reason.technique },
+    entry.missed,
+  );
+};
 
 const messageOf = (round: Round, streak: number): Message => {
   const { solved, feedback } = round;
@@ -143,9 +164,14 @@ const focusOnMount = (element: HTMLButtonElement | null): void => {
 };
 
 export const Game: FC = () => {
-  const [{ hasSeenTutorial, practice, streak, solvedCount, attempts }, update] =
-    useAppState(practiceState);
-  const [round, setRound] = useState(() => startRound(practice, attempts));
+  const [
+    { hasSeenTutorial, practice, streak, solvedCount, attempts, history },
+    update,
+  ] = useAppState(practiceState);
+  // 読み込み直しても問題が変わらないよう、解いている途中の問題から始める
+  const [round, setRound] = useState(
+    () => resumeRound(history[0]) ?? newRound(practice, attempts),
+  );
   const [tutorial, setTutorial] = useState(() => ({
     isOpen: !hasSeenTutorial,
     openedAt: Date.now(),
@@ -156,6 +182,25 @@ export const Game: FC = () => {
   const guide = TECHNIQUE_GUIDES[puzzle.technique];
   const hint = hintLevel > 0 ? easiestReason(puzzle.board, puzzle.signs) : null;
   const message = messageOf(round, streak);
+  const puzzleText = serializePuzzle(puzzle);
+
+  const openInHistory = useEffectEvent((): void => {
+    update((current) => ({
+      history: openPuzzle(current.history, puzzleText),
+    }));
+  });
+
+  // 最初の問題は描画のときに決まり、きっかけになる操作が無いので、ここで残す
+  useEffect(() => {
+    openInHistory();
+  }, [puzzleText]);
+
+  const recordMiss = (): void => {
+    update((current) => ({
+      streak: 0,
+      history: updateEntry(current.history, puzzleText, { missed: true }),
+    }));
+  };
 
   const judge = (cell: number, arrow: Arrow): void => {
     const reason = reasonFor(puzzle.board, puzzle.signs, cell);
@@ -166,7 +211,7 @@ export const Game: FC = () => {
         missed: true,
         feedback: { kind: 'unsettled', cell },
       });
-      update({ streak: 0 });
+      recordMiss();
       return;
     }
     if (reason.arrow !== arrow) {
@@ -176,7 +221,7 @@ export const Game: FC = () => {
         missed: true,
         feedback: { kind: 'opposite', cell, line: reason.line },
       });
-      update({ streak: 0 });
+      recordMiss();
       return;
     }
     const waited = pending === null ? 0 : JUDGE_DELAY_MS;
@@ -195,6 +240,7 @@ export const Game: FC = () => {
         seconds,
         missed: round.missed,
       }),
+      history: updateEntry(current.history, puzzleText, { seconds }),
     }));
   };
 
@@ -217,7 +263,7 @@ export const Game: FC = () => {
   };
 
   const next = (): void => {
-    setRound(startRound(practice, attempts));
+    setRound(newRound(practice, attempts));
     focusBoard();
   };
 
@@ -247,13 +293,21 @@ export const Game: FC = () => {
       missed: true,
       hintLevel: hintLevel === 0 ? 1 : hintLevel === 1 ? 2 : 3,
     });
-    update({ streak: 0 });
+    recordMiss();
+  };
+
+  const resume = (entry: HistoryEntry): void => {
+    const resumed = resumeRound(entry);
+    if (resumed === null) return;
+    setRound(resumed);
+    focusBoard();
+    board.current?.scrollIntoView({ block: 'center' });
   };
 
   const select = (selected: Practice): void => {
     if (selected === practice) return;
     update({ practice: selected });
-    setRound(startRound(selected, attempts));
+    setRound(newRound(selected, attempts));
   };
 
   const changeTutorial = (isOpen: boolean): void => {
@@ -364,7 +418,10 @@ export const Game: FC = () => {
             )}
           </div>
         </section>
-        <section aria-label="成績と考え方" className={styles.card}>
+        <section
+          aria-label="成績と考え方"
+          className={cn(styles.card, styles.practice)}
+        >
           <dl className={styles.score}>
             <div>
               <dt className={styles.scoreLabel}>連続正解</dt>
@@ -389,6 +446,18 @@ export const Game: FC = () => {
             attempts={attempts}
             onSelect={select}
             selected={practice}
+          />
+        </section>
+        <section aria-label="履歴" className={styles.card}>
+          <div className={styles.lead}>
+            <Heading level="h3">履歴</Heading>
+            <p className={styles.detail}>
+              最近の問題です。解いた問題は答えを見返せます。
+            </p>
+          </div>
+          <HistoryList
+            entries={history.filter((entry) => entry.puzzle !== puzzleText)}
+            onResume={resume}
           />
         </section>
       </div>
