@@ -48,7 +48,7 @@ type Round = {
   /** 1で考え方、2で列、3で答えを見せる */
   hintLevel: 0 | 1 | 2 | 3;
   missed: boolean;
-  solved: { reason: Reason; seconds: number; at: number } | null;
+  solved: { reason: Reason; seconds: number } | null;
 };
 
 type Message = {
@@ -56,9 +56,6 @@ type Message = {
   title: string;
   detail: string;
 };
-
-/** 正解した勢いで続けて押しても、次の問題へ進まない時間 */
-const NEXT_GUARD_MS = 500;
 
 const HINT_LABELS = ['ヒント', 'もっとヒント', '答えを見る', '答えを見る'];
 
@@ -182,14 +179,13 @@ export const Game: FC = () => {
       update({ streak: 0 });
       return;
     }
-    const at = Date.now();
     const waited = pending === null ? 0 : JUDGE_DELAY_MS;
-    const seconds = Math.max(0, at - waited - round.startedAt) / 1000;
+    const seconds = Math.max(0, Date.now() - waited - round.startedAt) / 1000;
     setRound({
       ...round,
       pending: null,
       feedback: null,
-      solved: { reason, seconds, at },
+      solved: { reason, seconds },
     });
     update((current) => ({
       streak: round.missed ? 0 : current.streak + 1,
@@ -226,11 +222,7 @@ export const Game: FC = () => {
   };
 
   const press = (cell: number): void => {
-    if (solved !== null) {
-      if (Date.now() - solved.at > NEXT_GUARD_MS) next();
-      return;
-    }
-    if (puzzle.board[cell] !== null) return;
+    if (solved !== null || puzzle.board[cell] !== null) return;
     const current = pending?.cell === cell ? pending.arrow : null;
     setRound({
       ...round,

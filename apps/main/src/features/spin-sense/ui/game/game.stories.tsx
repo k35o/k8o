@@ -54,6 +54,11 @@ const solve = async (
 const statOf = (canvasElement: HTMLElement, term: string): string | null =>
   within(canvasElement).getByText(term).nextElementSibling?.textContent ?? null;
 
+const boardOf = (canvasElement: HTMLElement): Array<string | null> =>
+  within(gridOf(canvasElement))
+    .getAllByRole('button')
+    .map((button) => button.getAttribute('aria-label'));
+
 export const Primary = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByText('決まるマスはどこ？')).toBeVisible();
@@ -145,6 +150,22 @@ export const SolvesAndGoesNext = meta.story({
     await expect(gridOf(canvasElement)).toContainElement(
       document.activeElement as HTMLElement,
     );
+  },
+});
+
+// 正解したあとに盤面を押しても、問題を変えない
+export const KeepsSolvedBoard = meta.story({
+  play: async ({ canvasElement, userEvent }) => {
+    await solve(canvasElement, userEvent);
+    const before = boardOf(canvasElement);
+
+    await new Promise((resolve) => {
+      setTimeout(resolve, 600);
+    });
+    await userEvent.click(emptyCells(canvasElement)[0] as HTMLElement);
+
+    await expect(titleOf(canvasElement)).toBe('正解！');
+    await expect(boardOf(canvasElement)).toStrictEqual(before);
   },
 });
 
