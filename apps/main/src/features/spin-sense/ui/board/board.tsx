@@ -8,6 +8,7 @@ import type { FC, KeyboardEvent, Ref } from 'react';
 import { range } from '@/shared/array/range';
 
 import { ArrowMark } from '../arrow-mark/arrow-mark';
+import { RelationMark } from '../relation-mark/relation-mark';
 
 import styles from './board.module.css';
 
@@ -185,7 +186,7 @@ export const Board: FC<{
               gridColumn: `${columnOf(first) + 1} / span ${isVertical ? 1 : 2}`,
             }}
           >
-            {relation === 'same' ? '=' : '×'}
+            <RelationMark relation={relation} />
           </span>
         );
       })}
