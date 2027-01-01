@@ -82,7 +82,7 @@
 
   @media (prefers-reduced-motion: no-preference) {
     /* css-modules-disable-next-line tokens/duration -- 判定までの待ち時間（JUDGE_DELAY_MS）と同じ長さ */
-    transition: scale 0.8s linear;
+    transition: scale 0.5s linear;
 
     @starting-style {
       scale: 0 1;
