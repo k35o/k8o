@@ -37,10 +37,17 @@ export const HistoryList: FC<{
   /** 新しい順 */
   entries: readonly HistoryEntry[];
   onResume: (entry: HistoryEntry) => void;
-}> = ({ entries, onResume }) => {
+  /** 答えを見返すダイアログを開けたり閉じたりしたとき */
+  onReview: (isOpen: boolean) => void;
+}> = ({ entries, onResume, onReview }) => {
   const [isOpen, setIsOpen] = useState(false);
   // 閉じる動きのあいだも中身を残すため、開いているかどうかとは分けて持つ
   const [shown, setShown] = useState<HistoryPuzzle | null>(null);
+
+  const review = (next: boolean): void => {
+    setIsOpen(next);
+    onReview(next);
+  };
 
   const items = entries.flatMap((entry) => {
     const puzzle = parsePuzzle(entry.puzzle);
@@ -64,7 +71,7 @@ export const HistoryList: FC<{
                   return;
                 }
                 setShown(puzzle);
-                setIsOpen(true);
+                review(true);
               }}
               type="button"
             >
@@ -95,7 +102,7 @@ export const HistoryList: FC<{
           </li>
         ))}
       </ul>
-      <Dialog isOpen={isOpen} onChange={setIsOpen} title="前に解いた問題">
+      <Dialog isOpen={isOpen} onChange={review} title="前に解いた問題">
         {shown !== null && (
           <div className={styles.detail}>
             <div className={styles.detailBoard}>

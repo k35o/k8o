@@ -51,6 +51,8 @@ type Feedback =
 type Round = {
   puzzle: Pick<OneMovePuzzle, 'board' | 'signs' | 'technique'>;
   startedAt: number;
+  /** ダイアログを開いて、時間を止めた時刻 */
+  pausedAt: number | null;
   /** 「ヒント」「別の問題」と「次の問題へ」が、同じ場所で入れ替わった時刻 */
   swappedAt: number;
   /** 判定を待っている矢印 */
@@ -79,6 +81,7 @@ const HINT_LABELS = ['ヒント', 'もっとヒント', '答えを見る', '答�
 const startRound = (puzzle: Round['puzzle'], missed = false): Round => ({
   puzzle,
   startedAt: Date.now(),
+  pausedAt: null,
   swappedAt: 0,
   pending: null,
   feedback: null,
@@ -91,6 +94,19 @@ const newRound = (practice: Practice, attempts: readonly Attempt[]): Round =>
   startRound(
     createOneMovePuzzle(chooseTechnique(attempts, techniquesOf(practice))),
   );
+
+/** ダイアログを読んでいる時間は、解くのにかかった時間に入れない */
+const pause = (round: Round): Round => ({
+  ...round,
+  pending: null,
+  pausedAt: Date.now(),
+});
+
+const unpause = (round: Round): Round => ({
+  ...round,
+  startedAt: round.startedAt + (Date.now() - (round.pausedAt ?? Date.now())),
+  pausedAt: null,
+});
 
 /** 履歴の問題をもう一度開く。解き終えたものと読めないものは null */
 const resumeRound = (entry: HistoryEntry | undefined): Round | null => {
@@ -181,9 +197,10 @@ export const Game: FC = () => {
     update,
   ] = useAppState(practiceState);
   // 読み込み直しても問題が変わらないよう、解いている途中の問題から始める
-  const [round, setRound] = useState(
-    () => resumeRound(history[0]) ?? newRound(practice, attempts),
-  );
+  const [round, setRound] = useState(() => {
+    const first = resumeRound(history[0]) ?? newRound(practice, attempts);
+    return hasSeenTutorial ? first : pause(first);
+  });
   const [tutorial, setTutorial] = useState(() => ({
     isOpen: !hasSeenTutorial,
     openedAt: Date.now(),
@@ -330,18 +347,13 @@ export const Game: FC = () => {
   };
 
   const changeTutorial = (isOpen: boolean): void => {
-    const now = Date.now();
     if (isOpen) {
-      setTutorial({ isOpen, openedAt: now });
-      setRound({ ...round, pending: null });
+      setTutorial({ isOpen, openedAt: Date.now() });
+      setRound(pause(round));
       return;
     }
-    // 遊び方を読んでいた時間は、解くのにかかった時間に入れない
     setTutorial({ ...tutorial, isOpen });
-    setRound({
-      ...round,
-      startedAt: round.startedAt + (now - tutorial.openedAt),
-    });
+    setRound(unpause(round));
     update({ hasSeenTutorial: true });
   };
 
@@ -477,6 +489,9 @@ export const Game: FC = () => {
           <HistoryList
             entries={history.filter((entry) => entry.puzzle !== puzzleText)}
             onResume={resume}
+            onReview={(isOpen) => {
+              setRound(isOpen ? pause(round) : unpause(round));
+            }}
           />
         </section>
       </div>

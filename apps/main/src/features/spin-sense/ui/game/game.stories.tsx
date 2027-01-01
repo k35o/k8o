@@ -289,6 +289,44 @@ export const IgnoresSecondPressOfNext = meta.story({
   },
 });
 
+// 履歴で答えを見返していた時間は、解くのにかかった時間に入れない
+export const PausesWhileReviewing = meta.story({
+  beforeEach: () => {
+    store({
+      hasSeenTutorial: true,
+      history: [
+        { puzzle: UNSOLVED, missed: false },
+        { puzzle: OTHER_UNSOLVED, missed: false, seconds: 3 },
+      ],
+    });
+  },
+  play: async ({ canvasElement, userEvent }) => {
+    const cell = emptyCells(canvasElement)[0] as HTMLElement;
+    await userEvent.click(cell);
+    await userEvent.click(historyOf(canvasElement)[0] as HTMLElement);
+    const dialog = await screen.findByRole('dialog', {
+      name: '前に解いた問題',
+    });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 3000);
+    });
+    // 開く前に押した矢印も、ダイアログの裏で判定しない
+    await expect(titleOf(canvasElement)).toBe('決まるマスはどこ？');
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: '閉じる' }),
+    );
+    await waitFor(async () => {
+      await expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    await solve(canvasElement, userEvent);
+    const seconds = within(
+      within(canvasElement).getByRole('region', { name: '盤面' }),
+    ).getByText(/^[\d.]+秒$/u).textContent;
+    await expect(Number.parseFloat(seconds)).toBeLessThan(3);
+  },
+});
+
 // ヒントは、考え方、列、答えの順に見せる。見た問題は正解率に入らない
 export const HintsOpenInOrder = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
