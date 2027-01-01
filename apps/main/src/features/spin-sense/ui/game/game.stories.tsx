@@ -51,6 +51,19 @@ const solve = async (
   throw new Error('どの空きマスも正解にならない');
 };
 
+/** ボタンが入れ替わった直後は押しても効かないので、少し待ってから進む */
+const goNext = async (
+  canvasElement: HTMLElement,
+  userEvent: { click: (element: Element) => Promise<void> },
+): Promise<void> => {
+  await new Promise((resolve) => {
+    setTimeout(resolve, 600);
+  });
+  await userEvent.click(
+    within(canvasElement).getByRole('button', { name: '次の問題へ' }),
+  );
+};
+
 const statOf = (canvasElement: HTMLElement, term: string): string | null =>
   within(canvasElement).getByText(term).nextElementSibling?.textContent ?? null;
 
@@ -177,7 +190,7 @@ export const SolvesAndGoesNext = meta.story({
     const next = canvas.getByRole('button', { name: '次の問題へ' });
     await expect(next).toHaveFocus();
 
-    await userEvent.click(next);
+    await goNext(canvasElement, userEvent);
     await expect(titleOf(canvasElement)).not.toBe('正解！');
     await expect(gridOf(canvasElement)).toContainElement(
       document.activeElement as HTMLElement,
@@ -209,9 +222,9 @@ export const ResumesAfterReload = meta.story({
       history: [{ puzzle: UNSOLVED, missed: true }],
     });
   },
-  play: async ({ canvas, canvasElement, userEvent }) => {
+  play: async ({ canvasElement, userEvent }) => {
     await solve(canvasElement, userEvent);
-    await userEvent.click(canvas.getByRole('button', { name: '次の問題へ' }));
+    await goNext(canvasElement, userEvent);
 
     // 別の問題から始めていれば、2件になる
     await expect(historyOf(canvasElement)).toHaveLength(1);
@@ -241,6 +254,38 @@ export const ResumesFromHistory = meta.story({
     await userEvent.click(historyOf(canvasElement)[0] as HTMLElement);
     await expect(boardOf(canvasElement)).toStrictEqual(first);
     await expect(historyOf(canvasElement)).toHaveLength(2);
+  },
+});
+
+// 取り消すつもりの押しが判定に間に合わなくても、次の問題へ飛ばさない
+export const IgnoresPressRightAfterSolved = meta.story({
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await solve(canvasElement, userEvent);
+    await expect(
+      canvas.getByRole('button', { name: '次の問題へ' }),
+    ).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect(titleOf(canvasElement)).toBe('正解！');
+  },
+});
+
+// 「次の問題へ」を続けて2回押しても、同じ場所に出るボタンは押されない
+export const IgnoresSecondPressOfNext = meta.story({
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await solve(canvasElement, userEvent);
+    await goNext(canvasElement, userEvent);
+    await userEvent.click(canvas.getByRole('button', { name: 'ヒント' }));
+    await expect(canvas.getByRole('button', { name: 'ヒント' })).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: '別の問題' }));
+    await expect(historyOf(canvasElement)).toHaveLength(1);
+
+    await new Promise((resolve) => {
+      setTimeout(resolve, 600);
+    });
+    await userEvent.click(canvas.getByRole('button', { name: 'ヒント' }));
+    await expect(
+      canvas.getByRole('button', { name: 'もっとヒント' }),
+    ).toBeVisible();
   },
 });
 

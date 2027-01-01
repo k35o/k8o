@@ -51,6 +51,8 @@ type Feedback =
 type Round = {
   puzzle: Pick<OneMovePuzzle, 'board' | 'signs' | 'technique'>;
   startedAt: number;
+  /** 「ヒント」「別の問題」と「次の問題へ」が、同じ場所で入れ替わった時刻 */
+  swappedAt: number;
   /** 判定を待っている矢印 */
   pending: { cell: number; arrow: Arrow } | null;
   feedback: Feedback | null;
@@ -66,11 +68,18 @@ type Message = {
   detail: string;
 };
 
+/** ボタンが入れ替わった直後に届いた、前のボタンへの続けての押しを受け付けない時間 */
+const SWAP_GUARD_MS = 300;
+
+const isJustSwapped = ({ swappedAt }: Round): boolean =>
+  Date.now() - swappedAt < SWAP_GUARD_MS;
+
 const HINT_LABELS = ['ヒント', 'もっとヒント', '答えを見る', '答えを見る'];
 
 const startRound = (puzzle: Round['puzzle'], missed = false): Round => ({
   puzzle,
   startedAt: Date.now(),
+  swappedAt: 0,
   pending: null,
   feedback: null,
   hintLevel: 0,
@@ -227,13 +236,15 @@ export const Game: FC = () => {
       recordMiss();
       return;
     }
+    const now = Date.now();
     const waited = pending === null ? 0 : JUDGE_DELAY_MS[pending.arrow];
-    const seconds = Math.max(0, Date.now() - waited - round.startedAt) / 1000;
+    const seconds = Math.max(0, now - waited - round.startedAt) / 1000;
     setRound({
       ...round,
       pending: null,
       feedback: null,
       solved: { reason, seconds },
+      swappedAt: now,
     });
     update((current) => ({
       streak: round.missed ? 0 : current.streak + 1,
@@ -266,7 +277,11 @@ export const Game: FC = () => {
   };
 
   const next = (): void => {
-    setRound(newRound(practice, attempts));
+    if (isJustSwapped(round)) return;
+    setRound({
+      ...newRound(practice, attempts),
+      swappedAt: solved === null ? 0 : Date.now(),
+    });
     focusBoard();
   };
 
@@ -289,6 +304,7 @@ export const Game: FC = () => {
   };
 
   const showHint = (): void => {
+    if (isJustSwapped(round)) return;
     setRound({
       ...round,
       pending: null,
