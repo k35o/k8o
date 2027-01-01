@@ -1,6 +1,28 @@
 import { TECHNIQUES } from '@repo/spin-sense';
 import type { Technique } from '@repo/spin-sense';
 
+export const LEVELS = ['easy', 'normal', 'hard'] as const;
+
+export type Level = (typeof LEVELS)[number];
+
+/** 練習するもの。難易度か、考え方を1つ */
+export type Practice = Level | Technique;
+
+type Candidates = readonly [Technique, ...Technique[]];
+
+const LEVEL_TECHNIQUES = {
+  easy: ['pair', 'sandwich', 'sign'],
+  normal: TECHNIQUES,
+  hard: ['run', 'sign-count'],
+} as const satisfies Record<Level, Candidates>;
+
+export const isLevel = (practice: Practice): practice is Level =>
+  LEVELS.some((level) => level === practice);
+
+/** 練習するものから、出題する考え方の候補を出す */
+export const techniquesOf = (practice: Practice): Candidates =>
+  isLevel(practice) ? LEVEL_TECHNIQUES[practice] : [practice];
+
 /** 1問ぶんの結果。missed は、間違えたかヒントを見たか */
 export type Attempt = {
   technique: Technique | undefined;
@@ -11,9 +33,6 @@ export type Attempt = {
 type Stats = { count: number; averageSeconds: number; missRate: number };
 
 const KEPT_PER_TECHNIQUE = 20;
-
-/** これだけ解いたら、次に難しい考え方も出す */
-const ATTEMPTS_TO_UNLOCK_NEXT = 2;
 
 const LONGEST_SECONDS = 60;
 
@@ -59,20 +78,16 @@ export const weakestTechnique = (
   return weakest.technique;
 };
 
-/** 出題する考え方を選ぶ。やさしい順に増やし、間違えたものと時間のかかるものを多めに出す */
+/** 候補から出題する考え方を選ぶ。間違えたものと時間のかかるものを多めに出す */
 export const chooseTechnique = (
   attempts: readonly Attempt[],
+  candidates: Candidates,
   random: () => number = Math.random,
 ): Technique => {
-  const newest = TECHNIQUES.findIndex(
-    (technique) =>
-      (statsOf(attempts, technique)?.count ?? 0) < ATTEMPTS_TO_UNLOCK_NEXT,
-  );
-  const unlocked = newest === -1 ? TECHNIQUES : TECHNIQUES.slice(0, newest + 1);
   const overallSeconds =
     attempts.reduce((sum, { seconds }) => sum + seconds, 0) /
     Math.max(attempts.length, 1);
-  const weighted = unlocked.map((technique) => {
+  const weighted = candidates.map((technique) => {
     const stats = statsOf(attempts, technique);
     return {
       technique,
@@ -89,5 +104,5 @@ export const chooseTechnique = (
     rest -= weight;
     if (rest < 0) return technique;
   }
-  return 'pair';
+  return candidates[0];
 };

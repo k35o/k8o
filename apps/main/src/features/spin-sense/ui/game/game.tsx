@@ -18,14 +18,18 @@ import { Board } from '../board/board';
 import type { CellView } from '../board/board';
 import { JUDGE_DELAY_MS } from '../board/judge-delay';
 import { Explanation } from '../explanation/explanation';
+import { LevelPicker } from '../level-picker/level-picker';
 import { PageHeader } from '../page-header/page-header';
-import { addAttempt, chooseTechnique } from '../practice/practice';
-import type { Attempt } from '../practice/practice';
+import {
+  addAttempt,
+  chooseTechnique,
+  techniquesOf,
+} from '../practice/practice';
+import type { Attempt, Practice } from '../practice/practice';
 import { practiceState } from '../practice/practice-state';
 import { TechniqueFigure } from '../technique-figure/technique-figure';
 import { TECHNIQUE_GUIDES } from '../technique-guide/technique-guide';
 import { TechniqueList } from '../technique-list/technique-list';
-import type { Practice } from '../technique-list/technique-list';
 import { TechniqueNote } from '../technique-note/technique-note';
 import { Tutorial } from '../tutorial/tutorial';
 
@@ -63,7 +67,7 @@ const startRound = (
   attempts: readonly Attempt[],
 ): Round => ({
   puzzle: createOneMovePuzzle(
-    practice === 'auto' ? chooseTechnique(attempts) : practice,
+    chooseTechnique(attempts, techniquesOf(practice)),
   ),
   startedAt: Date.now(),
   pending: null,
@@ -142,10 +146,9 @@ const focusOnMount = (element: HTMLButtonElement | null): void => {
 };
 
 export const Game: FC = () => {
-  const [{ hasSeenTutorial, streak, solvedCount, attempts }, update] =
+  const [{ hasSeenTutorial, practice, streak, solvedCount, attempts }, update] =
     useAppState(practiceState);
-  const [practice, setPractice] = useState<Practice>('auto');
-  const [round, setRound] = useState(() => startRound('auto', attempts));
+  const [round, setRound] = useState(() => startRound(practice, attempts));
   const [tutorial, setTutorial] = useState(() => ({
     isOpen: !hasSeenTutorial,
     openedAt: Date.now(),
@@ -256,7 +259,8 @@ export const Game: FC = () => {
   };
 
   const select = (selected: Practice): void => {
-    setPractice(selected);
+    if (selected === practice) return;
+    update({ practice: selected });
     setRound(startRound(selected, attempts));
   };
 
@@ -380,9 +384,13 @@ export const Game: FC = () => {
             </div>
           </dl>
           <div className={styles.lead}>
+            <Heading level="h3">難易度</Heading>
+            <LevelPicker onSelect={select} selected={practice} />
+          </div>
+          <div className={styles.lead}>
             <Heading level="h3">6つの考え方</Heading>
             <p className={styles.detail}>
-              どの問題も、このうちのどれかで解けます。選ぶと、その考え方だけを練習できます。
+              どの問題も、このうちのどれかで解けます。間違えた考え方は多めに出題します。選ぶと、その考え方だけを練習できます。
             </p>
           </div>
           <TechniqueList

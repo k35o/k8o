@@ -1,0 +1,47 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+}
+
+.levels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing);
+  padding: var(--spacing);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-bg-subtle);
+}
+
+.level {
+  min-height: calc(var(--spacing) * 10);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-sm);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--easing-out);
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--color-bg-mute);
+    }
+  }
+
+  &[aria-pressed='true'] {
+    background-color: var(--color-primary-bg);
+    color: var(--color-primary-fg);
+  }
+
+  &:focus-visible {
+    box-shadow: var(--shadow-ring-info);
+  }
+}
+
+.text {
+  /* 文が変わっても下が動かないよう、2行ぶんを空けておく */
+  min-height: calc(var(--spacing) * 10);
+  color: var(--color-fg-mute);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}

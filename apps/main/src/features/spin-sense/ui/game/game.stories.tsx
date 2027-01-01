@@ -176,6 +176,23 @@ export const HintsOpenInOrder = meta.story({
   },
 });
 
+// 選んだ難易度は、読み込み直しても変わらないように残す
+export const ChangesLevel = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'むずかしい' }));
+    const board = within(canvas.getByRole('region', { name: '盤面' }));
+    await userEvent.click(board.getByRole('button', { name: 'ヒント' }));
+    await expect(
+      board.getByText(/^(?:残りが3つ続く|空きマスの = と ×)$/u),
+    ).toBeVisible();
+    await waitFor(async () => {
+      await expect(localStorage.getItem(practiceState.storageKey)).toContain(
+        '"practice":"hard"',
+      );
+    });
+  },
+});
+
 export const PracticesOneTechnique = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(
