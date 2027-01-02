@@ -11,19 +11,16 @@ import { readDemos } from './demos.ts';
 import { getFrontmatter } from './frontmatter.ts';
 import linkCardMetadata from './link-card-metadata.json' with { type: 'json' };
 import { collectLinkCardHrefs } from './link-card-urls.ts';
-import { mdxParser } from './mdx-tree.ts';
 import { ARTICLES_DIR, blogCoverImagePath, blogPath } from './path.ts';
+import { articleTree } from './testing.ts';
 
 // macOS の .DS_Store のような隠しファイルだけを外す。直下に置いた foo.mdx のような誤りは、
 // slug として blogPath に渡して落とす
 const slugs = readdirSync(ARTICLES_DIR).filter((name) => !name.startsWith('.'));
 
-const parse = (slug: string) =>
-  mdxParser.parse(readFileSync(blogPath(slug), 'utf8'));
-
 const defaultImports = (slug: string): Map<string, string> =>
   new Map(
-    parse(slug)
+    articleTree(slug)
       .children.flatMap((node) =>
         node.type === 'mdxjsEsm' ? (node.data?.estree?.body ?? []) : [],
       )
@@ -101,7 +98,14 @@ const unparsedAnnotations = (node: Nodes): string[] => {
 };
 
 const imageSlugs = slugs.filter(
-  (slug) => collectImageSources(parse(slug)).length > 0,
+  (slug) => collectImageSources(articleTree(slug)).length > 0,
+);
+
+const linkCardHrefs = new Map(
+  slugs.map((slug) => [
+    slug,
+    collectLinkCardHrefs(readFileSync(blogPath(slug), 'utf8')),
+  ]),
 );
 
 const linkCardMetadataHrefs = new Set(Object.keys(linkCardMetadata));
@@ -122,7 +126,7 @@ const namesIn = (code: string, pattern: RegExp): Set<string | undefined> =>
   );
 
 const undeclaredTokens = (slug: string): string[] =>
-  readDemos(parse(slug)).flatMap((demo) => {
+  readDemos(articleTree(slug)).flatMap((demo) => {
     const code = [demo.html, demo.css, demo.js, demo.tsx].join('\n');
     const declared = namesIn(
       code,
@@ -150,7 +154,7 @@ describe('記事', () => {
         const imports = defaultImports(slug);
 
         expect(
-          collectImageSources(parse(slug))
+          collectImageSources(articleTree(slug))
             .map((name) => imports.get(name ?? '') ?? name)
             .filter((source) => source?.endsWith('?img') !== true),
         ).toStrictEqual([]);
@@ -161,19 +165,17 @@ describe('記事', () => {
       '%s の LinkCard の href は、すべて link-card-metadata.json にある（無ければ pnpm run -F @repo/blog generate:link-card-metadata を流す）',
       (slug) => {
         expect(
-          collectLinkCardHrefs(readFileSync(blogPath(slug), 'utf8')).filter(
-            (href) => !linkCardMetadataHrefs.has(href),
-          ),
+          linkCardHrefs
+            .get(slug)
+            ?.filter((href) => !linkCardMetadataHrefs.has(href)),
         ).toStrictEqual([]);
       },
     );
 
     it('link-card-metadata.json にあるのは、記事の LinkCard の href だけである', () => {
-      const hrefs = slugs.flatMap((slug) =>
-        collectLinkCardHrefs(readFileSync(blogPath(slug), 'utf8')),
+      expect(linkCardMetadataHrefs).toStrictEqual(
+        new Set([...linkCardHrefs.values()].flat()),
       );
-
-      expect(linkCardMetadataHrefs).toStrictEqual(new Set(hrefs));
     });
 
     it.each(codeCovers)(
@@ -217,14 +219,14 @@ describe('記事', () => {
     it.each(slugs)(
       '%s のコードブロックに、注釈として読めない [!…] の行が残っていない（残った行は記事と Markdown にそのまま出る）',
       (slug) => {
-        expect(unparsedAnnotations(parse(slug))).toStrictEqual([]);
+        expect(unparsedAnnotations(articleTree(slug))).toStrictEqual([]);
       },
     );
 
     it.each(slugs)(
       '%s の動く例（demo のメタを書いたコードブロック）は、HTML・CSS・JS で隣り合わせに書いてある',
       (slug) => {
-        expect(() => readDemos(parse(slug))).not.toThrow();
+        expect(() => readDemos(articleTree(slug))).not.toThrow();
       },
     );
 

@@ -1,13 +1,14 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { Nodes, Root } from 'mdast';
+import type { Nodes } from 'mdast';
 import { describe, expect, it } from 'vitest';
 
 import { readDemos } from './demos.ts';
 import { getFrontmatter } from './frontmatter.ts';
-import { isMdxJsxElement, mdxParser, stringAttribute } from './mdx-tree.ts';
+import { isMdxJsxElement, stringAttribute } from './mdx-tree.ts';
 import { ARTICLES_DIR, blogPath, listArticleSlugs } from './path.ts';
+import { articleTree } from './testing.ts';
 
 const slugs = listArticleSlugs();
 
@@ -22,9 +23,6 @@ const featureArticleSlugs = (
   .filter(({ featureIds }) => featureIds.length > 0)
   .map(({ slug }) => slug);
 
-const parse = (slug: string): Root =>
-  mdxParser.parse(readFileSync(blogPath(slug), 'utf8'));
-
 const descendants = (node: Nodes): Nodes[] => [
   node,
   ...('children' in node
@@ -32,7 +30,7 @@ const descendants = (node: Nodes): Nodes[] => [
     : []),
 ];
 
-const nodesOf = (slug: string): Nodes[] => descendants(parse(slug));
+const nodesOf = (slug: string): Nodes[] => descendants(articleTree(slug));
 
 const plainText = (node: Nodes): string =>
   'value' in node
@@ -234,7 +232,7 @@ describe('記事の書式', () => {
       '%s の動く例は、固定の文字列でない値を HTML として入れず、location の query・hash を読まない',
       (slug) => {
         expect(
-          readDemos(parse(slug)).flatMap((demo) =>
+          readDemos(articleTree(slug)).flatMap((demo) =>
             [demo.js, demo.tsx].flatMap((code) =>
               Array.from(
                 code.matchAll(
@@ -252,7 +250,7 @@ describe('記事の書式', () => {
       '%s の動く例は html に script を書かない（記事の CSP は js と tsx のブロックの分だけを許すので、書いても動かない）',
       (slug) => {
         expect(
-          readDemos(parse(slug))
+          readDemos(articleTree(slug))
             .filter((demo) => /<script\b/iu.test(demo.html))
             .map((demo) => demo.name),
         ).toStrictEqual([]);
@@ -263,7 +261,7 @@ describe('記事の書式', () => {
       '%s の動く例は prefers-color-scheme を読まない（配色は記事が postMessage で送る）',
       (slug) => {
         expect(
-          readDemos(parse(slug))
+          readDemos(articleTree(slug))
             .filter((demo) =>
               /prefers-color-scheme/u.test(
                 [demo.css, demo.js, demo.tsx].join('\n'),
@@ -278,7 +276,7 @@ describe('記事の書式', () => {
       '%s の動く例は dark のクラスを使わない（例の文書には初めから .dark の規則がある）',
       (slug) => {
         expect(
-          readDemos(parse(slug))
+          readDemos(articleTree(slug))
             .filter((demo) =>
               DARK_CLASS_PATTERN.test(
                 [demo.html, demo.css, demo.js, demo.tsx].join('\n'),
@@ -293,7 +291,7 @@ describe('記事の書式', () => {
       '%s の動く例の @layer に base を書くなら最初に並べる（例の文書には初めから base のレイヤーがある）',
       (slug) => {
         expect(
-          readDemos(parse(slug))
+          readDemos(articleTree(slug))
             .filter((demo) => layerOrder(demo.css).indexOf('base') > 0)
             .map((demo) => demo.name),
         ).toStrictEqual([]);

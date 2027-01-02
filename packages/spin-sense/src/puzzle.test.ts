@@ -77,11 +77,25 @@ const settledByOneLine = (board: Board, signs: readonly Sign[]): number[] => {
   return [...new Set(settled)];
 };
 
-const puzzlesOf = (technique: (typeof TECHNIQUES)[number]) => {
+type Technique = (typeof TECHNIQUES)[number];
+
+const puzzles = new Map<
+  Technique,
+  Array<ReturnType<typeof createOneMovePuzzle>>
+>();
+
+/** 手筋ごとの 8 問。同じ種からは毎回同じ問題ができるので、一度作ったものを使い回す */
+const puzzlesOf = (technique: Technique) => {
+  const known = puzzles.get(technique);
+  if (known !== undefined) {
+    return known;
+  }
   const random = seeded(20_270_102);
-  return Array.from({ length: 8 }, () =>
+  const made = Array.from({ length: 8 }, () =>
     createOneMovePuzzle(technique, random),
   );
+  puzzles.set(technique, made);
+  return made;
 };
 
 describe('createOneMovePuzzle', () => {
