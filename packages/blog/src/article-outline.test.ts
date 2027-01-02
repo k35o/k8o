@@ -1,10 +1,8 @@
-import { readFileSync } from 'node:fs';
-
 import type { Nodes } from 'mdast';
 import { describe, expect, it } from 'vitest';
 
-import { mdxParser } from './mdx-tree.ts';
-import { blogPath, listArticleSlugs } from './path.ts';
+import { listArticleSlugs } from './path.ts';
+import { articleTree } from './testing.ts';
 
 type OutlineItem = { level: number; text: string };
 
@@ -29,7 +27,7 @@ const outlineItems = (node: Nodes): OutlineItem[] => {
 
 const articleOutline = (slug: string): OutlineItem[] => [
   { level: 2, text: '記事の題' },
-  ...outlineItems(mdxParser.parse(readFileSync(blogPath(slug), 'utf8'))),
+  ...outlineItems(articleTree(slug)),
 ];
 
 const skippedHeadings = (outline: OutlineItem[]): string[] =>
