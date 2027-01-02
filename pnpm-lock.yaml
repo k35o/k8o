@@ -253,8 +253,8 @@ catalogs:
       specifier: 0.45.4
       version: 0.45.4
     hono:
-      specifier: 5.0.5
-      version: 5.0.5
+      specifier: 5.0.6
+      version: 5.0.6
     oxc-transform-react:
       specifier: 0.164.0
       version: 0.164.0
@@ -288,7 +288,7 @@ catalogs:
 
 overrides:
   drizzle-kit>@esbuild-kit/esm-loader: '-'
-  micromark-extension-math>katex: 0.19.1
+  micromark-extension-math>katex: 0.19.2
   '@vercel/oidc': 3.2.0
   linkedom>htmlparser2: 12.0.0
 
@@ -358,14 +358,14 @@ importers:
         version: link:../../packages/safe-fetch
       hono:
         specifier: 'catalog:'
-        version: 5.0.5
+        version: 5.0.6
       linkedom:
         specifier: 0.18.15
         version: 0.18.15
     devDependencies:
       '@hono/node-server':
         specifier: 2.2.0
-        version: 2.2.0(hono@5.0.5)
+        version: 2.2.0(hono@5.0.6)
       '@modelcontextprotocol/client':
         specifier: 2.6.0
         version: 2.6.0
@@ -459,7 +459,7 @@ importers:
         version: 0.11.0
       hono:
         specifier: 'catalog:'
-        version: 5.0.5
+        version: 5.0.6
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -4411,8 +4411,8 @@ packages:
     resolution: {integrity: sha512-Ox1pJVrDCyGHMG9CFg1tmrRUMRPRsAWYc/PinY0XzJU4K7y7vjNoLKIQ7BR5UJMCxNN8EM1MNDmHWA/B3aZUuw==}
     engines: {node: '>=6'}
 
-  hono@5.0.5:
-    resolution: {integrity: sha512-mvf36xYOsOlniL5LK7y1wyFKoF3YjoMDn82/IXNgTsYy9XXkpgr3/sfasrgo+ezNMwFjdS9uTOIjiHvtSztumw==}
+  hono@5.0.6:
+    resolution: {integrity: sha512-1mYlei4WmYX7vg/+hN1Ok4MLmC2U6quQBOG4xBfwVIuAzmfWMckdF8N7oNqRNZrsGLF7iuhMvvxt660gf/C5SQ==}
     engines: {node: '>=22.12.0'}
 
   html-escaper@3.0.3:
@@ -4470,8 +4470,8 @@ packages:
     resolution: {integrity: sha512-+DWg8jCJG2TEnpy7kOm/7/AxaYoaRbjVB4LFZLySZlWn8exGs3A4OLJR966cVvU26N7X9TWxl+Jsw7dzAqKT6g==}
     engines: {node: '>=16'}
 
-  katex@0.19.1:
-    resolution: {integrity: sha512-jG8uKntjSEcm2EpQOh0XturpPuuC9r3Sq5HLHdsFdWZT27E672SF19QEi+of0/YeOy15lDgRhKvr5614uRrEfA==}
+  katex@0.19.2:
+    resolution: {integrity: sha512-4r4PIvWU9ocypqm5oshBhZlpaXLcZe0Xij7w8bdryFC0XPpa2iBt6RrojtnrcpeWMQeMKTjscLRzsMnj6LMl3g==}
     hasBin: true
 
   kleur@4.1.5:
@@ -5792,9 +5792,9 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@hono/node-server@2.2.0(hono@5.0.5)':
+  '@hono/node-server@2.2.0(hono@5.0.6)':
     dependencies:
-      hono: 5.0.5
+      hono: 5.0.6
 
   '@img/colour@1.1.0': {}
 
@@ -8147,7 +8147,7 @@ snapshots:
 
   hex-rgb@4.3.0: {}
 
-  hono@5.0.5: {}
+  hono@5.0.6: {}
 
   html-escaper@3.0.3: {}
 
@@ -8194,7 +8194,7 @@ snapshots:
       '@babel/runtime': 7.29.20
       ts-algebra: 2.0.0
 
-  katex@0.19.1:
+  katex@0.19.2:
     dependencies:
       commander: 15.1.0
 
@@ -8458,7 +8458,7 @@ snapshots:
     dependencies:
       '@types/katex': 0.16.8
       devlop: 1.1.0
-      katex: 0.19.1
+      katex: 0.19.2
       micromark-factory-space: 2.1.0
       micromark-util-character: 2.1.1
       micromark-util-symbol: 2.0.1
