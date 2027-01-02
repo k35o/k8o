@@ -24,7 +24,7 @@ const UNSOLVED = {
 
 const meta = preview.meta({
   component: HistoryList,
-  args: { entries: [UNSOLVED, CLEAN, MISSED], onResume: fn() },
+  args: { entries: [UNSOLVED, CLEAN, MISSED], onResume: fn(), onReview: fn() },
 });
 
 export const Primary = meta.story({

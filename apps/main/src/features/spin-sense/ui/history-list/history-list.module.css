@@ -23,6 +23,11 @@
 
   &:focus-visible {
     box-shadow: var(--shadow-ring-info);
+
+    @media (forced-colors: active) {
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+    }
   }
 }
 
@@ -43,6 +48,11 @@
   background-color: var(--color-bg-mute);
   /* css-modules-disable-next-line tokens/font-size -- 矢印の大きさを縮小した盤面の幅に合わせる */
   font-size: 12cqi;
+
+  @media (forced-colors: active) {
+    outline: 1px solid;
+    outline-offset: -1px;
+  }
 
   &:empty {
     background-color: var(--color-bg-subtle);
